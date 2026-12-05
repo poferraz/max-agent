@@ -1,23 +1,23 @@
 <div align="center">
 
-<a href="#i-run-the-10-second-quota-audit"><img src="docs/assets/01-hero-audit-cta.png" alt="MAX-AGENT — Antigravity Cache Engine · Run the 10-Second Audit" width="100%" /></a>
+<a href="#run-the-10-second-quota-audit"><img src="docs/assets/01-audit-cta.png" alt="MAX-AGENT — Run the 10-Second Quota Audit" width="100%" /></a>
 
 # MAX-AGENT
 
 **Your 5-hour Antigravity quota isn't dying from the code you ship. It's dying from `0%`-cache model swaps, silent global `GEMINI.md` duplicates, and 400-line passing test logs.**
 
-[✦ CI PASSING](https://github.com/poferraz/max-agent/actions/workflows/ci.yml) ·
-[✦ PYTHON 3.12+ ZERO DEPS](skills/max-agent/scripts/agy_max_audit.py) ·
-[✦ NATIVE AGY SKILL](skills/max-agent/SKILL.md) ·
-[✦ 199 CITATIONS](docs/hyperresearch-antigravity-adaptation.md) ·
-[✦ MIT LICENSE](LICENSE) ·
-[★ STAR ON GITHUB](https://github.com/poferraz/max-agent/stargazers)
+[CI Passing](https://github.com/poferraz/max-agent/actions/workflows/ci.yml) ·
+[Python 3.12 Stdlib](skills/max-agent/scripts/agy_max_audit.py) ·
+[Native agy Skill](skills/max-agent/SKILL.md) ·
+[199 Citations](docs/hyperresearch-antigravity-adaptation.md) ·
+[MIT License](LICENSE) ·
+[Star Repository](https://github.com/poferraz/max-agent/stargazers)
 
 </div>
 
 ---
 
-## I. Run the 10-Second Quota Audit
+## Run the 10-Second Quota Audit
 
 Stop guessing why your 5-hour and weekly Google Antigravity (`agy`) quota evaporates mid-sprint. Run `agy_max_audit.py` offline in pure Python 3.12 stdlib across your workspace, `~/.gemini/` globals, `.agents/rules/`, skills, MCP configs, test scripts, and `transcript.jsonl` logs.
 
@@ -41,16 +41,16 @@ $ python3 skills/max-agent/scripts/agy_max_audit.py all --workspace .
 [WARN] MID_SESSION_MODEL_OR_EFFORT_SWAP  >150K Neon <-> Hydrogen ping-pong (0.0% cache hit, 10.2x spike)
 
 $ python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --fail-on-warn
-✓ prompt-audit: 0 issues · output-audit: 0 issues · session-autopsy: clean — PASSED (exit 0)
+OK prompt-audit: 0 issues · output-audit: 0 issues · session-autopsy: clean — PASSED (exit 0)
 ```
 
 <div align="center">
-  <a href="#ii-the-4-silent-quota-killers"><img src="docs/assets/02-killers-cta.png" alt="0% Cache Swaps Cost 10.2x More — Expose the 4 Quota Killers" width="100%" /></a>
+  <a href="#the-4-silent-quota-killers"><img src="docs/assets/02-killers-cta.png" alt="0% Cache Swaps Burn 10.2x More — Expose the 4 Silent Quota Killers" width="100%" /></a>
 </div>
 
 ---
 
-## II. The 4 Silent Quota Killers
+## The 4 Silent Quota Killers
 
 Adapting Anthropic MTS Lydia Hallie's *Maximizing Value from Claude Code* (`16` chapters, `1,644s`) and auditing `107` real Antigravity sessions (`4,023` turns) reveals that **almost all wasted quota comes from prefix cache invalidation and silent Turn-1 bloat**—not the code you asked the model to write.
 
@@ -66,21 +66,21 @@ Adapting Anthropic MTS Lydia Hallie's *Maximizing Value from Claude Code* (`16` 
 
 ### Before vs. After `max-agent`
 
-| Dimension | ❌ Without `max-agent` | ✅ With `max-agent` |
+| Dimension | Without `max-agent` | With `max-agent` |
 | --- | --- | --- |
 | **Turn-1 Cold-Start Tax** | Duplicate global `GEMINI.md`, shouting `AGENTS.md`, `200+`-tool idle MCPs | `<500`-token `AGENTS.md`/`GEMINI.md`, scoped `.agents/rules/*.md`, zero-schema CLIs (`gh`, `aws`, `gcloud`) |
 | **Mid-Session Model / Effort** | Unbounded `Orchestrator` swaps `>150K` or `/effort` flips (`0%` median cache hit) | Prefix-locked turns (`90.6%+` cache hit), warm `/compact <focus>` before `120K–150K` hand-backs |
 | **Test & Build Output** | `400` passing test lines re-prefilled across every remaining turn | Quiet reporters (`--reporter=dot`, `-q --tb=short`, `--silent`) + subagent firewalls |
 | **Retry Verification** | Broken Claude Code exit-code-`2` hooks or uncapped infinite loops | Native Antigravity JSON-stdout `.agents/hooks.json` (`Stop` capped at `executionNum >= 5`) |
-| **Post-Break Resume** | Resuming cold `150K` sessions at `1.0x` uncached input price | Warm `/compact <next-step>` into the isolated Checkpoint buffer (`⊠`) before stepping away |
+| **Post-Break Resume** | Resuming cold `150K` sessions at `1.0x` uncached input price | Warm `/compact <next-step>` into the isolated Checkpoint buffer before stepping away |
 
 <div align="center">
-  <a href="#iii-the-5-layer-context-firewall"><img src="docs/assets/03-firewall-cta.png" alt="Lock In Your 95% Cached Prefix — Enter the 5-Layer Firewall" width="100%" /></a>
+  <a href="#inside-the-context-firewall"><img src="docs/assets/03-firewall-cta.png" alt="95% Prefix Lock. Zero Noise. — Enter the Context Firewall" width="100%" /></a>
 </div>
 
 ---
 
-## III. The 5-Layer Context Firewall
+## Inside the Context Firewall
 
 `max-agent` keeps [`skills/max-agent/SKILL.md`](skills/max-agent/SKILL.md) lean at **`~1,905` est. tokens** (well under Antigravity's `24 KB` bottom-truncation ceiling) and enforces five complementary defenses:
 
@@ -88,7 +88,7 @@ Adapting Anthropic MTS Lydia Hallie's *Maximizing Value from Claude Code* (`16` 
 2. **KV-Prefix Protection:** Lock model & `/effort` from Turn 1, respect the `<120K` vs. `>150K` `Orchestrator` boundary, and prefer default-agent + `SKILL.md` over `agy --agent` (`4.00x` billing risk in CLI v1.5.17).
 3. **Sub-Threshold Output & Subagent Firewalls:** Attach `@file`/`@dir` upfront, commit quiet test flags, deploy JSON-stdout hooks ([`assets/hooks.json`](skills/max-agent/assets/hooks.json) — avoiding the `PreInvocation` `metadata.user_markdown` protobuf panic), use `/btw <question>` for zero-history side lookups, and route broad digs to `research` or Flash `browser` subagents.
 4. **Warm Session Lifecycle:** `/clear` (`/new`) between unrelated tasks, `/rewind` (`/undo`) onto already-cached prefixes (commit first in CLI!), `/fork` + `/resume <id>` for speculative branches, and warm `/compact <focus>` before breaks.
-5. **Failure-Mode Triage & Governance:** *"Didn't know enough → upgrade Model tier; Didn't try hard enough → raise `/effort` or enforce a capped `Stop` hook"*, paired with Gemini Enterprise regional controls, `AI Credit Overages` (`Never` vs. `Always`), Remote Agent `Turbo` hook hardening, and `session-autopsy`.
+5. **Failure-Mode Triage & Governance:** *"Didn't know enough -> upgrade Model tier; Didn't try hard enough -> raise `/effort` or enforce a capped `Stop` hook"*, paired with Gemini Enterprise regional controls, `AI Credit Overages` (`Never` vs. `Always`), Remote Agent `Turbo` hook hardening, and `session-autopsy`.
 
 ```mermaid
 flowchart LR
@@ -119,14 +119,14 @@ flowchart LR
 | **`max-agent`** | **KV-cache prefix locks, `<120K`/`>150K` Orchestrator thresholds, cold-start/MCP pruning, quiet test outputs, JSON-stdout hooks & `transcript.jsonl` autopsies** | **Auditing workspace bloat, eliminating mid-session cache misses & stretching every 5-hour window** |
 
 <div align="center">
-  <a href="#iv-15-second-install--slash-prompts"><img src="docs/assets/04-deploy-cta.png" alt="Zero Dependencies. Pure Stdlib. — Deploy Max-Agent in 15 Seconds" width="100%" /></a>
+  <a href="#deploy-in-15-seconds"><img src="docs/assets/04-deploy-cta.png" alt="Pure Stdlib. Zero Dependencies. — Deploy Max-Agent in 15 Seconds" width="100%" /></a>
 </div>
 
 ---
 
-## IV. 15-Second Install & Slash Prompts
+## Deploy in 15 Seconds
 
-### Option A: Install Globally (`~/.gemini/skills/max-agent` — available in every project)
+### Option A — Install Globally (`~/.gemini/skills/max-agent` · available in every project)
 
 ```bash
 git clone --depth 1 https://github.com/poferraz/max-agent /tmp/max-agent && \
@@ -135,7 +135,7 @@ cp -R /tmp/max-agent/skills/max-agent ~/.gemini/skills/max-agent && \
 rm -rf /tmp/max-agent
 ```
 
-### Option B: Install Per-Workspace (`.agents/skills/max-agent` + `.agents/hooks.json`)
+### Option B — Install Per-Workspace (`.agents/skills/max-agent` + `.agents/hooks.json`)
 
 ```bash
 mkdir -p .agents/skills && \
@@ -193,19 +193,19 @@ python3 -m unittest discover -s tests
 </details>
 
 <div align="center">
-  <a href="#v-the-199-citation-hyperresearch-vault"><img src="docs/assets/05-vault-cta.png" alt="199 Verified Citations. Zero Guesswork. — Explore the HyperResearch Vault" width="100%" /></a>
+  <a href="#the-hyperresearch-evidence-vault"><img src="docs/assets/05-vault-cta.png" alt="199 Verified Citations. Zero Guesswork. — Open the HyperResearch Vault" width="100%" /></a>
 </div>
 
 ---
 
-## V. The 199-Citation HyperResearch Vault
+## The HyperResearch Evidence Vault
 
 Every threshold and rule in `max-agent` is backed by a persistent HyperResearch vault (`agy-max-agent-139326`, **`31` primary & telemetry sources**, **`199` verified citations**, `0` dangling references):
 
 - **[`docs/hyperresearch-antigravity-adaptation.md`](docs/hyperresearch-antigravity-adaptation.md)** — Full 16-chapter coverage matrix mapping Lydia Hallie's *Maximizing Value from Claude Code* to Google Antigravity (`agy`), plus 5 dialectical contradiction reconciliations.
 - **[`docs/improved-prompt.md`](docs/improved-prompt.md)** — Canonical improved prompt specification disambiguating `youtu.be/6M8Tzag16ls` from its wrapper metadata.
 - **[`references/cacheonomics-and-prefix-mechanics.md`](skills/max-agent/references/cacheonomics-and-prefix-mechanics.md)** — Deep KV-cache physics, `107`-session telemetry breakdown, and warm/cold compaction lifecycle.
-- **[`references/prompt-and-mcp-audit-playbook.md`](skills/max-agent/references/prompt-and-mcp-audit-playbook.md)** — `AGENTS.md` → `.agents/rules/*.md` migration diffs, `<5,000`-token skill rules, `/mcp` CLI matrix, and cross-language quiet test flags.
+- **[`references/prompt-and-mcp-audit-playbook.md`](skills/max-agent/references/prompt-and-mcp-audit-playbook.md)** — `AGENTS.md` -> `.agents/rules/*.md` migration diffs, `<5,000`-token skill rules, `/mcp` CLI matrix, and cross-language quiet test flags.
 - **[`references/team-and-enterprise-governance.md`](skills/max-agent/references/team-and-enterprise-governance.md)** — Failure-mode triage, JSON-stdout hooks contract, Gemini Enterprise controls, and `session-autopsy` telemetry rubric.
 
 <details>
@@ -224,7 +224,7 @@ max-agent/
 ├── README.md
 ├── docs/
 │   ├── assets/
-│   │   ├── 01-hero-audit-cta.png
+│   │   ├── 01-audit-cta.png
 │   │   ├── 02-killers-cta.png
 │   │   ├── 03-firewall-cta.png
 │   │   ├── 04-deploy-cta.png
@@ -251,4 +251,4 @@ max-agent/
 ---
 
 > [!TIP]
-> **★ Saved your 5-hour Antigravity quota window?** [Star `poferraz/max-agent` on GitHub](https://github.com/poferraz/max-agent/stargazers) and share your `agy_max_audit.py` before/after score with your engineering team!
+> **Saved your 5-hour Antigravity quota window?** [Star `poferraz/max-agent` on GitHub](https://github.com/poferraz/max-agent/stargazers) and share your `agy_max_audit.py` before/after score with your engineering team.
