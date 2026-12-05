@@ -173,6 +173,7 @@ python3 skills/max-agent/scripts/agy_max_audit.py session-autopsy --transcripts 
 python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --json --fail-on-warn
 python3 -m unittest discover -s tests
 python3 benchmarks/run_max_agent_benchmark.py --verify
+python3 -I _tools/links.py
 ```
 
 ### 4 High-Leverage `/max-agent` Prompts to Run Today
@@ -230,6 +231,7 @@ Every threshold and rule in `max-agent` is backed by a persistent HyperResearch 
 - **[`references/cacheonomics-and-prefix-mechanics.md`](skills/max-agent/references/cacheonomics-and-prefix-mechanics.md)** — Deep KV-cache physics, `107`-session telemetry breakdown, and warm/cold compaction lifecycle.
 - **[`references/prompt-and-mcp-audit-playbook.md`](skills/max-agent/references/prompt-and-mcp-audit-playbook.md)** — `AGENTS.md` -> `.agents/rules/*.md` migration diffs, `<5,000`-token skill rules, `/mcp` CLI matrix, and cross-language quiet test flags.
 - **[`references/team-and-enterprise-governance.md`](skills/max-agent/references/team-and-enterprise-governance.md)** — Failure-mode triage, JSON-stdout hooks contract, Gemini Enterprise controls, and `session-autopsy` telemetry rubric.
+- **[`map/AGENTS.md`](map/AGENTS.md)** — ICM System Map (`7` verified object cards, `4` process cards, `map/effects/CONTEXT.md` change-impact index, and `_tools/links.py` verification gate).
 
 <details>
 <summary><b>Repository Layout</b></summary>
@@ -240,16 +242,24 @@ max-agent/
 │   └── hooks.json                               # Dogfooded Antigravity PreToolUse / PostToolUse / Stop hooks
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                               # GitHub Actions: unittest + agy_max_audit.py + benchmark --verify
+│       └── ci.yml                               # GitHub Actions: unittest + agy_max_audit + benchmark + links.py
 ├── .gitignore
-├── AGENTS.md                                    # Ultra-lean workspace invariants (155 est. tokens)
+├── AGENTS.md                                    # Workspace invariants & 1-hop ICM router (413 est. tokens)
+├── CONTEXT.md                                   # Root L1 workspace context & Factory vs. Product split
+├── GEMINI.md                                    # Single-line @./AGENTS.md pointer (3 est. tokens)
 ├── LICENSE                                      # MIT License
 ├── README.md
+├── _tools/
+│   ├── index.py                                 # Deterministic _index.md generator for System Map folders
+│   ├── links.py                                 # Verifies .md links, frontmatter edges, @imports & Inputs
+│   └── viz.py                                   # Interactive HTML graph renderer for links.py JSONL
 ├── benchmarks/
+│   ├── CONTEXT.md                               # L2 working contract for benchmark runner & results
 │   ├── results/
 │   │   └── latest.json                          # Verified 4-suite empirical benchmark JSON snapshot
 │   └── run_max_agent_benchmark.py               # Reproducible Python 3.12 stdlib benchmark harness
 ├── docs/
+│   ├── CONTEXT.md                               # L2 working contract for reports, README & CTA assets
 │   ├── assets/
 │   │   ├── 01-audit-cta.png
 │   │   ├── 02-killers-cta.png
@@ -259,7 +269,40 @@ max-agent/
 │   ├── benchmark-report.md                      # Empirical v1 vs v2 benchmark & sharpening report
 │   ├── hyperresearch-antigravity-adaptation.md  # 199-citation HyperResearch adaptation report
 │   └── improved-prompt.md                       # Canonical self-improved prompt spec
+├── map/
+│   ├── AGENTS.md                                # System Map L0 catalog, universes & name collisions
+│   ├── CONTEXT.md                               # System Map walking rules, citations & _tools/ usage
+│   ├── _meta/
+│   │   └── schema.md                            # Closed node schema (object | process) & required sections
+│   ├── _templates/
+│   │   ├── object.md
+│   │   └── process.md
+│   ├── effects/
+│   │   └── CONTEXT.md                           # Outward change-impact routing & external consumers
+│   ├── objects/
+│   │   ├── CONTEXT.md                           # Object cluster router (7 verified cards)
+│   │   ├── docs/
+│   │   │   ├── _index.md
+│   │   │   ├── evidence-vault.md
+│   │   │   └── public-readme.md
+│   │   ├── engine/
+│   │   │   ├── _index.md
+│   │   │   ├── audit-cli.md
+│   │   │   ├── benchmark-harness.md
+│   │   │   └── hooks-contract.md
+│   │   └── skill/
+│   │       ├── _index.md
+│   │       ├── skill-package.md
+│   │       └── workspace-invariants.md
+│   └── processes/
+│       ├── CONTEXT.md                           # Process router (4 verified cards)
+│       ├── _index.md
+│       ├── release-verify.md
+│       ├── run-audit.md
+│       ├── run-benchmark.md
+│       └── sync-skill.md
 ├── skills/
+│   ├── CONTEXT.md                               # L2 working contract for max-agent skill & tooling
 │   └── max-agent/
 │       ├── SKILL.md                             # Antigravity skill entrypoint (2,197 est. tokens, 8,809 bytes)
 │       ├── assets/
@@ -271,6 +314,7 @@ max-agent/
 │       └── scripts/
 │           └── agy_max_audit.py                 # Zero-dependency Python 3.12 CLI auditor
 └── tests/
+    ├── CONTEXT.md                               # L2 working contract for unit & hook test suite
     └── test_agy_max_audit.py                    # 30 stdlib unit + subprocess hook tests
 ```
 

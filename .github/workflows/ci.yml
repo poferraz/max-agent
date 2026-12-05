@@ -19,3 +19,5 @@ jobs:
         run: python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --fail-on-warn
       - name: Run reproducible benchmark verification
         run: python3 benchmarks/run_max_agent_benchmark.py --verify
+      - name: Run ICM link & contract verification
+        run: python3 -I _tools/links.py
