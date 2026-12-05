@@ -4,7 +4,7 @@ title: Run Audit
 description: Audit cold-start bloat, noisy runners, transcripts, routing leaks, and hooks/plugin safety.
 status: verified
 verified_date: 2026-12-05
-verified_commit: e4cceae
+verified_commit: 9de2d34
 consumes: [../objects/engine/audit-cli.md, ../objects/skill/workspace-invariants.md, ../objects/engine/hooks-contract.md, ../objects/skill/skill-package.md, ../objects/plugin/plugin-manifest.md, ../objects/plugin/session-fence.md, ../objects/plugin/flash-subagents.md, ../objects/plugin/guardrail-rules.md]
 produces: []
 ---
@@ -23,15 +23,15 @@ Separating read-only v3 diagnosis from automatic file mutation prevents mid-sess
 
 ## Steps
 
-1. Parse subcommand (`all` default, `prompt-audit`, `output-audit`, `session-autopsy`, `route-audit`, `safety-audit`) plus `--workspace`, `--gemini-home`, `--transcripts`, `--prompt`, and `--model` (`skills/max-agent/scripts/agy_max_audit.py:4047-4109`, `skills/max-agent/scripts/agy_max_audit.py:4188-4234`).
-2. Execute `run_prompt_audit` across always-on files, duplicate global `GEMINI.md`/`AGENTS.md`, `.agents/rules/*.md` and plugin `rules/*.md` (when `plugin.json` exists, skipping `CONTEXT.md`/`_index.md`), `agents/*.md` frontmatter (`_discover_agents`), deduplicated `SKILL.md` catalogs + `file_names`, and MCP configs (`skills/max-agent/scripts/agy_max_audit.py:544-1348`).
-3. Execute `run_output_audit` across manifests (with `TOMLDecodeError`/`JSONDecodeError` early guards), `Makefile` line continuations, negative-prose-filtered `AGENTS.md`/`GEMINI.md` (`NEGATIVE_PROSE_HEADING_RE`), `.agents/hooks.json`, and `.github/workflows/*.yml|*.yaml` with shell `;`/`sh -c` segmentation (`skills/max-agent/scripts/agy_max_audit.py:1351-2101`).
-4. Execute `run_session_autopsy` across `transcript.jsonl` + `transcript_full.jsonl` (`skills/max-agent/scripts/agy_max_audit.py:2313-2812`), `run_route_audit` across `--prompt`/`--model` pre-flight (`session_fence.py`), `agents/*.md`, and transcripts (`skills/max-agent/scripts/agy_max_audit.py:2879-3372`), and `run_safety_audit` across 3-way `hooks.json`, `plugin.json` (path-type checks), `.agents/settings.json`, and workflows (`skills/max-agent/scripts/agy_max_audit.py:3375-3911`).
-5. Compute `compute_impact_estimate`, print `--json` or `format_human_report`, and return `1` if `--fail-on-warn` finds errors or warnings (`skills/max-agent/scripts/agy_max_audit.py:3914-4044`, `skills/max-agent/scripts/agy_max_audit.py:4112-4185`, `skills/max-agent/scripts/agy_max_audit.py:4235-4272`).
+1. Parse subcommand (`all` default, `prompt-audit`, `output-audit`, `session-autopsy`, `route-audit`, `safety-audit`) plus `--workspace`, `--gemini-home`, `--transcripts`, `--prompt`, and `--model` (`skills/max-agent/scripts/agy_max_audit.py:4082-4144`, `skills/max-agent/scripts/agy_max_audit.py:4223-4269`).
+2. Execute `run_prompt_audit` across always-on files (deduplicating symlinked targets), duplicate global `GEMINI.md`/`AGENTS.md`, `.agents/rules/*.md` and plugin `rules/*.md` (when `plugin.json` exists, skipping `CONTEXT.md`/`_index.md`), `agents/*.md` frontmatter (`_discover_agents`), deduplicated `SKILL.md` catalogs + `file_names`, and MCP configs (`skills/max-agent/scripts/agy_max_audit.py:544-1352`).
+3. Execute `run_output_audit` across manifests (with `TOMLDecodeError`/`JSONDecodeError` early guards), `Makefile` line continuations, negative-prose-filtered `AGENTS.md`/`GEMINI.md` (`NEGATIVE_PROSE_HEADING_RE`), `.agents/hooks.json` / root `hooks.json`, and `.github/workflows/*.yml|*.yaml` with shell `;`/`sh -c` segmentation (`skills/max-agent/scripts/agy_max_audit.py:1355-2136`).
+4. Execute `run_session_autopsy` across `transcript.jsonl` + `transcript_full.jsonl` (`skills/max-agent/scripts/agy_max_audit.py:2348-2847`), `run_route_audit` across `--prompt`/`--model` pre-flight (`session_fence.py`), `agents/*.md`, and transcripts (`skills/max-agent/scripts/agy_max_audit.py:2914-3407`), and `run_safety_audit` across 3-way `hooks.json`, `plugin.json` (path-type checks), `.agents/settings.json`, and workflows (`skills/max-agent/scripts/agy_max_audit.py:3410-3946`).
+5. Compute `compute_impact_estimate`, print `--json` or `format_human_report`, and return `1` if `--fail-on-warn` finds errors or warnings (`skills/max-agent/scripts/agy_max_audit.py:3949-4079`, `skills/max-agent/scripts/agy_max_audit.py:4147-4220`, `skills/max-agent/scripts/agy_max_audit.py:4270-4307`).
 
 ## If you change this
 
-- **Hits:** [Audit CLI](../objects/engine/audit-cli.md), `tests/test_agy_max_audit.py` assertions (`66` tests), [Run Benchmark](run-benchmark.md) Suites 1, 2, 6 & 7, and `.github/workflows/ci.yml` self-audit step.
+- **Hits:** [Audit CLI](../objects/engine/audit-cli.md), `tests/test_agy_max_audit.py` assertions (`69` tests), [Run Benchmark](run-benchmark.md) Suites 1, 2, 6 & 7, and `.github/workflows/ci.yml` self-audit step.
 - **Does not hit:** Runtime `.agents/hooks.json` interception or `README.md` Alien Noir banners.
 
 ## Surfaces

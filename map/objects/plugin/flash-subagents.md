@@ -6,7 +6,7 @@ cluster: plugin
 universe: live
 status: verified
 verified_date: 2026-12-05
-verified_commit: e4cceae
+verified_commit: 9de2d34
 entity: agents/repo-scout.md
 ---
 
@@ -23,9 +23,9 @@ Frontier sessions suffer Context Rot when absorbing raw search dumps and self-re
 - **`agents/repo-scout.md` (`1-33`):** `model: flash`, `commandExecutionPolicy: off`, tools `[view_file, grep_search, find_by_name, list_dir, send_message]`, `inheritMcp: false`; start-wide-then-narrow search capped under `40` lines (`file:line` pointers).
 - **`agents/diff-reviewer.md` (`1-31`):** `model: flash`, `commandExecutionPolicy: sandbox`, read-only git inspection via `run_command` + `view_file`/`grep_search`/`find_by_name`; inspects test diffs first and outputs `Blocker`/`High`/`Medium` findings (`file:line`) or `LGTM`.
 - **`agents/quota-auditor.md` (`1-30`):** `model: flash`, `commandExecutionPolicy: sandbox`, loads `skills/burnrate` and `skills/max-agent` (`18-20`), pairs the `9` burnrate tags with read-only `agy_max_audit.py` CLI subcommands.
-- **Audit & Suite 4 enforcement:** `agy_max_audit.py` inspects `agents/*.md` in `prompt-audit` (`_discover_agents`, `544-615`) and flags frontier models or file-write tools (`write_file`, `edit_file`, `replace_file_content`, `multi_replace_file_content`) via `AGENT_SUBAGENT_MODEL_BLOAT` in `route-audit` (`2960-3006`), mirrored in `run_suite_4_contracts` (`2785-2805`).
+- **Audit & Suite 4 enforcement:** `agy_max_audit.py` inspects `agents/*.md` in `prompt-audit` (`_discover_agents`, `544-615`) and flags frontier models or file-write tools (`write_file`, `edit_file`, `replace_file_content`, `multi_replace_file_content`) via `AGENT_SUBAGENT_MODEL_BLOAT` in `route-audit` (`2995-3041`), mirrored in `run_suite_4_contracts` (`2827-2847`).
 
-Citations: `agents/repo-scout.md:1-33`, `agents/diff-reviewer.md:1-31`, `agents/quota-auditor.md:1-30`, `agents/CONTEXT.md:1-20`, `skills/max-agent/scripts/agy_max_audit.py:544-615`, `skills/max-agent/scripts/agy_max_audit.py:2960-3006`, `benchmarks/run_max_agent_benchmark.py:2785-2805`
+Citations: `agents/repo-scout.md:1-33`, `agents/diff-reviewer.md:1-31`, `agents/quota-auditor.md:1-30`, `agents/CONTEXT.md:1-20`, `skills/max-agent/scripts/agy_max_audit.py:544-615`, `skills/max-agent/scripts/agy_max_audit.py:2995-3041`, `benchmarks/run_max_agent_benchmark.py:2827-2847`
 
 ## Connected to
 

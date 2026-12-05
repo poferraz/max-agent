@@ -6,7 +6,7 @@ cluster: plugin
 universe: live
 status: verified
 verified_date: 2026-12-05
-verified_commit: e4cceae
+verified_commit: 9de2d34
 entity: plugin.json
 ---
 
@@ -22,9 +22,9 @@ Publishing one canonical manifest eliminates installing three separate repos or 
 
 - **Identity & metadata (`1-6`, `17-35`):** Declares `"$schema": "https://antigravity.google/schemas/v1/plugin.json"`, `"name": "max-agent"`, `"displayName": "Max-Agent"`, `"version": "3.0.0"`, zero-emoji unified description, `"author"` `poferraz`, `"license": "MIT"`, `4` `suggestedPrompts`, and `10` `keywords`.
 - **Mounted bundles (`7-10`):** Points `"skills": "skills/"`, `"agents": "agents/"`, `"rules": "rules/"`, and `"hooks": "hooks.json"`.
-- **Audit hooks (`prompt-audit`, `safety-audit`, Suite 4):** Presence of `plugin.json` activates `rules/*.md` and manifest `agents` discovery (`549-573`, `757-760`) and triggers `PLUGIN_SCHEMA_INVALID` validation (`name`, `version`, `description`, existing relative paths with exact dir/file/md type enforcement at `3742-3839`, mirrored in `run_suite_4_contracts` at `2699-2731`).
+- **Audit hooks (`prompt-audit`, `safety-audit`, Suite 4):** Presence of `plugin.json` activates `rules/*.md` and manifest `agents` discovery (`549-573`, `761-764`) and triggers `PLUGIN_SCHEMA_INVALID` validation (`name`, `version`, `description`, existing relative paths with exact dir/file/md type enforcement at `3777-3874`, mirrored in `run_suite_4_contracts` at `2741-2773`).
 
-Citations: `plugin.json:1-36`, `skills/max-agent/scripts/agy_max_audit.py:549-573`, `skills/max-agent/scripts/agy_max_audit.py:757-760`, `skills/max-agent/scripts/agy_max_audit.py:3742-3839`, `benchmarks/run_max_agent_benchmark.py:2699-2731`
+Citations: `plugin.json:1-36`, `skills/max-agent/scripts/agy_max_audit.py:549-573`, `skills/max-agent/scripts/agy_max_audit.py:761-764`, `skills/max-agent/scripts/agy_max_audit.py:3777-3874`, `benchmarks/run_max_agent_benchmark.py:2741-2773`
 
 ## Connected to
 

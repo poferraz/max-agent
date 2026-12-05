@@ -15,7 +15,7 @@ Do NOT load: `docs/`, `benchmarks/results/latest.json`, `skills/max-agent/refere
 4. Remove temporary `__pycache__` directories before creating commits.
 
 ## Outputs
-- Verified `tests/test_agy_max_audit.py` (`48` tests) and `tests/test_session_fence.py` (`19` tests) stdlib test suite
+- Verified `tests/test_agy_max_audit.py` (`69` tests) and `tests/test_session_fence.py` (`25` tests) stdlib test suite
 
 ## Check
-Run from repo root: `python3 -m unittest discover -s tests -v` (must exit `0` with all `67` tests passing) and `python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --fail-on-warn` (must exit `0`).
+Run from repo root: `python3 -m unittest discover -s tests` (must exit `0` with all `94` tests passing) and `python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --fail-on-warn` (must exit `0`).

@@ -6,7 +6,7 @@ cluster: plugin
 universe: live
 status: verified
 verified_date: 2026-12-05
-verified_commit: e4cceae
+verified_commit: 9de2d34
 entity: skills/max-agent/scripts/session_fence.py
 ---
 
@@ -27,9 +27,9 @@ Plugins cannot programmatically flip Antigravity's Model picker or `/effort`; in
   2. Standalone frontier (`neon`, `carbon`, `argon`, `opus`, `fable`, `mythos`, `pro`, `gpt-5`, `gpt-6`) on parallel sweeps -> `/run-workflow` (`flash`/`flash_lite`) + `Files, not telephone`.
   3. Standalone frontier on trivial/short (`<=90` chars) prompts -> one-pass direct reply without subagents, noting `Hydrogen` / `--effort low`.
   4. Standalone frontier on multi-file edit-test loops -> `@repo-scout`, `@diff-reviewer`, `Orchestrator (Neon)` (`<120K` `~24%` savings, warm `/compact` before `>120K-150K`).
-- **Shared heuristics (`488-531`, `2879-2922`):** `agy_max_audit.py` loads `session_fence.py` patterns, `is_heavy_reasoning_prompt`, and `evaluate_session` dynamically for `route-audit` pre-flight checks.
+- **Shared heuristics (`488-531`, `2914-2957`):** `agy_max_audit.py` loads `session_fence.py` patterns, `is_heavy_reasoning_prompt`, and `evaluate_session` dynamically for `route-audit` pre-flight checks.
 
-Citations: `skills/max-agent/scripts/session_fence.py:1-10`, `skills/max-agent/scripts/session_fence.py:21-82`, `skills/max-agent/scripts/session_fence.py:84-185`, `hooks.json:2-10`, `skills/max-agent/scripts/agy_max_audit.py:488-531`, `skills/max-agent/scripts/agy_max_audit.py:2879-2922`
+Citations: `skills/max-agent/scripts/session_fence.py:1-10`, `skills/max-agent/scripts/session_fence.py:21-82`, `skills/max-agent/scripts/session_fence.py:84-185`, `hooks.json:2-10`, `skills/max-agent/scripts/agy_max_audit.py:488-531`, `skills/max-agent/scripts/agy_max_audit.py:2914-2957`
 
 ## Connected to
 
@@ -40,7 +40,7 @@ Citations: `skills/max-agent/scripts/session_fence.py:1-10`, `skills/max-agent/s
 
 ## If you change this
 
-- **Hits:** `tests/test_session_fence.py` (`24` tests including `SessionStart` hook integration), `agy_max_audit.py` (`route-audit` regex alignment and pre-flight `--prompt`/`--model` test assertions), [Benchmark Harness](../engine/benchmark-harness.md) Suite 3 (`24` `SessionStart` payloads), and `SessionStart` across all 3 `hooks.json` copies if signature changes.
+- **Hits:** `tests/test_session_fence.py` (`25` tests including `SessionStart` hook integration), `agy_max_audit.py` (`route-audit` regex alignment and pre-flight `--prompt`/`--model` test assertions), [Benchmark Harness](../engine/benchmark-harness.md) Suite 3 (`25` `SessionStart` payloads), and `SessionStart` across all 3 `hooks.json` copies if signature changes.
 - **Does not hit:** `PreToolUse` / `PostToolUse` / `Stop` hook logic or `benchmarks/results/latest.json`.
 
 ## Surfaces

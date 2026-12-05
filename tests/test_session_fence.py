@@ -403,6 +403,44 @@ class TestSessionFence(unittest.TestCase):
         self.assertIn("injectSteps", res)
         self.assertIn("Orchestrator (Neon)", res["injectSteps"][0]["ephemeralMessage"])
 
+    def test_session_start_hook_resolves_option_b_agents_skills_via_payload_cwd(self) -> None:
+        import shutil
+        import tempfile
+
+        hooks = json.loads(HOOKS_PATH.read_text(encoding="utf-8"))
+        session_cmd = hooks["max-agent-session-fence"]["SessionStart"][0]["command"]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws = root / "option_b_ws"
+            home = root / "empty_home"
+            outside = root / "outside"
+            scripts_dir = ws / ".agents" / "skills" / "max-agent" / "scripts"
+            scripts_dir.mkdir(parents=True)
+            home.mkdir()
+            outside.mkdir()
+            shutil.copy2(REPO_ROOT / "skills" / "max-agent" / "scripts" / "session_fence.py", scripts_dir / "session_fence.py")
+
+            env = {
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "HOME": str(home),
+            }
+            payload = {"cwd": str(ws), "modelName": "gemini-4-neon-xhigh", "lastUserInput": "Rename foo"}
+            res = subprocess.run(
+                session_cmd,
+                shell=True,
+                input=json.dumps(payload),
+                cwd=str(outside),
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            out = json.loads(res.stdout)
+            self.assertIn("injectSteps", out)
+            self.assertIn("+72%", out["injectSteps"][0]["ephemeralMessage"])
+
 
 if __name__ == "__main__":
     unittest.main()

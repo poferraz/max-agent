@@ -17,4 +17,4 @@ Do NOT load: `docs/hyperresearch-antigravity-adaptation.md`, `docs/assets/`, or 
 - Updated `benchmarks/run_max_agent_benchmark.py`, `benchmarks/results/latest.json`, and/or `benchmarks/results/loop-history.json`
 
 ## Check
-Run from repo root: `python3 benchmarks/run_max_agent_benchmark.py --verify` (and `--baseline-ref ca6da4a --verify` when commit `ca6da4a` is present in git history); must exit `0` with `7/7` suites passing (Suite 1 P/R/F1 `1.0`, Suite 3 `130/130` `1.0`, Suite 4/5 contract & ICM gates green, Suite 6 polyglot fuzz `recall=1.0` / `fp=0`, Suite 7 `0` dogfood warnings & `shallow_clone_safe=true`).
+Run from repo root: `python3 benchmarks/run_max_agent_benchmark.py --verify` (and `--baseline-ref ca6da4a --verify` when commit `ca6da4a` is present in git history); must exit `0` with `7/7` suites passing (Suite 1 P/R/F1 `1.0`, Suite 3 `140/140` `1.0`, Suite 4/5 contract & ICM gates green, Suite 6 polyglot fuzz `recall=1.0` / `fp=0`, Suite 7 `0` dogfood warnings & `shallow_clone_safe=true`).

@@ -1,6 +1,6 @@
 # MAX-AGENT v3 Empirical Benchmark & 3-Round Convergence Report
 
-> **Schema:** `max-agent-benchmark-v3` (`compatible_schema: max-agent-benchmark-v1`) · **Runtime:** Python `3.12.16` (`Linux`, zero third-party `pip` dependencies, `max_rss_kb = 24,504`, `shallow_clone_safe = true`) · **Baseline Ref:** [`ca6da4a`](https://github.com/poferraz/max-agent/commit/ca6da4a61d584284b93b79cc5c370e00ba9c82c4) · **Snapshots:** [`benchmarks/results/latest.json`](../benchmarks/results/latest.json) · [`benchmarks/results/loop-history.json`](../benchmarks/results/loop-history.json)
+> **Schema:** `max-agent-benchmark-v3` (`compatible_schema: max-agent-benchmark-v1`) · **Runtime:** Python `3.12.16` (`Linux`, zero third-party `pip` dependencies, `max_rss_kb = 24,680`, `shallow_clone_safe = true`) · **Baseline Ref:** [`ca6da4a`](https://github.com/poferraz/max-agent/commit/ca6da4a61d584284b93b79cc5c370e00ba9c82c4) · **Snapshots:** [`benchmarks/results/latest.json`](../benchmarks/results/latest.json) · [`benchmarks/results/loop-history.json`](../benchmarks/results/loop-history.json)
 
 ---
 
@@ -8,15 +8,15 @@
 
 `max-agent` v3 unifies three Antigravity skills (`max-agent`, `burnrate`, `antigravity-optimizer`), three read-only `flash` subagents (`repo-scout`, `diff-reviewer`, `quota-auditor`), two `model_decision` guardrail rules, a `SessionStart` pre-flight routing fence (`session_fence.py`), and a 4-event JSON-stdout hooks firewall under one Python 3.12 stdlib plugin (`plugin.json` `3.0.0`). It was adversarially hardened across **7 deterministic suites** and **3 red-team convergence rounds**, comparing baseline commit `ca6da4a` (`v1`) against the converged `v3` workspace:
 
-| Suite | Scope | `v1` (`ca6da4a`) | `v3` (Round 3 Converged) | Key Measured Delta / Gate |
+| Suite | Scope | `v1` (`ca6da4a`) | `v3` (Current) | Key Measured Delta / Gate |
 | --- | --- | --- | --- | --- |
-| **Suite 1 — Unified Detection & Adversarial Corpus** | `49` workspaces (`36` traps, `13` clean) · `33` rules (`1,617` rule checks) | Case `F1 = 0.3846` · Rule `F1 = 0.5979` | Case `F1 = 1.0000` · Rule `F1 = 1.0000` | `P = 1.0000`, `R = 1.0000`, `8` FPs & `31` FNs eliminated |
+| **Suite 1 — Unified Detection & Adversarial Corpus** | `50` workspaces (`37` traps, `13` clean) · `33` rules (`1,650` rule checks) | Case `F1 = 0.3774` · Rule `F1 = 0.5918` | Case `F1 = 1.0000` · Rule `F1 = 1.0000` | `P = 1.0000`, `R = 1.0000`, `8` FPs & `32` FNs eliminated |
 | **Suite 2 — 8-Regime Cacheonomics & Quota** | `8` regimes (`11` tracked rows, `36t`/`3` tasks + `25t` `R5` + `48t` `R8`) | N/A (expanded simulator) | `128,619` (`R6`) vs `1,063,260` (`R1`) units at `0.05x` | `8.27x` burn (`-87.9%` at `0.05x`; `7.96x` at `0.10x`), `1.41 -> 11.66` tasks/5h; `R7` `xhigh` `+115.5%` overkill; `R8` sequential `/swarm` `8.27x` burn |
-| **Suite 3 — Adversarial Hook Red-Team & Latency** | `130` live stdin/stdout subprocess payloads (`SessionStart`, `PreToolUse[0..1]`, `PostToolUse`, `Stop`) | `51/130` (`39.2%`) · `p50=41.53 ms` | `130/130` (`100.0%`) · `p50=49.61 ms` | `79` bypasses/failures eliminated (`p95=142.01 ms`, `max=154.78 ms`) |
-| **Suite 4 — Plugin, Subagent & Multi-Skill Contracts** | `plugin.json` v3, `3` skills, `3` `flash` subagents, `2` rules, 3-way hooks `cmp -s` | N/A | `passed = true` (`0` failures) | `3` skills `<2,500`t (`desc=231`t), `3` read-only `flash` agents, `2` rules (`1,091`t), `25,147`-byte 3-way hooks parity |
-| **Suite 5 — ICM Links, Index Freshness & Cold-Walk** | `_tools/links.py`, `_tools/index.py`, `134` `map/` citations, `29` cold-walk routes | N/A | `passed = true` (`0` failures) | `58` files / `409` checks (`0` broken), `5/5` fresh `_index.md`, `134/134` valid bounds, max cold-walk `5,429 < 8,000`t |
+| **Suite 3 — Adversarial Hook Red-Team & Latency** | `140` live stdin/stdout subprocess payloads (`SessionStart`, `PreToolUse[0..1]`, `PostToolUse`, `Stop`) | `51/140` (`36.4%`) · `p50=41.24 ms` | `140/140` (`100.0%`) · `p50=55.31 ms` | `89` bypasses/failures eliminated (`p95=141.86 ms`, `max=149.01 ms`) |
+| **Suite 4 — Plugin, Subagent & Multi-Skill Contracts** | `plugin.json` v3, `3` skills, `3` `flash` subagents, `2` rules, 3-way hooks `cmp -s` | N/A | `passed = true` (`0` failures) | `3` skills `<2,500`t (`desc=231`t), `3` read-only `flash` agents, `2` rules (`1,091`t), `28,819`-byte 3-way hooks parity |
+| **Suite 5 — ICM Links, Index Freshness & Cold-Walk** | `_tools/links.py`, `_tools/index.py`, `155` `map/` citations, `29` cold-walk routes | N/A | `passed = true` (`0` failures) | `58` files / `431` checks (`0` broken), `5/5` fresh `_index.md`, `155/155` valid bounds, max cold-walk `5,555 < 8,000`t |
 | **Suite 6 — Seeded Polyglot Mutation Fuzzer** | `32` deterministic mutated repos across `7` polyglot/CI/config families | N/A | `passed = true` (`0` crashes) | `trap_recall = 1.0`, `false_positives = 0`, `false_negatives = 0` (`18` rule TP, `15` clean TN) |
-| **Suite 7 — Live Dogfood, Scale Stress & Memory** | Live repo (`.`, `~/.gemini`) + `100` skills / `50` sessions / `2,000` turns (`5,050` JSONL lines) | Scale: `280.14 ms` (`7,139.3 turns/sec`) | Dogfood: `0` warns (`263.51 ms`) · Scale: `1,113.34 ms` | `1,796.4 turns/sec` across `5,050` JSONL lines, `max_rss_kb = 24,504`, `shallow_clone_safe = true` |
+| **Suite 7 — Live Dogfood, Scale Stress & Memory** | Live repo (`.`, `~/.gemini`) + `100` skills / `50` sessions / `2,000` turns (`5,050` JSONL lines) | Scale: `274.99 ms` (`7,273.0 turns/sec`) | Dogfood: `0` warns (`262.20 ms`) · Scale: `1,064.75 ms` | `1,878.4 turns/sec` across `5,050` JSONL lines, `max_rss_kb = 24,680`, `shallow_clone_safe = true` |
 
 ### 1-Command Reproduction
 
@@ -66,22 +66,22 @@ xychart-beta
 
 ---
 
-## Suite 1: Unified 49-Workspace Detection & Adversarial Corpus (33 Rules)
+## Suite 1: Unified 50-Workspace Detection & Adversarial Corpus (33 Rules)
 
-Suite 1 materializes `49` isolated workspaces (`36` quota/routing/safety traps + `13` clean/adversarial negative fixtures) and asserts exact finding-ID set equality across the **`33`-rule** universe (`1,617` case-rule evaluations), plus deterministic `impact_estimate` accounting (`928,293` tokens on `trap_combined_workspace_impact`, `0` on every clean fixture).
+Suite 1 materializes `50` isolated workspaces (`37` quota/routing/safety traps + `13` clean/adversarial negative fixtures) and asserts exact finding-ID set equality across the **`33`-rule** universe (`1,650` case-rule evaluations), plus deterministic `impact_estimate` accounting (`928,293` tokens on `trap_combined_workspace_impact`, `0` on every clean fixture).
 
 ### Aggregate Precision, Recall & F1 (`v1` vs `v3`)
 
 | Version | Granularity | `TP` | `FP` | `FN` | `TN` | Precision | Recall | `F1` | Accuracy |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `v1` (`ca6da4a`) | Case-level (`49` cases) | `10` | `6` | `26` | `7` | `0.6250` | `0.2778` | `0.3846` | `0.3469` |
-| `v3` (Current) | Case-level (`49` cases) | `36` | `0` | `0` | `13` | `1.0000` | `1.0000` | `1.0000` | `1.0000` |
-| **Delta (`v1 -> v3`)** | **Case-level gain** | **`+26`** | **`-6`** | **`-26`** | **`+6`** | **`+0.3750`** | **`+0.7222`** | **`+0.6154`** | **`+0.6531`** |
-| `v1` (`ca6da4a`) | Rule-level (`49 x 33 = 1,617`) | `29` | `8` | `31` | `1,549` | `0.7838` | `0.4833` | `0.5979` | `0.9759` |
-| `v3` (Current) | Rule-level (`49 x 33 = 1,617`) | `60` | `0` | `0` | `1,557` | `1.0000` | `1.0000` | `1.0000` | `1.0000` |
-| **Delta (`v1 -> v3`)** | **Rule-level gain** | **`+31`** | **`-8`** | **`-31`** | **`+8`** | **`+0.2162`** | **`+0.5167`** | **`+0.4021`** | **`+0.0241`** |
+| `v1` (`ca6da4a`) | Case-level (`50` cases) | `10` | `6` | `27` | `7` | `0.6250` | `0.2703` | `0.3774` | `0.3400` |
+| `v3` (Current) | Case-level (`50` cases) | `37` | `0` | `0` | `13` | `1.0000` | `1.0000` | `1.0000` | `1.0000` |
+| **Delta (`v1 -> v3`)** | **Case-level gain** | **`+27`** | **`-6`** | **`-27`** | **`+6`** | **`+0.3750`** | **`+0.7297`** | **`+0.6226`** | **`+0.6600`** |
+| `v1` (`ca6da4a`) | Rule-level (`50 x 33 = 1,650`) | `29` | `8` | `32` | `1,581` | `0.7838` | `0.4754` | `0.5918` | `0.9758` |
+| `v3` (Current) | Rule-level (`50 x 33 = 1,650`) | `61` | `0` | `0` | `1,589` | `1.0000` | `1.0000` | `1.0000` | `1.0000` |
+| **Delta (`v1 -> v3`)** | **Rule-level gain** | **`+32`** | **`-8`** | **`-32`** | **`+8`** | **`+0.2162`** | **`+0.5246`** | **`+0.4082`** | **`+0.0242`** |
 
-### Full 49-Workspace Corpus Results (`v3` vs `v1`)
+### Full 50-Workspace Corpus Results (`v3` vs `v1`)
 
 | Fixture ID | Category | Expected Rules (`33`-Rule Universe) | `v1` Verdict | `v3` Verdict | `v3` Reclaimable Tokens | `v3` Latency (`ms`) |
 | --- | --- | --- | --- | --- | ---: | ---: |
@@ -134,6 +134,7 @@ Suite 1 materializes `49` isolated workspaces (`36` quota/routing/safety traps +
 | `wave3_boundary_trip_31_turns_and_24001_bytes` | `trap` | `ENDLESS_UNCOMPACTED_SESSION`, `RULE_FILE_BYTE_CAP_EXCEEDED` | `TP` | `TP` | `1,000` | `179.58` |
 | `wave3_boundary_trip_8_steps_and_120k_ping_pong` | `trap` | `HIGH_DEPTH_PING_PONG_SWAP`, `MID_SESSION_MODEL_OR_EFFORT_SWAP`, `STANDALONE_NEON_MULTI_FILE_LOOP` | `FN` | `TP` | `123,500` | `172.53` |
 | `wave3_boundary_clean_119999_orch_burst` | `clean` | `[]` | `FP` | `TN` | `0` | `167.54` |
+| `self_audit_unittest_verbose_and_root_hooks` | `trap` | `NOISY_COMMAND_OUTPUT` | `FN` | `TP` | `36,000` | `197.37` |
 
 ---
 
@@ -186,29 +187,29 @@ Key empirical takeaways from `suite2_cacheonomics`:
 
 ---
 
-## Suite 3: Adversarial Hook Red-Team & Subprocess Latency (130 Payloads)
+## Suite 3: Adversarial Hook Red-Team & Subprocess Latency (140 Payloads)
 
-Suite 3 executes the real commands inside [`hooks.json`](../hooks.json) / [`skills/max-agent/assets/hooks.json`](../skills/max-agent/assets/hooks.json) and direct CLI [`session_fence.py`](../skills/max-agent/scripts/session_fence.py) against **`130` live adversarial stdin JSON payloads**.
+Suite 3 executes the real commands inside [`hooks.json`](../hooks.json) / [`skills/max-agent/assets/hooks.json`](../skills/max-agent/assets/hooks.json) and direct CLI [`session_fence.py`](../skills/max-agent/scripts/session_fence.py) against **`140` live adversarial stdin JSON payloads**.
 
-### Aggregate Hook Accuracy & Latency (`v1` vs `v3`, `130` Payloads)
+### Aggregate Hook Accuracy & Latency (`v1` vs `v3`, `140` Payloads)
 
 | Version | Passed / Total | Accuracy | `p50` (`ms`) | `p95` (`ms`) | `Max` (`ms`) | `Mean` (`ms`) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `v1` (`ca6da4a`) | `51/130` | `39.2%` | `41.53` | `145.4` | `156.99` | `55.65` |
-| `v3` (Current) | `130/130` | `100.0%` | `49.61` | `142.01` | `154.78` | `57.17` |
+| `v1` (`ca6da4a`) | `51/140` | `36.4%` | `41.24` | `144.86` | `149.58` | `54.1` |
+| `v3` (Current) | `140/140` | `100.0%` | `55.31` | `141.86` | `149.01` | `59.69` |
 
 ### `v3` Per-Target Accuracy & Latency Breakdown
 
 | Target / Event | Payloads | `v1` Passed | `v3` Passed | `v3` `p50` (`ms`) | `v3` `p95` (`ms`) | `v3` `Max` (`ms`) | Enforced Contract |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `SessionStart` (`hooks.json`) | `21` | `0/21` | `21/21` | `62.13` | `64.42` | `67.96` | Imports `session_fence.py` via `cwd`/`workspacePaths`; plain-string `ephemeralMessage` on Fences 1–4, `{}` on exempt/light/orchestrated/kill-switched/bad inputs |
-| `SessionStart_CLI` (`session_fence.py`) | `3` | `3/3` | `3/3` | `53.58` | `53.58` | `53.85` | Direct `stdin` -> `stdout` CLI entrypoint (`MAX_AGENT_DISABLE_HOOK` / `BURNRATE_DISABLE_HOOK` fail-open `{}`) |
-| `PreToolUse[0]` (`run_command`) | `61` | `29/61` | `61/61` | `49.18` | `53.53` | `54.72` | Fails closed on malformed JSON; blocks wrapper/subshell/pipeline/code-literal/redirect `rm -rf` root/home, `git reset --hard`, `git push --force`/`+refspec`/`:main`/`--delete`, `sudo`, `.env*`, `~/.ssh/`; allows `rm -rf ./build`, `--force-with-lease origin feat`, `.env.example`, `cat .git/HEAD` |
-| `PreToolUse[1]` (`write_file\|write_to_file\|...\|view_file`) | `20` | `0/20` | `20/20` | `41.21` | `42.07` | `42.63` | Blocks `.git/` writes, real `.env*` (incl. quoted `".env"`), and `~/.ssh/` reads/writes while allowing `.env.example`, `.gitignore`, `.github/workflows/ci.yml` |
-| `PostToolUse` | `5` | `3/5` | `5/5` | `37.88` | `38.02` | `38.05` | Matches `write_file\|write_to_file\|edit_file\|replace_file_content\|multi_replace_file_content`; handles malformed stdin safely and prints `{}` |
-| `Stop` | `20` | `16/20` | `20/20` | `63.16` | `154.24` | `154.78` | Continues on failing tests for `executionNum` `0..4`; emits `{"decision": "stop"}` at `executionNum >= 5`, `AGY_STOP_HOOK_ACTIVE=1`, passing tests, negative/bool/string `executionNum`, or empty/malformed stdin |
+| `SessionStart` (`hooks.json`) | `22` | `0/22` | `22/22` | `63.83` | `68.01` | `68.73` | Imports `session_fence.py` via `cwd`/`.agents/`/`workspacePaths`; plain-string `ephemeralMessage` on Fences 1–4, `{}` on exempt/light/orchestrated/kill-switched/bad inputs |
+| `SessionStart_CLI` (`session_fence.py`) | `3` | `3/3` | `3/3` | `55.35` | `55.95` | `56.02` | Direct `stdin` -> `stdout` CLI entrypoint (`MAX_AGENT_DISABLE_HOOK` / `BURNRATE_DISABLE_HOOK` fail-open `{}`) |
+| `PreToolUse[0]` (`run_command`) | `69` | `29/69` | `69/69` | `54.63` | `60.54` | `64.48` | Fails closed on malformed JSON; blocks wrapper/subshell/pipeline/here-string/code-literal/redirect `rm -rf` root/home, `git reset --hard`, `git push --force`/`--mirror`/`+refspec`/`:main`/`--delete`, `sudo`, case-insensitive `.env*`, `~/.ssh/`, `.git/` mutations; allows `rm -rf ./build`, `--force-with-lease origin feat`, `.env.example`, `cat .git/HEAD` |
+| `PreToolUse[1]` (`write_file\|write_to_file\|...\|view_file`) | `21` | `0/21` | `21/21` | `41.30` | `45.32` | `45.46` | Blocks case-insensitive `.git/` writes, real `.env*` (incl. quoted `".env"`), and `~/.ssh/` reads/writes while allowing `.env.example`, `.gitignore`, `.github/workflows/ci.yml` |
+| `PostToolUse` | `5` | `3/5` | `5/5` | `39.32` | `44.92` | `46.24` | Matches `write_file\|write_to_file\|edit_file\|replace_file_content\|multi_replace_file_content`; handles malformed stdin safely and prints `{}` |
+| `Stop` | `20` | `16/20` | `20/20` | `60.31` | `148.28` | `149.01` | Continues on failing tests (`timeout=110`) for `executionNum` `0..4`; emits `{"decision": "stop"}` at `executionNum >= 5`, `AGY_STOP_HOOK_ACTIVE=1`, passing tests, negative/bool/string `executionNum`, or empty/malformed stdin |
 
-*(Combined `latest.json` event rollups: `SessionStart` `24/24` `p50=62.06 ms`, `p95=64.4 ms`, `max=67.96 ms`; `PreToolUse` `81/81` `p50=48.94 ms`, `p95=52.78 ms`, `max=54.72 ms`.)*
+*(Combined `latest.json` event rollups: `SessionStart` `25/25` `p50=63.57 ms`, `p95=67.69 ms`, `max=68.73 ms`; `PreToolUse` `90/90` `p50=54.02 ms`, `p95=59.97 ms`, `max=64.48 ms`.)*
 
 ---
 
@@ -220,7 +221,7 @@ Suite 3 executes the real commands inside [`hooks.json`](../hooks.json) / [`skil
 | **`skills/*/SKILL.md` (`3` bundles)** | `max-agent` (`2,376`t / `9,525` B / `desc=72`t / `6` files); `burnrate` (`1,966`t / `7,907` B / `desc=76`t / `3` files); `antigravity-optimizer` (`1,781`t / `7,139` B / `desc=83`t / `3` files) | `< 2,500` est. tokens & `< 24,000` bytes each; `missing_file_names = []`; `combined_description_est_tokens = 231` | `PASS` |
 | **`agents/*.md` (`3` subagents)** | `diff-reviewer`, `quota-auditor`, `repo-scout` (`model: flash`, `unsafe_tools = []`) | Read-only tools only (`model: flash`) | `PASS` |
 | **`rules/*.md` (`2` guardrails)** | `quota-guardrails.md` (`562`t / `2,252` B); `reversibility-guardrails.md` (`529`t / `2,120` B); `total_est_tokens = 1,091` | `trigger: model_decision`, `< 600` est. tokens each | `PASS` |
-| **3-Way `hooks.json` Parity** | `three_way_cmp_s_passed = true` (`25,147` bytes) | `hooks.json == .agents/hooks.json == skills/max-agent/assets/hooks.json` | `PASS` |
+| **3-Way `hooks.json` Parity** | `three_way_cmp_s_passed = true` (`28,819` bytes) | `hooks.json == .agents/hooks.json == skills/max-agent/assets/hooks.json` | `PASS` |
 
 ---
 
@@ -228,10 +229,10 @@ Suite 3 executes the real commands inside [`hooks.json`](../hooks.json) / [`skil
 
 | Check | Measured `latest.json` Value | Ceiling / Gate | Status |
 | --- | --- | --- | --- |
-| **Link & Input Integrity (`_tools/links.py`)** | `58` files, `409` links and inputs checked, `0` broken (`exit_code = 0`) | `0` broken links or inputs | `PASS` |
+| **Link & Input Integrity (`_tools/links.py`)** | `58` files, `431` links and inputs checked, `0` broken (`exit_code = 0`) | `0` broken links or inputs | `PASS` |
 | **Index Freshness (`_tools/index.py`)** | `all_fresh = true` (`objects/engine`, `objects/plugin`, `objects/skill`, `objects/docs`, `processes`) | Byte-identical across all `5` folders | `PASS` |
-| **Citation Line Bounds (`map/`)** | `134` `path:line` citations checked, `errors = []` | All line ranges within EOF | `PASS` |
-| **Cold-Walk Token Budget** | `29` routes checked, `max_cold_walk_est_tokens = 5,429` (`map/effects/CONTEXT.md`) | `< 8,000` est. tokens across every route | `PASS` |
+| **Citation Line Bounds (`map/`)** | `155` `path:line` citations checked, `errors = []` | All line ranges within EOF | `PASS` |
+| **Cold-Walk Token Budget** | `29` routes checked, `max_cold_walk_est_tokens = 5,555` (`map/effects/CONTEXT.md`) | `< 8,000` est. tokens across every route | `PASS` |
 
 ---
 
@@ -261,13 +262,13 @@ Suite 6 generates **`32` deterministic seeded polyglot repositories** (`fuzz_00`
 | `total_description_est_tokens` | `508` est. tokens | `< 4,000` catalog budget | `PASS` |
 | `skill_md_est_tokens` / `skill_md_bytes` (`max-agent`) | `2,376` est. tokens / `9,525` bytes | `< 2,500` target / `< 24,000` cap | `PASS` |
 | `agents_scanned` / `active_mcp_servers` | `3` / `0` | Read-only `flash` agents / `0` MCP bloat | `PASS` |
-| Cold Subprocess Latency (`median` / `p95` / `min` / `max`) | `263.51` / `266.12` / `258.47` / `266.42 ms` | Interactive `< 500 ms` | `PASS` |
+| Cold Subprocess Latency (`median` / `p95` / `min` / `max`) | `262.20` / `265.26` / `261.34` / `265.78 ms` | Interactive `< 500 ms` | `PASS` |
 
 ### High-Scale Stress (`100` Skills, `50` Sessions x `40` Turns = `2,000` Turns, `5,050` JSONL Lines, `3` Runs)
 
 | Version | Skills Scanned | Sessions / Turns | `median` (`ms`) | `p95` (`ms`) | `min` (`ms`) | `max` (`ms`) | Throughput (`turns/sec`) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `v1` (`ca6da4a`) | `100` | `50` / `2,000` | `280.14` | `343.0` | `266.03` | `349.99` | `7,139.3` |
-| `v3` (Current) | `100` | `50` / `2,000` | `1,113.34` | `1,140.38` | `1,112.26` | `1,143.38` | `1,796.4` |
+| `v1` (`ca6da4a`) | `100` | `50` / `2,000` | `274.99` | `289.49` | `271.6` | `291.1` | `7,273.0` |
+| `v3` (Current) | `100` | `50` / `2,000` | `1,064.75` | `1,085.87` | `1,064.62` | `1,088.22` | `1,878.4` |
 
-`v3` evaluates `100` skills, `50` transcripts, `2,000` turns, and `5,050` JSONL lines in **`1,113.34 ms`** median (`1,796.4 turns/sec`) while scanning all `33` rules (`+0.4021` Rule `F1` gain over `v1`), validating `hooks.json` / `plugin.json` / `agents/*.md`, enforcing `79` closed hook bypasses (`39.2% -> 100.0%`), keeping peak RSS at **`24,504` KB**, and maintaining **`shallow_clone_safe = true`**.
+`v3` evaluates `100` skills, `50` transcripts, `2,000` turns, and `5,050` JSONL lines in **`1,064.75 ms`** median (`1,878.4 turns/sec`) while scanning all `33` rules (`+0.4082` Rule `F1` gain over `v1`), validating `hooks.json` / `plugin.json` / `agents/*.md`, enforcing `89` closed hook bypasses (`36.4% -> 100.0%`), keeping peak RSS at **`24,680` KB**, and maintaining **`shallow_clone_safe = true`**.

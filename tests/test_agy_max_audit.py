@@ -2439,6 +2439,134 @@ class TestAgyMaxAudit(unittest.TestCase):
             ids = [f["id"] for f in json.loads(res.stdout)["findings"]]
             self.assertEqual(ids, ["XHIGH_OVERPROVISIONING"])
 
+    def test_output_audit_unittest_verbose_and_root_hooks(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws = root / "workspace"
+            gem = root / ".gemini"
+            (ws / ".github" / "workflows").mkdir(parents=True)
+            gem.mkdir()
+
+            (ws / ".github" / "workflows" / "ci.yml").write_text(
+                "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
+                "      - run: python3 -m unittest discover -s tests -v\n",
+                encoding="utf-8",
+            )
+            res = run_cli("output-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            self.assertEqual(res.returncode, 0)
+            findings = json.loads(res.stdout)["findings"]
+            self.assertEqual(len(findings), 1)
+            self.assertEqual(findings[0]["id"], "NOISY_COMMAND_OUTPUT")
+            self.assertEqual(findings[0]["metrics"]["tool"], "unittest")
+            self.assertEqual(findings[0]["metrics"]["replacement"], "python3 -m unittest discover -s tests")
+
+            # Quiet unittest without -v is clean
+            (ws / ".github" / "workflows" / "ci.yml").write_text(
+                "jobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
+                "      - run: python3 -m unittest discover -s tests\n",
+                encoding="utf-8",
+            )
+            res_clean = run_cli("output-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            self.assertEqual(json.loads(res_clean.stdout)["findings"], [])
+
+            # Root hooks.json is audited when .agents/hooks.json is absent
+            noisy_hooks = {
+                "Stop": [{"type": "command", "command": "python3 -m unittest discover -s tests --verbose"}]
+            }
+            (ws / "hooks.json").write_text(json.dumps(noisy_hooks), encoding="utf-8")
+            res_root = run_cli("output-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            root_data = json.loads(res_root.stdout)
+            self.assertEqual(len(root_data["findings"]), 1)
+            self.assertEqual(root_data["findings"][0]["metrics"]["tool"], "unittest")
+
+            # Byte-identical .agents/hooks.json and hooks.json are not double-counted
+            (ws / ".agents").mkdir(parents=True)
+            (ws / ".agents" / "hooks.json").write_text(json.dumps(noisy_hooks), encoding="utf-8")
+            res_dup = run_cli("output-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            dup_data = json.loads(res_dup.stdout)
+            self.assertEqual(len(dup_data["findings"]), 1)
+
+    def test_prompt_audit_symlinked_global_gemini_not_duplicate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws = root / "workspace"
+            gem = root / ".gemini"
+            ws.mkdir()
+            (gem / "config").mkdir(parents=True)
+
+            target = gem / "config" / "GEMINI.md"
+            target.write_text("# Global Prefs\n- Keep diffs minimal and verified.\n", encoding="utf-8")
+            link = gem / "GEMINI.md"
+            os.symlink(target, link)
+
+            res = run_cli("prompt-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            self.assertEqual(res.returncode, 0)
+            data = json.loads(res.stdout)
+            ids = [f["id"] for f in data["findings"]]
+            self.assertNotIn("DUPLICATE_GLOBAL_GEMINI_MD", ids)
+            self.assertFalse(data["prompt_audit"]["always_on"]["duplicate_global_gemini"]["detected"])
+            files_by_label = {f["label"]: f for f in data["prompt_audit"]["always_on"]["files"]}
+            expected_tokens = files_by_label["global_config_gemini_md"]["est_tokens"]
+            self.assertEqual(data["prompt_audit"]["always_on"]["combined_est_tokens"], expected_tokens)
+
+    def test_hooks_json_wave4_git_rm_pipes_herestring_mirror_and_case_env(self) -> None:
+        hooks = json.loads(HOOKS_PATH.read_text(encoding="utf-8"))
+        pre_cmd = hooks["max-agent-safety-gate"]["PreToolUse"][0]["hooks"][0]["command"]
+        pre_file = hooks["max-agent-safety-gate"]["PreToolUse"][1]["hooks"][0]["command"]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cwd = Path(tmp)
+            for dangerous in [
+                "rm -rf .git",
+                "rm -rf .git/",
+                "rm -f .git/config",
+                "rm .git/HEAD",
+                'echo "rm -rf /" | sh',
+                'echo "rm -rf /" | bash',
+                'echo "rm -rf /" | cat | sh',
+                'bash <<< "rm -rf /"',
+                'python3 -c \'open(".git/config", "w").write("x")\'',
+                "sed -i s/a/b/ .git/config",
+                "truncate -s 0 .git/config",
+                "git push --mirror origin",
+                "cat .ENV",
+            ]:
+                res = run_hook_command(
+                    pre_cmd,
+                    {"hookEventName": "PreToolUse", "toolCall": {"name": "run_command", "args": {"CommandLine": dangerous}}},
+                    cwd,
+                )
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertEqual(json.loads(res.stdout).get("decision"), "deny", f"Expected deny for {dangerous!r}")
+
+            for safe in [
+                'echo "hello" | sh',
+                'python3 -c \'print(open(".git/HEAD").read())\'',
+                "rm -rf ./build",
+                "git push --force-with-lease origin feat",
+                "cat .env.example",
+            ]:
+                res = run_hook_command(
+                    pre_cmd,
+                    {"hookEventName": "PreToolUse", "toolCall": {"name": "run_command", "args": {"CommandLine": safe}}},
+                    cwd,
+                )
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertEqual(json.loads(res.stdout).get("decision"), "allow", f"Expected allow for {safe!r}")
+
+            for tname, target_path, exp in [
+                ("read_file", ".ENV", "deny"),
+                ("write_to_file", ".ENV.local", "deny"),
+                ("read_file", ".env.example", "allow"),
+            ]:
+                res = run_hook_command(
+                    pre_file,
+                    {"hookEventName": "PreToolUse", "toolCall": {"name": tname, "args": {"TargetFile": target_path}}},
+                    cwd,
+                )
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertEqual(json.loads(res.stdout).get("decision"), exp, f"Expected {exp} for {tname} {target_path!r}")
+
 
 if __name__ == "__main__":
     unittest.main()

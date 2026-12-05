@@ -4,7 +4,7 @@ title: Sync Skill
 description: Synchronize 3-way hooks parity and install all 3 skill bundles into runtime homes.
 status: verified
 verified_date: 2026-12-05
-verified_commit: e4cceae
+verified_commit: 9de2d34
 consumes: [../objects/skill/skill-package.md, ../objects/skill/burnrate-skill.md, ../objects/skill/optimizer-skill.md, ../objects/engine/hooks-contract.md, ../objects/plugin/plugin-manifest.md, ../objects/plugin/session-fence.md]
 produces: [../objects/engine/hooks-contract.md, ../objects/skill/skill-package.md, ../objects/skill/burnrate-skill.md, ../objects/skill/optimizer-skill.md]
 ---
@@ -24,7 +24,7 @@ Inputs are edited files inside `skills/max-agent/`, `skills/burnrate/`, and `ski
 ## Steps
 
 1. Edit strictly inside each skill directory (keep `skills/CONTEXT.md` outside all 3 skill dirs), keep every `SKILL.md` under `2,500` est. tokens / `24,000` bytes with valid `file_names:`, and keep `session_fence.py` (`chmod +x`) + `agy_max_audit.py` Python 3.12 stdlib-only (`skills/CONTEXT.md:13-15`, `skills/max-agent/SKILL.md:1-11`, `skills/burnrate/SKILL.md:1-8`, `skills/antigravity-optimizer/SKILL.md:1-8`).
-2. If `skills/max-agent/assets/hooks.json` changed, copy it byte-for-byte to `hooks.json` and `.agents/hooks.json` and verify `cmp -s hooks.json .agents/hooks.json && cmp -s hooks.json skills/max-agent/assets/hooks.json` (`25,147` bytes; `skills/CONTEXT.md:16`, `tests/test_agy_max_audit.py:1079-1093`).
+2. If `skills/max-agent/assets/hooks.json` changed, copy it byte-for-byte to `hooks.json` and `.agents/hooks.json` and verify `cmp -s hooks.json .agents/hooks.json && cmp -s hooks.json skills/max-agent/assets/hooks.json` (`28,819` bytes; `skills/CONTEXT.md:16`, `tests/test_agy_max_audit.py:1079-1093`).
 3. Sync `skills/max-agent`, `skills/burnrate`, and `skills/antigravity-optimizer` to `~/.gemini/skills/` via `save_skill` or `cp -R` (and `.agents/skills/` when installing per-workspace).
 4. Run `python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --gemini-home ~/.gemini --fail-on-warn` to verify `0` errors and `0` warnings across deduplicated global + workspace catalogs and 3-way hooks parity (`skills/CONTEXT.md:22`).
 

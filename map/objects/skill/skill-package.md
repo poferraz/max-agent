@@ -6,7 +6,7 @@ cluster: skill
 universe: live
 status: verified
 verified_date: 2026-12-05
-verified_commit: e4cceae
+verified_commit: 9de2d34
 entity: skills/max-agent/SKILL.md
 ---
 
@@ -22,10 +22,10 @@ Antigravity injects `name` + `description` into the Turn-1 customization catalog
 
 - **Entrypoint (`1-11`, `16`):** `skills/max-agent/SKILL.md` (`77` lines, `9,525` bytes, `2,376` est. tokens) declares `name: max-agent`, `description:`, and `6` `file_names:` (`scripts/agy_max_audit.py`, `scripts/session_fence.py`, `assets/hooks.json`, and 3 `references/*.md`), linking companions `burnrate` and `antigravity-optimizer`.
 - **Workflows (`20-69`):** Deterministic v3 cold-start/route/safety audits (`all`, `prompt-audit`, `output-audit`, `route-audit`, `safety-audit`), KV-prefix & `<120K`/`>150K` Orchestrator lock, output bloat & 4-event JSON hooks (`SessionStart` + `PreToolUse[0..1]` + `PostToolUse` + `Stop`), warm `/compact`/`/clear`/`/rewind`/`/fork`, and failure triage + Enterprise governance.
-- **References (`references/*.md`):** `cacheonomics-and-prefix-mechanics.md` (`1-99`), `prompt-and-mcp-audit-playbook.md` (`1-117`), and `team-and-enterprise-governance.md` (`1-83`).
+- **References (`references/*.md`):** `cacheonomics-and-prefix-mechanics.md` (`1-99`), `prompt-and-mcp-audit-playbook.md` (`1-118`), and `team-and-enterprise-governance.md` (`1-84`).
 - **External parity:** Workspace `skills/CONTEXT.md` stays strictly outside all 3 skill subdirs; `save_skill` writes `~/.gemini/skills/max-agent/SKILL.md` (stripping `file_names:` frontmatter) while keeping `assets/`, `references/`, and `scripts/` byte-identical.
 
-Citations: `skills/max-agent/SKILL.md:1-11`, `skills/max-agent/SKILL.md:16-77`, `skills/max-agent/references/cacheonomics-and-prefix-mechanics.md:1-99`, `skills/max-agent/references/prompt-and-mcp-audit-playbook.md:1-117`, `skills/max-agent/references/team-and-enterprise-governance.md:1-83`, `skills/CONTEXT.md:13-16`
+Citations: `skills/max-agent/SKILL.md:1-11`, `skills/max-agent/SKILL.md:16-77`, `skills/max-agent/references/cacheonomics-and-prefix-mechanics.md:1-99`, `skills/max-agent/references/prompt-and-mcp-audit-playbook.md:1-118`, `skills/max-agent/references/team-and-enterprise-governance.md:1-84`, `skills/CONTEXT.md:13-16`
 
 ## Connected to
 

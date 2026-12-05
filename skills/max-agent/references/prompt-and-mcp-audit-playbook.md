@@ -104,13 +104,14 @@ Use tokens from `src/ui/design.css`; avoid raw hex color literals.
 
 ## 5. Cross-Language Quiet Test-Reporter Catalog (`output-audit`)
 
-`agy_max_audit.py output-audit` scans `package.json`, `pyproject.toml`, `pytest.ini`, `Makefile` (joining backslash `\` line continuations), `Cargo.toml`, `AGENTS.md`, `GEMINI.md`, `.agents/hooks.json` (auditing `Stop`/`PostToolUse` while skipping `PreToolUse` guard regexes), and `.github/workflows/*.yml|*.yaml` (`run:` single-line and multiline `|`/`>` blocks) for sub-threshold noisy commands (`NOISY_COMMAND_OUTPUT`). In `AGENTS.md`/`GEMINI.md`, lines and blocks governed by negative/prohibitive prose (`never`, `don't`, `do not`, `avoid`, `without`, `instead of`, `anti-pattern`, `bad:`, `noisy:`) are skipped while affirmative instructions remain enforced.
+`agy_max_audit.py output-audit` scans `package.json`, `pyproject.toml`, `pytest.ini`, `Makefile` (joining backslash `\` line continuations), `Cargo.toml`, `AGENTS.md`, `GEMINI.md`, `.agents/hooks.json` + root `hooks.json` (auditing `Stop`/`PostToolUse` while skipping `PreToolUse` guard regexes), and `.github/workflows/*.yml|*.yaml` (`run:` single-line and multiline `|`/`>` blocks) for sub-threshold noisy commands (`NOISY_COMMAND_OUTPUT`). In `AGENTS.md`/`GEMINI.md`, lines and blocks governed by negative/prohibitive prose (`never`, `don't`, `do not`, `avoid`, `without`, `instead of`, `anti-pattern`, `bad:`, `noisy:`) are skipped while affirmative instructions remain enforced.
 
 | Tool / Ecosystem | Noisy Pattern Flagged | Recommended Quiet Replacement |
 | --- | --- | --- |
 | **Vitest** | `vitest` without `--reporter=dot` / `basic` / `--silent` | `vitest run --reporter=dot` |
 | **Jest** | `jest` without `--silent` or `--reporters` | `jest --silent` |
 | **Pytest** | `pytest` (or `[tool.pytest.ini_options] addopts`) lacking `-q`/`--tb=short` or using `-v` | `pytest -q --tb=short` (`addopts = "-q --tb=short"`) |
+| **Python `unittest`** | `unittest` with `-v` / `--verbose` | `python3 -m unittest discover -s tests` (dot reporter) |
 | **Go** | `go test` with `-v` | `go test ./...` (omit `-v` except targeted `-run TestName` debugging) |
 | **Rust** | `cargo test` without `-q` / `--quiet` | `cargo test -q` |
 | **Playwright** | `playwright test` without `--reporter=dot|line|null|json` or `--quiet` | `npx playwright test --reporter=dot` |

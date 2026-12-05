@@ -20,5 +20,5 @@ ICM form: **System Map + L2 Working Contracts**. Working folders keep their repo
 - [agents/CONTEXT.md](agents/CONTEXT.md) — read-only `flash` subagents (`repo-scout`, `diff-reviewer`, `quota-auditor`)
 - [rules/CONTEXT.md](rules/CONTEXT.md) — scoped `model_decision` guardrail rules
 - [tests/CONTEXT.md](tests/CONTEXT.md) — stdlib unit, `session_fence.py`, and 4-event hook subprocess suite
-- [benchmarks/CONTEXT.md](benchmarks/CONTEXT.md) — 4-suite benchmark harness and `latest.json`
+- [benchmarks/CONTEXT.md](benchmarks/CONTEXT.md) — 7-suite benchmark harness and `latest.json`
 - [docs/CONTEXT.md](docs/CONTEXT.md) — reports, prompt spec, `README.md`, and CTA assets

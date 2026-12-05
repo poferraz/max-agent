@@ -6,7 +6,7 @@ cluster: docs
 universe: live
 status: verified
 verified_date: 2026-12-05
-verified_commit: e4cceae
+verified_commit: 9de2d34
 entity: README.md
 ---
 

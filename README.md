@@ -72,7 +72,7 @@ PASS: No warnings or errors detected.
 | **Pillar 2 — Model, Effort & Mode Routing** | `burnrate` (`1,966` est. tokens, `7,907` B, `3` references) | Effort multipliers (`low` `1x`, `medium` `2.5x`, `high` `5x`, `xhigh` `8.6x`), `Orchestrator (<120K)`, `/run-workflow` (`flash`/`flash_lite`, `~70–85%` cheaper), the `/swarm` **15x Gate**, `Files, not telephone`, `session_fence.py`, and 10-task quota audits | [`skills/burnrate/SKILL.md`](skills/burnrate/SKILL.md) |
 | **Pillar 3 — Reversibility, Sandbox & CI** | `antigravity-optimizer` (`1,781` est. tokens, `7,139` B, `3` references) | `Auto` permissions, `Deny > Ask > Allow`, Reversibility Test (`rm -rf`, `--force` / `+refspec`, `reset --hard`, `sudo`, `.git/`, `.env*`, `~/.ssh/`), Terminal sandbox vs Remote Agents `Turbo`, 4-event `.agents/hooks.json` loops, `agy -p` CI, and `0 / 1 / 2` review | [`skills/antigravity-optimizer/SKILL.md`](skills/antigravity-optimizer/SKILL.md) |
 | **Read-Only Flash Subagents** | `3` bundled `flash` agents (`445`–`537`t each) | `@repo-scout` (wide-then-narrow file mapping, `commandExecutionPolicy: off`), `@diff-reviewer` (clean-context diff inspection), `@quota-auditor` (read-only `burnrate` + `agy_max_audit.py` audit) | [`agents/CONTEXT.md`](agents/CONTEXT.md) |
-| **Scoped Guardrail Rules & 4-Event Hooks** | `2` `model_decision` rules (`1,091`t) + `25,147`-byte `hooks.json` | `quota-guardrails.md` (`562`t) & `reversibility-guardrails.md` (`529`t); 3-way identical `SessionStart` (`session_fence.py`), `PreToolUse[0..1]`, `PostToolUse` (`{}`), and `Stop` (`executionNum >= 5`) | [`hooks.json`](hooks.json) |
+| **Scoped Guardrail Rules & 4-Event Hooks** | `2` `model_decision` rules (`1,091`t) + `28,819`-byte `hooks.json` | `quota-guardrails.md` (`562`t) & `reversibility-guardrails.md` (`529`t); 3-way identical `SessionStart` (`session_fence.py`), `PreToolUse[0..1]`, `PostToolUse` (`{}`), and `Stop` (`executionNum >= 5`) | [`hooks.json`](hooks.json) |
 
 ### The Six Silent Quota and Autonomy Leaks
 
@@ -97,7 +97,7 @@ Adapting Anthropic MTS Lydia Hallie's *Maximizing Value from Claude Code* (`16` 
 | **Turn-1 Cold-Start Tax** | Duplicate global `GEMINI.md`, shouting `AGENTS.md`, `200+`-tool idle MCPs | `472` combined always-on tokens (`AGENTS.md` `469`t + `GEMINI.md` `3`t), `0` active MCPs, `2` `model_decision` rules (`1,091`t) |
 | **Model, Effort & Mode Routing** | Standalone `xhigh` on routine work (`+115.5%`), coupled `/swarm` (`15x`), or `>150K` ping-pong (`59.0%` cache hit) | `SessionStart` pre-flight fence (`session_fence.py`), `<120K` `Orchestrator`, `/run-workflow` reads, and `3` `flash` read-only subagents |
 | **Test & Build Output** | `400` passing test lines re-prefilled across every remaining turn (`R5` `+16.1%` burn) | Quiet reporters (`--reporter=dot`, `-q --tb=short`, `--silent`) + `Files, not telephone` subagent outputs |
-| **Safety & Retry Verification** | Exit-code-`2` scripts, uncapped `Stop` retries (`48` turns), or bypassable naive regexes | `25,147`-byte 3-way `hooks.json` (`130/130` live payload accuracy, `0` bypasses, `Stop` capped at `executionNum >= 5`) |
+| **Safety & Retry Verification** | Exit-code-`2` scripts, uncapped `Stop` retries (`48` turns), or bypassable naive regexes | `28,819`-byte 3-way `hooks.json` (`140/140` live payload accuracy, `0` bypasses, `Stop` capped at `executionNum >= 5`) |
 | **5-Hour Window Capacity** | `1.41` tasks/5h (`R1`), `0.56` tasks/5h (`R4` `>150K` swap), `1.54` tasks/5h (`R8`) | **`11.66` tasks/5h (`R6`, `8.27x` / `-87.9%`)** and **`12.77` tasks/5h (`R8_ref`)** |
 
 <div align="center">
@@ -110,16 +110,16 @@ Adapting Anthropic MTS Lydia Hallie's *Maximizing Value from Claude Code* (`16` 
 
 `max-agent` `v3.0.0` is verified across **7 Python 3.12 stdlib benchmark suites** comparing baseline commit [`ca6da4a`](https://github.com/poferraz/max-agent/commit/ca6da4a61d584284b93b79cc5c370e00ba9c82c4) (`v1`) against converged `v3` ([`benchmarks/results/latest.json`](benchmarks/results/latest.json)) after **3 relentless adversarial red-team rounds** ([`benchmarks/results/loop-history.json`](benchmarks/results/loop-history.json)):
 
-| Benchmark Suite | `v1` (`ca6da4a`) | `v3` (Round 3 Converged) | Measured Proof / Delta |
+| Benchmark Suite | `v1` (`ca6da4a`) | `v3` (Current) | Measured Proof / Delta |
 | --- | --- | --- | --- |
-| **Suite 1 — Unified Detection Corpus** (`49` workspaces, `33` rules) | Case `F1 = 0.3846` · Rule `F1 = 0.5979` | Case `F1 = 1.0000` · Rule `F1 = 1.0000` | `P = 1.0000`, `R = 1.0000` (`60` rule TP, `0` FP, `0` FN; `8` FPs & `31` FNs eliminated) |
+| **Suite 1 — Unified Detection Corpus** (`50` workspaces, `33` rules) | Case `F1 = 0.3774` · Rule `F1 = 0.5918` | Case `F1 = 1.0000` · Rule `F1 = 1.0000` | `P = 1.0000`, `R = 1.0000` (`61` rule TP, `0` FP, `0` FN; `8` FPs & `32` FNs eliminated) |
 | **Suite 2 — 8-Regime Cacheonomics** (`11` tracked rows) | N/A | `R1` `1,063,260.0` vs `R6` `128,619.0` (`0.05x`) | `8.27x` burn (`-87.9%` at `0.05x`; `7.96x` / `-87.4%` at `0.10x`), `1.41 -> 11.66` tasks/5h |
 | **Suite 2 — `R3` / `R5` / `R7` / `R8` Proofs** | N/A | `R3` `-24.8%` · `R5` `-16.1%` · `R7` `+115.5%` · `R8` `8.27x` | `xhigh` routine overkill `+115.5%` vs `high`; sequential `/swarm` + uncapped `Stop` `971,775.0` vs `117,472.5` (`1.54 -> 12.77` tasks/5h) |
-| **Suite 3 — Live Hook Red-Team** (`130` payloads) | `51/130` (`39.2%`) · `p50=41.53 ms` | `130/130` (`100.0%`) · `p50=49.61 ms` | Closed all `79` bypasses/failures across `SessionStart` (`24`), `PreToolUse` (`81`), `PostToolUse` (`5`), `Stop` (`20`); `p95=142.01 ms` |
-| **Suite 4 — Plugin, Agent & 3-Way Parity** | N/A | `passed = true` (`0` failures) | `plugin.json` `3.0.0`, `3` skills `<2,500`t (`desc=231`t), `3` `flash` agents, `2` rules (`1,091`t), `25,147`-B 3-way `hooks.json` |
-| **Suite 5 — ICM Links, Index & Cold-Walk** | N/A | `passed = true` (`0` failures) | `_tools/links.py` `58` files / `409` checks (`0` broken), `5/5` fresh `_index.md`, `134` bounds OK, max walk `5,429 < 8,000`t |
+| **Suite 3 — Live Hook Red-Team** (`140` payloads) | `51/140` (`36.4%`) · `p50=41.24 ms` | `140/140` (`100.0%`) · `p50=55.31 ms` | Closed all `89` bypasses/failures across `SessionStart` (`25`), `PreToolUse` (`90`), `PostToolUse` (`5`), `Stop` (`20`); `p95=141.86 ms` |
+| **Suite 4 — Plugin, Agent & 3-Way Parity** | N/A | `passed = true` (`0` failures) | `plugin.json` `3.0.0`, `3` skills `<2,500`t (`desc=231`t), `3` `flash` agents, `2` rules (`1,091`t), `28,819`-B 3-way `hooks.json` |
+| **Suite 5 — ICM Links, Index & Cold-Walk** | N/A | `passed = true` (`0` failures) | `_tools/links.py` `58` files / `431` checks (`0` broken), `5/5` fresh `_index.md`, `155` bounds OK, max walk `5,555 < 8,000`t |
 | **Suite 6 — Polyglot Mutation Fuzzer** (`32` repos) | N/A | `passed = true` (`0` crashes) | `trap_recall = 1.0`, `false_positives = 0`, `false_negatives = 0` (`18` rule TP, `15` clean TN across `7` families) |
-| **Suite 7 — Dogfood & Scale Stress** (`100` skills, `2,000` turns) | Scale: `280.14 ms` (`7,139.3 turns/sec`) | Dogfood: `0` warns (`263.51 ms`) · Scale: `1,113.34 ms` | `1,796.4 turns/sec` across `5,050` JSONL lines, `max_rss_kb = 24,504`, `shallow_clone_safe = true` |
+| **Suite 7 — Dogfood & Scale Stress** (`100` skills, `2,000` turns) | Scale: `274.99 ms` (`7,273.0 turns/sec`) | Dogfood: `0` warns (`262.20 ms`) · Scale: `1,064.75 ms` | `1,878.4 turns/sec` across `5,050` JSONL lines, `max_rss_kb = 24,680`, `shallow_clone_safe = true` |
 
 ### 3-Round Red-Team Convergence Trajectory (`loop-history.json`)
 
@@ -129,7 +129,7 @@ Adapting Anthropic MTS Lydia Hallie's *Maximizing Value from Claude Code* (`16` 
 | **Round 2** (`17:09:48Z`) | `4/7` | `45` cases · `0.9811 / 0.9455 / 0.9630` (`1` FP, `3` FN) | `111/126` (`88.1%`, `15` fails) | `32` repos · `0.8889` recall (`1` FP) | `80 -> 90` | Closed `bash -c --`, `python -c` / `node -e` code literals, sticky pipe `xargs`, `git push --delete`/`:main`, `.git/` redirects, quoted `".env"`, `plugin.json` path types, mixed-intent `SessionStart` |
 | **Round 3** (`17:17:34Z`) | **`7/7`** | **`49` cases · `1.0000 / 1.0000 / 1.0000` (`0` FP, `0` FN)** | **`130/130` (`100.0%`, `0` fails)** | **`32` repos · `1.0000` recall (`0` FP)** | **`90/90` OK** | **Converged (`converged = true`)** with Wave-3 exact thresholds, `max_rss_kb = 24,504`, and `shallow_clone_safe = true` |
 
-Reproduce anytime in pure Python 3.12 stdlib (`python3 benchmarks/run_max_agent_benchmark.py --verify`) — full 49-case tables, 8-regime metrics, convergence logs, and Mermaid `xychart-beta` plots live in **[`docs/benchmark-report.md`](docs/benchmark-report.md)**.
+Reproduce anytime in pure Python 3.12 stdlib (`python3 benchmarks/run_max_agent_benchmark.py --verify`) — full 50-case tables, 8-regime metrics, convergence logs, and Mermaid `xychart-beta` plots live in **[`docs/benchmark-report.md`](docs/benchmark-report.md)**.
 
 <div align="center">
   <a href="#inside-the-context-routing-and-safety-firewall"><img src="docs/assets/04-firewall-cta.png" alt="4-Event Hooks. 15x Gate. ICM Map. — Enter the Context and Safety Firewall" width="100%" /></a>
@@ -143,13 +143,13 @@ All three skills stay well beneath Antigravity's `24 KB` bottom-truncation cap (
 
 1. **Cold-Start & Workspace Audit (`prompt-audit`):** Prune `AGENTS.md`/`GEMINI.md` (`469`t + `3`t = `472`t combined), delete duplicate `~/.gemini/GEMINI.md`, demote situational workflows to scoped `rules/*.md` (`1,091`t across `quota-guardrails.md` & `reversibility-guardrails.md`), and swap CLI-redundant MCPs (`github`, `aws`, `gcloud`) for `gh`/`aws`/`gcloud`.
 2. **Pre-Flight Routing Fence & `15x` Gate (`session_fence.py` + `route-audit`):** `SessionStart` inspects `modelName` and `lastUserInput` once at startup (preserving KV prefix) to warn on `xhigh` routine overkill (`+72%`), standalone frontier sweeps (`/run-workflow` `flash`), trivial prompts, and multi-file `<120K` loops (`Orchestrator (Neon)` `-24.8%`), while `route-audit` detects `XHIGH_OVERPROVISIONING`, `STANDALONE_NEON_MULTI_FILE_LOOP`, `UNNEEDED_SWARM_15X_GATE`, `TELEPHONE_BLOAT_UNDELEGATED`, and `AGENT_SUBAGENT_MODEL_BLOAT`.
-3. **4-Event JSON-Stdout Reversibility Firewall (`hooks.json` + `safety-audit`):** Byte-identical across `hooks.json`, `.agents/hooks.json`, and `skills/max-agent/assets/hooks.json` (`25,147` B; zero exit-code-`2`, zero `PreInvocation` `metadata.user_markdown` panics). `PreToolUse[0]` blocks wrapped/piped/quoted/code-literal `rm -rf`, `git push --force`/`+refspec`/`:main`/`--delete`, `git reset --hard`, `sudo`, `.git/` redirects, `.env*`, and `~/.ssh/`; `PreToolUse[1]` guards file tools; `PostToolUse` emits `{}`; `Stop` gates retries at `executionNum >= 5`.
+3. **4-Event JSON-Stdout Reversibility Firewall (`hooks.json` + `safety-audit`):** Byte-identical across `hooks.json`, `.agents/hooks.json`, and `skills/max-agent/assets/hooks.json` (`28,819` B; zero exit-code-`2`, zero `PreInvocation` `metadata.user_markdown` panics). `PreToolUse[0]` blocks wrapped/piped/quoted/code-literal `rm -rf`, `git push --force`/`+refspec`/`:main`/`--delete`, `git reset --hard`, `sudo`, `.git/` redirects, `.env*`, and `~/.ssh/`; `PreToolUse[1]` guards file tools; `PostToolUse` emits `{}`; `Stop` gates retries at `executionNum >= 5`.
 4. **Flash Subagent Firewalls & Quiet Reporters (`output-audit`):** Keep broad file discovery (`@repo-scout`), clean diff inspection (`@diff-reviewer`), and quota checks (`@quota-auditor`) on `flash` returning `Files, not telephone` summaries, commit quiet test runners across manifests/`Makefile`/`.github/workflows/*.yml`, and use `/btw <question>` for zero-history side lookups.
 5. **Warm Lifecycle & Telemetry (`session-autopsy` + Enterprise Governance):** `/clear` (`/new`) between unrelated tasks, `/rewind` (`/undo`) onto cached prefixes (commit first in CLI), `/fork` + `/resume <id>`, warm `/compact <focus>` before breaks or `120K–150K` hand-backs, plus Gemini Enterprise controls and `AI Credit Overages = Never`.
 
 ```mermaid
 flowchart LR
-    U["Developer / Antigravity Session"] --> HK["4-Event hooks.json (25,147 B, 3-Way Parity)"]
+    U["Developer / Antigravity Session"] --> HK["4-Event hooks.json (28,819 B, 3-Way Parity)"]
     HK --> H0["SessionStart: session_fence.py (Fences 1 to 4)"]
     HK --> H1["PreToolUse[0..1]: Reversibility Deny / Allow"]
     HK --> H2["PostToolUse: Quiet {} Stub"]
@@ -172,11 +172,11 @@ flowchart LR
 
 ### Navigable ICM Workspace Architecture
 
-Structured with [`icm-architect`](https://github.com/RinDig/icm-architect) around a progressive L0–L4 hierarchy so cold agents orient well under the `8,000`-token ICM step budget (max cold-walk across all `29` routes = **`5,429` est. tokens**):
+Structured with [`icm-architect`](https://github.com/RinDig/icm-architect) around a progressive L0–L4 hierarchy so cold agents orient well under the `8,000`-token ICM step budget (max cold-walk across all `29` routes = **`5,555` est. tokens**):
 
 - **L0 / L1 Catalogs ([`AGENTS.md`](AGENTS.md), [`GEMINI.md`](GEMINI.md), [`CONTEXT.md`](CONTEXT.md)):** Keep always-on Turn-1 injection at `472` est. tokens (`AGENTS.md` `32` lines / `469`t + `@./AGENTS.md` `3`t) with 1-hop task routing and explicit Factory vs. Product separation.
 - **L2 Folder Contracts:** Scoped working contracts ([`skills/CONTEXT.md`](skills/CONTEXT.md), [`agents/CONTEXT.md`](agents/CONTEXT.md), [`rules/CONTEXT.md`](rules/CONTEXT.md), [`tests/CONTEXT.md`](tests/CONTEXT.md), [`benchmarks/CONTEXT.md`](benchmarks/CONTEXT.md), [`docs/CONTEXT.md`](docs/CONTEXT.md)) specify exact inputs, exclusions, and checks while keeping `skills/*/` bundles free of extra `CONTEXT.md` files.
-- **System Map (`map/`) & CI Gate ([`_tools/links.py`](_tools/links.py)):** `13` verified object cards (`engine`, `plugin`, `skill`, `docs`), `4` process cards, generated `_index.md` shelves (`_tools/index.py`), and [`map/effects/CONTEXT.md`](map/effects/CONTEXT.md) change-impact tracking enforced in CI (`58` files, `409` checks, `0` broken).
+- **System Map (`map/`) & CI Gate ([`_tools/links.py`](_tools/links.py)):** `13` verified object cards (`engine`, `plugin`, `skill`, `docs`), `4` process cards, generated `_index.md` shelves (`_tools/index.py`), and [`map/effects/CONTEXT.md`](map/effects/CONTEXT.md) change-impact tracking enforced in CI (`58` files, `431` checks, `0` broken).
 
 <div align="center">
   <a href="#deploy-plugin-skills-and-ci-in-15-seconds"><img src="docs/assets/05-deploy-cta.png" alt="Pure Python Stdlib. One Plugin. — Deploy Skills, Agents and CI in 15 Seconds" width="100%" /></a>
@@ -272,11 +272,11 @@ cmp -s hooks.json .agents/hooks.json && cmp -s hooks.json skills/max-agent/asset
 
 Every threshold, rule, and hook contract in `max-agent` `v3.0.0` is grounded in a persistent HyperResearch vault (`agy-max-agent-139326`, **`31` primary & telemetry sources**, **`199` verified citations**, `0` dangling references), the 7-suite empirical benchmark, and the verified ICM System Map:
 
-- **[`docs/benchmark-report.md`](docs/benchmark-report.md)** — Full 7-suite empirical benchmark (`v1` `ca6da4a` vs `v3`), 3-round red-team convergence table & Mermaid `xychart-beta` (`Round 1 -> Round 2 -> Round 3`), 49-case detection table, 8-regime cacheonomics, 130-payload hook timing, 32-repo polyglot fuzzer, and 100-skill / 2,000-turn scale stress.
+- **[`docs/benchmark-report.md`](docs/benchmark-report.md)** — Full 7-suite empirical benchmark (`v1` `ca6da4a` vs `v3`), 3-round red-team convergence table & Mermaid `xychart-beta` (`Round 1 -> Round 2 -> Round 3`), 50-case detection table, 8-regime cacheonomics, 140-payload hook timing, 32-repo polyglot fuzzer, and 100-skill / 2,000-turn scale stress.
 - **[`benchmarks/run_max_agent_benchmark.py`](benchmarks/run_max_agent_benchmark.py)**, **[`benchmarks/results/latest.json`](benchmarks/results/latest.json)** & **[`benchmarks/results/loop-history.json`](benchmarks/results/loop-history.json)** — Reproducible Python 3.12 stdlib benchmark harness and verified JSON snapshots.
 - **[`docs/hyperresearch-antigravity-adaptation.md`](docs/hyperresearch-antigravity-adaptation.md)** — Full 16-chapter coverage matrix mapping Lydia Hallie's *Maximizing Value from Claude Code* to Google Antigravity (`agy`), plus 5 dialectical contradiction reconciliations.
 - **[`docs/improved-prompt.md`](docs/improved-prompt.md)** — Canonical improved prompt specification disambiguating `youtu.be/6M8Tzag16ls` from its wrapper metadata.
-- **[`plugin.json`](plugin.json)** & **[`hooks.json`](hooks.json)** — Unified `v3.0.0` Antigravity plugin manifest and 3-way byte-identical 4-event JSON-stdout hooks (`25,147` bytes).
+- **[`plugin.json`](plugin.json)** & **[`hooks.json`](hooks.json)** — Unified `v3.0.0` Antigravity plugin manifest and 3-way byte-identical 4-event JSON-stdout hooks (`28,819` bytes).
 - **[`skills/max-agent/references/`](skills/max-agent/references/cacheonomics-and-prefix-mechanics.md)**, **[`skills/burnrate/references/`](skills/burnrate/references/model-and-mode-matrix.md)** & **[`skills/antigravity-optimizer/references/`](skills/antigravity-optimizer/references/permissions-and-reversibility.md)** — Deep references for KV-cache mechanics, cold-start/MCP audits, Gemini Enterprise controls, effort/mode routing, Reversibility `Deny` rules, and headless `agy -p` CI.
 - **[`map/AGENTS.md`](map/AGENTS.md)**, **[`CONTEXT.md`](CONTEXT.md)** & **[`map/effects/CONTEXT.md`](map/effects/CONTEXT.md)** — ICM System Map (`13` verified object cards, `4` process cards, outward change-impact index, and `_tools/links.py` CI gate).
 
@@ -286,7 +286,7 @@ Every threshold, rule, and hook contract in `max-agent` `v3.0.0` is grounded in 
 ```text
 max-agent/
 ├── .agents/
-│   └── hooks.json                               # Live Antigravity 4-event hooks (25,147 B, 3-way identical)
+│   └── hooks.json                               # Live Antigravity 4-event hooks (28,819 B, 3-way identical)
 ├── .github/
 │   └── workflows/
 │       └── ci.yml                               # GitHub Actions: unittest + agy_max_audit + benchmark + links.py
@@ -323,7 +323,7 @@ max-agent/
 │   ├── benchmark-report.md                      # Empirical v1 vs v3 7-suite benchmark & 3-round convergence report
 │   ├── hyperresearch-antigravity-adaptation.md  # 199-citation HyperResearch adaptation report
 │   └── improved-prompt.md                       # Canonical self-improved prompt spec
-├── hooks.json                                   # Canonical root 4-event plugin hooks (25,147 B)
+├── hooks.json                                   # Canonical root 4-event plugin hooks (28,819 B)
 ├── map/
 │   ├── AGENTS.md                                # System Map L0 catalog, universes & name collisions
 │   ├── CONTEXT.md                               # System Map walking rules, citations & _tools/ usage
@@ -386,7 +386,7 @@ max-agent/
 │   └── max-agent/
 │       ├── SKILL.md                             # KV-cache, cold-start & telemetry pillar (2,376 est. tokens, 9,525 B)
 │       ├── assets/
-│       │   └── hooks.json                       # Distributable 4-event JSON-stdout hooks template (25,147 B)
+│       │   └── hooks.json                       # Distributable 4-event JSON-stdout hooks template (28,819 B)
 │       ├── references/
 │       │   ├── cacheonomics-and-prefix-mechanics.md
 │       │   ├── prompt-and-mcp-audit-playbook.md
@@ -396,8 +396,8 @@ max-agent/
 │           └── session_fence.py                 # Zero-dependency Python 3.12 SessionStart pre-flight fence
 └── tests/
     ├── CONTEXT.md                               # L2 working contract for unit, fence & hook subprocess tests
-    ├── test_agy_max_audit.py                    # 66 stdlib unit + 4-event hook subprocess tests
-    └── test_session_fence.py                    # 24 stdlib unit + SessionStart fence tests (90 total OK)
+    ├── test_agy_max_audit.py                    # 69 stdlib unit + 4-event hook subprocess tests
+    └── test_session_fence.py                    # 25 stdlib unit + SessionStart fence tests (94 total OK)
 ```
 
 </details>

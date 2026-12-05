@@ -6,7 +6,7 @@ cluster: plugin
 universe: live
 status: verified
 verified_date: 2026-12-05
-verified_commit: e4cceae
+verified_commit: 9de2d34
 entity: rules/quota-guardrails.md
 ---
 
@@ -22,9 +22,9 @@ Using `trigger: model_decision` keeps both files out of the `1,000`-token `alway
 
 - **`rules/quota-guardrails.md` (`1-9`, `562` est. tokens):** Encodes the Two-Tier Routing Fence (`@repo-scout`/`@diff-reviewer`/`@quota-auditor`), `high` (`5x`) vs `xhigh` (`8.6x`) effort gate, `<120K`/`>150K` `Orchestrator (Neon)` lock, `/run-workflow` preference, the **15x Gate**, and `Files, not telephone` + quiet test runners.
 - **`rules/reversibility-guardrails.md` (`1-8`, `529` est. tokens):** Encodes the Reversibility Test and `Deny > Ask > Allow` rules, local Terminal sandbox vs Remote `Turbo` hardening, the 4-event JSON-stdout `.agents/hooks.json` contract, and PR CI + `0 / 1 / 2` risk-tiered review.
-- **Audit & Suite 4 discovery (`skills/max-agent/scripts/agy_max_audit.py:752-841`):** When `plugin.json` exists, `run_prompt_audit` scans `rules/*.md` alongside `.agents/rules/*.md` while skipping `CONTEXT.md` and `_index.md` (`tests/test_agy_max_audit.py:1133-1172`), mirrored by `run_suite_4_contracts` (`benchmarks/run_max_agent_benchmark.py:2806-2829`).
+- **Audit & Suite 4 discovery (`skills/max-agent/scripts/agy_max_audit.py:756-845`):** When `plugin.json` exists, `run_prompt_audit` scans `rules/*.md` alongside `.agents/rules/*.md` while skipping `CONTEXT.md` and `_index.md` (`tests/test_agy_max_audit.py:1133-1172`), mirrored by `run_suite_4_contracts` (`benchmarks/run_max_agent_benchmark.py:2848-2871`).
 
-Citations: `rules/quota-guardrails.md:1-9`, `rules/reversibility-guardrails.md:1-8`, `rules/CONTEXT.md:1-20`, `skills/max-agent/scripts/agy_max_audit.py:752-841`, `tests/test_agy_max_audit.py:1133-1172`, `benchmarks/run_max_agent_benchmark.py:2806-2829`
+Citations: `rules/quota-guardrails.md:1-9`, `rules/reversibility-guardrails.md:1-8`, `rules/CONTEXT.md:1-20`, `skills/max-agent/scripts/agy_max_audit.py:756-845`, `tests/test_agy_max_audit.py:1133-1172`, `benchmarks/run_max_agent_benchmark.py:2848-2871`
 
 ## Connected to
 

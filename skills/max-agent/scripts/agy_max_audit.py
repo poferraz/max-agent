@@ -651,103 +651,107 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             }
         )
         if exists and non_empty:
-            total_always_on_tokens += tokens
+            resolved = path.resolve()
             always_on_texts[label] = (path, text)
-            always_on_sources.add(path.resolve())
-            if tokens > ALWAYS_ON_SINGLE_LIMIT or byte_len > ANTIGRAVITY_FILE_BYTE_CAP:
-                findings.append(
-                    Finding(
-                        id="ALWAYS_ON_FILE_BLOAT",
-                        section="prompt-audit",
-                        severity="warn",
-                        file=str(path),
-                        message=(
-                            f"Always-on instruction file exceeds {ALWAYS_ON_SINGLE_LIMIT} est. tokens "
-                            f"({tokens} est. tokens, {byte_len} bytes; Antigravity truncates files at {ANTIGRAVITY_FILE_BYTE_CAP} bytes)."
-                        ),
-                        recommendation=(
-                            "Prune repo-inferable maps/tech stacks so only invisible facts remain; "
-                            "demote task/path rules to `.agents/rules/<topic>.md` (`glob`/`model_decision`) "
-                            "or `.agents/skills/`."
-                        ),
-                        metrics={
-                            "est_tokens": tokens,
-                            "bytes": byte_len,
-                            "threshold": ALWAYS_ON_SINGLE_LIMIT,
-                            "byte_cap": ANTIGRAVITY_FILE_BYTE_CAP,
-                        },
+            if resolved not in always_on_sources:
+                always_on_sources.add(resolved)
+                total_always_on_tokens += tokens
+                if tokens > ALWAYS_ON_SINGLE_LIMIT or byte_len > ANTIGRAVITY_FILE_BYTE_CAP:
+                    findings.append(
+                        Finding(
+                            id="ALWAYS_ON_FILE_BLOAT",
+                            section="prompt-audit",
+                            severity="warn",
+                            file=str(path),
+                            message=(
+                                f"Always-on instruction file exceeds {ALWAYS_ON_SINGLE_LIMIT} est. tokens "
+                                f"({tokens} est. tokens, {byte_len} bytes; Antigravity truncates files at {ANTIGRAVITY_FILE_BYTE_CAP} bytes)."
+                            ),
+                            recommendation=(
+                                "Prune repo-inferable maps/tech stacks so only invisible facts remain; "
+                                "demote task/path rules to `.agents/rules/<topic>.md` (`glob`/`model_decision`) "
+                                "or `.agents/skills/`."
+                            ),
+                            metrics={
+                                "est_tokens": tokens,
+                                "bytes": byte_len,
+                                "threshold": ALWAYS_ON_SINGLE_LIMIT,
+                                "byte_cap": ANTIGRAVITY_FILE_BYTE_CAP,
+                            },
+                        )
                     )
-                )
 
     # 2. Duplicate Global GEMINI.md (and AGENTS.md) Cold-Start Trap
     duplicate_global_info: dict[str, Any] = {"detected": False, "overlap_pct": 0.0}
     if "global_gemini_md" in always_on_texts and "global_config_gemini_md" in always_on_texts:
         g_path, g_text = always_on_texts["global_gemini_md"]
         gc_path, gc_text = always_on_texts["global_config_gemini_md"]
-        lines_a = [ln.strip() for ln in g_text.splitlines() if ln.strip()]
-        lines_b = [ln.strip() for ln in gc_text.splitlines() if ln.strip()]
-        set_a, set_b = set(lines_a), set(lines_b)
-        union_count = len(set_a | set_b)
-        overlap_pct = round((len(set_a & set_b) / union_count) * 100.0, 1) if union_count else 0.0
-        g_tokens = estimate_tokens(g_text)
-        gc_tokens = estimate_tokens(gc_text)
-        duplicate_global_info = {
-            "detected": True,
-            "overlap_pct": overlap_pct,
-            "global_gemini_path": str(g_path),
-            "global_config_gemini_path": str(gc_path),
-            "combined_global_tokens": g_tokens + gc_tokens,
-            "duplicate_est_tokens": min(g_tokens, gc_tokens),
-        }
-        findings.append(
-            Finding(
-                id="DUPLICATE_GLOBAL_GEMINI_MD",
-                section="prompt-audit",
-                severity="warn",
-                file=str(g_path),
-                message=(
-                    f"Duplicate global GEMINI.md cold-start trap: both `{g_path}` ({g_tokens} tokens) "
-                    f"and `{gc_path}` ({gc_tokens} tokens) exist and are non-empty "
-                    f"({overlap_pct}% line overlap). Antigravity can inject both on Turn 1 and on every "
-                    f"0%-cache model swap."
-                ),
-                recommendation=(
-                    f"Consolidate global preferences into `{gc_path}` (shared across App, CLI, and IDE) "
-                    f"and remove `{g_path}`."
-                ),
-                metrics=duplicate_global_info,
+        if g_path.resolve() != gc_path.resolve():
+            lines_a = [ln.strip() for ln in g_text.splitlines() if ln.strip()]
+            lines_b = [ln.strip() for ln in gc_text.splitlines() if ln.strip()]
+            set_a, set_b = set(lines_a), set(lines_b)
+            union_count = len(set_a | set_b)
+            overlap_pct = round((len(set_a & set_b) / union_count) * 100.0, 1) if union_count else 0.0
+            g_tokens = estimate_tokens(g_text)
+            gc_tokens = estimate_tokens(gc_text)
+            duplicate_global_info = {
+                "detected": True,
+                "overlap_pct": overlap_pct,
+                "global_gemini_path": str(g_path),
+                "global_config_gemini_path": str(gc_path),
+                "combined_global_tokens": g_tokens + gc_tokens,
+                "duplicate_est_tokens": min(g_tokens, gc_tokens),
+            }
+            findings.append(
+                Finding(
+                    id="DUPLICATE_GLOBAL_GEMINI_MD",
+                    section="prompt-audit",
+                    severity="warn",
+                    file=str(g_path),
+                    message=(
+                        f"Duplicate global GEMINI.md cold-start trap: both `{g_path}` ({g_tokens} tokens) "
+                        f"and `{gc_path}` ({gc_tokens} tokens) exist and are non-empty "
+                        f"({overlap_pct}% line overlap). Antigravity can inject both on Turn 1 and on every "
+                        f"0%-cache model swap."
+                    ),
+                    recommendation=(
+                        f"Consolidate global preferences into `{gc_path}` (shared across App, CLI, and IDE) "
+                        f"and remove `{g_path}`."
+                    ),
+                    metrics=duplicate_global_info,
+                )
             )
-        )
 
     if "global_agents_md" in always_on_texts and "global_config_agents_md" in always_on_texts:
         ga_path, ga_text = always_on_texts["global_agents_md"]
         gca_path, gca_text = always_on_texts["global_config_agents_md"]
-        lines_a = [ln.strip() for ln in ga_text.splitlines() if ln.strip()]
-        lines_b = [ln.strip() for ln in gca_text.splitlines() if ln.strip()]
-        set_a, set_b = set(lines_a), set(lines_b)
-        union_count = len(set_a | set_b)
-        overlap_pct = round((len(set_a & set_b) / union_count) * 100.0, 1) if union_count else 0.0
-        ga_tokens = estimate_tokens(ga_text)
-        gca_tokens = estimate_tokens(gca_text)
-        findings.append(
-            Finding(
-                id="DUPLICATE_GLOBAL_AGENTS_MD",
-                section="prompt-audit",
-                severity="warn",
-                file=str(ga_path),
-                message=(
-                    f"Duplicate global AGENTS.md cold-start trap: both `{ga_path}` and `{gca_path}` "
-                    f"exist and are non-empty ({overlap_pct}% line overlap)."
-                ),
-                recommendation=f"Consolidate global AGENTS.md into `{gca_path}` and remove `{ga_path}`.",
-                metrics={
-                    "overlap_pct": overlap_pct,
-                    "global_agents_path": str(ga_path),
-                    "global_config_agents_path": str(gca_path),
-                    "duplicate_est_tokens": min(ga_tokens, gca_tokens),
-                },
+        if ga_path.resolve() != gca_path.resolve():
+            lines_a = [ln.strip() for ln in ga_text.splitlines() if ln.strip()]
+            lines_b = [ln.strip() for ln in gca_text.splitlines() if ln.strip()]
+            set_a, set_b = set(lines_a), set(lines_b)
+            union_count = len(set_a | set_b)
+            overlap_pct = round((len(set_a & set_b) / union_count) * 100.0, 1) if union_count else 0.0
+            ga_tokens = estimate_tokens(ga_text)
+            gca_tokens = estimate_tokens(gca_text)
+            findings.append(
+                Finding(
+                    id="DUPLICATE_GLOBAL_AGENTS_MD",
+                    section="prompt-audit",
+                    severity="warn",
+                    file=str(ga_path),
+                    message=(
+                        f"Duplicate global AGENTS.md cold-start trap: both `{ga_path}` and `{gca_path}` "
+                        f"exist and are non-empty ({overlap_pct}% line overlap)."
+                    ),
+                    recommendation=f"Consolidate global AGENTS.md into `{gca_path}` and remove `{ga_path}`.",
+                    metrics={
+                        "overlap_pct": overlap_pct,
+                        "global_agents_path": str(ga_path),
+                        "global_config_agents_path": str(gca_path),
+                        "duplicate_est_tokens": min(ga_tokens, gca_tokens),
+                    },
+                )
             )
-        )
 
     # Check .agents/rules/*.md, ~/.gemini/config/rules/*.md, and workspace/rules/*.md (when plugin.json exists)
     scanned_rule_paths: set[Path] = set()
@@ -1089,7 +1093,7 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
                             "risks bottom-truncation when loaded by Antigravity."
                         ),
                         recommendation=(
-                            "Keep SKILL.md under ~5,000 est. tokens / 24 KB (ideally <2,800 tokens), front-load "
+                            "Keep SKILL.md under ~5,000 est. tokens / 24 KB (ideally <2,500 tokens), front-load "
                             "critical workflows/CLI flags in the first 120 lines, and move deep tables into `references/*.md`."
                         ),
                         metrics={
@@ -1475,6 +1479,24 @@ def _check_single_command_segment(text: str, raw_command: str | None = None) -> 
                 }
             )
 
+    # 9. unittest with -v / --verbose
+    if re.search(r"\bunittest\b", text) and re.search(
+        r"(?:^|[\s`\"'(=|;&])(?:-v{1,3}|--verbose)(?=$|\s|[`\"'),.;&|])", text
+    ):
+        issues.append(
+            {
+                "tool": "unittest",
+                "command": cmd_label,
+                "replacement": re.sub(
+                    r"\s+(?:-v{1,3}|--verbose)(?=$|\s|[`\"'),.;&|])", "", cmd_label
+                ),
+                "reason": (
+                    "`unittest -v`/`--verbose` prints every passing test method into context; "
+                    "omit `-v` so `unittest` uses the compact dot reporter."
+                ),
+            }
+        )
+
     return issues
 
 
@@ -1857,6 +1879,9 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
     findings: list[Finding] = []
     files_checked: list[str] = []
 
+    hooks_agents_path = workspace / ".agents" / "hooks.json"
+    hooks_root_path = workspace / "hooks.json"
+
     target_files = [
         workspace / "package.json",
         workspace / "pyproject.toml",
@@ -1865,8 +1890,18 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
         workspace / "Cargo.toml",
         workspace / "AGENTS.md",
         workspace / "GEMINI.md",
-        workspace / ".agents" / "hooks.json",
+        hooks_agents_path,
     ]
+    if hooks_root_path.is_file():
+        include_root_hooks = True
+        if hooks_agents_path.is_file():
+            try:
+                if hooks_root_path.read_bytes() == hooks_agents_path.read_bytes():
+                    include_root_hooks = False
+            except OSError:
+                pass
+        if include_root_hooks:
+            target_files.append(hooks_root_path)
 
     workflows_dir = workspace / ".github" / "workflows"
     if workflows_dir.is_dir():
@@ -2040,7 +2075,7 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                 )
             continue
 
-        if rel_name == ".agents/hooks.json":
+        if rel_name in (".agents/hooks.json", "hooks.json"):
             try:
                 hooks_obj = json.loads(raw)
             except json.JSONDecodeError:
@@ -2055,7 +2090,7 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                                 severity="warn",
                                 file=str(path),
                                 message=(
-                                    f"Noisy `{hit['tool']}` command in `.agents/hooks.json` ({loc}): "
+                                    f"Noisy `{hit['tool']}` command in `{rel_name}` ({loc}): "
                                     f"`{hit['command']}`. {hit['reason']}"
                                 ),
                                 recommendation=f"Replace command in hook `{loc}` with `{hit['replacement']}`.",

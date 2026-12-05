@@ -4,14 +4,14 @@ title: Release Verify
 description: Run full pre-commit and CI verification gates across parity, tests, audit, benchmark, and links.
 status: verified
 verified_date: 2026-12-05
-verified_commit: e4cceae
+verified_commit: 9de2d34
 consumes: [../objects/skill/workspace-invariants.md, ../objects/engine/audit-cli.md, ../objects/engine/hooks-contract.md, ../objects/engine/benchmark-harness.md, ../objects/plugin/plugin-manifest.md, ../objects/plugin/session-fence.md, ../objects/docs/public-readme.md]
 produces: []
 ---
 
 # release-verify
 
-Executes the deterministic pre-commit and CI verification gates across 3-way hooks parity (`25,147` B), `90` unit/hook tests, v3 self-audit (`0` warnings), `7`-suite benchmark invariants, and ICM link resolution.
+Executes the deterministic pre-commit and CI verification gates across 3-way hooks parity (`28,819` B), `94` unit/hook tests, v3 self-audit (`0` warnings), `7`-suite benchmark invariants, and ICM link resolution.
 
 ## Input → Movement → Output
 
@@ -19,15 +19,15 @@ Inputs are the working repository tree, regenerated `map/**/_index.md` files, an
 
 ## Why this shape
 
-Combining 3-way parity checks, fast unit/subprocess tests (`90` cases across `test_agy_max_audit.py` and `test_session_fence.py`), live `agy_max_audit.py` v3 self-auditing, empirical `--verify` invariants, and `_tools/links.py` graph verification catches drift between `AGENTS.md`, `plugin.json`, `hooks.json`, `agents/`, `rules/`, `skills/`, `README.md`, and `map/` before commits land.
+Combining 3-way parity checks, fast unit/subprocess tests (`94` cases across `test_agy_max_audit.py` and `test_session_fence.py`), live `agy_max_audit.py` v3 self-auditing, empirical `--verify` invariants, and `_tools/links.py` graph verification catches drift between `AGENTS.md`, `plugin.json`, `hooks.json`, `agents/`, `rules/`, `skills/`, `README.md`, and `map/` before commits land.
 
 ## Steps
 
-1. Confirm 3-way byte parity `cmp -s hooks.json .agents/hooks.json && cmp -s hooks.json skills/max-agent/assets/hooks.json` (`25,147` bytes) exits `0` (`AGENTS.md:31`, `skills/CONTEXT.md:22`, `tests/test_agy_max_audit.py:1079-1093`).
-2. Run `python3 -m unittest discover -s tests` (`90/90` passing: `66` in `test_agy_max_audit.py` + `24` in `test_session_fence.py`, `AGENTS.md:32`, `.github/workflows/ci.yml:16-17`).
-3. Run `python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --fail-on-warn` (add `--gemini-home ~/.gemini` locally; `AGENTS.md:32`, `.github/workflows/ci.yml:18-19`).
-4. Run `python3 benchmarks/run_max_agent_benchmark.py --verify` (`7/7` suites, `AGENTS.md:32`, `.github/workflows/ci.yml:20-21`).
-5. Rebuild `_index.md` via `_tools/index.py` if map cards changed, run `python3 -I _tools/links.py` (`0 broken`), and remove `__pycache__` directories before committing (`AGENTS.md:32`, `.github/workflows/ci.yml:22-23`, `tests/CONTEXT.md:15`, `map/CONTEXT.md:14-17`).
+1. Confirm 3-way byte parity `cmp -s hooks.json .agents/hooks.json && cmp -s hooks.json skills/max-agent/assets/hooks.json` (`28,819` bytes) exits `0` (`AGENTS.md:31`, `skills/CONTEXT.md:22`, `tests/test_agy_max_audit.py:1079-1093`, `.github/workflows/ci.yml:15-16`).
+2. Run `python3 -m unittest discover -s tests` (`94/94` passing: `69` in `test_agy_max_audit.py` + `25` in `test_session_fence.py`, `AGENTS.md:32`, `.github/workflows/ci.yml:17-18`).
+3. Run `python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --fail-on-warn` (add `--gemini-home ~/.gemini` locally; `AGENTS.md:32`, `.github/workflows/ci.yml:19-20`).
+4. Run `python3 benchmarks/run_max_agent_benchmark.py --verify` (`7/7` suites, `AGENTS.md:32`, `.github/workflows/ci.yml:21-22`).
+5. Rebuild `_index.md` via `_tools/index.py` if map cards changed, run `python3 -I _tools/links.py` (`0 broken`), and remove `__pycache__` directories before committing (`AGENTS.md:32`, `.github/workflows/ci.yml:23-24`, `tests/CONTEXT.md:15`, `map/CONTEXT.md:14-17`).
 
 ## If you change this
 

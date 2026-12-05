@@ -32,7 +32,7 @@ Three physical laws govern cost and quota burn:
 | --- | --- | --- |
 | `CLAUDE.md` / `~/.claude/CLAUDE.md` | `AGENTS.md`, `GEMINI.md`, `~/.gemini/GEMINI.md` | Dual always-on files; watch for duplicate `~/.gemini/GEMINI.md` + `~/.gemini/config/GEMINI.md` double injection. |
 | `.claude/rules/*.md` (`paths:`) | `.agents/rules/*.md` (`always_on`, `glob`, `model_decision`, `manual`) | `24 KB` (`24,000`-byte) per-file cap and `20,000`-token aggregate rules budget; inspect via `/agy-customizations`. |
-| Skills (`SKILL.md` + resources) | `SKILL.md` (`file_names:`) + `scripts/`, `assets/`, `references/` | Preloaded skill bodies truncate from bottom at `24 KB`; `<5,000` tokens (`<2,800` target); editing `SKILL.md` body keeps prefix hot. |
+| Skills (`SKILL.md` + resources) | `SKILL.md` (`file_names:`) + `scripts/`, `assets/`, `references/` | Preloaded skill bodies truncate from bottom at `24 KB`; `<5,000` tokens (`<2,500` target); editing `SKILL.md` body keeps prefix hot. |
 | `/context` & `/cost` | `/context` (`◉`, `⛁`, `□`, `⊠` grid) & `/usage` (alias `/quota`) | Quota runs on 5-hour & weekly pools (`Pro`/`Ultra`), or `$10`/`$15` pooled credits (`Enterprise`). |
 | `/compact [focus]` | `/compact [next-step]` | Isolates summary in a separate **Checkpoint buffer (`⊠`)** outside the `/context` usage percentage grid. |
 | `/btw <question>` | `/btw <question>` (`App v2.32+`, `CLI v1.5+`) | Zero-history side fork; **does not reuse parent KV cache** (`#209312`) and unavailable in `-p` or `--remote-agent`. |
@@ -69,12 +69,12 @@ Measured relative to `low` = `1x` on Gemini 4 Neon:
   - Above **`150K`**, `78.5%` of observed swaps occurred at deep context and **`34.4%` ping-ponged back within `<=3` turns**, with frontier-return swaps (`hydrogen -> neon`, `flash-worker -> orch-neon`) driving `~66.8%` of weighted swap impact. Even same-family thinking shifts (`neon-medium -> neon-high`) incur a `10x` uncached penalty.
   - Note: `Orchestrator (Neon)` locks reasoning budget and **ignores** `/effort` and `--effort`. (On Gemini Enterprise, `gemini-pro-orchestrator` locks strictly to `Carbon High + Hydrogen High`.)
 
-### Actionable Routing Rules & v2 `session-autopsy` Discrimination
+### Actionable Routing Rules & v3 `session-autopsy` Discrimination
 1. **Use `Orchestrator (Neon)` `<120K`** for multi-file feature bursts and edit-test loops with `10+`-turn execution stretches (`healthy_orchestrator_bursts`). When `effort` is not manually toggled and all swaps occur `<120K` into `>=10`-turn stretches with zero ping-ponging, `agy_max_audit.py session-autopsy` treats those bursts as healthy rather than flagging `MID_SESSION_MODEL_OR_EFFORT_SWAP`.
 2. **Compact before frontier hand-back above `120K–150K`:** Run `/compact <current-milestone-and-next-step>` *before* switching back to a frontier planner or escalating out of an error loop. Model swaps at `>=120K` context with `<=3` turns between swaps trigger `HIGH_DEPTH_PING_PONG_SWAP` alongside `uncached_spike_ratio` telemetry.
 3. **Lock a single model (`Gemini 4 Neon` `high` or `medium`)** for deep architecture or debugging sessions expected to stay above `150K` (`Neon` is already `32%` cheaper per task than `Carbon`).
 4. **Avoid `agy --agent` custom-agent wrappers:** Prefer the default agent + `SKILL.md` (`1x` billing) over `agy --agent` (subject to the Nov 2026 `4.00x` quota incident and extra prompt/routing overhead).
-5. **Quantify session savings (`impact_estimate`):** `agy_max_audit.py` computes `est_reclaimable_tokens_per_25_turn_session` across cold-start excess, noisy runners (`18,000` tokens/runner), and `autopsy_excess_uncached_tokens` (`0` on clean workspaces).
+5. **Quantify session savings (`impact_estimate`):** `agy_max_audit.py` computes `est_reclaimable_tokens_per_25_turn_session` across cold-start excess, noisy runners (`18,000` tokens/runner), `autopsy_excess_uncached_tokens`, and `route_reclaimable_tokens` (`0` on clean workspaces).
 
 ---
 
