@@ -20,6 +20,7 @@ from typing import Any
 
 ALWAYS_ON_SINGLE_LIMIT = 500
 ALWAYS_ON_COMBINED_LIMIT = 1000
+RULES_COMBINED_TOKEN_LIMIT = 20000
 SKILL_BODY_LIMIT = 5000
 SKILL_DESC_COMBINED_LIMIT = 4000
 ANTIGRAVITY_FILE_BYTE_CAP = 24000
@@ -27,6 +28,28 @@ MCP_HIGH_SERVER_COUNT = 5
 ENDLESS_SESSION_TURN_LIMIT = 30
 LARGE_TOOL_OUTPUT_CHAR_LIMIT = 4000
 LARGE_TOOL_OUTPUT_TOKEN_LIMIT = 1000
+HIGH_DEPTH_SWAP_CONTEXT_LIMIT = 120000
+ORCHESTRATOR_MIN_BURST_TURNS = 10
+PING_PONG_MAX_TURNS_BETWEEN_SWAPS = 3
+
+ALWAYS_ON_EDIT_TOOLS = {
+    "write_file",
+    "edit_file",
+    "replace_file_content",
+    "multi_replace_file_content",
+    "WRITE_FILE",
+    "EDIT_FILE",
+}
+
+POINTER_TARGET_RE = re.compile(r"\.agents/(?:rules|skills)/")
+NEGATIVE_PROSE_LINE_RE = re.compile(
+    r"(?:\b(?:never|don['’]?t|do\s+not|avoid|without|instead\s+of|anti-?patterns?)\b|\b(?:bad|noisy)\s*:)",
+    re.IGNORECASE,
+)
+NEGATIVE_PROSE_HEADING_RE = re.compile(
+    r"(?:\b(?:never|don['’]?t|do\s+not|avoid|anti-?patterns?)\b|\b(?:bad|noisy)\s*:)",
+    re.IGNORECASE,
+)
 
 SITUATIONAL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
@@ -293,6 +316,38 @@ def _split_sections(text: str) -> list[tuple[int, str, str]]:
     return sections
 
 
+def _is_short_pointer_line(line: str) -> bool:
+    stripped = line.strip()
+    if not stripped or len(stripped) > 180:
+        return False
+    return bool(POINTER_TARGET_RE.search(stripped))
+
+
+def _filter_section_for_situational_check(heading: str, block: str) -> str:
+    lines = block.splitlines()
+    if not lines:
+        return ""
+    if heading != "(top)":
+        heading_line = lines[0]
+        body_lines = lines[1:]
+    else:
+        heading_line = ""
+        body_lines = lines
+
+    non_empty_body = [ln for ln in body_lines if ln.strip()]
+    non_pointer_body = [ln for ln in non_empty_body if not _is_short_pointer_line(ln)]
+    pointer_body = [ln for ln in non_empty_body if _is_short_pointer_line(ln)]
+
+    if pointer_body and not non_pointer_body:
+        return ""
+
+    kept: list[str] = []
+    if heading_line:
+        kept.append(heading_line)
+    kept.extend(non_pointer_body)
+    return "\n".join(kept)
+
+
 def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
     findings: list[Finding] = []
 
@@ -355,28 +410,6 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
                     )
                 )
 
-    if total_always_on_tokens > ALWAYS_ON_COMBINED_LIMIT:
-        findings.append(
-            Finding(
-                id="ALWAYS_ON_COMBINED_BLOAT",
-                section="prompt-audit",
-                severity="warn",
-                file=str(workspace),
-                message=(
-                    f"Combined always-on instructions total {total_always_on_tokens} est. tokens "
-                    f"(>{ALWAYS_ON_COMBINED_LIMIT} threshold) loaded on Turn 1 and every uncached turn."
-                ),
-                recommendation=(
-                    "Target <500 est. tokens per always-on file and <1,000 combined; shift situational "
-                    "instructions into `.agents/rules/*.md` or on-demand `SKILL.md` files."
-                ),
-                metrics={
-                    "total_est_tokens": total_always_on_tokens,
-                    "threshold": ALWAYS_ON_COMBINED_LIMIT,
-                },
-            )
-        )
-
     # 2. Duplicate Global GEMINI.md (and AGENTS.md) Cold-Start Trap
     duplicate_global_info: dict[str, Any] = {"detected": False, "overlap_pct": 0.0}
     if "global_gemini_md" in always_on_texts and "global_config_gemini_md" in always_on_texts:
@@ -395,6 +428,7 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             "global_gemini_path": str(g_path),
             "global_config_gemini_path": str(gc_path),
             "combined_global_tokens": g_tokens + gc_tokens,
+            "duplicate_est_tokens": min(g_tokens, gc_tokens),
         }
         findings.append(
             Finding(
@@ -424,6 +458,8 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
         set_a, set_b = set(lines_a), set(lines_b)
         union_count = len(set_a | set_b)
         overlap_pct = round((len(set_a & set_b) / union_count) * 100.0, 1) if union_count else 0.0
+        ga_tokens = estimate_tokens(ga_text)
+        gca_tokens = estimate_tokens(gca_text)
         findings.append(
             Finding(
                 id="DUPLICATE_GLOBAL_AGENTS_MD",
@@ -435,20 +471,46 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
                     f"exist and are non-empty ({overlap_pct}% line overlap)."
                 ),
                 recommendation=f"Consolidate global AGENTS.md into `{gca_path}` and remove `{ga_path}`.",
-                metrics={"overlap_pct": overlap_pct, "global_agents_path": str(ga_path), "global_config_agents_path": str(gca_path)},
+                metrics={
+                    "overlap_pct": overlap_pct,
+                    "global_agents_path": str(ga_path),
+                    "global_config_agents_path": str(gca_path),
+                    "duplicate_est_tokens": min(ga_tokens, gca_tokens),
+                },
             )
         )
 
-    # Check .agents/rules/*.md for 24 KB cap or bloated always_on rules
+    # Check .agents/rules/*.md and ~/.gemini/config/rules/*.md for 24 KB cap, always_on weight, and 20K combined budget
+    scanned_rule_paths: set[Path] = set()
+    rules_report: list[dict[str, Any]] = []
+    total_rules_tokens = 0
+    always_on_rules_tokens = 0
     for rules_dir in [workspace / ".agents" / "rules", gemini_home / "config" / "rules"]:
         if not rules_dir.is_dir():
             continue
         for rule_md in sorted(rules_dir.glob("*.md")):
+            resolved_rule = rule_md.resolve()
+            if resolved_rule in scanned_rule_paths:
+                continue
+            scanned_rule_paths.add(resolved_rule)
             r_text = safe_read_text(rule_md)
             r_bytes = len(r_text.encode("utf-8"))
             r_tokens = estimate_tokens(r_text)
             fm, _body, _has_fm = parse_frontmatter(r_text)
             trigger = str(fm.get("trigger", "")).strip().lower()
+            total_rules_tokens += r_tokens
+            if trigger == "always_on" and r_text.strip():
+                total_always_on_tokens += r_tokens
+                always_on_rules_tokens += r_tokens
+            rules_report.append(
+                {
+                    "name": rule_md.name,
+                    "path": str(rule_md),
+                    "trigger": trigger or "unset",
+                    "bytes": r_bytes,
+                    "est_tokens": r_tokens,
+                }
+            )
             if r_bytes > ANTIGRAVITY_FILE_BYTE_CAP:
                 findings.append(
                     Finding(
@@ -480,6 +542,53 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
                     )
                 )
 
+    if total_rules_tokens > RULES_COMBINED_TOKEN_LIMIT:
+        findings.append(
+            Finding(
+                id="RULES_BUDGET_EXCEEDED",
+                section="prompt-audit",
+                severity="warn",
+                file=str(workspace),
+                message=(
+                    f"Combined `.agents/rules` and global rules total {total_rules_tokens} est. tokens "
+                    f"(>{RULES_COMBINED_TOKEN_LIMIT} aggregate Antigravity rules budget across {len(rules_report)} files)."
+                ),
+                recommendation=(
+                    "Prune oversized rule files or graduate detailed playbooks into on-demand `SKILL.md` bundles "
+                    "to stay below the 20,000-token rules budget."
+                ),
+                metrics={
+                    "total_rules_tokens": total_rules_tokens,
+                    "threshold": RULES_COMBINED_TOKEN_LIMIT,
+                    "rules_count": len(rules_report),
+                },
+            )
+        )
+
+    if total_always_on_tokens > ALWAYS_ON_COMBINED_LIMIT:
+        findings.append(
+            Finding(
+                id="ALWAYS_ON_COMBINED_BLOAT",
+                section="prompt-audit",
+                severity="warn",
+                file=str(workspace),
+                message=(
+                    f"Combined always-on instructions (including `trigger: always_on` rules) total "
+                    f"{total_always_on_tokens} est. tokens (>{ALWAYS_ON_COMBINED_LIMIT} threshold) "
+                    "loaded on Turn 1 and every uncached turn."
+                ),
+                recommendation=(
+                    "Target <500 est. tokens per always-on file and <1,000 combined; shift situational "
+                    "instructions into `.agents/rules/*.md` (`glob`/`model_decision`) or on-demand `SKILL.md` files."
+                ),
+                metrics={
+                    "total_est_tokens": total_always_on_tokens,
+                    "always_on_rules_tokens": always_on_rules_tokens,
+                    "threshold": ALWAYS_ON_COMBINED_LIMIT,
+                },
+            )
+        )
+
     # 3. Situational Bloat & Aggressive Legacy Directives
     seen_always_on_paths: set[Path] = set()
     for _label, (path, text) in always_on_texts.items():
@@ -492,10 +601,12 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
         shouting_hits: list[dict[str, Any]] = []
 
         for start_line, heading, block in _split_sections(text):
+            filtered_block = _filter_section_for_situational_check(heading, block)
             matched_topics: list[str] = []
-            for topic, pattern in SITUATIONAL_PATTERNS:
-                if pattern.search(block):
-                    matched_topics.append(topic)
+            if filtered_block:
+                for topic, pattern in SITUATIONAL_PATTERNS:
+                    if pattern.search(filtered_block):
+                        matched_topics.append(topic)
             if matched_topics:
                 situational_hits.append(
                     {
@@ -557,18 +668,18 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
                 )
             )
 
-    # 4. Skills Health
+    # 4. Skills Health (check all SKILL.md on disk; deduplicate catalog description tokens by skill_name)
     skill_globs = [
-        workspace / ".agents" / "skills",
-        workspace / "skills",
-        gemini_home / "skills",
-        gemini_home / "config" / "skills",
+        (workspace / ".agents" / "skills", True),
+        (workspace / "skills", True),
+        (gemini_home / "skills", False),
+        (gemini_home / "config" / "skills", False),
     ]
     scanned_skill_paths: set[Path] = set()
     skills_report: list[dict[str, Any]] = []
-    total_description_tokens = 0
+    active_skills_by_name: dict[str, dict[str, Any]] = {}
 
-    for root in skill_globs:
+    for root, is_workspace in skill_globs:
         if not root.is_dir():
             continue
         for skill_md in sorted(root.glob("*/SKILL.md")):
@@ -584,7 +695,14 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             skill_name = str(fm.get("name") or skill_md.parent.name)
             description = str(fm.get("description") or "")
             desc_tokens = estimate_tokens(description)
-            total_description_tokens += desc_tokens
+
+            existing_active = active_skills_by_name.get(skill_name)
+            if existing_active is None or (is_workspace and not existing_active["is_workspace"]):
+                active_skills_by_name[skill_name] = {
+                    "path": str(skill_md),
+                    "description_tokens": desc_tokens,
+                    "is_workspace": is_workspace,
+                }
 
             raw_file_names = fm.get("file_names")
             file_names: list[str] = []
@@ -609,6 +727,7 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
                 {
                     "name": skill_name,
                     "path": str(skill_md),
+                    "scope": "workspace" if is_workspace else "global",
                     "has_frontmatter": has_fm,
                     "est_tokens": est_tokens,
                     "bytes": byte_len,
@@ -662,6 +781,13 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
                     )
                 )
 
+    for item in skills_report:
+        item["shadowed"] = item["path"] != active_skills_by_name[item["name"]]["path"]
+
+    unique_skill_count = len(active_skills_by_name)
+    shadowed_skill_count = len(skills_report) - unique_skill_count
+    total_description_tokens = sum(entry["description_tokens"] for entry in active_skills_by_name.values())
+
     if total_description_tokens > SKILL_DESC_COMBINED_LIMIT:
         findings.append(
             Finding(
@@ -670,8 +796,9 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
                 severity="warn",
                 file=str(workspace),
                 message=(
-                    f"Combined skill frontmatter descriptions total {total_description_tokens} est. tokens "
-                    f"(>{SKILL_DESC_COMBINED_LIMIT} threshold across {len(skills_report)} skills)."
+                    f"Combined active skill frontmatter descriptions total {total_description_tokens} est. tokens "
+                    f"(>{SKILL_DESC_COMBINED_LIMIT} threshold across {unique_skill_count} unique skills, "
+                    f"{len(skills_report)} scanned)."
                 ),
                 recommendation=(
                     "Tighten skill `description` frontmatter to concise trigger phrases (<80 tokens each) "
@@ -681,6 +808,8 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
                     "total_description_tokens": total_description_tokens,
                     "threshold": SKILL_DESC_COMBINED_LIMIT,
                     "skills_count": len(skills_report),
+                    "unique_skills_count": unique_skill_count,
+                    "shadowed_skills_count": shadowed_skill_count,
                 },
             )
         )
@@ -698,6 +827,7 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
     mcp_configs_scanned: list[dict[str, Any]] = []
     total_active_mcps = 0
     cli_replaceable_hits: list[dict[str, Any]] = []
+    eager_non_cli_hits: list[dict[str, Any]] = []
 
     for cfg_path in mcp_candidate_files:
         if not cfg_path.is_file():
@@ -759,8 +889,10 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             active_in_file.append(srv_name)
             total_active_mcps += 1
 
+            matched_cli = False
             for keyword, meta in CLI_REPLACEABLE_MCPS.items():
                 if re.search(rf"(?:^|[^a-z0-9]){re.escape(keyword)}(?:[^a-z0-9]|$)", blob):
+                    matched_cli = True
                     cli_replaceable_hits.append(
                         {
                             "file": str(cfg_path),
@@ -793,6 +925,26 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
                         )
                     )
                     break
+
+            if not matched_cli and srv_name in eager_in_file:
+                eager_non_cli_hits.append({"file": str(cfg_path), "server": srv_name})
+                findings.append(
+                    Finding(
+                        id="MCP_EAGER_LOADING_ENABLED",
+                        section="prompt-audit",
+                        severity="warn",
+                        file=str(cfg_path),
+                        message=(
+                            f"MCP server `{srv_name}` enables `\"eager\": true`, injecting all of its tool "
+                            "JSON schemas upfront on Turn 1 instead of using on-demand discovery."
+                        ),
+                        recommendation=(
+                            f"Remove `\"eager\": true` from `{srv_name}` (or set `\"eager\": false`) so "
+                            "Antigravity discovers tools on demand rather than paying Turn-1 upfront schema overhead."
+                        ),
+                        metrics={"server": srv_name, "eager": True},
+                    )
+                )
 
         mcp_configs_scanned.append(
             {
@@ -828,8 +980,16 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             "combined_est_tokens": total_always_on_tokens,
             "duplicate_global_gemini": duplicate_global_info,
         },
+        "rules": {
+            "count": len(rules_report),
+            "total_est_tokens": total_rules_tokens,
+            "always_on_est_tokens": always_on_rules_tokens,
+            "items": rules_report,
+        },
         "skills": {
             "count": len(skills_report),
+            "unique_count": unique_skill_count,
+            "shadowed_count": shadowed_skill_count,
             "total_description_est_tokens": total_description_tokens,
             "items": skills_report,
         },
@@ -837,14 +997,16 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             "configs": mcp_configs_scanned,
             "active_servers_count": total_active_mcps,
             "cli_replaceable": cli_replaceable_hits,
+            "eager_non_cli": eager_non_cli_hits,
         },
         "findings": [asdict(f) for f in findings],
     }
 
 
-def _check_noisy_command_line(text: str) -> list[dict[str, str]]:
-    """Return noisy test-command matches with quiet replacements for a single command line."""
+def _check_single_command_segment(text: str, raw_command: str | None = None) -> list[dict[str, str]]:
+    """Return noisy test-command matches with quiet replacements for a single command segment."""
     issues: list[dict[str, str]] = []
+    cmd_label = (raw_command or text).strip()
 
     # 1. vitest without --reporter=dot (or --reporter dot / --reporter=basic / --silent)
     if re.search(r"\bvitest\b", text):
@@ -852,7 +1014,7 @@ def _check_noisy_command_line(text: str) -> list[dict[str, str]]:
             issues.append(
                 {
                     "tool": "vitest",
-                    "command": text.strip(),
+                    "command": cmd_label,
                     "replacement": "vitest run --reporter=dot",
                     "reason": (
                         "`vitest` without `--reporter=dot` prints verbose per-file/per-test output "
@@ -867,7 +1029,7 @@ def _check_noisy_command_line(text: str) -> list[dict[str, str]]:
             issues.append(
                 {
                     "tool": "jest",
-                    "command": text.strip(),
+                    "command": cmd_label,
                     "replacement": "jest --silent",
                     "reason": (
                         "`jest` without `--silent` or quiet `--reporters` injects verbose passing "
@@ -878,14 +1040,14 @@ def _check_noisy_command_line(text: str) -> list[dict[str, str]]:
 
     # 3. pytest without -q/--quiet/--tb=short/--tb=line (or explicitly with -v/-vv)
     if re.search(r"(?:\bpytest\b|python3?\s+-m\s+pytest\b)", text):
-        has_quiet = bool(re.search(r"(?:^|\s)(?:-q|--quiet)(?:\s|$)", text))
+        has_quiet = bool(re.search(r"(?:^|[\s`\"'(=|;&,])(?:-q|--quiet)(?=$|\s|[`\"'),.;&|])", text))
         has_tb_short = bool(re.search(r"--tb=(?:short|line|no)\b", text))
-        has_verbose = bool(re.search(r"(?:^|\s)(?:-v{1,3}|--verbose)(?:\s|$)", text))
+        has_verbose = bool(re.search(r"(?:^|[\s`\"'(=|;&,])(?:-v{1,3}|--verbose)(?=$|\s|[`\"'),.;&|])", text))
         if has_verbose or not (has_quiet or has_tb_short):
             issues.append(
                 {
                     "tool": "pytest",
-                    "command": text.strip(),
+                    "command": cmd_label,
                     "replacement": "pytest -q --tb=short",
                     "reason": (
                         "Unquiet `pytest` dumps passing progress/headers and full tracebacks under "
@@ -895,12 +1057,12 @@ def _check_noisy_command_line(text: str) -> list[dict[str, str]]:
             )
 
     # 4. go test with -v
-    if re.search(r"\bgo\s+test\b", text) and re.search(r"(?:^|\s)-v(?:\s|$)", text):
+    if re.search(r"\bgo\s+test\b", text) and re.search(r"(?:^|[\s`\"'(=|;&])(?:-v)(?=$|\s|[`\"'),.;&|])", text):
         issues.append(
             {
                 "tool": "go test",
-                "command": text.strip(),
-                "replacement": re.sub(r"\s+-v(?=\s|$)", "", text.strip()),
+                "command": cmd_label,
+                "replacement": re.sub(r"\s+-v(?=$|\s|[`\"'),.;&|])", "", cmd_label),
                 "reason": (
                     "`go test -v` streams every passing subtest line into context; omit `-v` so "
                     "`go test` prints only package summary lines unless a test fails."
@@ -910,11 +1072,11 @@ def _check_noisy_command_line(text: str) -> list[dict[str, str]]:
 
     # 5. cargo test without -q / --quiet
     if re.search(r"\bcargo\s+test\b", text):
-        if not re.search(r"(?:^|\s)(?:-q|--quiet)(?:\s|$)", text):
+        if not re.search(r"(?:^|[\s`\"'(=|;&])(?:-q|--quiet)(?=$|\s|[`\"'),.;&|])", text):
             issues.append(
                 {
                     "tool": "cargo test",
-                    "command": text.strip(),
+                    "command": cmd_label,
                     "replacement": "cargo test -q",
                     "reason": (
                         "`cargo test` without `-q` prints `test ... ok` lines for every passing test; "
@@ -923,21 +1085,339 @@ def _check_noisy_command_line(text: str) -> list[dict[str, str]]:
                 }
             )
 
+    # 6. playwright test without --reporter=dot|line|null|json or --quiet
+    if re.search(r"\bplaywright\s+test\b", text):
+        if not re.search(r"--reporter(?:=|\s+)(?:dot|line|null|json)\b|--quiet\b", text):
+            issues.append(
+                {
+                    "tool": "playwright test",
+                    "command": cmd_label,
+                    "replacement": "npx playwright test --reporter=dot",
+                    "reason": (
+                        "`playwright test` without `--reporter=dot` or `--quiet` prints verbose list/step "
+                        "lines under the spill-to-disk threshold into every subsequent turn's prefix."
+                    ),
+                }
+            )
+
+    # 7. mvn test without -q / --quiet
+    if re.search(r"\bmvn\b[^\n]*\btest\b", text):
+        if not re.search(r"(?:^|[\s`\"'(=|;&])(?:-q|--quiet)(?=$|\s|[`\"'),.;&|])", text):
+            issues.append(
+                {
+                    "tool": "mvn test",
+                    "command": cmd_label,
+                    "replacement": "mvn test -q",
+                    "reason": (
+                        "`mvn test` without `-q` emits verbose Maven reactor and progress logs into "
+                        "the cached prompt prefix."
+                    ),
+                }
+            )
+
+    # 8. gradle / gradlew test without -q / --quiet / --console=plain
+    if re.search(r"(?:\./)?\bgradlew?\b[^\n]*\btest\b", text):
+        if not re.search(r"(?:^|[\s`\"'(=|;&])(?:-q|--quiet|--console=plain)(?=$|\s|[`\"'),.;&|])", text):
+            issues.append(
+                {
+                    "tool": "gradle test",
+                    "command": cmd_label,
+                    "replacement": "./gradlew test -q",
+                    "reason": (
+                        "`gradle`/`gradlew test` without `-q`, `--quiet`, or `--console=plain` streams "
+                        "dynamic progress/task output into the cached prompt prefix."
+                    ),
+                }
+            )
+
+    return issues
+
+
+def _check_noisy_command_line(text: str) -> list[dict[str, str]]:
+    """Return noisy test-command matches with quiet replacements for a command line."""
+    if "&&" not in text and "||" not in text:
+        return _check_single_command_segment(text)
+    issues: list[dict[str, str]] = []
+    for segment in re.split(r"\s*(?:&&|\|\|)\s*", text):
+        seg = segment.strip()
+        if seg:
+            issues.extend(_check_single_command_segment(seg, raw_command=seg))
     return issues
 
 
 def _extract_hook_commands(obj: Any, prefix: str = "") -> list[tuple[str, str]]:
     found: list[tuple[str, str]] = []
     if isinstance(obj, dict):
+        event_name = str(obj.get("event") or obj.get("hookEventName") or "")
+        if event_name == "PreToolUse":
+            return found
         if isinstance(obj.get("command"), str):
             found.append((prefix or "command", obj["command"]))
         for k, v in obj.items():
+            if k == "PreToolUse":
+                continue
             child_prefix = f"{prefix}.{k}" if prefix else str(k)
             found.extend(_extract_hook_commands(v, child_prefix))
     elif isinstance(obj, list):
         for idx, item in enumerate(obj):
             found.extend(_extract_hook_commands(item, f"{prefix}[{idx}]"))
     return found
+
+
+def _has_trailing_line_continuation(line: str) -> bool:
+    stripped_right = line.rstrip("\r\n")
+    if not stripped_right.endswith("\\"):
+        return False
+    # Odd number of trailing backslashes means the final backslash escapes the newline
+    count = 0
+    for ch in reversed(stripped_right):
+        if ch == "\\":
+            count += 1
+        else:
+            break
+    return (count % 2) == 1
+
+
+def _iter_makefile_logical_lines(raw: str) -> list[tuple[int, str]]:
+    """Join Makefile backslash line continuations into (start_lineno, logical_line) pairs."""
+    logical: list[tuple[int, str]] = []
+    buf: list[str] = []
+    start_lineno = 1
+
+    for lineno, ln in enumerate(raw.splitlines(), start=1):
+        if not buf:
+            stripped = ln.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            start_lineno = lineno
+        if _has_trailing_line_continuation(ln):
+            chunk = ln.rstrip("\r\n")[:-1].strip()
+            if chunk:
+                buf.append(chunk)
+            continue
+        chunk = ln.strip()
+        if chunk:
+            buf.append(chunk)
+        combined = " ".join(buf).strip()
+        buf = []
+        if combined and not combined.startswith("#"):
+            logical.append((start_lineno, combined))
+
+    if buf:
+        combined = " ".join(buf).strip()
+        if combined and not combined.startswith("#"):
+            logical.append((start_lineno, combined))
+    return logical
+
+
+def _iter_scannable_markdown_lines(raw: str) -> list[tuple[int, str]]:
+    """Return affirmative command-bearing lines from AGENTS.md/GEMINI.md, skipping negative-framed lines/blocks."""
+    results: list[tuple[int, str]] = []
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    skip_fence = False
+    fence_negative_comment = False
+    in_negative_section = False
+    negative_list_indent: int | None = None
+    prev_negative_intro = False
+
+    for lineno, ln in enumerate(raw.splitlines(), start=1):
+        stripped = ln.strip()
+        fence_match = re.match(r"^\s*(`{3,}|~{3,})", ln)
+
+        if not in_fence and fence_match:
+            in_fence = True
+            fence_char = fence_match.group(1)[0]
+            fence_len = len(fence_match.group(1))
+            skip_fence = in_negative_section or prev_negative_intro
+            fence_negative_comment = False
+            prev_negative_intro = False
+            continue
+
+        if in_fence:
+            if (
+                stripped
+                and stripped.startswith(fence_char * fence_len)
+                and set(stripped) == {fence_char}
+            ):
+                in_fence = False
+                skip_fence = False
+                fence_negative_comment = False
+                continue
+            if skip_fence:
+                continue
+            if not stripped:
+                fence_negative_comment = False
+                continue
+            if stripped.startswith("#"):
+                fence_negative_comment = bool(NEGATIVE_PROSE_LINE_RE.search(stripped))
+                continue
+            if fence_negative_comment or NEGATIVE_PROSE_LINE_RE.search(stripped):
+                continue
+            results.append((lineno, stripped))
+            continue
+
+        heading_match = re.match(r"^\s{0,3}#{1,6}\s+(.*)$", ln)
+        if heading_match:
+            in_negative_section = bool(NEGATIVE_PROSE_HEADING_RE.search(heading_match.group(1)))
+            negative_list_indent = None
+            prev_negative_intro = False
+            continue
+
+        if in_negative_section:
+            continue
+
+        if not stripped:
+            continue
+
+        indent = len(ln) - len(ln.lstrip(" "))
+        if negative_list_indent is not None:
+            if indent > negative_list_indent:
+                continue
+            negative_list_indent = None
+
+        if NEGATIVE_PROSE_LINE_RE.search(stripped):
+            if stripped.endswith(":"):
+                prev_negative_intro = True
+                negative_list_indent = indent
+            else:
+                prev_negative_intro = False
+            continue
+
+        prev_negative_intro = False
+        results.append((lineno, stripped))
+
+    return results
+
+
+def _strip_yaml_inline_comment(text: str) -> str:
+    in_single = False
+    in_double = False
+    for idx, ch in enumerate(text):
+        if ch == "'" and not in_double:
+            in_single = not in_single
+        elif ch == '"' and not in_single:
+            in_double = not in_double
+        elif ch == "#" and not in_single and not in_double:
+            if idx == 0 or text[idx - 1].isspace():
+                return text[:idx].rstrip()
+    return text
+
+
+def _extract_workflow_run_blocks(raw: str) -> list[tuple[int, str]]:
+    """Extract single-line and multiline `run:` shell commands from GitHub Actions YAML."""
+    commands: list[tuple[int, str]] = []
+    lines = raw.splitlines()
+    i = 0
+    while i < len(lines):
+        ln = lines[i]
+        stripped = ln.strip()
+        if not stripped or stripped.startswith("#"):
+            i += 1
+            continue
+
+        m = re.match(r"^(\s*)(?:-\s*)?run\s*:\s*(.*)$", ln)
+        if not m:
+            i += 1
+            continue
+
+        base_indent = len(m.group(1))
+        rhs = m.group(2).strip()
+        scalar_m = re.match(r"^([|>])([+-])?(\d+)?(?:\s+#.*)?$", rhs)
+        if scalar_m:
+            style = scalar_m.group(1)
+            block_indent: int | None = None
+            block_lines: list[tuple[int, str]] = []
+            j = i + 1
+            while j < len(lines):
+                nxt = lines[j]
+                if not nxt.strip():
+                    if block_indent is not None:
+                        block_lines.append((j + 1, ""))
+                    j += 1
+                    continue
+                nxt_indent = len(nxt) - len(nxt.lstrip(" "))
+                if block_indent is None:
+                    if nxt_indent <= base_indent:
+                        break
+                    block_indent = nxt_indent
+                if nxt_indent < block_indent:
+                    break
+                block_lines.append((j + 1, nxt[block_indent:]))
+                j += 1
+
+            if style == ">":
+                folded = " ".join(
+                    part.rstrip("\\").strip()
+                    for _ln_no, part in block_lines
+                    if part.strip() and not part.lstrip().startswith("#")
+                ).strip()
+                if folded:
+                    commands.append((i + 1, folded))
+            else:
+                buf: list[str] = []
+                start_ln = i + 1
+                for blk_lineno, blk_text in block_lines:
+                    if not buf:
+                        blk_stripped = blk_text.strip()
+                        if not blk_stripped or blk_stripped.startswith("#"):
+                            continue
+                        start_ln = blk_lineno
+                    if _has_trailing_line_continuation(blk_text):
+                        chunk = blk_text.rstrip("\r\n")[:-1].strip()
+                        if chunk:
+                            buf.append(chunk)
+                        continue
+                    chunk = blk_text.strip()
+                    if chunk:
+                        buf.append(chunk)
+                    combined = " ".join(buf).strip()
+                    buf = []
+                    if combined and not combined.startswith("#"):
+                        commands.append((start_ln, combined))
+                if buf:
+                    combined = " ".join(buf).strip()
+                    if combined and not combined.startswith("#"):
+                        commands.append((start_ln, combined))
+            i = j
+            continue
+
+        # Single-line or wrapped plain scalar `run: ...`
+        cmd_parts: list[str] = []
+        cleaned_rhs = _strip_yaml_inline_comment(rhs).strip()
+        if len(cleaned_rhs) >= 2 and (
+            (cleaned_rhs[0] == '"' and cleaned_rhs[-1] == '"')
+            or (cleaned_rhs[0] == "'" and cleaned_rhs[-1] == "'")
+        ):
+            cleaned_rhs = cleaned_rhs[1:-1].strip()
+        if _has_trailing_line_continuation(cleaned_rhs):
+            cleaned_rhs = cleaned_rhs[:-1].strip()
+        if cleaned_rhs:
+            cmd_parts.append(cleaned_rhs)
+        j = i + 1
+        while j < len(lines):
+            nxt = lines[j]
+            nxt_stripped = nxt.strip()
+            if not nxt_stripped or nxt_stripped.startswith("#"):
+                break
+            nxt_indent = len(nxt) - len(nxt.lstrip(" "))
+            if nxt_indent <= base_indent:
+                break
+            if re.match(r"^(?:-\s+|\w[\w-]*\s*:)", nxt_stripped):
+                break
+            part = _strip_yaml_inline_comment(nxt_stripped).strip()
+            if _has_trailing_line_continuation(part):
+                part = part[:-1].strip()
+            if part:
+                cmd_parts.append(part)
+            j += 1
+        combined_single = " ".join(cmd_parts).strip()
+        if combined_single and not combined_single.startswith("#"):
+            commands.append((i + 1, combined_single))
+        i = j
+
+    return commands
 
 
 def run_output_audit(workspace: Path) -> dict[str, Any]:
@@ -954,6 +1434,16 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
         workspace / "GEMINI.md",
         workspace / ".agents" / "hooks.json",
     ]
+
+    workflows_dir = workspace / ".github" / "workflows"
+    if workflows_dir.is_dir():
+        workflow_files = sorted(
+            {
+                *workflows_dir.glob("*.yml"),
+                *workflows_dir.glob("*.yaml"),
+            }
+        )
+        target_files.extend(workflow_files)
 
     for path in target_files:
         if not path.is_file():
@@ -1141,12 +1631,21 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                         )
                 continue
 
-        # Line-by-line scan for Makefile, Cargo.toml, AGENTS.md, GEMINI.md (and malformed JSON fallbacks)
-        for lineno, ln in enumerate(raw.splitlines(), start=1):
-            stripped = ln.strip()
-            if not stripped or stripped.startswith("#"):
-                continue
-            for hit in _check_noisy_command_line(stripped):
+        if rel_name == "Makefile":
+            line_pairs = _iter_makefile_logical_lines(raw)
+        elif rel_name in ("AGENTS.md", "GEMINI.md"):
+            line_pairs = _iter_scannable_markdown_lines(raw)
+        elif rel_name.startswith(".github/workflows/"):
+            line_pairs = _extract_workflow_run_blocks(raw)
+        else:
+            line_pairs = [
+                (lineno, ln.strip())
+                for lineno, ln in enumerate(raw.splitlines(), start=1)
+                if ln.strip() and not ln.strip().startswith("#")
+            ]
+
+        for lineno, cmd_text in line_pairs:
+            for hit in _check_noisy_command_line(cmd_text):
                 findings.append(
                     Finding(
                         id="NOISY_COMMAND_OUTPUT",
@@ -1284,6 +1783,100 @@ def _infer_session_id(transcript_path: Path, records: list[dict[str, Any]]) -> s
     return transcript_path.parent.name
 
 
+def _extract_always_on_edit_targets(record: dict[str, Any]) -> list[tuple[str, str]]:
+    """Return list of (tool_name, target_path) for any edit tool call/step targeting AGENTS.md or GEMINI.md."""
+    path_keys = (
+        "TargetFile",
+        "target_file",
+        "path",
+        "Path",
+        "file",
+        "file_path",
+        "filePath",
+        "AbsolutePath",
+        "absolute_path",
+    )
+
+    def _find_path(mapping: Any) -> str | None:
+        if not isinstance(mapping, dict):
+            return None
+        for key in path_keys:
+            val = mapping.get(key)
+            if isinstance(val, str) and val.strip():
+                return val.strip()
+        return None
+
+    def _is_always_on_md(target: str) -> bool:
+        basename = target.replace("\\", "/").rstrip("/").split("/")[-1]
+        return basename in ("AGENTS.md", "GEMINI.md")
+
+    def _parse_args(raw_args: Any) -> dict[str, Any] | None:
+        if isinstance(raw_args, dict):
+            return raw_args
+        if isinstance(raw_args, str):
+            try:
+                parsed = json.loads(raw_args)
+                if isinstance(parsed, dict):
+                    return parsed
+            except json.JSONDecodeError:
+                return None
+        return None
+
+    hits: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+
+    def _check_call(tname: str, container: dict[str, Any]) -> None:
+        if tname not in ALWAYS_ON_EDIT_TOOLS:
+            return
+        for candidate in (
+            _parse_args(container.get("args")),
+            _parse_args(container.get("arguments")),
+            _parse_args(container.get("input")),
+            container,
+        ):
+            target = _find_path(candidate)
+            if target and _is_always_on_md(target):
+                pair = (tname, target)
+                if pair not in seen:
+                    seen.add(pair)
+                    hits.append(pair)
+                break
+
+    for list_key in ("tool_calls", "toolCalls"):
+        tcalls = record.get(list_key)
+        if isinstance(tcalls, list):
+            for tc in tcalls:
+                if isinstance(tc, dict):
+                    tname = str(tc.get("name") or tc.get("tool") or "")
+                    _check_call(tname, tc)
+
+    tc_single = record.get("toolCall")
+    if isinstance(tc_single, dict):
+        tname = str(tc_single.get("name") or tc_single.get("tool") or "")
+        _check_call(tname, tc_single)
+
+    rec_type = str(record.get("type", "")).upper()
+    step_tool = str(record.get("tool_name") or record.get("tool") or rec_type)
+    if step_tool in ALWAYS_ON_EDIT_TOOLS or rec_type in ALWAYS_ON_EDIT_TOOLS:
+        effective_name = step_tool if step_tool in ALWAYS_ON_EDIT_TOOLS else rec_type
+        for candidate in (
+            record,
+            _parse_args(record.get("args")),
+            _parse_args(record.get("arguments")),
+            _parse_args(record.get("input")),
+            record.get("metadata"),
+        ):
+            target = _find_path(candidate)
+            if target and _is_always_on_md(target):
+                pair = (effective_name, target)
+                if pair not in seen:
+                    seen.add(pair)
+                    hits.append(pair)
+                break
+
+    return hits
+
+
 def run_session_autopsy(
     transcripts_dir: Path,
     extra_transcript_dirs: list[Path] | None = None,
@@ -1347,11 +1940,22 @@ def run_session_autopsy(
         models_observed: list[str] = []
         efforts_observed: list[str] = []
         model_or_effort_swaps = 0
-        last_model: str | None = None
+        effort_swaps = 0
         last_effort: str | None = None
         logged_input_tokens = 0
         logged_output_tokens = 0
         logged_cache_read_tokens = 0
+        last_logged_context: int | None = None
+
+        current_segment: dict[str, Any] | None = None
+        model_swaps: list[dict[str, Any]] = []
+        pending_swap_turn = False
+        pending_swap_for_tokens: dict[str, Any] | None = None
+        swap_turn_input_tokens: list[int] = []
+        steady_turn_input_tokens: list[int] = []
+
+        pending_always_on_edit: dict[str, Any] | None = None
+        mid_session_always_on_edits: list[dict[str, Any]] = []
 
         for idx, (line_bytes, rec) in enumerate(parsed_records):
             step_idx = rec.get("step_index", idx)
@@ -1359,50 +1963,65 @@ def run_session_autopsy(
             role = str(rec.get("role", "")).lower()
             source = str(rec.get("source", "")).upper()
 
-            if rec_type == "USER_INPUT" or role == "user" or source == "USER_EXPLICIT":
+            is_user = rec_type == "USER_INPUT" or role == "user" or source == "USER_EXPLICIT"
+            is_model = rec_type == "PLANNER_RESPONSE" or role == "assistant" or source == "MODEL"
+            is_compaction = rec_type in COMPACTION_RESET_TYPES or str(rec.get("event", "")).lower() in ("compact", "clear")
+
+            if is_user:
                 user_turns += 1
-            if rec_type == "PLANNER_RESPONSE" or role == "assistant" or source == "MODEL":
+            if is_model:
                 model_turns += 1
             if "turn" in rec:
                 try:
                     explicit_turns.add(int(rec["turn"]))
                 except (TypeError, ValueError):
                     pass
+            current_turn = max(1, len(explicit_turns), user_turns, model_turns)
 
-            for tok_val, target in (
-                (rec.get("input_tokens"), "in"),
-                (rec.get("output_tokens"), "out"),
-                (rec.get("cache_read_tokens"), "cache"),
-            ):
-                if isinstance(tok_val, int) and tok_val >= 0:
-                    if target == "in":
-                        logged_input_tokens += tok_val
-                    elif target == "out":
-                        logged_output_tokens += tok_val
-                    else:
-                        logged_cache_read_tokens += tok_val
+            in_tok_raw = rec.get("input_tokens")
+            out_tok_raw = rec.get("output_tokens")
+            cache_tok_raw = rec.get("cache_read_tokens")
+            has_in_tok = isinstance(in_tok_raw, int) and in_tok_raw >= 0
+            has_cache_tok = isinstance(cache_tok_raw, int) and cache_tok_raw >= 0
+            if has_in_tok:
+                logged_input_tokens += in_tok_raw
+            if isinstance(out_tok_raw, int) and out_tok_raw >= 0:
+                logged_output_tokens += out_tok_raw
+            if has_cache_tok:
+                logged_cache_read_tokens += cache_tok_raw
 
-            if rec_type in COMPACTION_RESET_TYPES or str(rec.get("event", "")).lower() in ("compact", "clear"):
+            logged_turn_context: int | None = None
+            if has_in_tok or has_cache_tok:
+                logged_turn_context = (in_tok_raw if has_in_tok else 0) + (cache_tok_raw if has_cache_tok else 0)
+                last_logged_context = logged_turn_context
+
+            if is_compaction:
                 compaction_resets += 1
+                pending_always_on_edit = None
+            elif is_model and pending_always_on_edit is not None:
+                mid_session_always_on_edits.append(
+                    {
+                        **pending_always_on_edit,
+                        "subsequent_model_turn": current_turn,
+                        "subsequent_step_index": step_idx,
+                    }
+                )
+                pending_always_on_edit = None
+
+            if current_turn > 1:
+                edit_targets = _extract_always_on_edit_targets(rec)
+                if edit_targets and pending_always_on_edit is None:
+                    tname, target_path = edit_targets[0]
+                    pending_always_on_edit = {
+                        "step_index": step_idx,
+                        "turn": current_turn,
+                        "tool": tname,
+                        "path": target_path,
+                    }
 
             subagent_calls += _count_subagent_calls(rec)
 
-            # Check model/effort swaps
-            model, effort = _extract_model_and_effort(rec)
-            if model:
-                if model not in models_observed:
-                    models_observed.append(model)
-                if last_model is not None and model != last_model:
-                    model_or_effort_swaps += 1
-                last_model = model
-            if effort:
-                if effort not in efforts_observed:
-                    efforts_observed.append(effort)
-                if last_effort is not None and effort != last_effort:
-                    model_or_effort_swaps += 1
-                last_effort = effort
-
-            # Compute step size & trajectory
+            # Compute step size & trajectory before evaluating cumulative context depth
             text_parts: list[str] = []
             for key in ("content", "thinking", "output", "tool_output", "result", "text"):
                 val = rec.get(key)
@@ -1418,6 +2037,88 @@ def run_session_autopsy(
             cumulative_est_tokens += step_est_tokens
             if step_est_tokens > peak_step_tokens:
                 peak_step_tokens = step_est_tokens
+
+            # Check model/effort transitions
+            model, effort = _extract_model_and_effort(rec)
+            model_swapped_here = False
+            effort_swapped_here = False
+
+            if model:
+                if model not in models_observed:
+                    models_observed.append(model)
+                if current_segment is None:
+                    current_segment = {
+                        "model": model,
+                        "start_turn": current_turn,
+                        "end_turn": current_turn,
+                        "turns_set": {current_turn},
+                        "entry_swap": None,
+                    }
+                elif model != current_segment["model"]:
+                    model_swapped_here = True
+                    model_or_effort_swaps += 1
+                    prev_segment = current_segment
+                    if logged_turn_context is not None:
+                        swap_ctx = logged_turn_context
+                    elif last_logged_context is not None and rec_type == "USER_SETTINGS_CHANGE":
+                        swap_ctx = last_logged_context
+                    else:
+                        swap_ctx = cumulative_est_tokens
+
+                    turns_since_prev = (
+                        max(1, prev_segment["turn_count"])
+                        if prev_segment["entry_swap"] is not None
+                        else None
+                    )
+                    swap_event = {
+                        "from_model": prev_segment["model"],
+                        "to_model": model,
+                        "turn": current_turn,
+                        "step_index": step_idx,
+                        "context_tokens": swap_ctx,
+                        "has_logged_context": logged_turn_context is not None,
+                        "turns_since_prev_swap": turns_since_prev,
+                        "into_segment_turns": 1,
+                    }
+                    if prev_segment["entry_swap"] is not None:
+                        prev_segment["entry_swap"]["into_segment_turns"] = prev_segment["turn_count"]
+                    model_swaps.append(swap_event)
+                    current_segment = {
+                        "model": model,
+                        "start_turn": current_turn,
+                        "end_turn": current_turn,
+                        "turns_set": {current_turn},
+                        "entry_swap": swap_event,
+                    }
+                else:
+                    current_segment["end_turn"] = current_turn
+                    current_segment["turns_set"].add(current_turn)
+                current_segment["turn_count"] = len(current_segment["turns_set"])
+
+            if effort:
+                if effort not in efforts_observed:
+                    efforts_observed.append(effort)
+                if last_effort is not None and effort != last_effort:
+                    effort_swapped_here = True
+                    effort_swaps += 1
+                    model_or_effort_swaps += 1
+                last_effort = effort
+
+            if model_swapped_here or effort_swapped_here:
+                pending_swap_turn = True
+                if model_swapped_here:
+                    pending_swap_for_tokens = model_swaps[-1]
+
+            if has_in_tok and (is_model or model_swapped_here or effort_swapped_here):
+                if pending_swap_turn:
+                    swap_turn_input_tokens.append(in_tok_raw)
+                    if pending_swap_for_tokens is not None and not pending_swap_for_tokens["has_logged_context"]:
+                        pending_swap_for_tokens["context_tokens"] = logged_turn_context
+                        pending_swap_for_tokens["has_logged_context"] = True
+                    pending_swap_turn = False
+                    pending_swap_for_tokens = None
+                else:
+                    steady_turn_input_tokens.append(in_tok_raw)
 
             if idx == 0 or idx == len(parsed_records) - 1 or (idx + 1) % 10 == 0:
                 trajectory_samples.append(
@@ -1450,6 +2151,47 @@ def run_session_autopsy(
                             "truncated": clipped,
                         }
                     )
+
+        if current_segment is not None and current_segment["entry_swap"] is not None:
+            current_segment["entry_swap"]["into_segment_turns"] = current_segment["turn_count"]
+
+        ping_pong_events = [
+            s
+            for s in model_swaps
+            if s["context_tokens"] >= HIGH_DEPTH_SWAP_CONTEXT_LIMIT
+            and s["turns_since_prev_swap"] is not None
+            and s["turns_since_prev_swap"] <= PING_PONG_MAX_TURNS_BETWEEN_SWAPS
+        ]
+        ping_pong_swaps = len(ping_pong_events)
+        healthy_orchestrator_bursts = sum(
+            1
+            for s in model_swaps
+            if s["context_tokens"] < HIGH_DEPTH_SWAP_CONTEXT_LIMIT
+            and s["into_segment_turns"] >= ORCHESTRATOR_MIN_BURST_TURNS
+        )
+        peak_swap_context_tokens = max((int(s["context_tokens"]) for s in model_swaps), default=0)
+
+        uncached_spike_ratio: float | None = None
+        swap_excess_uncached_tokens = 0
+        if swap_turn_input_tokens and steady_turn_input_tokens:
+            steady_mean = sum(steady_turn_input_tokens) / len(steady_turn_input_tokens)
+            swap_mean = sum(swap_turn_input_tokens) / len(swap_turn_input_tokens)
+            if steady_mean > 0:
+                uncached_spike_ratio = round(swap_mean / steady_mean, 2)
+                swap_excess_uncached_tokens = int(sum(max(0.0, t - steady_mean) for t in swap_turn_input_tokens))
+
+        only_healthy_orchestrator_swaps = (
+            len(efforts_observed) <= 1
+            and effort_swaps == 0
+            and len(model_swaps) > 0
+            and healthy_orchestrator_bursts >= 1
+            and ping_pong_swaps == 0
+            and all(
+                s["context_tokens"] < HIGH_DEPTH_SWAP_CONTEXT_LIMIT
+                and s["into_segment_turns"] >= ORCHESTRATOR_MIN_BURST_TURNS
+                for s in model_swaps
+            )
+        )
 
         turn_count = (
             max(len(explicit_turns), user_turns, model_turns)
@@ -1487,6 +2229,12 @@ def run_session_autopsy(
             "models_observed": models_observed,
             "efforts_observed": efforts_observed,
             "model_or_effort_swaps": model_or_effort_swaps,
+            "ping_pong_swaps": ping_pong_swaps,
+            "healthy_orchestrator_bursts": healthy_orchestrator_bursts,
+            "peak_swap_context_tokens": peak_swap_context_tokens,
+            "uncached_spike_ratio": uncached_spike_ratio,
+            "swap_excess_uncached_tokens": swap_excess_uncached_tokens,
+            "mid_session_always_on_edits": len(mid_session_always_on_edits),
             "malformed_lines": malformed_lines,
         }
         sessions.append(session_summary)
@@ -1543,7 +2291,7 @@ def run_session_autopsy(
                 )
             )
 
-        if model_or_effort_swaps > 0:
+        if model_or_effort_swaps > 0 and not only_healthy_orchestrator_swaps:
             findings.append(
                 Finding(
                     id="MID_SESSION_MODEL_OR_EFFORT_SWAP",
@@ -1564,6 +2312,59 @@ def run_session_autopsy(
                         "swaps": model_or_effort_swaps,
                         "models_observed": models_observed,
                         "efforts_observed": efforts_observed,
+                        "peak_swap_context_tokens": peak_swap_context_tokens,
+                        "uncached_spike_ratio": uncached_spike_ratio,
+                    },
+                )
+            )
+
+        if ping_pong_swaps > 0:
+            findings.append(
+                Finding(
+                    id="HIGH_DEPTH_PING_PONG_SWAP",
+                    section="session-autopsy",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` hit {ping_pong_swaps} high-depth (`>=120K` context, `<=3`-turn) "
+                        f"ping-pong model swap(s) (peak swap context: {peak_swap_context_tokens:,} tokens; "
+                        f"uncached spike ratio: {uncached_spike_ratio}x)."
+                    ),
+                    recommendation=(
+                        "Run warm `/compact <next-step>` before frontier hand-backs above `120K-150K`, "
+                        "or lock standalone `Gemini 4 Neon` for deep multi-file debugging."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "ping_pong_swaps": ping_pong_swaps,
+                        "peak_swap_context_tokens": peak_swap_context_tokens,
+                        "uncached_spike_ratio": uncached_spike_ratio,
+                    },
+                )
+            )
+
+        if mid_session_always_on_edits:
+            edited_paths = sorted({e["path"] for e in mid_session_always_on_edits})
+            findings.append(
+                Finding(
+                    id="MID_SESSION_ALWAYS_ON_EDIT",
+                    section="session-autopsy",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` edited always-on instruction file(s) mid-session "
+                        f"({', '.join(edited_paths)}) across {len(mid_session_always_on_edits)} uncompacted "
+                        "continuation(s), wiping the downstream Turn N+1 KV-cache prefix."
+                    ),
+                    recommendation=(
+                        "Run warm `/compact <next-step>` immediately after editing `AGENTS.md` or `GEMINI.md` "
+                        "mid-session, or stage rule updates inside `.agents/rules/*.md` / `SKILL.md` bodies."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "edits": len(mid_session_always_on_edits),
+                        "paths": edited_paths,
+                        "events": mid_session_always_on_edits[:10],
                     },
                 )
             )
@@ -1575,6 +2376,110 @@ def run_session_autopsy(
         "sessions_scanned": len(sessions),
         "sessions": sessions,
         "findings": [asdict(f) for f in findings],
+    }
+
+
+def compute_impact_estimate(
+    prompt_res: dict[str, Any] | None,
+    output_res: dict[str, Any] | None,
+    autopsy_res: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Deterministically estimate reclaimable token waste across prompt, output, and transcript audits."""
+    cold_start_excess = 0
+    if prompt_res is not None:
+        always_on = prompt_res.get("always_on") or {}
+        combined = int(always_on.get("combined_est_tokens", 0) or 0)
+        cold_start_excess += max(0, combined - ALWAYS_ON_COMBINED_LIMIT)
+
+        skills = prompt_res.get("skills") or {}
+        unique_desc_tokens = int(skills.get("total_description_est_tokens", 0) or 0)
+        cold_start_excess += max(0, unique_desc_tokens - SKILL_DESC_COMBINED_LIMIT)
+
+        rules = prompt_res.get("rules") or {}
+        rules_tokens = int(rules.get("total_est_tokens", 0) or 0)
+        cold_start_excess += max(0, rules_tokens - RULES_COMBINED_TOKEN_LIMIT)
+
+        for f in prompt_res.get("findings") or []:
+            fid = f.get("id")
+            fmetrics = f.get("metrics") or {}
+            if fid in ("DUPLICATE_GLOBAL_GEMINI_MD", "DUPLICATE_GLOBAL_AGENTS_MD"):
+                cold_start_excess += int(fmetrics.get("duplicate_est_tokens", 0) or 0)
+            elif fid == "MCP_CLI_REPLACEABLE":
+                cat = str(fmetrics.get("category", "")).lower()
+                if cat in ("github", "aws", "gcloud"):
+                    cold_start_excess += 4500
+                elif cat in ("git", "filesystem"):
+                    cold_start_excess += 1800
+            elif fid == "MCP_EAGER_LOADING_ENABLED":
+                cold_start_excess += 1800
+
+    noisy_runner_excess = 0
+    if output_res is not None:
+        noisy_count = int(output_res.get("noisy_commands_count", 0) or 0)
+        noisy_runner_excess = noisy_count * 18000
+
+    autopsy_excess = 0
+    if autopsy_res is not None:
+        sessions_by_id = {
+            str(s.get("session_id")): s
+            for s in (autopsy_res.get("sessions") or [])
+            if s.get("session_id")
+        }
+        handled_swap_sessions: set[str] = set()
+        for f in autopsy_res.get("findings") or []:
+            fid = f.get("id")
+            fmetrics = f.get("metrics") or {}
+            sid = str(fmetrics.get("session_id", ""))
+            sess = sessions_by_id.get(sid) or {}
+
+            if fid in ("MID_SESSION_MODEL_OR_EFFORT_SWAP", "HIGH_DEPTH_PING_PONG_SWAP"):
+                if sid in handled_swap_sessions:
+                    continue
+                handled_swap_sessions.add(sid)
+                logged_excess = int(sess.get("swap_excess_uncached_tokens", 0) or 0)
+                if logged_excess > 0:
+                    autopsy_excess += logged_excess
+                else:
+                    swaps = int(
+                        fmetrics.get("swaps")
+                        or sess.get("model_or_effort_swaps")
+                        or fmetrics.get("ping_pong_swaps")
+                        or 1
+                    )
+                    ctx = int(
+                        fmetrics.get("peak_swap_context_tokens")
+                        or sess.get("peak_swap_context_tokens")
+                        or sess.get("total_est_tokens")
+                        or 15000
+                    )
+                    autopsy_excess += swaps * max(15000, ctx)
+            elif fid == "MID_SESSION_ALWAYS_ON_EDIT":
+                edits = int(fmetrics.get("edits") or sess.get("mid_session_always_on_edits") or 1)
+                ctx = int(sess.get("total_est_tokens") or 10000)
+                autopsy_excess += edits * max(10000, ctx)
+            elif fid == "LARGE_UNDELEGATED_TOOL_OUTPUT":
+                large_items = sess.get("large_tool_outputs") or []
+                total_count = int(fmetrics.get("count") or sess.get("large_tool_outputs_count") or len(large_items) or 1)
+                if large_items:
+                    sample_sum = sum(max(1000, int(item.get("est_tokens", 0) or 0)) for item in large_items)
+                    if total_count > len(large_items):
+                        sample_sum = int(sample_sum * (total_count / len(large_items)))
+                    autopsy_excess += sample_sum * 5
+                else:
+                    max_tok = max(1000, int(fmetrics.get("max_est_tokens", 1000) or 1000))
+                    autopsy_excess += total_count * max_tok * 5
+            elif fid == "ENDLESS_UNCOMPACTED_SESSION":
+                turn_count = int(fmetrics.get("turn_count") or sess.get("turn_count") or ENDLESS_SESSION_TURN_LIMIT + 1)
+                total_est = int(fmetrics.get("total_est_tokens") or sess.get("total_est_tokens") or 0)
+                excess_turns = max(1, turn_count - ENDLESS_SESSION_TURN_LIMIT)
+                autopsy_excess += max(excess_turns * 1000, int(total_est * (excess_turns / max(1, turn_count))))
+
+    total_reclaimable = cold_start_excess + noisy_runner_excess + autopsy_excess
+    return {
+        "cold_start_excess_tokens_per_reset": cold_start_excess,
+        "noisy_runner_rebilled_tokens_per_25_turns": noisy_runner_excess,
+        "autopsy_excess_uncached_tokens": autopsy_excess,
+        "est_reclaimable_tokens_per_25_turn_session": total_reclaimable,
     }
 
 
@@ -1642,9 +2547,10 @@ def format_human_report(report: dict[str, Any]) -> str:
 
     if "prompt_audit" in report and report["prompt_audit"] is not None:
         pa = report["prompt_audit"]
+        sk = pa["skills"]
         lines.append(
             f"[prompt-audit] always-on={pa['always_on']['combined_est_tokens']} est. tokens | "
-            f"skills={pa['skills']['count']} (desc={pa['skills']['total_description_est_tokens']} tokens) | "
+            f"skills={sk.get('unique_count', sk['count'])}/{sk['count']} (desc={sk['total_description_est_tokens']} tokens) | "
             f"active MCPs={pa['mcp']['active_servers_count']}"
         )
 
@@ -1660,6 +2566,15 @@ def format_human_report(report: dict[str, Any]) -> str:
         lines.append(
             f"[session-autopsy] transcripts_dir={sa['transcripts_dir']} | "
             f"sessions_scanned={sa['sessions_scanned']}"
+        )
+
+    imp = report.get("impact_estimate")
+    if imp and (summary["errors"] + summary["warnings"]) > 0:
+        lines.append(
+            f"Est. Reclaimable Tokens (25-turn session): {imp['est_reclaimable_tokens_per_25_turn_session']:,} "
+            f"(cold_start={imp['cold_start_excess_tokens_per_reset']:,}, "
+            f"noisy_runner={imp['noisy_runner_rebilled_tokens_per_25_turns']:,}, "
+            f"autopsy={imp['autopsy_excess_uncached_tokens']:,})"
         )
 
     findings = report.get("findings", [])
@@ -1728,6 +2643,7 @@ def main(argv: list[str] | None = None) -> int:
             "passed": (errors + warnings) == 0,
         },
         "findings": all_findings,
+        "impact_estimate": compute_impact_estimate(prompt_res, output_res, autopsy_res),
     }
     if prompt_res is not None:
         report["prompt_audit"] = prompt_res

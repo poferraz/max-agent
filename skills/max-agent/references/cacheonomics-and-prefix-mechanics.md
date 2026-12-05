@@ -69,18 +69,19 @@ Measured relative to `low` = `1x` on Gemini 4 Neon:
   - Above **`150K`**, `78.5%` of observed swaps occurred at deep context and **`34.4%` ping-ponged back within `<=3` turns**, with frontier-return swaps (`hydrogen -> neon`, `flash-worker -> orch-neon`) driving `~66.8%` of weighted swap impact. Even same-family thinking shifts (`neon-medium -> neon-high`) incur a `10x` uncached penalty.
   - Note: `Orchestrator (Neon)` locks reasoning budget and **ignores** `/effort` and `--effort`. (On Gemini Enterprise, `gemini-pro-orchestrator` locks strictly to `Carbon High + Hydrogen High`.)
 
-### Actionable Routing Rules
-1. **Use `Orchestrator (Neon)` `<120K`** for multi-file feature bursts and edit-test loops with `10+`-turn execution stretches.
-2. **Compact before frontier hand-back above `120K–150K`:** Run `/compact <current-milestone-and-next-step>` *before* switching back to a frontier planner or escalating out of an error loop.
+### Actionable Routing Rules & v2 `session-autopsy` Discrimination
+1. **Use `Orchestrator (Neon)` `<120K`** for multi-file feature bursts and edit-test loops with `10+`-turn execution stretches (`healthy_orchestrator_bursts`). When `effort` is not manually toggled and all swaps occur `<120K` into `>=10`-turn stretches with zero ping-ponging, `agy_max_audit.py session-autopsy` treats those bursts as healthy rather than flagging `MID_SESSION_MODEL_OR_EFFORT_SWAP`.
+2. **Compact before frontier hand-back above `120K–150K`:** Run `/compact <current-milestone-and-next-step>` *before* switching back to a frontier planner or escalating out of an error loop. Model swaps at `>=120K` context with `<=3` turns between swaps trigger `HIGH_DEPTH_PING_PONG_SWAP` alongside `uncached_spike_ratio` telemetry.
 3. **Lock a single model (`Gemini 4 Neon` `high` or `medium`)** for deep architecture or debugging sessions expected to stay above `150K` (`Neon` is already `32%` cheaper per task than `Carbon`).
 4. **Avoid `agy --agent` custom-agent wrappers:** Prefer the default agent + `SKILL.md` (`1x` billing) over `agy --agent` (subject to the Nov 2026 `4.00x` quota incident and extra prompt/routing overhead).
+5. **Quantify session savings (`impact_estimate`):** `agy_max_audit.py` computes `est_reclaimable_tokens_per_25_turn_session` across cold-start excess, noisy runners (`18,000` tokens/runner), and `autopsy_excess_uncached_tokens` (`0` on clean workspaces).
 
 ---
 
 ## 5. Sub-Threshold Output Bloat, Config Edits & Subagent Firewalls
 
-- **Sub-threshold command outputs:** Massive outputs spill to disk, **but** outputs of `~50–400` passing test lines sit **below** the spill threshold, stay inline inside turn history, and get re-prefilled on every subsequent turn. Always target `@file`/`@dir` and commit quiet test flags (`vitest run --reporter=dot`, `pytest -q --tb=short`, `cargo test -q`, `jest --silent`, `go test` without `-v`).
-- **`GEMINI.md` vs. `SKILL.md` mid-session edits:** Editing `GEMINI.md` mid-session stays cached for the rest of that turn, then causes a **`100%` cache wipe on the next user turn** (`192,117` fresh tokens). Editing a `SKILL.md` body causes **zero** prefix invalidation because only `name`/`description` live in the Turn-1 prefix. Warm-`/compact` before editing `AGENTS.md` or `GEMINI.md`.
+- **Sub-threshold command outputs:** Massive outputs spill to disk, **but** outputs of `~50–400` passing test lines sit **below** the spill threshold, stay inline inside turn history, and get re-prefilled on every subsequent turn. Always target `@file`/`@dir` and commit quiet test flags (`vitest run --reporter=dot`, `pytest -q --tb=short`, `cargo test -q`, `jest --silent`, `go test` without `-v`, `npx playwright test --reporter=dot`, `mvn test -q`, `./gradlew test -q`).
+- **`GEMINI.md` / `AGENTS.md` vs. `SKILL.md` mid-session edits:** Editing `AGENTS.md` or `GEMINI.md` mid-session (after Turn 1) stays cached for the rest of that turn, then causes a **`100%` cache wipe on the next user turn** (`192,117` fresh tokens; flagged as `MID_SESSION_ALWAYS_ON_EDIT` when subsequent model turns follow without a `CHECKPOINT`/`COMPACT`/`CLEAR` reset). Editing a `SKILL.md` body causes **zero** prefix invalidation because only `name`/`description` live in the Turn-1 prefix. Warm-`/compact` before editing `AGENTS.md` or `GEMINI.md`.
 - **Subagent firewalls:** Route noisy codebase exploration or UI checks to isolated subagents (`research` read-only, `browser` on Gemini Flash, `self`) so raw reads/DOM logs die inside the subagent and only a concise summary enters the parent prefix.
 
 ---

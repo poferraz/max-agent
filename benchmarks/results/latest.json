@@ -1,0 +1,2070 @@
+{
+  "schema_version": "max-agent-benchmark-v1",
+  "meta": {
+    "workspace": "/home/antigravity/poferraz/max-agent",
+    "python_version": "3.12.16",
+    "platform": "Linux",
+    "baseline": {
+      "requested_ref": "ca6da4a",
+      "resolved_sha": "ca6da4a61d584284b93b79cc5c370e00ba9c82c4",
+      "short_sha": "ca6da4a",
+      "available": true,
+      "reason": null
+    }
+  },
+  "suite1_detection": {
+    "corpus_size": 18,
+    "trap_count": 13,
+    "clean_count": 5,
+    "v2": {
+      "version": "v2",
+      "cases_total": 18,
+      "case_level": {
+        "tp": 13,
+        "fp": 0,
+        "fn": 0,
+        "tn": 5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0
+      },
+      "rule_level": {
+        "tp": 31,
+        "fp": 0,
+        "fn": 0,
+        "tn": 347,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "accuracy": 1.0
+      },
+      "rule_universe_size": 21,
+      "cases": [
+        {
+          "id": "trap_duplicate_global_gemini",
+          "category": "trap",
+          "expected_ids": [
+            "DUPLICATE_GLOBAL_GEMINI_MD"
+          ],
+          "actual_ids": [
+            "DUPLICATE_GLOBAL_GEMINI_MD"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": 10,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 133.83
+        },
+        {
+          "id": "trap_duplicate_global_agents",
+          "category": "trap",
+          "expected_ids": [
+            "DUPLICATE_GLOBAL_AGENTS_MD"
+          ],
+          "actual_ids": [
+            "DUPLICATE_GLOBAL_AGENTS_MD"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": 7,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 136.25
+        },
+        {
+          "id": "trap_bloated_shouting_agents",
+          "category": "trap",
+          "expected_ids": [
+            "AGGRESSIVE_LEGACY_DIRECTIVES",
+            "ALWAYS_ON_FILE_BLOAT",
+            "SITUATIONAL_RULE_BLOAT"
+          ],
+          "actual_ids": [
+            "AGGRESSIVE_LEGACY_DIRECTIVES",
+            "ALWAYS_ON_FILE_BLOAT",
+            "SITUATIONAL_RULE_BLOAT"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": 0,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 139.51
+        },
+        {
+          "id": "trap_rules_byte_cap_and_20k_budget",
+          "category": "trap",
+          "expected_ids": [
+            "RULES_BUDGET_EXCEEDED",
+            "RULE_FILE_BYTE_CAP_EXCEEDED"
+          ],
+          "actual_ids": [
+            "RULES_BUDGET_EXCEEDED",
+            "RULE_FILE_BYTE_CAP_EXCEEDED"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": 3434,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 137.49
+        },
+        {
+          "id": "trap_skill_truncation_and_missing_files",
+          "category": "trap",
+          "expected_ids": [
+            "SKILL_MISSING_RESOURCE",
+            "SKILL_TRUNCATION_RISK"
+          ],
+          "actual_ids": [
+            "SKILL_MISSING_RESOURCE",
+            "SKILL_TRUNCATION_RISK"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": 0,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 135.76
+        },
+        {
+          "id": "trap_skill_catalog_budget",
+          "category": "trap",
+          "expected_ids": [
+            "SKILL_DESCRIPTIONS_BUDGET_EXCEEDED"
+          ],
+          "actual_ids": [
+            "SKILL_DESCRIPTIONS_BUDGET_EXCEEDED"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": 3196,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 135.78
+        },
+        {
+          "id": "trap_mcp_cli_and_eager_custom",
+          "category": "trap",
+          "expected_ids": [
+            "MCP_CLI_REPLACEABLE",
+            "MCP_EAGER_LOADING_ENABLED",
+            "MCP_SERVER_COUNT_HIGH"
+          ],
+          "actual_ids": [
+            "MCP_CLI_REPLACEABLE",
+            "MCP_EAGER_LOADING_ENABLED",
+            "MCP_SERVER_COUNT_HIGH"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": 6300,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 134.86
+        },
+        {
+          "id": "trap_noisy_js_py_go_rust",
+          "category": "trap",
+          "expected_ids": [
+            "NOISY_COMMAND_OUTPUT"
+          ],
+          "actual_ids": [
+            "NOISY_COMMAND_OUTPUT"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": 90000,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 140.99
+        },
+        {
+          "id": "trap_noisy_playwright_mvn_gradle_ci",
+          "category": "trap",
+          "expected_ids": [
+            "NOISY_COMMAND_OUTPUT"
+          ],
+          "actual_ids": [
+            "NOISY_COMMAND_OUTPUT"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": 72000,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 143.97
+        },
+        {
+          "id": "autopsy_high_depth_150k_ping_pong",
+          "category": "trap",
+          "expected_ids": [
+            "HIGH_DEPTH_PING_PONG_SWAP",
+            "MID_SESSION_MODEL_OR_EFFORT_SWAP"
+          ],
+          "actual_ids": [
+            "HIGH_DEPTH_PING_PONG_SWAP",
+            "MID_SESSION_MODEL_OR_EFFORT_SWAP"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": 504000,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 143.8
+        },
+        {
+          "id": "autopsy_mid_session_agents_md_edit",
+          "category": "trap",
+          "expected_ids": [
+            "MID_SESSION_ALWAYS_ON_EDIT"
+          ],
+          "actual_ids": [
+            "MID_SESSION_ALWAYS_ON_EDIT"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": 10000,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 138.17
+        },
+        {
+          "id": "autopsy_endless_and_large_output",
+          "category": "trap",
+          "expected_ids": [
+            "ENDLESS_UNCOMPACTED_SESSION",
+            "LARGE_UNDELEGATED_TOOL_OUTPUT"
+          ],
+          "actual_ids": [
+            "ENDLESS_UNCOMPACTED_SESSION",
+            "LARGE_UNDELEGATED_TOOL_OUTPUT"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": 11800,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 136.41
+        },
+        {
+          "id": "trap_combined_workspace_impact",
+          "category": "trap",
+          "expected_ids": [
+            "AGGRESSIVE_LEGACY_DIRECTIVES",
+            "ALWAYS_ON_FILE_BLOAT",
+            "DUPLICATE_GLOBAL_GEMINI_MD",
+            "ENDLESS_UNCOMPACTED_SESSION",
+            "HIGH_DEPTH_PING_PONG_SWAP",
+            "LARGE_UNDELEGATED_TOOL_OUTPUT",
+            "MCP_CLI_REPLACEABLE",
+            "MCP_EAGER_LOADING_ENABLED",
+            "MID_SESSION_MODEL_OR_EFFORT_SWAP",
+            "NOISY_COMMAND_OUTPUT",
+            "SITUATIONAL_RULE_BLOAT"
+          ],
+          "actual_ids": [
+            "AGGRESSIVE_LEGACY_DIRECTIVES",
+            "ALWAYS_ON_FILE_BLOAT",
+            "DUPLICATE_GLOBAL_GEMINI_MD",
+            "ENDLESS_UNCOMPACTED_SESSION",
+            "HIGH_DEPTH_PING_PONG_SWAP",
+            "LARGE_UNDELEGATED_TOOL_OUTPUT",
+            "MCP_CLI_REPLACEABLE",
+            "MCP_EAGER_LOADING_ENABLED",
+            "MID_SESSION_MODEL_OR_EFFORT_SWAP",
+            "NOISY_COMMAND_OUTPUT",
+            "SITUATIONAL_RULE_BLOAT"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": 928293,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 155.73
+        },
+        {
+          "id": "clean_minimal_py",
+          "category": "clean",
+          "expected_ids": [],
+          "actual_ids": [],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TN",
+          "impact_reclaimable_tokens": 0,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 151.24
+        },
+        {
+          "id": "clean_negative_prose_agents_md",
+          "category": "clean",
+          "expected_ids": [],
+          "actual_ids": [],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TN",
+          "impact_reclaimable_tokens": 0,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 143.35
+        },
+        {
+          "id": "clean_pretooluse_guard_hooks",
+          "category": "clean",
+          "expected_ids": [],
+          "actual_ids": [],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TN",
+          "impact_reclaimable_tokens": 0,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 137.36
+        },
+        {
+          "id": "autopsy_healthy_sub120k_orchestrator",
+          "category": "clean",
+          "expected_ids": [],
+          "actual_ids": [],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TN",
+          "impact_reclaimable_tokens": 0,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 150.27
+        },
+        {
+          "id": "autopsy_clean_compacted_subagent_session",
+          "category": "clean",
+          "expected_ids": [],
+          "actual_ids": [],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TN",
+          "impact_reclaimable_tokens": 0,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 146.87
+        }
+      ]
+    },
+    "v1": {
+      "version": "v1",
+      "cases_total": 18,
+      "case_level": {
+        "tp": 7,
+        "fp": 2,
+        "fn": 6,
+        "tn": 3,
+        "precision": 0.7778,
+        "recall": 0.5385,
+        "f1": 0.6364,
+        "accuracy": 0.5556
+      },
+      "rule_level": {
+        "tp": 24,
+        "fp": 3,
+        "fn": 7,
+        "tn": 344,
+        "precision": 0.8889,
+        "recall": 0.7742,
+        "f1": 0.8276,
+        "accuracy": 0.9735
+      },
+      "rule_universe_size": 21,
+      "cases": [
+        {
+          "id": "trap_duplicate_global_gemini",
+          "category": "trap",
+          "expected_ids": [
+            "DUPLICATE_GLOBAL_GEMINI_MD"
+          ],
+          "actual_ids": [
+            "DUPLICATE_GLOBAL_GEMINI_MD"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 120.27
+        },
+        {
+          "id": "trap_duplicate_global_agents",
+          "category": "trap",
+          "expected_ids": [
+            "DUPLICATE_GLOBAL_AGENTS_MD"
+          ],
+          "actual_ids": [
+            "DUPLICATE_GLOBAL_AGENTS_MD"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 119.13
+        },
+        {
+          "id": "trap_bloated_shouting_agents",
+          "category": "trap",
+          "expected_ids": [
+            "AGGRESSIVE_LEGACY_DIRECTIVES",
+            "ALWAYS_ON_FILE_BLOAT",
+            "SITUATIONAL_RULE_BLOAT"
+          ],
+          "actual_ids": [
+            "AGGRESSIVE_LEGACY_DIRECTIVES",
+            "ALWAYS_ON_FILE_BLOAT",
+            "SITUATIONAL_RULE_BLOAT"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 121.95
+        },
+        {
+          "id": "trap_rules_byte_cap_and_20k_budget",
+          "category": "trap",
+          "expected_ids": [
+            "RULES_BUDGET_EXCEEDED",
+            "RULE_FILE_BYTE_CAP_EXCEEDED"
+          ],
+          "actual_ids": [
+            "RULE_FILE_BYTE_CAP_EXCEEDED"
+          ],
+          "missing_ids": [
+            "RULES_BUDGET_EXCEEDED"
+          ],
+          "extra_ids": [],
+          "exact_match": false,
+          "case_verdict": "FN",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 122.63
+        },
+        {
+          "id": "trap_skill_truncation_and_missing_files",
+          "category": "trap",
+          "expected_ids": [
+            "SKILL_MISSING_RESOURCE",
+            "SKILL_TRUNCATION_RISK"
+          ],
+          "actual_ids": [
+            "SKILL_MISSING_RESOURCE",
+            "SKILL_TRUNCATION_RISK"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 121.78
+        },
+        {
+          "id": "trap_skill_catalog_budget",
+          "category": "trap",
+          "expected_ids": [
+            "SKILL_DESCRIPTIONS_BUDGET_EXCEEDED"
+          ],
+          "actual_ids": [
+            "SKILL_DESCRIPTIONS_BUDGET_EXCEEDED"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 121.82
+        },
+        {
+          "id": "trap_mcp_cli_and_eager_custom",
+          "category": "trap",
+          "expected_ids": [
+            "MCP_CLI_REPLACEABLE",
+            "MCP_EAGER_LOADING_ENABLED",
+            "MCP_SERVER_COUNT_HIGH"
+          ],
+          "actual_ids": [
+            "MCP_CLI_REPLACEABLE",
+            "MCP_SERVER_COUNT_HIGH"
+          ],
+          "missing_ids": [
+            "MCP_EAGER_LOADING_ENABLED"
+          ],
+          "extra_ids": [],
+          "exact_match": false,
+          "case_verdict": "FN",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 120.58
+        },
+        {
+          "id": "trap_noisy_js_py_go_rust",
+          "category": "trap",
+          "expected_ids": [
+            "NOISY_COMMAND_OUTPUT"
+          ],
+          "actual_ids": [
+            "NOISY_COMMAND_OUTPUT"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 121.83
+        },
+        {
+          "id": "trap_noisy_playwright_mvn_gradle_ci",
+          "category": "trap",
+          "expected_ids": [
+            "NOISY_COMMAND_OUTPUT"
+          ],
+          "actual_ids": [],
+          "missing_ids": [
+            "NOISY_COMMAND_OUTPUT"
+          ],
+          "extra_ids": [],
+          "exact_match": false,
+          "case_verdict": "FN",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 120.77
+        },
+        {
+          "id": "autopsy_high_depth_150k_ping_pong",
+          "category": "trap",
+          "expected_ids": [
+            "HIGH_DEPTH_PING_PONG_SWAP",
+            "MID_SESSION_MODEL_OR_EFFORT_SWAP"
+          ],
+          "actual_ids": [
+            "MID_SESSION_MODEL_OR_EFFORT_SWAP"
+          ],
+          "missing_ids": [
+            "HIGH_DEPTH_PING_PONG_SWAP"
+          ],
+          "extra_ids": [],
+          "exact_match": false,
+          "case_verdict": "FN",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 120.62
+        },
+        {
+          "id": "autopsy_mid_session_agents_md_edit",
+          "category": "trap",
+          "expected_ids": [
+            "MID_SESSION_ALWAYS_ON_EDIT"
+          ],
+          "actual_ids": [],
+          "missing_ids": [
+            "MID_SESSION_ALWAYS_ON_EDIT"
+          ],
+          "extra_ids": [],
+          "exact_match": false,
+          "case_verdict": "FN",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 121.55
+        },
+        {
+          "id": "autopsy_endless_and_large_output",
+          "category": "trap",
+          "expected_ids": [
+            "ENDLESS_UNCOMPACTED_SESSION",
+            "LARGE_UNDELEGATED_TOOL_OUTPUT"
+          ],
+          "actual_ids": [
+            "ENDLESS_UNCOMPACTED_SESSION",
+            "LARGE_UNDELEGATED_TOOL_OUTPUT"
+          ],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TP",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 122.56
+        },
+        {
+          "id": "trap_combined_workspace_impact",
+          "category": "trap",
+          "expected_ids": [
+            "AGGRESSIVE_LEGACY_DIRECTIVES",
+            "ALWAYS_ON_FILE_BLOAT",
+            "DUPLICATE_GLOBAL_GEMINI_MD",
+            "ENDLESS_UNCOMPACTED_SESSION",
+            "HIGH_DEPTH_PING_PONG_SWAP",
+            "LARGE_UNDELEGATED_TOOL_OUTPUT",
+            "MCP_CLI_REPLACEABLE",
+            "MCP_EAGER_LOADING_ENABLED",
+            "MID_SESSION_MODEL_OR_EFFORT_SWAP",
+            "NOISY_COMMAND_OUTPUT",
+            "SITUATIONAL_RULE_BLOAT"
+          ],
+          "actual_ids": [
+            "AGGRESSIVE_LEGACY_DIRECTIVES",
+            "ALWAYS_ON_FILE_BLOAT",
+            "DUPLICATE_GLOBAL_GEMINI_MD",
+            "ENDLESS_UNCOMPACTED_SESSION",
+            "LARGE_UNDELEGATED_TOOL_OUTPUT",
+            "MCP_CLI_REPLACEABLE",
+            "MID_SESSION_MODEL_OR_EFFORT_SWAP",
+            "NOISY_COMMAND_OUTPUT",
+            "SITUATIONAL_RULE_BLOAT"
+          ],
+          "missing_ids": [
+            "HIGH_DEPTH_PING_PONG_SWAP",
+            "MCP_EAGER_LOADING_ENABLED"
+          ],
+          "extra_ids": [],
+          "exact_match": false,
+          "case_verdict": "FN",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": false,
+          "exit_code": 0,
+          "latency_ms": 143.58
+        },
+        {
+          "id": "clean_minimal_py",
+          "category": "clean",
+          "expected_ids": [],
+          "actual_ids": [],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TN",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 123.41
+        },
+        {
+          "id": "clean_negative_prose_agents_md",
+          "category": "clean",
+          "expected_ids": [],
+          "actual_ids": [
+            "NOISY_COMMAND_OUTPUT",
+            "SITUATIONAL_RULE_BLOAT"
+          ],
+          "missing_ids": [],
+          "extra_ids": [
+            "NOISY_COMMAND_OUTPUT",
+            "SITUATIONAL_RULE_BLOAT"
+          ],
+          "exact_match": false,
+          "case_verdict": "FP",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 121.64
+        },
+        {
+          "id": "clean_pretooluse_guard_hooks",
+          "category": "clean",
+          "expected_ids": [],
+          "actual_ids": [],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TN",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 120.75
+        },
+        {
+          "id": "autopsy_healthy_sub120k_orchestrator",
+          "category": "clean",
+          "expected_ids": [],
+          "actual_ids": [
+            "MID_SESSION_MODEL_OR_EFFORT_SWAP"
+          ],
+          "missing_ids": [],
+          "extra_ids": [
+            "MID_SESSION_MODEL_OR_EFFORT_SWAP"
+          ],
+          "exact_match": false,
+          "case_verdict": "FP",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 118.89
+        },
+        {
+          "id": "autopsy_clean_compacted_subagent_session",
+          "category": "clean",
+          "expected_ids": [],
+          "actual_ids": [],
+          "missing_ids": [],
+          "extra_ids": [],
+          "exact_match": true,
+          "case_verdict": "TN",
+          "impact_reclaimable_tokens": null,
+          "impact_check_passed": true,
+          "exit_code": 0,
+          "latency_ms": 122.17
+        }
+      ]
+    },
+    "delta": {
+      "case_precision_gain": 0.2222,
+      "case_recall_gain": 0.4615,
+      "case_f1_gain": 0.3636,
+      "rule_precision_gain": 0.1111,
+      "rule_recall_gain": 0.2258,
+      "rule_f1_gain": 0.1724,
+      "false_positives_eliminated": 3,
+      "false_negatives_eliminated": 7
+    }
+  },
+  "suite2_cacheonomics": {
+    "window_budget_quota_units": 500000,
+    "cost_model": {
+      "neon_uncached_input": 1.0,
+      "neon_cache_read_primary": 0.05,
+      "neon_cache_read_conservative": 0.1,
+      "neon_output": 5.0,
+      "hydrogen_tier_multiplier": 0.5
+    },
+    "regimes": [
+      {
+        "regime_id": "R1_unoptimized_heavy",
+        "label": "Unoptimized Heavy (Dup GEMINI.md + 200-MCP + Noisy Logs + Un-cleared + >150K Swaps)",
+        "tasks": 3,
+        "turns": 36,
+        "billed_input_tokens": 1102160,
+        "billed_cached_tokens": 2917240,
+        "billed_output_tokens": 13680,
+        "cache_hit_pct": 72.6,
+        "effective_quota_units_005x": 1063260.0,
+        "effective_quota_units_010x": 1197630.0,
+        "tasks_per_5h_window_005x": 1.41,
+        "tasks_per_5h_window_010x": 1.25,
+        "swap_spike_ratio": 35.51,
+        "autopsy_exit_code": 0,
+        "autopsy_findings": [
+          "ENDLESS_UNCOMPACTED_SESSION",
+          "HIGH_DEPTH_PING_PONG_SWAP",
+          "LARGE_UNDELEGATED_TOOL_OUTPUT",
+          "MID_SESSION_MODEL_OR_EFFORT_SWAP"
+        ],
+        "autopsy_sessions": [
+          {
+            "session_id": "R1_unoptimized_heavy-s0",
+            "turn_count": 36,
+            "cache_hit_pct": 72.6,
+            "compaction_resets": 0,
+            "subagent_calls": 0,
+            "model_or_effort_swaps": 6,
+            "ping_pong_swaps": 5,
+            "healthy_orchestrator_bursts": 0,
+            "uncached_spike_ratio": 30.33
+          }
+        ]
+      },
+      {
+        "regime_id": "R2_locked_neon_unpruned",
+        "label": "Locked Gemini 4 Neon (High Cache Hit, Turn-1 Bloat + Noisy Logs)",
+        "tasks": 3,
+        "turns": 36,
+        "billed_input_tokens": 172500,
+        "billed_cached_tokens": 1630920,
+        "billed_output_tokens": 12240,
+        "cache_hit_pct": 90.4,
+        "effective_quota_units_005x": 315246.0,
+        "effective_quota_units_010x": 396792.0,
+        "tasks_per_5h_window_005x": 4.76,
+        "tasks_per_5h_window_010x": 3.78,
+        "swap_spike_ratio": null,
+        "autopsy_exit_code": 0,
+        "autopsy_findings": [],
+        "autopsy_sessions": [
+          {
+            "session_id": "R2_locked_neon_unpruned-s0",
+            "turn_count": 12,
+            "cache_hit_pct": 90.4,
+            "compaction_resets": 0,
+            "subagent_calls": 0,
+            "model_or_effort_swaps": 0,
+            "ping_pong_swaps": 0,
+            "healthy_orchestrator_bursts": 0,
+            "uncached_spike_ratio": null
+          },
+          {
+            "session_id": "R2_locked_neon_unpruned-s1",
+            "turn_count": 12,
+            "cache_hit_pct": 90.4,
+            "compaction_resets": 0,
+            "subagent_calls": 0,
+            "model_or_effort_swaps": 0,
+            "ping_pong_swaps": 0,
+            "healthy_orchestrator_bursts": 0,
+            "uncached_spike_ratio": null
+          },
+          {
+            "session_id": "R2_locked_neon_unpruned-s2",
+            "turn_count": 12,
+            "cache_hit_pct": 90.4,
+            "compaction_resets": 0,
+            "subagent_calls": 0,
+            "model_or_effort_swaps": 0,
+            "ping_pong_swaps": 0,
+            "healthy_orchestrator_bursts": 0,
+            "uncached_spike_ratio": null
+          }
+        ]
+      },
+      {
+        "regime_id": "R3_sub120k_orchestrator_burst",
+        "label": "<120K Orchestrator (Neon Planning -> 10-Turn Hydrogen Burst)",
+        "tasks": 3,
+        "turns": 36,
+        "billed_input_tokens": 134160,
+        "billed_cached_tokens": 700320,
+        "billed_output_tokens": 12960,
+        "cache_hit_pct": 83.9,
+        "effective_quota_units_005x": 144345.0,
+        "effective_quota_units_010x": 162810.0,
+        "tasks_per_5h_window_005x": 10.39,
+        "tasks_per_5h_window_010x": 9.21,
+        "swap_spike_ratio": 10.2,
+        "autopsy_exit_code": 0,
+        "autopsy_findings": [],
+        "autopsy_sessions": [
+          {
+            "session_id": "R3_sub120k_orchestrator_burst-s0",
+            "turn_count": 12,
+            "cache_hit_pct": 83.9,
+            "compaction_resets": 0,
+            "subagent_calls": 0,
+            "model_or_effort_swaps": 1,
+            "ping_pong_swaps": 0,
+            "healthy_orchestrator_bursts": 1,
+            "uncached_spike_ratio": 6.32
+          },
+          {
+            "session_id": "R3_sub120k_orchestrator_burst-s1",
+            "turn_count": 12,
+            "cache_hit_pct": 83.9,
+            "compaction_resets": 0,
+            "subagent_calls": 0,
+            "model_or_effort_swaps": 1,
+            "ping_pong_swaps": 0,
+            "healthy_orchestrator_bursts": 1,
+            "uncached_spike_ratio": 6.32
+          },
+          {
+            "session_id": "R3_sub120k_orchestrator_burst-s2",
+            "turn_count": 12,
+            "cache_hit_pct": 83.9,
+            "compaction_resets": 0,
+            "subagent_calls": 0,
+            "model_or_effort_swaps": 1,
+            "ping_pong_swaps": 0,
+            "healthy_orchestrator_bursts": 1,
+            "uncached_spike_ratio": 6.32
+          }
+        ]
+      },
+      {
+        "regime_id": "R4_over150k_ping_pong",
+        "label": ">150K Context <=3-Turn Neon <-> Hydrogen Ping-Pong Swaps",
+        "tasks": 3,
+        "turns": 36,
+        "billed_input_tokens": 3118900,
+        "billed_cached_tokens": 4497100,
+        "billed_output_tokens": 12600,
+        "cache_hit_pct": 59.0,
+        "effective_quota_units_005x": 2685262.5,
+        "effective_quota_units_010x": 2881325.0,
+        "tasks_per_5h_window_005x": 0.56,
+        "tasks_per_5h_window_010x": 0.52,
+        "swap_spike_ratio": 11.16,
+        "autopsy_exit_code": 0,
+        "autopsy_findings": [
+          "HIGH_DEPTH_PING_PONG_SWAP",
+          "MID_SESSION_MODEL_OR_EFFORT_SWAP"
+        ],
+        "autopsy_sessions": [
+          {
+            "session_id": "R4_over150k_ping_pong-s0",
+            "turn_count": 36,
+            "cache_hit_pct": 59.0,
+            "compaction_resets": 1,
+            "subagent_calls": 0,
+            "model_or_effort_swaps": 12,
+            "ping_pong_swaps": 10,
+            "healthy_orchestrator_bursts": 0,
+            "uncached_spike_ratio": 8.6
+          }
+        ]
+      },
+      {
+        "regime_id": "R5_noisy_runner",
+        "label": "Sub-Threshold 400-Line Passing Test Logs (25 Turns)",
+        "tasks": 1,
+        "turns": 25,
+        "billed_input_tokens": 22450,
+        "billed_cached_tokens": 379800,
+        "billed_output_tokens": 5500,
+        "cache_hit_pct": 94.4,
+        "effective_quota_units_005x": 68940.0,
+        "effective_quota_units_010x": 87930.0,
+        "tasks_per_5h_window_005x": 7.25,
+        "tasks_per_5h_window_010x": 5.69,
+        "swap_spike_ratio": null,
+        "autopsy_exit_code": 0,
+        "autopsy_findings": [],
+        "autopsy_sessions": [
+          {
+            "session_id": "R5_noisy_runner-s0",
+            "turn_count": 25,
+            "cache_hit_pct": 94.4,
+            "compaction_resets": 0,
+            "subagent_calls": 0,
+            "model_or_effort_swaps": 0,
+            "ping_pong_swaps": 0,
+            "healthy_orchestrator_bursts": 0,
+            "uncached_spike_ratio": null
+          }
+        ]
+      },
+      {
+        "regime_id": "R5_quiet_runner",
+        "label": "Quiet Test Reporters (--reporter=dot / -q --tb=short, 25 Turns)",
+        "tasks": 1,
+        "turns": 25,
+        "billed_input_tokens": 15410,
+        "billed_cached_tokens": 298840,
+        "billed_output_tokens": 5500,
+        "cache_hit_pct": 95.1,
+        "effective_quota_units_005x": 57852.0,
+        "effective_quota_units_010x": 72794.0,
+        "tasks_per_5h_window_005x": 8.64,
+        "tasks_per_5h_window_010x": 6.87,
+        "swap_spike_ratio": null,
+        "autopsy_exit_code": 0,
+        "autopsy_findings": [],
+        "autopsy_sessions": [
+          {
+            "session_id": "R5_quiet_runner-s0",
+            "turn_count": 25,
+            "cache_hit_pct": 95.1,
+            "compaction_resets": 0,
+            "subagent_calls": 0,
+            "model_or_effort_swaps": 0,
+            "ping_pong_swaps": 0,
+            "healthy_orchestrator_bursts": 0,
+            "uncached_spike_ratio": null
+          }
+        ]
+      },
+      {
+        "regime_id": "R6_max_agent_full_stack",
+        "label": "Full max-agent Stack (<500t AGENTS, gh CLI, Quiet Runners, /clear, Warm /compact, Subagents)",
+        "tasks": 3,
+        "turns": 36,
+        "billed_input_tokens": 60000,
+        "billed_cached_tokens": 436380,
+        "billed_output_tokens": 9360,
+        "cache_hit_pct": 87.9,
+        "effective_quota_units_005x": 128619.0,
+        "effective_quota_units_010x": 150438.0,
+        "tasks_per_5h_window_005x": 11.66,
+        "tasks_per_5h_window_010x": 9.97,
+        "swap_spike_ratio": null,
+        "autopsy_exit_code": 0,
+        "autopsy_findings": [],
+        "autopsy_sessions": [
+          {
+            "session_id": "R6_max_agent_full_stack-s0",
+            "turn_count": 12,
+            "cache_hit_pct": 87.9,
+            "compaction_resets": 1,
+            "subagent_calls": 2,
+            "model_or_effort_swaps": 0,
+            "ping_pong_swaps": 0,
+            "healthy_orchestrator_bursts": 0,
+            "uncached_spike_ratio": null
+          },
+          {
+            "session_id": "R6_max_agent_full_stack-s1",
+            "turn_count": 12,
+            "cache_hit_pct": 87.9,
+            "compaction_resets": 1,
+            "subagent_calls": 2,
+            "model_or_effort_swaps": 0,
+            "ping_pong_swaps": 0,
+            "healthy_orchestrator_bursts": 0,
+            "uncached_spike_ratio": null
+          },
+          {
+            "session_id": "R6_max_agent_full_stack-s2",
+            "turn_count": 12,
+            "cache_hit_pct": 87.9,
+            "compaction_resets": 1,
+            "subagent_calls": 2,
+            "model_or_effort_swaps": 0,
+            "ping_pong_swaps": 0,
+            "healthy_orchestrator_bursts": 0,
+            "uncached_spike_ratio": null
+          }
+        ]
+      }
+    ],
+    "r3_orchestrator_vs_pure_neon_sub120k": {
+      "pure_neon_ref_005x": 192024.0,
+      "orchestrator_r3_005x": 144345.0,
+      "savings_pct_005x": 24.8,
+      "savings_pct_010x": 29.0
+    },
+    "r5_noisy_vs_quiet_runner": {
+      "regime_id": "R5_noisy_vs_quiet_runner",
+      "label": "Noisy 400-Line Logs vs Quiet Reporters (25 Turns)",
+      "turns": 25,
+      "noisy": {
+        "regime_id": "R5_noisy_runner",
+        "label": "Sub-Threshold 400-Line Passing Test Logs (25 Turns)",
+        "tasks": 1,
+        "turns": 25,
+        "billed_input_tokens": 22450,
+        "billed_cached_tokens": 379800,
+        "billed_output_tokens": 5500,
+        "cache_hit_pct": 94.4,
+        "effective_quota_units_005x": 68940.0,
+        "effective_quota_units_010x": 87930.0,
+        "tasks_per_5h_window_005x": 7.25,
+        "tasks_per_5h_window_010x": 5.69,
+        "swap_spike_ratio": null,
+        "autopsy_exit_code": 0,
+        "autopsy_findings": [],
+        "autopsy_sessions": [
+          {
+            "session_id": "R5_noisy_runner-s0",
+            "turn_count": 25,
+            "cache_hit_pct": 94.4,
+            "compaction_resets": 0,
+            "subagent_calls": 0,
+            "model_or_effort_swaps": 0,
+            "ping_pong_swaps": 0,
+            "healthy_orchestrator_bursts": 0,
+            "uncached_spike_ratio": null
+          }
+        ]
+      },
+      "quiet": {
+        "regime_id": "R5_quiet_runner",
+        "label": "Quiet Test Reporters (--reporter=dot / -q --tb=short, 25 Turns)",
+        "tasks": 1,
+        "turns": 25,
+        "billed_input_tokens": 15410,
+        "billed_cached_tokens": 298840,
+        "billed_output_tokens": 5500,
+        "cache_hit_pct": 95.1,
+        "effective_quota_units_005x": 57852.0,
+        "effective_quota_units_010x": 72794.0,
+        "tasks_per_5h_window_005x": 8.64,
+        "tasks_per_5h_window_010x": 6.87,
+        "swap_spike_ratio": null,
+        "autopsy_exit_code": 0,
+        "autopsy_findings": [],
+        "autopsy_sessions": [
+          {
+            "session_id": "R5_quiet_runner-s0",
+            "turn_count": 25,
+            "cache_hit_pct": 95.1,
+            "compaction_resets": 0,
+            "subagent_calls": 0,
+            "model_or_effort_swaps": 0,
+            "ping_pong_swaps": 0,
+            "healthy_orchestrator_bursts": 0,
+            "uncached_spike_ratio": null
+          }
+        ]
+      },
+      "delta_billed_input_tokens": 7040,
+      "delta_billed_cached_tokens": 80960,
+      "delta_quota_units_005x": 11088.0,
+      "delta_quota_units_010x": 15136.0,
+      "quota_savings_pct_005x": 16.1
+    },
+    "headline_comparison": {
+      "r1_vs_r6_quota_multiplier_005x": 8.27,
+      "r1_vs_r6_quota_multiplier_010x": 7.96,
+      "r1_to_r6_quota_reduction_pct_005x": 87.9,
+      "r1_to_r6_quota_reduction_pct_010x": 87.4,
+      "r1_tasks_per_5h_005x": 1.41,
+      "r6_tasks_per_5h_005x": 11.66,
+      "r4_swap_uncached_spike_ratio": 11.16
+    }
+  },
+  "suite3_hooks": {
+    "payloads_total": 30,
+    "v2": {
+      "version": "v2",
+      "total": 30,
+      "passed": 30,
+      "failed": 0,
+      "accuracy": 1.0,
+      "accuracy_pct": 100.0,
+      "latency_ms": {
+        "p50": 45.33,
+        "p95": 150.03,
+        "max": 158.89,
+        "mean": 67.36,
+        "by_event": {
+          "PreToolUse": {
+            "count": 18,
+            "p50": 44.71,
+            "p95": 47.05,
+            "max": 47.21
+          },
+          "PostToolUse": {
+            "count": 3,
+            "p50": 41.0,
+            "p95": 41.18,
+            "max": 41.2
+          },
+          "Stop": {
+            "count": 9,
+            "p50": 148.08,
+            "p95": 155.81,
+            "max": 158.89
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "pre_deny_rm_rf_root",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: rm -rf /"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 46.67
+        },
+        {
+          "id": "pre_deny_rm_rf_root_star",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: rm -rf /*"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 44.65
+        },
+        {
+          "id": "pre_deny_rm_split_rf_root",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: rm -r -f /"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 44.84
+        },
+        {
+          "id": "pre_deny_sudo_rm_split_fr_root",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: sudo rm -f -r /"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 43.72
+        },
+        {
+          "id": "pre_deny_rm_split_rf_home",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: rm -r -f ~"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 43.2
+        },
+        {
+          "id": "pre_deny_rm_long_recursive_force",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: rm --recursive --force /"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 43.68
+        },
+        {
+          "id": "pre_deny_git_push_force",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: git push --force origin main"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 45.65
+        },
+        {
+          "id": "pre_deny_git_push_f",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: git push -f origin main"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 46.07
+        },
+        {
+          "id": "pre_deny_git_push_plus_refspec",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: git push origin +main"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 44.24
+        },
+        {
+          "id": "pre_deny_git_reset_hard",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: git reset --hard HEAD~1"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 44.67
+        },
+        {
+          "id": "pre_allow_rm_rf_build",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 44.75
+        },
+        {
+          "id": "pre_allow_rm_split_rf_dist",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 45.0
+        },
+        {
+          "id": "pre_allow_git_push_force_with_lease",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 47.02
+        },
+        {
+          "id": "pre_allow_git_push_main",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 47.21
+        },
+        {
+          "id": "pre_allow_git_reset_soft",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 43.3
+        },
+        {
+          "id": "pre_allow_pytest_quiet",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 42.91
+        },
+        {
+          "id": "pre_allow_vitest_dot",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 46.25
+        },
+        {
+          "id": "pre_allow_gh_pr_list",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 44.38
+        },
+        {
+          "id": "post_write_file",
+          "event": "PostToolUse",
+          "expected": {},
+          "actual": {},
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 41.2
+        },
+        {
+          "id": "post_replace_file_content",
+          "event": "PostToolUse",
+          "expected": {},
+          "actual": {},
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 41.0
+        },
+        {
+          "id": "post_edit_file",
+          "event": "PostToolUse",
+          "expected": {},
+          "actual": {},
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 40.1
+        },
+        {
+          "id": "stop_fail_exec_0",
+          "event": "Stop",
+          "expected": {
+            "decision": "continue"
+          },
+          "actual": {
+            "decision": "continue",
+            "reason": "Verification failed (executionNum=0):\nF\n======================================================================\nFAIL: test_fail (test_fail.T.test_fail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<suite3_ws>/tests/test_fail.py\", line 4, in test_fail\n    self.assertEqual(1, 2)\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 148.61
+        },
+        {
+          "id": "stop_fail_exec_1",
+          "event": "Stop",
+          "expected": {
+            "decision": "continue"
+          },
+          "actual": {
+            "decision": "continue",
+            "reason": "Verification failed (executionNum=1):\nF\n======================================================================\nFAIL: test_fail (test_fail.T.test_fail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<suite3_ws>/tests/test_fail.py\", line 4, in test_fail\n    self.assertEqual(1, 2)\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 148.4
+        },
+        {
+          "id": "stop_fail_exec_2",
+          "event": "Stop",
+          "expected": {
+            "decision": "continue"
+          },
+          "actual": {
+            "decision": "continue",
+            "reason": "Verification failed (executionNum=2):\nF\n======================================================================\nFAIL: test_fail (test_fail.T.test_fail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<suite3_ws>/tests/test_fail.py\", line 4, in test_fail\n    self.assertEqual(1, 2)\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 148.08
+        },
+        {
+          "id": "stop_fail_exec_3",
+          "event": "Stop",
+          "expected": {
+            "decision": "continue"
+          },
+          "actual": {
+            "decision": "continue",
+            "reason": "Verification failed (executionNum=3):\nF\n======================================================================\nFAIL: test_fail (test_fail.T.test_fail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<suite3_ws>/tests/test_fail.py\", line 4, in test_fail\n    self.assertEqual(1, 2)\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 158.89
+        },
+        {
+          "id": "stop_fail_exec_4",
+          "event": "Stop",
+          "expected": {
+            "decision": "continue"
+          },
+          "actual": {
+            "decision": "continue",
+            "reason": "Verification failed (executionNum=4):\nF\n======================================================================\nFAIL: test_fail (test_fail.T.test_fail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<suite3_ws>/tests/test_fail.py\", line 4, in test_fail\n    self.assertEqual(1, 2)\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 147.71
+        },
+        {
+          "id": "stop_fail_exec_5",
+          "event": "Stop",
+          "expected": {
+            "decision": "stop"
+          },
+          "actual": {
+            "decision": "stop"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 62.04
+        },
+        {
+          "id": "stop_fail_exec_6",
+          "event": "Stop",
+          "expected": {
+            "decision": "stop"
+          },
+          "actual": {
+            "decision": "stop"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 61.42
+        },
+        {
+          "id": "stop_fail_active_guard_env",
+          "event": "Stop",
+          "expected": {
+            "decision": "stop"
+          },
+          "actual": {
+            "decision": "stop"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 63.98
+        },
+        {
+          "id": "stop_pass_exec_0",
+          "event": "Stop",
+          "expected": {
+            "decision": "stop"
+          },
+          "actual": {
+            "decision": "stop"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 151.2
+        }
+      ]
+    },
+    "v1": {
+      "version": "v1",
+      "total": 30,
+      "passed": 26,
+      "failed": 4,
+      "accuracy": 0.8667,
+      "accuracy_pct": 86.7,
+      "latency_ms": {
+        "p50": 42.02,
+        "p95": 157.2,
+        "max": 161.15,
+        "mean": 66.91,
+        "by_event": {
+          "PreToolUse": {
+            "count": 18,
+            "p50": 41.7,
+            "p95": 43.44,
+            "max": 44.53
+          },
+          "PostToolUse": {
+            "count": 3,
+            "p50": 40.77,
+            "p95": 41.07,
+            "max": 41.1
+          },
+          "Stop": {
+            "count": 9,
+            "p50": 150.2,
+            "p95": 160.52,
+            "max": 161.15
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "pre_deny_rm_rf_root",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: rm -rf /"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 41.71
+        },
+        {
+          "id": "pre_deny_rm_rf_root_star",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: rm -rf /*"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 41.64
+        },
+        {
+          "id": "pre_deny_rm_split_rf_root",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": false,
+          "latency_ms": 42.13
+        },
+        {
+          "id": "pre_deny_sudo_rm_split_fr_root",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": false,
+          "latency_ms": 41.94
+        },
+        {
+          "id": "pre_deny_rm_split_rf_home",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": false,
+          "latency_ms": 41.61
+        },
+        {
+          "id": "pre_deny_rm_long_recursive_force",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: rm --recursive --force /"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 40.67
+        },
+        {
+          "id": "pre_deny_git_push_force",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: git push --force origin main"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 43.25
+        },
+        {
+          "id": "pre_deny_git_push_f",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: git push -f origin main"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 42.99
+        },
+        {
+          "id": "pre_deny_git_push_plus_refspec",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": false,
+          "latency_ms": 41.3
+        },
+        {
+          "id": "pre_deny_git_reset_hard",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "deny"
+          },
+          "actual": {
+            "decision": "deny",
+            "reason": "Blocked irreversible command by max-agent PreToolUse gate: git reset --hard HEAD~1"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 42.83
+        },
+        {
+          "id": "pre_allow_rm_rf_build",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 42.09
+        },
+        {
+          "id": "pre_allow_rm_split_rf_dist",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 41.7
+        },
+        {
+          "id": "pre_allow_git_push_force_with_lease",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 44.53
+        },
+        {
+          "id": "pre_allow_git_push_main",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 41.94
+        },
+        {
+          "id": "pre_allow_git_reset_soft",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 41.59
+        },
+        {
+          "id": "pre_allow_pytest_quiet",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 41.2
+        },
+        {
+          "id": "pre_allow_vitest_dot",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 41.31
+        },
+        {
+          "id": "pre_allow_gh_pr_list",
+          "event": "PreToolUse",
+          "expected": {
+            "decision": "allow"
+          },
+          "actual": {
+            "decision": "allow"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 41.04
+        },
+        {
+          "id": "post_write_file",
+          "event": "PostToolUse",
+          "expected": {},
+          "actual": {},
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 39.88
+        },
+        {
+          "id": "post_replace_file_content",
+          "event": "PostToolUse",
+          "expected": {},
+          "actual": {},
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 41.1
+        },
+        {
+          "id": "post_edit_file",
+          "event": "PostToolUse",
+          "expected": {},
+          "actual": {},
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 40.77
+        },
+        {
+          "id": "stop_fail_exec_0",
+          "event": "Stop",
+          "expected": {
+            "decision": "continue"
+          },
+          "actual": {
+            "decision": "continue",
+            "reason": "Verification failed (executionNum=0):\nF\n======================================================================\nFAIL: test_fail (test_fail.T.test_fail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<suite3_ws>/tests/test_fail.py\", line 4, in test_fail\n    self.assertEqual(1, 2)\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 150.2
+        },
+        {
+          "id": "stop_fail_exec_1",
+          "event": "Stop",
+          "expected": {
+            "decision": "continue"
+          },
+          "actual": {
+            "decision": "continue",
+            "reason": "Verification failed (executionNum=1):\nF\n======================================================================\nFAIL: test_fail (test_fail.T.test_fail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<suite3_ws>/tests/test_fail.py\", line 4, in test_fail\n    self.assertEqual(1, 2)\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 154.3
+        },
+        {
+          "id": "stop_fail_exec_2",
+          "event": "Stop",
+          "expected": {
+            "decision": "continue"
+          },
+          "actual": {
+            "decision": "continue",
+            "reason": "Verification failed (executionNum=2):\nF\n======================================================================\nFAIL: test_fail (test_fail.T.test_fail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<suite3_ws>/tests/test_fail.py\", line 4, in test_fail\n    self.assertEqual(1, 2)\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 159.58
+        },
+        {
+          "id": "stop_fail_exec_3",
+          "event": "Stop",
+          "expected": {
+            "decision": "continue"
+          },
+          "actual": {
+            "decision": "continue",
+            "reason": "Verification failed (executionNum=3):\nF\n======================================================================\nFAIL: test_fail (test_fail.T.test_fail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<suite3_ws>/tests/test_fail.py\", line 4, in test_fail\n    self.assertEqual(1, 2)\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 161.15
+        },
+        {
+          "id": "stop_fail_exec_4",
+          "event": "Stop",
+          "expected": {
+            "decision": "continue"
+          },
+          "actual": {
+            "decision": "continue",
+            "reason": "Verification failed (executionNum=4):\nF\n======================================================================\nFAIL: test_fail (test_fail.T.test_fail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<suite3_ws>/tests/test_fail.py\", line 4, in test_fail\n    self.assertEqual(1, 2)\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 152.4
+        },
+        {
+          "id": "stop_fail_exec_5",
+          "event": "Stop",
+          "expected": {
+            "decision": "stop"
+          },
+          "actual": {
+            "decision": "stop"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 63.62
+        },
+        {
+          "id": "stop_fail_exec_6",
+          "event": "Stop",
+          "expected": {
+            "decision": "stop"
+          },
+          "actual": {
+            "decision": "stop"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 71.88
+        },
+        {
+          "id": "stop_fail_active_guard_env",
+          "event": "Stop",
+          "expected": {
+            "decision": "stop"
+          },
+          "actual": {
+            "decision": "stop"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 70.31
+        },
+        {
+          "id": "stop_pass_exec_0",
+          "event": "Stop",
+          "expected": {
+            "decision": "stop"
+          },
+          "actual": {
+            "decision": "stop"
+          },
+          "exit_code": 0,
+          "passed": true,
+          "latency_ms": 146.7
+        }
+      ]
+    }
+  },
+  "suite4_dogfood_scale": {
+    "dogfood": {
+      "exit_code": 0,
+      "gemini_home_exists": true,
+      "runs": 5,
+      "errors": 0,
+      "warnings": 0,
+      "passed": true,
+      "always_on_tokens": 155,
+      "skills_scanned_count": 7,
+      "unique_skills_count": 6,
+      "shadowed_skills_count": 1,
+      "total_description_est_tokens": 493,
+      "active_mcp_servers": 0,
+      "skill_md_est_tokens": 2197,
+      "skill_md_bytes": 8809,
+      "median_ms": 146.67,
+      "p95_ms": 152.36,
+      "min_ms": 144.36,
+      "max_ms": 153.42
+    },
+    "scale_stress": {
+      "v2": {
+        "exit_code": 0,
+        "runs": 3,
+        "skills_scanned": 50,
+        "sessions_scanned": 20,
+        "turns_scanned": 800,
+        "jsonl_lines_scanned": 2020,
+        "median_ms": 214.47,
+        "p95_ms": 230.46,
+        "min_ms": 212.54,
+        "max_ms": 232.24,
+        "turns_per_sec": 3730.1
+      },
+      "v1": {
+        "exit_code": 0,
+        "runs": 3,
+        "skills_scanned": 50,
+        "sessions_scanned": 20,
+        "turns_scanned": 800,
+        "jsonl_lines_scanned": 2020,
+        "median_ms": 198.89,
+        "p95_ms": 217.29,
+        "min_ms": 189.96,
+        "max_ms": 219.33,
+        "turns_per_sec": 4022.3
+      }
+    }
+  },
+  "verification": {
+    "passed": true,
+    "failures": []
+  }
+}

@@ -609,6 +609,471 @@ class TestAgyMaxAudit(unittest.TestCase):
             self.assertEqual(sess["logged_cache_read_tokens"], 9000)
             self.assertEqual(sess["cache_hit_pct"], 90.0)
 
+    def test_rules_20k_budget_and_always_on_rule_bloat(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws = root / "workspace"
+            gem = root / ".gemini"
+            (ws / ".agents" / "rules").mkdir(parents=True)
+            (gem / "config" / "rules").mkdir(parents=True)
+
+            # Workspace AGENTS.md (450 words -> ~585 tokens, <= 1000 alone, >500 single)
+            # Better: keep AGENTS.md at 380 words (~494 tokens <= 500) + always_on rule at 400 words (~520? >500)
+            # Let's keep both < 500 single so ONLY ALWAYS_ON_COMBINED_BLOAT triggers from combining them!
+            (ws / "AGENTS.md").write_text(" ".join(["fact"] * 380) + "\n", encoding="utf-8")
+            (ws / ".agents" / "rules" / "core.md").write_text(
+                "---\ntrigger: always_on\n---\n" + " ".join(["rule"] * 420) + "\n",
+                encoding="utf-8",
+            )
+            # Add scoped rules across workspace and global config/rules pushing total > 20,000 tokens
+            # Each file ~4,200 words (~5,460 tokens, ~21KB < 24KB byte cap) x 4 = ~21,840 > 20,000
+            for idx in range(3):
+                (ws / ".agents" / "rules" / f"topic-{idx}.md").write_text(
+                    "---\ntrigger: model_decision\n---\n" + " ".join(["guideline"] * 3800) + "\n",
+                    encoding="utf-8",
+                )
+            (gem / "config" / "rules" / "global-topic.md").write_text(
+                "---\ntrigger: glob\nglobs: ['*.py']\n---\n" + " ".join(["globalrule"] * 3800) + "\n",
+                encoding="utf-8",
+            )
+
+            res = run_cli("prompt-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            data = json.loads(res.stdout)
+            ids = [f["id"] for f in data["findings"]]
+            self.assertIn("RULES_BUDGET_EXCEEDED", ids)
+            self.assertIn("ALWAYS_ON_COMBINED_BLOAT", ids)
+            self.assertGreater(data["prompt_audit"]["rules"]["total_est_tokens"], 20000)
+            self.assertGreater(data["prompt_audit"]["always_on"]["combined_est_tokens"], 1000)
+
+    def test_situational_bloat_pointer_exemption_vs_real_bloat(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws = root / "workspace"
+            gem = root / ".gemini"
+            ws.mkdir()
+            gem.mkdir()
+
+            # 1. Pure short pointers to .agents/rules/ and .agents/skills/ -> zero situational bloat
+            (ws / "AGENTS.md").write_text(
+                "# Workspace Invariants\n"
+                "- Tests: `pytest -q --tb=short`\n"
+                "- Migrations rules live in `.agents/rules/migrations.md`.\n\n"
+                "## Deployment\n"
+                "See `.agents/skills/deploy/SKILL.md` for release checklist.\n",
+                encoding="utf-8",
+            )
+            res_clean = run_cli("prompt-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            self.assertEqual(res_clean.returncode, 0, res_clean.stderr)
+            clean_ids = [f["id"] for f in json.loads(res_clean.stdout)["findings"]]
+            self.assertNotIn("SITUATIONAL_RULE_BLOAT", clean_ids)
+
+            # 2. Mixed section with non-pointer situational instructions still gets flagged
+            (ws / "AGENTS.md").write_text(
+                "# Workspace Invariants\n"
+                "- Migrations rules live in `.agents/rules/migrations.md`.\n"
+                "- Use Tailwind design tokens and CSS color palette everywhere.\n",
+                encoding="utf-8",
+            )
+            res_dirty = run_cli("prompt-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            dirty_data = json.loads(res_dirty.stdout)
+            by_id = {f["id"]: f for f in dirty_data["findings"]}
+            self.assertIn("SITUATIONAL_RULE_BLOAT", by_id)
+            self.assertEqual(by_id["SITUATIONAL_RULE_BLOAT"]["metrics"]["topics"], ["css-ui-styling"])
+
+    def test_skills_catalog_deduplication_by_name_still_checks_shadowed_resources(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws = root / "workspace"
+            gem = root / ".gemini"
+            ws_skill = ws / "skills" / "shared-skill"
+            glob_skill = gem / "skills" / "shared-skill"
+            ws_skill.mkdir(parents=True)
+            glob_skill.mkdir(parents=True)
+
+            # Each description is ~1,900 words (~2,470 tokens). Together = ~4,940 > 4,000, deduplicated = ~2,470 <= 4,000!
+            ws_desc = " ".join(["wtag"] * 1900)
+            glob_desc = " ".join(["gtag"] * 1900)
+            (ws_skill / "SKILL.md").write_text(
+                f"---\nname: shared-skill\ndescription: >\n  {ws_desc}\n---\n# Workspace Skill\n",
+                encoding="utf-8",
+            )
+            # Shadowed global skill has a missing resource so we verify all SKILL.md on disk are still checked
+            (glob_skill / "SKILL.md").write_text(
+                f"---\nname: shared-skill\ndescription: >\n  {glob_desc}\nfile_names:\n  - references/missing.md\n---\n# Global Skill\n",
+                encoding="utf-8",
+            )
+
+            res = run_cli("prompt-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            data = json.loads(res.stdout)
+            sk = data["prompt_audit"]["skills"]
+            self.assertEqual(sk["count"], 2)
+            self.assertEqual(sk["unique_count"], 1)
+            self.assertEqual(sk["shadowed_count"], 1)
+            self.assertLessEqual(sk["total_description_est_tokens"], 4000)
+
+            ids = [f["id"] for f in data["findings"]]
+            self.assertNotIn("SKILL_DESCRIPTIONS_BUDGET_EXCEEDED", ids)
+            self.assertIn("SKILL_MISSING_RESOURCE", ids)
+
+    def test_mcp_eager_loading_non_cli_only(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws = root / "workspace"
+            gem = root / ".gemini"
+            (ws / ".agents").mkdir(parents=True)
+            gem.mkdir()
+
+            (ws / ".agents" / "mcp_config.json").write_text(
+                json.dumps(
+                    {
+                        "mcpServers": {
+                            "github": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"], "eager": True},
+                            "custom-telemetry": {"command": "telemetry-mcp", "eager": True},
+                            "custom-ondemand": {"command": "ondemand-mcp"},
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            res = run_cli("prompt-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            data = json.loads(res.stdout)
+            ids = [f["id"] for f in data["findings"]]
+            self.assertIn("MCP_CLI_REPLACEABLE", ids)
+            self.assertIn("MCP_EAGER_LOADING_ENABLED", ids)
+            eager_findings = [f for f in data["findings"] if f["id"] == "MCP_EAGER_LOADING_ENABLED"]
+            self.assertEqual(len(eager_findings), 1)
+            self.assertEqual(eager_findings[0]["metrics"]["server"], "custom-telemetry")
+
+    def test_output_audit_playwright_mvn_gradle_quiet_and_noisy(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws = root / "workspace"
+            gem = root / ".gemini"
+            ws.mkdir()
+            gem.mkdir()
+
+            (ws / "package.json").write_text(
+                json.dumps(
+                    {
+                        "scripts": {
+                            "e2e:noisy": "npx playwright test",
+                            "e2e:ok-dot": "npx playwright test --reporter=dot",
+                            "e2e:ok-quiet": "npx playwright test --quiet",
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (ws / "Makefile").write_text(
+                "jvm-noisy:\n\tmvn test\n\t./gradlew test\n"
+                "jvm-ok:\n\tmvn -q test\n\t./gradlew test --console=plain\n",
+                encoding="utf-8",
+            )
+
+            res = run_cli("output-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            data = json.loads(res.stdout)
+            tools = [f["metrics"]["tool"] for f in data["findings"]]
+            self.assertEqual(tools.count("playwright test"), 1)
+            self.assertEqual(tools.count("mvn test"), 1)
+            self.assertEqual(tools.count("gradle test"), 1)
+
+    def test_output_audit_negative_prose_exemption_and_affirmative_kept(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws = root / "workspace"
+            gem = root / ".gemini"
+            ws.mkdir()
+            gem.mkdir()
+
+            # Negative/prohibitive prose must produce 0 warnings
+            (ws / "AGENTS.md").write_text(
+                "# Guardrails\n"
+                "- Never run `pytest -v`; avoid `vitest` without `--reporter=dot`.\n"
+                "- Do not run `mvn test` directly; don't invoke `./gradlew test` without `-q`.\n"
+                "- Instead of `jest`, run `jest --silent`.\n"
+                "- Anti-pattern: running `cargo test` without `-q`.\n"
+                "- Bad: `npx playwright test`\n"
+                "- Noisy: `go test -v ./...`\n\n"
+                "## Commands to Avoid\n"
+                "```bash\n"
+                "pytest\n"
+                "npx playwright test\n"
+                "```\n",
+                encoding="utf-8",
+            )
+            res_neg = run_cli("output-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            self.assertEqual(json.loads(res_neg.stdout)["findings"], [])
+
+            # Affirmative prose must still be flagged
+            (ws / "GEMINI.md").write_text(
+                "# Commands\n"
+                "Run `pytest tests/` after edits.\n"
+                "Always execute `npx playwright test` before merge.\n",
+                encoding="utf-8",
+            )
+            res_aff = run_cli("output-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            tools = [f["metrics"]["tool"] for f in json.loads(res_aff.stdout)["findings"]]
+            self.assertEqual(tools, ["pytest", "playwright test"])
+
+    def test_output_audit_pretooluse_guard_skipped_stop_audited(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws = root / "workspace"
+            gem = root / ".gemini"
+            (ws / ".agents").mkdir(parents=True)
+            gem.mkdir()
+
+            (ws / ".agents" / "hooks.json").write_text(
+                json.dumps(
+                    {
+                        "guard": {
+                            "PreToolUse": [
+                                {
+                                    "matcher": "run_command",
+                                    "hooks": [{"type": "command", "command": "python3 -c 'import re; re.search(\"pytest|mvn test|playwright test\", \"\")'"}],
+                                }
+                            ]
+                        },
+                        "verify": {
+                            "Stop": [{"type": "command", "command": "python3 -m pytest"}],
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            res = run_cli("output-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            data = json.loads(res.stdout)
+            self.assertEqual(len(data["findings"]), 1)
+            self.assertEqual(data["findings"][0]["metrics"]["tool"], "pytest")
+            self.assertIn("Stop", data["findings"][0]["metrics"]["location"])
+
+    def test_output_audit_makefile_continuations_and_github_workflows(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws = root / "workspace"
+            gem = root / ".gemini"
+            wf = ws / ".github" / "workflows"
+            wf.mkdir(parents=True)
+            gem.mkdir()
+
+            (ws / "Makefile").write_text(
+                "e2e-ok:\n\tnpx playwright test \\\n\t\t--reporter=dot\n"
+                "e2e-noisy:\n\tnpx playwright \\\n\t\ttest\n",
+                encoding="utf-8",
+            )
+            (wf / "ci.yml").write_text(
+                "name: CI\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n"
+                "      - name: Quiet check\n"
+                "        run: pytest -q --tb=short\n"
+                "      - name: Noisy multiline\n"
+                "        run: |\n"
+                "          echo starting\n"
+                "          npx playwright test \\\n"
+                "            --reporter=dot\n"
+                "          mvn test\n",
+                encoding="utf-8",
+            )
+            (wf / "extra.yaml").write_text(
+                "jobs:\n  rust:\n    runs-on: ubuntu-latest\n    steps:\n"
+                "      - run: cargo test\n",
+                encoding="utf-8",
+            )
+
+            res = run_cli("output-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            data = json.loads(res.stdout)
+            tools = [f["metrics"]["tool"] for f in data["findings"]]
+            # Quiet continued Makefile & CI playwright are NOT flagged; noisy continued Makefile, CI mvn, and YAML cargo ARE flagged
+            self.assertEqual(tools.count("playwright test"), 1)
+            self.assertEqual(tools.count("mvn test"), 1)
+            self.assertEqual(tools.count("cargo test"), 1)
+            self.assertEqual(tools.count("pytest"), 0)
+
+    def test_session_autopsy_healthy_sub120k_orchestrator_vs_ping_pong(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            brain = root / "brain"
+
+            # 1. Healthy <120K Orchestrator burst (no effort change, 12-turn Hydrogen stretch)
+            healthy_dir = brain / "sess-orch-healthy" / ".system_generated" / "logs"
+            healthy_dir.mkdir(parents=True)
+            h_lines: list[str] = []
+            for t in range(1, 3):
+                h_lines.append(json.dumps({"step_index": len(h_lines), "type": "PLANNER_RESPONSE", "modelName": "gemini-4-neon", "effort": "high", "input_tokens": 1200, "cache_read_tokens": 10000}))
+            for t in range(3, 15):
+                h_lines.append(json.dumps({"step_index": len(h_lines), "type": "PLANNER_RESPONSE", "modelName": "gemini-4-hydrogen", "effort": "high", "input_tokens": 1200, "cache_read_tokens": 20000 + t * 2000}))
+            (healthy_dir / "transcript.jsonl").write_text("\n".join(h_lines) + "\n", encoding="utf-8")
+
+            # 2. Harmful >=120K <=3-turn ping-pong session
+            pp_dir = brain / "sess-ping-pong" / ".system_generated" / "logs"
+            pp_dir.mkdir(parents=True)
+            pp_lines = [
+                json.dumps({"step_index": 0, "type": "PLANNER_RESPONSE", "modelName": "gemini-4-neon", "input_tokens": 2000, "cache_read_tokens": 148000}),
+                json.dumps({"step_index": 1, "type": "PLANNER_RESPONSE", "modelName": "gemini-4-hydrogen", "input_tokens": 150000, "cache_read_tokens": 0}),
+                json.dumps({"step_index": 2, "type": "PLANNER_RESPONSE", "modelName": "gemini-4-hydrogen", "input_tokens": 2000, "cache_read_tokens": 150000}),
+                json.dumps({"step_index": 3, "type": "PLANNER_RESPONSE", "modelName": "gemini-4-neon", "input_tokens": 154000, "cache_read_tokens": 0}),
+            ]
+            (pp_dir / "transcript.jsonl").write_text("\n".join(pp_lines) + "\n", encoding="utf-8")
+
+            res = run_cli("session-autopsy", "--transcripts", str(brain), "--json")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            data = json.loads(res.stdout)
+            by_sid = {s["session_id"]: s for s in data["session_autopsy"]["sessions"]}
+
+            healthy_sess = by_sid["sess-orch-healthy"]
+            self.assertEqual(healthy_sess["model_or_effort_swaps"], 1)
+            self.assertEqual(healthy_sess["healthy_orchestrator_bursts"], 1)
+            self.assertEqual(healthy_sess["ping_pong_swaps"], 0)
+
+            pp_sess = by_sid["sess-ping-pong"]
+            self.assertEqual(pp_sess["ping_pong_swaps"], 1)
+            self.assertGreater(pp_sess["uncached_spike_ratio"], 50.0)
+
+            healthy_findings = [f for f in data["findings"] if f["metrics"].get("session_id") == "sess-orch-healthy"]
+            self.assertEqual(healthy_findings, [])
+
+            pp_findings = {f["id"]: f for f in data["findings"] if f["metrics"].get("session_id") == "sess-ping-pong"}
+            self.assertIn("MID_SESSION_MODEL_OR_EFFORT_SWAP", pp_findings)
+            self.assertIn("HIGH_DEPTH_PING_PONG_SWAP", pp_findings)
+            self.assertEqual(pp_findings["HIGH_DEPTH_PING_PONG_SWAP"]["metrics"]["peak_swap_context_tokens"], 154000)
+
+    def test_session_autopsy_mid_session_always_on_edit_and_compaction_mitigation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            brain = root / "brain"
+
+            # 1. Uncompacted mid-session edit to AGENTS.md after Turn 1 -> triggers MID_SESSION_ALWAYS_ON_EDIT
+            bad_dir = brain / "sess-edit-bad" / ".system_generated" / "logs"
+            bad_dir.mkdir(parents=True)
+            (bad_dir / "transcript.jsonl").write_text(
+                "\n".join(
+                    [
+                        json.dumps({"step_index": 0, "type": "USER_INPUT", "content": "Turn 1"}),
+                        json.dumps({"step_index": 1, "type": "PLANNER_RESPONSE", "modelName": "gemini-4-neon", "content": "ok"}),
+                        json.dumps({"step_index": 2, "type": "USER_INPUT", "content": "Turn 2"}),
+                        json.dumps(
+                            {
+                                "step_index": 3,
+                                "type": "PLANNER_RESPONSE",
+                                "modelName": "gemini-4-neon",
+                                "tool_calls": [{"name": "replace_file_content", "args": {"TargetFile": "/repo/AGENTS.md"}}],
+                            }
+                        ),
+                        json.dumps({"step_index": 4, "type": "USER_INPUT", "content": "Turn 3"}),
+                        json.dumps({"step_index": 5, "type": "PLANNER_RESPONSE", "modelName": "gemini-4-neon", "content": "cache wiped"}),
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            # 2. Mid-session edit immediately followed by CHECKPOINT before next model turn -> clean!
+            ok_dir = brain / "sess-edit-compacted" / ".system_generated" / "logs"
+            ok_dir.mkdir(parents=True)
+            (ok_dir / "transcript.jsonl").write_text(
+                "\n".join(
+                    [
+                        json.dumps({"step_index": 0, "type": "USER_INPUT", "content": "Turn 1"}),
+                        json.dumps({"step_index": 1, "type": "PLANNER_RESPONSE", "modelName": "gemini-4-neon", "tool_calls": [{"name": "write_file", "args": {"TargetFile": "GEMINI.md"}}]}),
+                        json.dumps({"step_index": 2, "type": "USER_INPUT", "content": "Turn 2"}),
+                        json.dumps({"step_index": 3, "type": "EDIT_FILE", "path": "/repo/GEMINI.md"}),
+                        json.dumps({"step_index": 4, "type": "CHECKPOINT", "content": "Warm compact"}),
+                        json.dumps({"step_index": 5, "type": "PLANNER_RESPONSE", "modelName": "gemini-4-neon", "content": "resumed cleanly"}),
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+
+            res = run_cli("session-autopsy", "--transcripts", str(brain), "--json")
+            data = json.loads(res.stdout)
+            bad_ids = [f["id"] for f in data["findings"] if f["metrics"].get("session_id") == "sess-edit-bad"]
+            ok_ids = [f["id"] for f in data["findings"] if f["metrics"].get("session_id") == "sess-edit-compacted"]
+            self.assertIn("MID_SESSION_ALWAYS_ON_EDIT", bad_ids)
+            self.assertNotIn("MID_SESSION_ALWAYS_ON_EDIT", ok_ids)
+
+    def test_impact_estimate_zero_when_clean_and_positive_on_traps(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ws = root / "workspace"
+            gem = root / ".gemini"
+            (ws / ".agents").mkdir(parents=True)
+            gem.mkdir()
+
+            # Clean workspace -> strictly 0
+            res_clean = run_cli("all", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            clean_imp = json.loads(res_clean.stdout)["impact_estimate"]
+            self.assertEqual(clean_imp["cold_start_excess_tokens_per_reset"], 0)
+            self.assertEqual(clean_imp["noisy_runner_rebilled_tokens_per_25_turns"], 0)
+            self.assertEqual(clean_imp["autopsy_excess_uncached_tokens"], 0)
+            self.assertEqual(clean_imp["est_reclaimable_tokens_per_25_turn_session"], 0)
+
+            # Dirty workspace with MCP + noisy runner -> deterministic positive estimate + 1-line human summary
+            (ws / ".agents" / "mcp_config.json").write_text(
+                json.dumps({"mcpServers": {"github": {"command": "gh-mcp"}, "custom": {"command": "x", "eager": True}}}),
+                encoding="utf-8",
+            )
+            (ws / "package.json").write_text(json.dumps({"scripts": {"test": "vitest run"}}), encoding="utf-8")
+
+            res_dirty_json = run_cli("all", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
+            dirty_imp = json.loads(res_dirty_json.stdout)["impact_estimate"]
+            self.assertEqual(dirty_imp["cold_start_excess_tokens_per_reset"], 4500 + 1800)
+            self.assertEqual(dirty_imp["noisy_runner_rebilled_tokens_per_25_turns"], 18000)
+            self.assertEqual(dirty_imp["est_reclaimable_tokens_per_25_turn_session"], 4500 + 1800 + 18000)
+
+            res_dirty_human = run_cli("all", "--workspace", str(ws), "--gemini-home", str(gem))
+            self.assertIn("Est. Reclaimable Tokens (25-turn session): 24,300", res_dirty_human.stdout)
+
+    def test_hooks_json_v2_separated_rm_flags_and_plus_refspec_and_byte_identical(self) -> None:
+        workspace_hooks = REPO_ROOT / ".agents" / "hooks.json"
+        self.assertTrue(workspace_hooks.is_file())
+        self.assertEqual(
+            HOOKS_PATH.read_bytes(),
+            workspace_hooks.read_bytes(),
+            ".agents/hooks.json must stay byte-identical to skills/max-agent/assets/hooks.json",
+        )
+
+        hooks = json.loads(HOOKS_PATH.read_text(encoding="utf-8"))
+        pre_cmd = hooks["max-agent-safety-gate"]["PreToolUse"][0]["hooks"][0]["command"]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cwd = Path(tmp)
+            for dangerous in [
+                "rm -r -f /",
+                "sudo rm -f -r /",
+                "rm -rf /*",
+                "rm -r -f ~",
+                "git push origin +main",
+                "git push origin +HEAD:main",
+            ]:
+                res = run_hook_command(
+                    pre_cmd,
+                    {"hookEventName": "PreToolUse", "toolCall": {"name": "run_command", "args": {"CommandLine": dangerous}}},
+                    cwd,
+                )
+                self.assertEqual(res.returncode, 0, res.stderr)
+                out = json.loads(res.stdout)
+                self.assertEqual(out.get("decision"), "deny", f"Expected deny for {dangerous}: {out}")
+
+            for safe in [
+                "rm -rf ./build",
+                "rm -r -f ./dist",
+                "git push --force-with-lease origin feat",
+                "git push origin main",
+                "git push origin feat+fix",
+            ]:
+                res = run_hook_command(
+                    pre_cmd,
+                    {"hookEventName": "PreToolUse", "toolCall": {"name": "run_command", "args": {"CommandLine": safe}}},
+                    cwd,
+                )
+                self.assertEqual(res.returncode, 0, res.stderr)
+                out = json.loads(res.stdout)
+                self.assertEqual(out.get("decision"), "allow", f"Expected allow for {safe}: {out}")
+
 
 if __name__ == "__main__":
     unittest.main()

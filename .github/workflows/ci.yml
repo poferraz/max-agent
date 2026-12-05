@@ -17,3 +17,5 @@ jobs:
         run: python3 -m unittest discover -s tests
       - name: Run max-agent self-audit
         run: python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --fail-on-warn
+      - name: Run reproducible benchmark verification
+        run: python3 benchmarks/run_max_agent_benchmark.py --verify

@@ -7,6 +7,7 @@
 **Your 5-hour Antigravity quota isn't dying from the code you ship. It's dying from `0%`-cache model swaps, silent global `GEMINI.md` duplicates, and 400-line passing test logs.**
 
 [CI Passing](https://github.com/poferraz/max-agent/actions/workflows/ci.yml) ·
+[Benchmark Proof](docs/benchmark-report.md) ·
 [Python 3.12 Stdlib](skills/max-agent/scripts/agy_max_audit.py) ·
 [Native agy Skill](skills/max-agent/SKILL.md) ·
 [199 Citations](docs/hyperresearch-antigravity-adaptation.md) ·
@@ -35,13 +36,18 @@ git clone --depth 1 https://github.com/poferraz/max-agent && python3 max-agent/s
 
 ```console
 $ python3 skills/max-agent/scripts/agy_max_audit.py all --workspace .
+Est. Reclaimable Tokens (25-turn session): 928,293 (combined trap fixture)
 [WARN] DUPLICATE_GLOBAL_GEMINI_MD      ~/.gemini/GEMINI.md + ~/.gemini/config/GEMINI.md (82% overlap)
 [WARN] MCP_CLI_REPLACEABLE             `github` MCP active (229 schemas) -> swap for zero-schema `gh`
 [WARN] NOISY_COMMAND_OUTPUT            `vitest` lacks `--reporter=dot` (passing lines re-billed each turn)
-[WARN] MID_SESSION_MODEL_OR_EFFORT_SWAP  >150K Neon <-> Hydrogen ping-pong (0.0% cache hit, 10.2x spike)
+[WARN] HIGH_DEPTH_PING_PONG_SWAP       >=120K <=3-turn Neon <-> Hydrogen ping-pong (11.16x uncached spike)
 
 $ python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --fail-on-warn
-OK prompt-audit: 0 issues · output-audit: 0 issues · session-autopsy: clean — PASSED (exit 0)
+agy_max_audit [all] | workspace=. | errors=0 warnings=0
+[prompt-audit] always-on=155 est. tokens | skills=6/7 (desc=493 tokens) | active MCPs=0
+[output-audit] checked=3 files | noisy_commands=0
+[session-autopsy] transcripts_dir=~/.gemini/jetski/brain | sessions_scanned=0
+PASS: No warnings or errors detected.
 ```
 
 <div align="center">
@@ -74,6 +80,20 @@ Adapting Anthropic MTS Lydia Hallie's *Maximizing Value from Claude Code* (`16` 
 | **Retry Verification** | Broken Claude Code exit-code-`2` hooks or uncapped infinite loops | Native Antigravity JSON-stdout `.agents/hooks.json` (`Stop` capped at `executionNum >= 5`) |
 | **Post-Break Resume** | Resuming cold `150K` sessions at `1.0x` uncached input price | Warm `/compact <next-step>` into the isolated Checkpoint buffer before stepping away |
 
+### Empirical Benchmark & v2 Sharpening Proof
+
+Measured across `18` detection/adversarial workspaces, `6` simulated cacheonomics regimes, `30` live hook subprocess payloads, and a `50`-skill / `800`-turn scale stress run comparing baseline [`ca6da4a`](https://github.com/poferraz/max-agent/commit/ca6da4a61d584284b93b79cc5c370e00ba9c82c4) (`v1`) against `v2` ([`benchmarks/results/latest.json`](benchmarks/results/latest.json)):
+
+| Benchmark Suite | `v1` (`ca6da4a`) | `v2` (Current) | Measured Gain / Proof |
+| --- | --- | --- | --- |
+| **Suite 1 — 18-Workspace Corpus** (`21` rules) | Case `F1=0.6364` · Rule `F1=0.8276` | Case `F1=1.0000` · Rule `F1=1.0000` | `P=1.0000`, `R=1.0000` (`3` FPs & `7` FNs eliminated) |
+| **Suite 2 — 6-Regime Cacheonomics** (`36t`/`3` tasks) | N/A | `R1` `1,063,260` vs `R6` `128,619` (`0.05x`) | **`8.27x`** burn (`-87.9%` at `0.05x`; `7.96x` / `-87.4%` at `0.10x`), `1.41 -> 11.66` tasks/5h |
+| **Suite 2 — Isolated Regime Proofs** (`R3` / `R4` / `R5`) | N/A | `R3` `144,345` · `R4` `11.16x` spike · `R5` `57,852` | `<120K` Orch **`-24.8%`** vs pure `Neon` (`0` warnings); quiet logs **`-16.1%`** (`25t`) |
+| **Suite 3 — `.agents/hooks.json` Gate** (`30` payloads) | `26/30` (`86.7%`) · `p50=42.02 ms` | `30/30` (`100.0%`) · `p50=45.33 ms` | Closed `4` `PreToolUse` bypasses (`p95=150.03 ms`, `max=158.89 ms`) |
+| **Suite 4 — Dogfood & Scale Stress** (`50` skills, `800t`) | Scale: `198.89 ms` (`4,022.3 turns/sec`) | Dogfood: `0` warns (`146.67 ms`) · `214.47 ms` | **`3,730.1 turns/sec`** across `2,020` JSONL lines (`AGENTS.md=155t`, `SKILL.md=2,197t`) |
+
+Reproduce anytime in pure Python 3.12 stdlib (`python3 benchmarks/run_max_agent_benchmark.py --verify`) — full methodology, 18-case breakdown, and charts live in **[`docs/benchmark-report.md`](docs/benchmark-report.md)**.
+
 <div align="center">
   <a href="#inside-the-context-firewall"><img src="docs/assets/03-firewall-cta.png" alt="95% Prefix Lock. Zero Noise. — Enter the Context Firewall" width="100%" /></a>
 </div>
@@ -82,7 +102,7 @@ Adapting Anthropic MTS Lydia Hallie's *Maximizing Value from Claude Code* (`16` 
 
 ## Inside the Context Firewall
 
-`max-agent` keeps [`skills/max-agent/SKILL.md`](skills/max-agent/SKILL.md) lean at **`~1,905` est. tokens** (well under Antigravity's `24 KB` bottom-truncation ceiling) and enforces five complementary defenses:
+`max-agent` keeps [`skills/max-agent/SKILL.md`](skills/max-agent/SKILL.md) lean at **`2,197` est. tokens** (`8,809` bytes — well under Antigravity's `24 KB` bottom-truncation ceiling) and enforces five complementary defenses:
 
 1. **Cold-Start & Workspace Audit (`prompt-audit`):** Prune `AGENTS.md`/`GEMINI.md` (`<500` tokens each), delete global duplicates, demote situational workflows to `.agents/rules/*.md` (`glob`, `model_decision`, `manual`), keep `SKILL.md` `<5,000` tokens, and disable CLI-redundant MCPs via `/mcp`.
 2. **KV-Prefix Protection:** Lock model & `/effort` from Turn 1, respect the `<120K` vs. `>150K` `Orchestrator` boundary, and prefer default-agent + `SKILL.md` over `agy --agent` (`4.00x` billing risk in CLI v1.5.17).
@@ -97,7 +117,7 @@ flowchart LR
     A --> O["output-audit (Quiet Test Reporters)"]
     A --> S["session-autopsy (transcript.jsonl Cache & Swap Telemetry)"]
 
-    U --> SK["skills/max-agent/SKILL.md (~1,905 Tokens)"]
+    U --> SK["skills/max-agent/SKILL.md (2,197 Tokens)"]
     SK --> R1["cacheonomics-and-prefix-mechanics.md"]
     SK --> R2["prompt-and-mcp-audit-playbook.md"]
     SK --> R3["team-and-enterprise-governance.md"]
@@ -152,6 +172,7 @@ python3 skills/max-agent/scripts/agy_max_audit.py output-audit --workspace .
 python3 skills/max-agent/scripts/agy_max_audit.py session-autopsy --transcripts ~/.gemini/jetski/brain
 python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --json --fail-on-warn
 python3 -m unittest discover -s tests
+python3 benchmarks/run_max_agent_benchmark.py --verify
 ```
 
 ### 4 High-Leverage `/max-agent` Prompts to Run Today
@@ -202,6 +223,8 @@ python3 -m unittest discover -s tests
 
 Every threshold and rule in `max-agent` is backed by a persistent HyperResearch vault (`agy-max-agent-139326`, **`31` primary & telemetry sources**, **`199` verified citations**, `0` dangling references):
 
+- **[`docs/benchmark-report.md`](docs/benchmark-report.md)** — Full 4-suite empirical benchmark (`v1` `ca6da4a` vs `v2` detection `P/R/F1`, 6-regime cacheonomics, `.agents/hooks.json` accuracy & latency, and `50`-skill / `800`-turn scale stress).
+- **[`benchmarks/run_max_agent_benchmark.py`](benchmarks/run_max_agent_benchmark.py)** & **[`benchmarks/results/latest.json`](benchmarks/results/latest.json)** — Reproducible Python 3.12 stdlib benchmark harness and verified JSON results snapshot.
 - **[`docs/hyperresearch-antigravity-adaptation.md`](docs/hyperresearch-antigravity-adaptation.md)** — Full 16-chapter coverage matrix mapping Lydia Hallie's *Maximizing Value from Claude Code* to Google Antigravity (`agy`), plus 5 dialectical contradiction reconciliations.
 - **[`docs/improved-prompt.md`](docs/improved-prompt.md)** — Canonical improved prompt specification disambiguating `youtu.be/6M8Tzag16ls` from its wrapper metadata.
 - **[`references/cacheonomics-and-prefix-mechanics.md`](skills/max-agent/references/cacheonomics-and-prefix-mechanics.md)** — Deep KV-cache physics, `107`-session telemetry breakdown, and warm/cold compaction lifecycle.
@@ -217,11 +240,15 @@ max-agent/
 │   └── hooks.json                               # Dogfooded Antigravity PreToolUse / PostToolUse / Stop hooks
 ├── .github/
 │   └── workflows/
-│       └── ci.yml                               # GitHub Actions: unittest + agy_max_audit.py --fail-on-warn
+│       └── ci.yml                               # GitHub Actions: unittest + agy_max_audit.py + benchmark --verify
 ├── .gitignore
-├── AGENTS.md                                    # Ultra-lean workspace invariants (<150 tokens)
+├── AGENTS.md                                    # Ultra-lean workspace invariants (155 est. tokens)
 ├── LICENSE                                      # MIT License
 ├── README.md
+├── benchmarks/
+│   ├── results/
+│   │   └── latest.json                          # Verified 4-suite empirical benchmark JSON snapshot
+│   └── run_max_agent_benchmark.py               # Reproducible Python 3.12 stdlib benchmark harness
 ├── docs/
 │   ├── assets/
 │   │   ├── 01-audit-cta.png
@@ -229,11 +256,12 @@ max-agent/
 │   │   ├── 03-firewall-cta.png
 │   │   ├── 04-deploy-cta.png
 │   │   └── 05-vault-cta.png
+│   ├── benchmark-report.md                      # Empirical v1 vs v2 benchmark & sharpening report
 │   ├── hyperresearch-antigravity-adaptation.md  # 199-citation HyperResearch adaptation report
 │   └── improved-prompt.md                       # Canonical self-improved prompt spec
 ├── skills/
 │   └── max-agent/
-│       ├── SKILL.md                             # Antigravity skill entrypoint (~1,905 est. tokens)
+│       ├── SKILL.md                             # Antigravity skill entrypoint (2,197 est. tokens, 8,809 bytes)
 │       ├── assets/
 │       │   └── hooks.json                       # Reusable JSON-stdout Antigravity hooks template
 │       ├── references/
@@ -243,7 +271,7 @@ max-agent/
 │       └── scripts/
 │           └── agy_max_audit.py                 # Zero-dependency Python 3.12 CLI auditor
 └── tests/
-    └── test_agy_max_audit.py                    # 18 stdlib unit + subprocess hook tests
+    └── test_agy_max_audit.py                    # 30 stdlib unit + subprocess hook tests
 ```
 
 </details>

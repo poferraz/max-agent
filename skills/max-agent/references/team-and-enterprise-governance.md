@@ -23,7 +23,7 @@ Antigravity hooks live in `.agents/hooks.json` (workspace) or `~/.gemini/config/
 
 | Hook Event | Matcher / Template Role (`assets/hooks.json`) | Exact Stdout Contract | Critical Pitfall to Avoid |
 | --- | --- | --- | --- |
-| **`PreToolUse`** | `run_command` (`max-agent-safety-gate`) | `{"decision": "deny", "reason": "..."}` for `rm -rf /\|~\|$HOME`, `git push --force`, `git reset --hard`; explicit `{"decision": "allow"}` otherwise | Printing `{}` in `PreToolUse` defaults to deny per `antigravity.google/docs/hooks/`; always return `{"decision": "allow"}` when safe |
+| **`PreToolUse`** | `run_command` (`max-agent-safety-gate`) | `{"decision": "deny", "reason": "..."}` for `rm -rf /\|~\|$HOME` (including separated `rm -r -f /` & `sudo rm -f -r /`), `git push --force`, `git push +refspec` (`+main`, `+HEAD:main`), and `git reset --hard`; explicit `{"decision": "allow"}` on safe commands (`rm -rf ./build`, `rm -r -f ./dist`, `git push --force-with-lease`) | Printing `{}` in `PreToolUse` defaults to deny per `antigravity.google/docs/hooks/`; always return `{"decision": "allow"}` when safe |
 | **`PostToolUse`** | `write_file\|edit_file\|replace_file_content\|multi_replace_file_content` (`max-agent-post-edit`) | Fast quiet formatter/linter; **always prints `{}`** | `PostToolUse` **cannot** loop the agent back; exit code `2` is ignored |
 | **`Stop`** | End-of-turn gate (`max-agent-stop-verify`) | Checks `executionNum >= 5` or `AGY_STOP_HOOK_ACTIVE=1` -> `{"decision": "stop"}`; runs quiet repo tests (`unittest`, `pytest -q --tb=short`, `npm test --silent`); on fail outputs `{"decision": "continue", "reason": "..."}` | Omitting the `executionNum >= 5` cap creates infinite quota-burning loops |
 | **`PreInvocation`** | Turn start | **Do NOT emit `systemMessage.metadata.user_markdown`** or unconditional `injectSteps` | `metadata.user_markdown` triggers a Go protobuf panic in `utils.ScrubInternalFields` (`proto_utils.go:33-34`, v1.4.12–v1.5.24 / v2.35.2–v2.38.0) and drops all `injectSteps`; `injectSteps` also persist in prefix history |
@@ -71,11 +71,13 @@ python3 <skill_dir>/scripts/agy_max_audit.py session-autopsy \
 
 *(Pair with `npx ccusage@latest daily` when tracking daily `cache_read_tokens` and `cache_hit_pct`.)*
 
-### Autopsy Metrics & Finding Thresholds (`agy_max_audit.py`)
+### Autopsy Metrics & Finding Thresholds (`agy_max_audit.py` v2)
 
 | Metric / Finding ID | Threshold Flagged | Root Cause | Actionable Fix |
 | --- | --- | --- | --- |
 | **`ENDLESS_UNCOMPACTED_SESSION`** | `> 30` turns with `0` compaction resets (`monotonic: true`) | Un-`/clear`ed multi-task sessions growing linearly | `/clear` (`/new`) between unrelated tasks; warm `/compact <next-step>` at milestones |
 | **`LARGE_UNDELEGATED_TOOL_OUTPUT`** | Tool outputs `> 4,000` chars or `> 1,000` est. tokens in main thread | Verbose test logs or broad file/grep reads without subagent isolation | Target `@file`/`StartLine`/`EndLine`, use quiet test flags, and delegate digs via `invoke_subagent` |
-| **`MID_SESSION_MODEL_OR_EFFORT_SWAP`** | `model_or_effort_swaps > 0` observed across turns | Model or `/effort` switch mid-thread busting KV prefix (`0%` cache hit) | Lock model & `/effort` at Turn 1, or run warm `/compact` before frontier return above `120K–150K` |
-| **Cache & Subagent Telemetry** | `cache_hit_pct`, `logged_input_tokens`, `subagent_calls == 0` | Low cache reuse or un-firewalled exploration | Use read-only `research`, Flash `browser`, or `/btw` for side lookups |
+| **`MID_SESSION_MODEL_OR_EFFORT_SWAP`** | Harmful `model_or_effort_swaps > 0` (exempts `<120K` `10+`-turn `Orchestrator` bursts without effort toggle) | Model or `/effort` switch mid-thread busting KV prefix (`0%` cache hit) | Lock model & `/effort` at Turn 1, or run warm `/compact` before frontier return |
+| **`HIGH_DEPTH_PING_PONG_SWAP`** | Model swaps at `>= 120,000` context tokens with `<= 3` turns between swaps | Deep `Orchestrator` Neon ↔ Hydrogen ping-ponging (`uncached_spike_ratio` ~10x) | Warm `/compact <next-step>` before `120K–150K`, or lock standalone `Gemini 4 Neon` |
+| **`MID_SESSION_ALWAYS_ON_EDIT`** | Editing `AGENTS.md` / `GEMINI.md` after Turn 1 followed by model turns before compaction | Prefix root mutation wiping Turn `N+1` KV cache (`100%` miss) | Run warm `/compact <next-step>` right after editing always-on files |
+| **Cache, Burst & Impact Telemetry** | `cache_hit_pct`, `healthy_orchestrator_bursts`, `uncached_spike_ratio`, `impact_estimate` | Tracks cache reuse vs. reclaimable 25-turn waste | Target `>=85%` cache hit and `0` `est_reclaimable_tokens_per_25_turn_session` |
