@@ -20,7 +20,7 @@ Keeping heavy 18-case benchmark tables, 30 primary citations, and prompt-disambi
 
 ## Shape
 
-- **`docs/benchmark-report.md` (`1-201`):** Full `v1` (`ca6da4a`) vs. `v2` empirical breakdown (Suite 1 `0.6364 -> 1.0000` case F1 / `0.8276 -> 1.0000` rule F1, Suite 2 `8.27x` `R1`/`R6` burn & `-24.8%` `<120K` Orchestrator savings, Suite 3 `30/30` hook gate accuracy, Suite 4 `3,730.1 turns/sec`, and v2 sharpening changelog).
+- **`docs/benchmark-report.md` (`1-201`):** Full `v1` (`ca6da4a`) vs. `v2` empirical breakdown (Suite 1 `0.6364 -> 1.0000` case F1 / `0.8276 -> 1.0000` rule F1, Suite 2 `8.27x` `R1`/`R6` burn & `-24.8%` `<120K` Orchestrator savings, Suite 3 `30/30` hook gate accuracy, Suite 4 `3,771.3 turns/sec`, and v2 sharpening changelog).
 - **`docs/hyperresearch-antigravity-adaptation.md` (`1-133`):** HyperResearch vault `agy-max-agent-139326` (`31` sources, `199` citations) mapping all 16 webinar chapters to `agy` (`23-43`) and resolving 5 dialectical contradiction loci (`46-90`).
 - **`docs/improved-prompt.md` (`1-51`):** Disambiguates clickbait video wrapper (`youtu.be/6M8Tzag16ls`) from Lydia Hallie's Goldcast webinar (`1-9`) and documents the canonical improved prompt (`13-28`, `31-51`).
 - **Metric grounding (`docs/CONTEXT.md:12`):** `docs/benchmark-report.md` numbers must match `benchmarks/results/latest.json` verbatim.

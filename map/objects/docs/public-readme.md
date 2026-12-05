@@ -20,11 +20,11 @@ Strict Alien Noir visual invariants replace noisy external badges and wordy diag
 
 ## Shape
 
-- **5 CTA `<img>` -> `##` pairs:** `01-audit-cta.png` -> `#run-the-10-second-quota-audit` (`README.md:3`, `:21`), `02-killers-cta.png` -> `#the-4-silent-quota-killers` (`:54`, `:59`), `03-firewall-cta.png` -> `#inside-the-context-firewall` (`:98`, `:103`), `04-deploy-cta.png` -> `#deploy-in-15-seconds` (`:142`, `:147`), `05-vault-cta.png` -> `#the-hyperresearch-evidence-vault` (`:218`, `:223`).
+- **5 CTA `<img>` -> `##` pairs:** `01-audit-cta.png` -> `#run-the-10-second-quota-audit` (`README.md:3`, `:22`), `02-killers-cta.png` -> `#the-4-silent-quota-killers` (`:55`, `:60`), `03-firewall-cta.png` -> `#inside-the-context-firewall` (`:99`, `:104`), `04-deploy-cta.png` -> `#deploy-in-15-seconds` (`:151`, `:156`), `05-vault-cta.png` -> `#the-hyperresearch-evidence-vault` (`:227`, `:232`).
 - **Alien Noir invariants (`docs/CONTEXT.md:13`):** exactly `5` `##` headings, `<=20` words inside each CTA PNG, `0` `![]()` markdown images, `0` shields.io badges, `0` Roman numerals (`I.–V.`), `0` decorative emojis/Unicode.
-- **Grounded content:** Benchmark table (`README.md:85-95`), `cp` install commands (`149-164`), CLI Audit Reference (`166-177`), and `<details>` Repository Layout tree (`236-321`).
+- **Grounded content:** Benchmark table (`README.md:84-96`), Navigable ICM Workspace Architecture (`142-149`), `cp` install commands (`158-173`), CLI Audit Reference (`175-186`), and `<details>` Repository Layout tree (`245-330`).
 
-Citations: `README.md:1-21`, `README.md:53-59`, `README.md:83-103`, `README.md:142-177`, `README.md:217-235`, `README.md:236-321`, `docs/CONTEXT.md:12-14`
+Citations: `README.md:1-22`, `README.md:54-60`, `README.md:84-104`, `README.md:142-149`, `README.md:151-186`, `README.md:226-244`, `README.md:245-330`, `docs/CONTEXT.md:12-14`
 
 ## Connected to
 

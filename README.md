@@ -8,6 +8,7 @@
 
 [CI Passing](https://github.com/poferraz/max-agent/actions/workflows/ci.yml) ·
 [Benchmark Proof](docs/benchmark-report.md) ·
+[ICM System Map](map/AGENTS.md) ·
 [Python 3.12 Stdlib](skills/max-agent/scripts/agy_max_audit.py) ·
 [Native agy Skill](skills/max-agent/SKILL.md) ·
 [199 Citations](docs/hyperresearch-antigravity-adaptation.md) ·
@@ -44,8 +45,8 @@ Est. Reclaimable Tokens (25-turn session): 928,293 (combined trap fixture)
 
 $ python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --fail-on-warn
 agy_max_audit [all] | workspace=. | errors=0 warnings=0
-[prompt-audit] always-on=155 est. tokens | skills=6/7 (desc=493 tokens) | active MCPs=0
-[output-audit] checked=3 files | noisy_commands=0
+[prompt-audit] always-on=416 est. tokens | skills=7/8 (desc=616 tokens) | active MCPs=0
+[output-audit] checked=4 files | noisy_commands=0
 [session-autopsy] transcripts_dir=~/.gemini/jetski/brain | sessions_scanned=0
 PASS: No warnings or errors detected.
 ```
@@ -89,8 +90,8 @@ Measured across `18` detection/adversarial workspaces, `6` simulated cacheonomic
 | **Suite 1 — 18-Workspace Corpus** (`21` rules) | Case `F1=0.6364` · Rule `F1=0.8276` | Case `F1=1.0000` · Rule `F1=1.0000` | `P=1.0000`, `R=1.0000` (`3` FPs & `7` FNs eliminated) |
 | **Suite 2 — 6-Regime Cacheonomics** (`36t`/`3` tasks) | N/A | `R1` `1,063,260` vs `R6` `128,619` (`0.05x`) | **`8.27x`** burn (`-87.9%` at `0.05x`; `7.96x` / `-87.4%` at `0.10x`), `1.41 -> 11.66` tasks/5h |
 | **Suite 2 — Isolated Regime Proofs** (`R3` / `R4` / `R5`) | N/A | `R3` `144,345` · `R4` `11.16x` spike · `R5` `57,852` | `<120K` Orch **`-24.8%`** vs pure `Neon` (`0` warnings); quiet logs **`-16.1%`** (`25t`) |
-| **Suite 3 — `.agents/hooks.json` Gate** (`30` payloads) | `26/30` (`86.7%`) · `p50=42.02 ms` | `30/30` (`100.0%`) · `p50=45.33 ms` | Closed `4` `PreToolUse` bypasses (`p95=150.03 ms`, `max=158.89 ms`) |
-| **Suite 4 — Dogfood & Scale Stress** (`50` skills, `800t`) | Scale: `198.89 ms` (`4,022.3 turns/sec`) | Dogfood: `0` warns (`146.67 ms`) · `214.47 ms` | **`3,730.1 turns/sec`** across `2,020` JSONL lines (`AGENTS.md=155t`, `SKILL.md=2,197t`) |
+| **Suite 3 — `.agents/hooks.json` Gate** (`30` payloads) | `26/30` (`86.7%`) · `p50=41.28 ms` | `30/30` (`100.0%`) · `p50=43.93 ms` | Closed `4` `PreToolUse` bypasses (`p95=153.63 ms`, `max=158.0 ms`) |
+| **Suite 4 — Dogfood & Scale Stress** (`50` skills, `800t`) | Scale: `189.24 ms` (`4,227.4 turns/sec`) | Dogfood: `0` warns (`150.66 ms`) · `212.13 ms` | **`3,771.3 turns/sec`** across `2,020` JSONL lines (`always-on=416t`, `SKILL.md=2,197t`) |
 
 Reproduce anytime in pure Python 3.12 stdlib (`python3 benchmarks/run_max_agent_benchmark.py --verify`) — full methodology, 18-case breakdown, and charts live in **[`docs/benchmark-report.md`](docs/benchmark-report.md)**.
 
@@ -137,6 +138,14 @@ flowchart LR
 | **`burnrate`** | Pre-task model/effort multipliers (`low` `1x`, `medium` `2.5x`, `high` `5x`, `xhigh` `8.6x`) & 10-task heuristic quota audits | Choosing the right model & effort *before* starting work |
 | **`antigravity-optimizer`** | `Auto`/Terminal sandbox permissions, `Deny > Ask > Allow`, headless `agy -p` CI & `/swarm` / `/teamwork` scaling | Hardening execution boundaries and autonomous CI loops |
 | **`max-agent`** | **KV-cache prefix locks, `<120K`/`>150K` Orchestrator thresholds, cold-start/MCP pruning, quiet test outputs, JSON-stdout hooks & `transcript.jsonl` autopsies** | **Auditing workspace bloat, eliminating mid-session cache misses & stretching every 5-hour window** |
+
+### Navigable ICM Workspace Architecture
+
+Structured with [`icm-architect`](https://github.com/RinDig/icm-architect) around a progressive L0–L4 hierarchy so cold agents orient in `<2,000` tokens (well under the `8,000`-token ICM step budget):
+
+- **L0 / L1 Catalogs ([`AGENTS.md`](AGENTS.md), [`GEMINI.md`](GEMINI.md), [`CONTEXT.md`](CONTEXT.md)):** Keep always-on Turn-1 injection at `416` est. tokens (`AGENTS.md` `413` + `@./AGENTS.md` `3`) with 1-hop task routing and explicit Factory vs. Product separation.
+- **L2 Folder Contracts:** Scoped working contracts ([`skills/CONTEXT.md`](skills/CONTEXT.md), [`tests/CONTEXT.md`](tests/CONTEXT.md), [`benchmarks/CONTEXT.md`](benchmarks/CONTEXT.md), [`docs/CONTEXT.md`](docs/CONTEXT.md)) specify exact inputs, exclusions, and checks without touching the distributable `skills/max-agent/` bundle.
+- **System Map (`map/`) & CI Gate ([`_tools/links.py`](_tools/links.py)):** `7` verified object cards, `4` process cards, generated `_index.md` shelves (`_tools/index.py`), and [`map/effects/CONTEXT.md`](map/effects/CONTEXT.md) change-impact + external-consumer tracking enforced on every push/PR (`0 broken`).
 
 <div align="center">
   <a href="#deploy-in-15-seconds"><img src="docs/assets/04-deploy-cta.png" alt="Pure Stdlib. Zero Dependencies. — Deploy Max-Agent in 15 Seconds" width="100%" /></a>
@@ -231,7 +240,7 @@ Every threshold and rule in `max-agent` is backed by a persistent HyperResearch 
 - **[`references/cacheonomics-and-prefix-mechanics.md`](skills/max-agent/references/cacheonomics-and-prefix-mechanics.md)** — Deep KV-cache physics, `107`-session telemetry breakdown, and warm/cold compaction lifecycle.
 - **[`references/prompt-and-mcp-audit-playbook.md`](skills/max-agent/references/prompt-and-mcp-audit-playbook.md)** — `AGENTS.md` -> `.agents/rules/*.md` migration diffs, `<5,000`-token skill rules, `/mcp` CLI matrix, and cross-language quiet test flags.
 - **[`references/team-and-enterprise-governance.md`](skills/max-agent/references/team-and-enterprise-governance.md)** — Failure-mode triage, JSON-stdout hooks contract, Gemini Enterprise controls, and `session-autopsy` telemetry rubric.
-- **[`map/AGENTS.md`](map/AGENTS.md)** — ICM System Map (`7` verified object cards, `4` process cards, `map/effects/CONTEXT.md` change-impact index, and `_tools/links.py` verification gate).
+- **[`map/AGENTS.md`](map/AGENTS.md)**, **[`CONTEXT.md`](CONTEXT.md)** & **[`map/effects/CONTEXT.md`](map/effects/CONTEXT.md)** — ICM System Map (`7` verified object cards, `4` process cards, outward change-impact + external-consumer index, and `_tools/links.py` verification gate).
 
 <details>
 <summary><b>Repository Layout</b></summary>

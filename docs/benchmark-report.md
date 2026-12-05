@@ -12,8 +12,8 @@
 | --- | --- | --- | --- | --- |
 | **Suite 1 — Detection & Adversarial Corpus** | `18` workspaces (`13` traps, `5` clean) · `21` rules | Case `F1 = 0.6364` · Rule `F1 = 0.8276` | Case `F1 = 1.0000` · Rule `F1 = 1.0000` | `3` FPs & `7` FNs eliminated (`P=1.0000`, `R=1.0000`) |
 | **Suite 2 — 6-Regime Cacheonomics** | `36`-turn / `3`-task trajectories + `25`-turn `R5` | N/A (new simulator) | `128,619` (`R6`) vs `1,063,260` (`R1`) units at `0.05x` | **`8.27x`** burn (`-87.9%` at `0.05x`), `1.41 -> 11.66` tasks/5h |
-| **Suite 3 — `.agents/hooks.json` Gate & Latency** | `30` live stdin/stdout subprocess payloads | `26/30` (`86.7%`) · `p50=42.02 ms` | `30/30` (`100.0%`) · `p50=45.33 ms` | Closed all `4` `PreToolUse` bypasses (`p95=150.03 ms`) |
-| **Suite 4 — Dogfood & Scale Stress** | Live repo (`~/.gemini`) + `50` skills / `800` turns | Scale: `198.89 ms` (`4,022.3 turns/sec`) | Dogfood: `0` warnings (`146.67 ms`) · Scale: `214.47 ms` | **`3,730.1 turns/sec`** across `2,020` JSONL lines |
+| **Suite 3 — `.agents/hooks.json` Gate & Latency** | `30` live stdin/stdout subprocess payloads | `26/30` (`86.7%`) · `p50=41.28 ms` | `30/30` (`100.0%`) · `p50=43.93 ms` | Closed all `4` `PreToolUse` bypasses (`p95=153.63 ms`) |
+| **Suite 4 — Dogfood & Scale Stress** | Live repo (`~/.gemini`) + `50` skills / `800` turns | Scale: `189.24 ms` (`4,227.4 turns/sec`) | Dogfood: `0` warnings (`150.66 ms`) · Scale: `212.13 ms` | **`3,771.3 turns/sec`** across `2,020` JSONL lines |
 
 ### 1-Command Reproduction
 
@@ -64,24 +64,24 @@ Suite 1 materializes `18` isolated workspaces (`13` positive quota/context traps
 
 | Fixture ID | Category | Expected Rules | `v1` Verdict | `v2` Verdict | `v2` Reclaimable Tokens | `v2` Latency (`ms`) |
 | --- | --- | --- | --- | --- | ---: | ---: |
-| `trap_duplicate_global_gemini` | `trap` | `DUPLICATE_GLOBAL_GEMINI_MD` | `TP` | `TP` | `10` | `133.83` |
-| `trap_duplicate_global_agents` | `trap` | `DUPLICATE_GLOBAL_AGENTS_MD` | `TP` | `TP` | `7` | `136.25` |
-| `trap_bloated_shouting_agents` | `trap` | `AGGRESSIVE_LEGACY_DIRECTIVES`, `ALWAYS_ON_FILE_BLOAT`, `SITUATIONAL_RULE_BLOAT` | `TP` | `TP` | `0` | `139.51` |
-| `trap_rules_byte_cap_and_20k_budget` | `trap` | `RULES_BUDGET_EXCEEDED`, `RULE_FILE_BYTE_CAP_EXCEEDED` | `FN` | `TP` | `3,434` | `137.49` |
-| `trap_skill_truncation_and_missing_files` | `trap` | `SKILL_MISSING_RESOURCE`, `SKILL_TRUNCATION_RISK` | `TP` | `TP` | `0` | `135.76` |
-| `trap_skill_catalog_budget` | `trap` | `SKILL_DESCRIPTIONS_BUDGET_EXCEEDED` | `TP` | `TP` | `3,196` | `135.78` |
-| `trap_mcp_cli_and_eager_custom` | `trap` | `MCP_CLI_REPLACEABLE`, `MCP_EAGER_LOADING_ENABLED`, `MCP_SERVER_COUNT_HIGH` | `FN` | `TP` | `6,300` | `134.86` |
-| `trap_noisy_js_py_go_rust` | `trap` | `NOISY_COMMAND_OUTPUT` | `TP` | `TP` | `90,000` | `140.99` |
-| `trap_noisy_playwright_mvn_gradle_ci` | `trap` | `NOISY_COMMAND_OUTPUT` | `FN` | `TP` | `72,000` | `143.97` |
-| `autopsy_high_depth_150k_ping_pong` | `trap` | `HIGH_DEPTH_PING_PONG_SWAP`, `MID_SESSION_MODEL_OR_EFFORT_SWAP` | `FN` | `TP` | `504,000` | `143.8` |
-| `autopsy_mid_session_agents_md_edit` | `trap` | `MID_SESSION_ALWAYS_ON_EDIT` | `FN` | `TP` | `10,000` | `138.17` |
-| `autopsy_endless_and_large_output` | `trap` | `ENDLESS_UNCOMPACTED_SESSION`, `LARGE_UNDELEGATED_TOOL_OUTPUT` | `TP` | `TP` | `11,800` | `136.41` |
-| `trap_combined_workspace_impact` | `trap` | `11` combined prompt + output + autopsy rules | `FN` | `TP` | `928,293` | `155.73` |
-| `clean_minimal_py` | `clean` | `[]` | `TN` | `TN` | `0` | `151.24` |
-| `clean_negative_prose_agents_md` | `clean` | `[]` | `FP` | `TN` | `0` | `143.35` |
-| `clean_pretooluse_guard_hooks` | `clean` | `[]` | `TN` | `TN` | `0` | `137.36` |
-| `autopsy_healthy_sub120k_orchestrator` | `clean` | `[]` | `FP` | `TN` | `0` | `150.27` |
-| `autopsy_clean_compacted_subagent_session` | `clean` | `[]` | `TN` | `TN` | `0` | `146.87` |
+| `trap_duplicate_global_gemini` | `trap` | `DUPLICATE_GLOBAL_GEMINI_MD` | `TP` | `TP` | `10` | `140.14` |
+| `trap_duplicate_global_agents` | `trap` | `DUPLICATE_GLOBAL_AGENTS_MD` | `TP` | `TP` | `7` | `136.63` |
+| `trap_bloated_shouting_agents` | `trap` | `AGGRESSIVE_LEGACY_DIRECTIVES`, `ALWAYS_ON_FILE_BLOAT`, `SITUATIONAL_RULE_BLOAT` | `TP` | `TP` | `0` | `140.47` |
+| `trap_rules_byte_cap_and_20k_budget` | `trap` | `RULES_BUDGET_EXCEEDED`, `RULE_FILE_BYTE_CAP_EXCEEDED` | `FN` | `TP` | `3,434` | `138.14` |
+| `trap_skill_truncation_and_missing_files` | `trap` | `SKILL_MISSING_RESOURCE`, `SKILL_TRUNCATION_RISK` | `TP` | `TP` | `0` | `134.92` |
+| `trap_skill_catalog_budget` | `trap` | `SKILL_DESCRIPTIONS_BUDGET_EXCEEDED` | `TP` | `TP` | `3,196` | `137.15` |
+| `trap_mcp_cli_and_eager_custom` | `trap` | `MCP_CLI_REPLACEABLE`, `MCP_EAGER_LOADING_ENABLED`, `MCP_SERVER_COUNT_HIGH` | `FN` | `TP` | `6,300` | `135.47` |
+| `trap_noisy_js_py_go_rust` | `trap` | `NOISY_COMMAND_OUTPUT` | `TP` | `TP` | `90,000` | `135.52` |
+| `trap_noisy_playwright_mvn_gradle_ci` | `trap` | `NOISY_COMMAND_OUTPUT` | `FN` | `TP` | `72,000` | `139.87` |
+| `autopsy_high_depth_150k_ping_pong` | `trap` | `HIGH_DEPTH_PING_PONG_SWAP`, `MID_SESSION_MODEL_OR_EFFORT_SWAP` | `FN` | `TP` | `504,000` | `135.48` |
+| `autopsy_mid_session_agents_md_edit` | `trap` | `MID_SESSION_ALWAYS_ON_EDIT` | `FN` | `TP` | `10,000` | `136.15` |
+| `autopsy_endless_and_large_output` | `trap` | `ENDLESS_UNCOMPACTED_SESSION`, `LARGE_UNDELEGATED_TOOL_OUTPUT` | `TP` | `TP` | `11,800` | `138.18` |
+| `trap_combined_workspace_impact` | `trap` | `11` combined prompt + output + autopsy rules | `FN` | `TP` | `928,293` | `147.49` |
+| `clean_minimal_py` | `clean` | `[]` | `TN` | `TN` | `0` | `137.74` |
+| `clean_negative_prose_agents_md` | `clean` | `[]` | `FP` | `TN` | `0` | `139.95` |
+| `clean_pretooluse_guard_hooks` | `clean` | `[]` | `TN` | `TN` | `0` | `137.04` |
+| `autopsy_healthy_sub120k_orchestrator` | `clean` | `[]` | `FP` | `TN` | `0` | `136.59` |
+| `autopsy_clean_compacted_subagent_session` | `clean` | `[]` | `TN` | `TN` | `0` | `136.75` |
 
 ---
 
@@ -134,16 +134,16 @@ Suite 3 invokes the real inline Python commands inside [`skills/max-agent/assets
 
 | Version | Passed / Total | Accuracy | `p50` (`ms`) | `p95` (`ms`) | `Max` (`ms`) | `Mean` (`ms`) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `v1` (`ca6da4a`) | `26/30` | `86.7%` | `42.02` | `157.2` | `161.15` | `66.91` |
-| `v2` (Current) | `30/30` | `100.0%` | `45.33` | `150.03` | `158.89` | `67.36` |
+| `v1` (`ca6da4a`) | `26/30` | `86.7%` | `41.28` | `152.1` | `154.77` | `65.32` |
+| `v2` (Current) | `30/30` | `100.0%` | `43.93` | `153.63` | `158.0` | `67.58` |
 
 ### `v2` Latency Breakdown by Hook Event
 
 | Hook Event | Payloads | `p50` (`ms`) | `p95` (`ms`) | `Max` (`ms`) | Contract Enforced |
 | --- | ---: | ---: | ---: | ---: | --- |
-| `PreToolUse` | `18` | `44.71` | `47.05` | `47.21` | `{"decision": "deny", "reason": "..."}` or `{"decision": "allow"}` (`rm -rf ./build`, `rm -r -f ./dist`, `--force-with-lease`, `git push origin main`, `pytest -q --tb=short`) |
-| `PostToolUse` | `3` | `41.0` | `41.18` | `41.2` | Prints `{}` across `write_file`, `replace_file_content`, `edit_file` |
-| `Stop` | `9` | `148.08` | `155.81` | `158.89` | `continue` on test fail for `executionNum` `0..4`; `stop` at `executionNum >= 5` (`5`, `6`), `AGY_STOP_HOOK_ACTIVE=1`, or passing test suite |
+| `PreToolUse` | `18` | `43.48` | `48.42` | `63.35` | `{"decision": "deny", "reason": "..."}` or `{"decision": "allow"}` (`rm -rf ./build`, `rm -r -f ./dist`, `--force-with-lease`, `git push origin main`, `pytest -q --tb=short`) |
+| `PostToolUse` | `3` | `40.82` | `42.13` | `42.28` | Prints `{}` across `write_file`, `replace_file_content`, `edit_file` |
+| `Stop` | `9` | `150.38` | `156.61` | `158.0` | `continue` on test fail for `executionNum` `0..4`; `stop` at `executionNum >= 5` (`5`, `6`), `AGY_STOP_HOOK_ACTIVE=1`, or passing test suite |
 
 ### `v1` Bypass Vulnerabilities Closed in `v2`
 
@@ -163,21 +163,21 @@ Suite 3 invokes the real inline Python commands inside [`skills/max-agent/assets
 | Metric | Measured Value (`latest.json`) | Ceiling / Target | Status |
 | --- | --- | --- | --- |
 | `errors` / `warnings` | `0` / `0` | `0` / `0` (`--fail-on-warn`) | `PASS` |
-| `always_on_tokens` (`AGENTS.md`) | `155` est. tokens | `< 500` single / `< 1,000` combined | `PASS` |
-| `skills_scanned_count` / `unique` / `shadowed` | `7` / `6` / `1` | Deduplicated by `skill_name` | `PASS` |
-| `total_description_est_tokens` | `493` est. tokens | `< 4,000` catalog budget | `PASS` |
+| `always_on_tokens` (`AGENTS.md` + `GEMINI.md`) | `416` est. tokens | `< 500` single / `< 1,000` combined | `PASS` |
+| `skills_scanned_count` / `unique` / `shadowed` | `8` / `7` / `1` | Deduplicated by `skill_name` | `PASS` |
+| `total_description_est_tokens` | `616` est. tokens | `< 4,000` catalog budget | `PASS` |
 | `skill_md_est_tokens` / `skill_md_bytes` | `2,197` est. tokens / `8,809` bytes | `< 2,500` target / `< 24,000` byte cap | `PASS` |
 | `active_mcp_servers` | `0` | Minimize upfront schema tax | `PASS` |
-| Cold Subprocess Latency (`median` / `p95` / `min` / `max`) | `146.67` / `152.36` / `144.36` / `153.42 ms` | Interactive `< 500 ms` | `PASS` |
+| Cold Subprocess Latency (`median` / `p95` / `min` / `max`) | `150.66` / `151.87` / `148.75` / `152.03 ms` | Interactive `< 500 ms` | `PASS` |
 
 ### 50-Skill / 800-Turn Scale Stress (`20` Sessions x `40` Turns = `2,020` JSONL Lines, `3` Runs)
 
 | Version | Skills Scanned | Sessions / Turns | `median` (`ms`) | `p95` (`ms`) | `min` (`ms`) | `max` (`ms`) | Throughput (`turns/sec`) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `v1` (`ca6da4a`) | `50` | `20` / `800` | `198.89` | `217.29` | `189.96` | `219.33` | `4,022.3` |
-| `v2` (Current) | `50` | `20` / `800` | `214.47` | `230.46` | `212.54` | `232.24` | `3,730.1` |
+| `v1` (`ca6da4a`) | `50` | `20` / `800` | `189.24` | `197.25` | `186.96` | `198.14` | `4,227.4` |
+| `v2` (Current) | `50` | `20` / `800` | `212.13` | `225.16` | `210.45` | `226.61` | `3,771.3` |
 
-`v2` processes `50` skills, `20` transcripts, `800` turns, and `2,020` JSONL lines in **`214.47 ms`** median (`+15.58 ms` over `v1` for 21-rule discrimination, mid-session edit detection, rules-budget accounting, and `impact_estimate` computation).
+`v2` processes `50` skills, `20` transcripts, `800` turns, and `2,020` JSONL lines in **`212.13 ms`** median (`+22.89 ms` over `v1` for 21-rule discrimination, mid-session edit detection, rules-budget accounting, and `impact_estimate` computation).
 
 ---
 
