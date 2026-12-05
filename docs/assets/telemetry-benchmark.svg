@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-label="Antigravity Cacheonomics 107 Sessions Telemetry Benchmark">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090D16"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <linearGradient id="roseGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F43F5E"/>
+      <stop offset="100%" stop-color="#FB923C"/>
+    </linearGradient>
+    <linearGradient id="violetGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+    <pattern id="gridPattern" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1E293B" stroke-width="0.6" stroke-opacity="0.35"/>
+    </pattern>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1200" height="560" rx="18" fill="url(#bgGrad)"/>
+  <rect width="1200" height="560" rx="18" fill="url(#gridPattern)"/>
+  <rect x="1" y="1" width="1198" height="558" rx="17" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <circle cx="42" cy="40" r="6" fill="#22D3EE"/>
+  <text x="58" y="45" fill="#E2E8F0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="700" letter-spacing="1.4">ANTIGRAVITY CACHEONOMICS · 107 SESSIONS (4,023 TURNS) TELEMETRY</text>
+  <rect x="920" y="23" width="244" height="30" rx="15" fill="#0F172A" stroke="#334155" stroke-width="1"/>
+  <text x="1042" y="43" text-anchor="middle" fill="#38BDF8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">EMPIRICAL KV-CACHE STUDY</text>
+  <line x1="36" y1="66" x2="1164" y2="66" stroke="#1E293B" stroke-width="1"/>
+
+  <!-- LEFT CARD: Same-Model vs Mid-Session Swap Impact -->
+  <rect x="36" y="84" width="560" height="444" rx="14" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="62" y="118" fill="#F8FAFC" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="700">Same-Model Prefix Lock vs. Mid-Session Swaps</text>
+  <text x="62" y="141" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13">Matched session logs across Gemini 4 Neon, Hydrogen &amp; Orchestrator</text>
+
+  <!-- Bar 1: Same-Model -->
+  <rect x="62" y="166" width="508" height="106" rx="10" fill="#0F172A" stroke="#164E63" stroke-width="1.2"/>
+  <text x="80" y="192" fill="#E2E8F0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="600">Same-Model Turns (3,721 turns · 92.5% of turns)</text>
+  <rect x="444" y="176" width="108" height="24" rx="12" fill="#064E3B" stroke="#10B981" stroke-width="1"/>
+  <text x="498" y="192" text-anchor="middle" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">90.6% HIT</text>
+  <rect x="80" y="208" width="472" height="18" rx="9" fill="#1E293B"/>
+  <rect x="80" y="208" width="428" height="18" rx="9" fill="url(#cyanGrad)"/>
+  <text x="80" y="252" fill="#22D3EE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">18.9K avg uncached input / turn</text>
+  <text x="552" y="252" text-anchor="end" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">~0.05x cached read</text>
+
+  <!-- Bar 2: Mid-Session Swaps -->
+  <rect x="62" y="288" width="508" height="122" rx="10" fill="#0F172A" stroke="#7F1D1D" stroke-width="1.2"/>
+  <text x="80" y="314" fill="#E2E8F0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="600">Mid-Session Model / Effort Swaps (195 turns · 4.8%)</text>
+  <rect x="412" y="298" width="140" height="24" rx="12" fill="#4C0519" stroke="#FB7185" stroke-width="1"/>
+  <text x="482" y="314" text-anchor="middle" fill="#FDA4AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">10.2x UNCACHED</text>
+  <text x="80" y="340" fill="#FB7185" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">0.0% Median Cache Hit (30.4% mean)</text>
+  <rect x="80" y="352" width="472" height="18" rx="9" fill="#1E293B"/>
+  <rect x="80" y="352" width="472" height="18" rx="9" fill="url(#roseGrad)"/>
+  <text x="80" y="394" fill="#FDA4AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">192.9K avg uncached input / turn</text>
+  <text x="552" y="394" text-anchor="end" fill="#FBBF24" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">1.0x full re-prefill</text>
+
+  <!-- Bottom Left Callout Pill -->
+  <rect x="62" y="428" width="508" height="78" rx="10" fill="#171124" stroke="#F43F5E" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="316" y="456" text-anchor="middle" fill="#FDE047" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14.5" font-weight="700">4.8% of turns (195 swaps) burned 33.8% of ALL uncached tokens</text>
+  <text x="316" y="482" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5">37.61M / 111.25M uncached · Matched 266-turn run: 3.54M (locked) vs 10.55M (swapping)</text>
+
+  <!-- TOP-RIGHT CARD: Orchestrator Context-Depth Regimes -->
+  <rect x="616" y="84" width="548" height="222" rx="14" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="642" y="118" fill="#F8FAFC" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18" font-weight="700">Orchestrator (Neon) Context-Depth Regimes</text>
+  <text x="642" y="140" fill="#94A3B8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13">When multi-model Hydrogen routing saves quota vs. triggers 0%-cache spikes</text>
+
+  <!-- Regime 1: <120K -->
+  <rect x="642" y="158" width="242" height="128" rx="10" fill="#062825" stroke="#10B981" stroke-width="1.3"/>
+  <rect x="656" y="170" width="124" height="22" rx="11" fill="#065F46"/>
+  <text x="718" y="185" text-anchor="middle" fill="#A7F3D0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">&lt; 120K CONTEXT</text>
+  <text x="656" y="216" fill="#34D399" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="800">-24% Quota</text>
+  <text x="656" y="238" fill="#6EE7B7" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="14" font-weight="700">+19% Faster (Sweet Spot)</text>
+  <text x="656" y="264" fill="#CBD5E1" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5">10+-turn Hydrogen edit-test bursts</text>
+
+  <!-- Regime 2: >150K -->
+  <rect x="898" y="158" width="242" height="128" rx="10" fill="#2A0F18" stroke="#FB7185" stroke-width="1.3"/>
+  <rect x="912" y="170" width="124" height="22" rx="11" fill="#881337"/>
+  <text x="974" y="185" text-anchor="middle" fill="#FECDD3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700">&gt; 150K CONTEXT</text>
+  <text x="912" y="216" fill="#FB7185" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="20" font-weight="800">0% Cache Trap</text>
+  <text x="912" y="238" fill="#FDA4AF" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="600">78.5% of swaps · 34.4% &lt;=3-turn ping-pong</text>
+  <text x="912" y="264" fill="#FDE047" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="700">FIX: /compact &lt;focus&gt; or lock Neon</text>
+
+  <!-- BOTTOM-RIGHT CARD: Gemini 4 Neon Effort Multiplier Ladder -->
+  <rect x="616" y="322" width="548" height="206" rx="14" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="642" y="354" fill="#F8FAFC" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="17" font-weight="700">Gemini 4 Neon Effort Multiplier Ladder (burnrate Parity)</text>
+
+  <!-- low 1.0x -->
+  <text x="642" y="388" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">low</text>
+  <rect x="722" y="375" width="320" height="16" rx="8" fill="#1E293B"/>
+  <rect x="722" y="375" width="38" height="16" rx="8" fill="#34D399"/>
+  <text x="1056" y="388" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700">1.0x (one-shot / syntax)</text>
+
+  <!-- medium 2.5x -->
+  <text x="642" y="422" fill="#CBD5E1" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">medium</text>
+  <rect x="722" y="409" width="320" height="16" rx="8" fill="#1E293B"/>
+  <rect x="722" y="409" width="93" height="16" rx="8" fill="#22D3EE"/>
+  <text x="1056" y="422" fill="#67E8F9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700">2.5x (interactive)</text>
+
+  <!-- high 5.0x -->
+  <text x="642" y="456" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">high</text>
+  <rect x="722" y="443" width="320" height="16" rx="8" fill="#1E293B"/>
+  <rect x="722" y="443" width="186" height="16" rx="8" fill="url(#violetGrad)"/>
+  <text x="1056" y="456" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700">5.0x (daily driver)</text>
+
+  <!-- xhigh 8.6x -->
+  <text x="642" y="490" fill="#FDA4AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700">xhigh</text>
+  <rect x="722" y="477" width="320" height="16" rx="8" fill="#1E293B"/>
+  <rect x="722" y="477" width="320" height="16" rx="8" fill="url(#roseGrad)"/>
+  <text x="1056" y="490" fill="#FDA4AF" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" font-weight="700">8.6x (+72% vs high)</text>
+
+  <text x="642" y="516" fill="#64748B" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5">Rule: Never toggle /effort mid-session — shifting thinking levels invalidates the KV cache just like swapping models.</text>
+</svg>

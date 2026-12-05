@@ -1,0 +1,39 @@
+{
+  "max-agent-safety-gate": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c 'import json, re, sys; d = json.loads(sys.stdin.read() or \"{}\"); args = (d.get(\"toolCall\") or {}).get(\"args\") or {}; cmd = args.get(\"CommandLine\") or args.get(\"command\") or \"\"; pats = [r\"(?:^|[;&|\\s])rm\\s+(?:--no-preserve-root\\s+)?(?:-[a-zA-Z]*[rR][a-zA-Z]*f|-[a-zA-Z]*f[a-zA-Z]*[rR]|--recursive\\s+--force|--force\\s+--recursive)(?:\\s+--no-preserve-root)?\\s+(?:/(?:\\s|$|\\*)|~(?:/|\\s|$)|\\$HOME(?:/|\\s|$))\", r\"\\bgit\\s+push\\b[^\\n]*?(?:\\s--force(?!=|-with-lease)(?:\\s|$)|\\s-f(?:\\s|$))\", r\"\\bgit\\s+reset\\s+--hard\\b\"]; hit = any(re.search(p, cmd) for p in pats); print(json.dumps({\"decision\": \"deny\", \"reason\": f\"Blocked irreversible command by max-agent PreToolUse gate: {cmd.strip()}\"}) if hit else json.dumps({\"decision\": \"allow\"}))'",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "max-agent-post-edit": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -c 'import json, sys; json.loads(sys.stdin.read() or \"{}\"); print(\"{}\")'",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "max-agent-stop-verify": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 -c 'import json, os, pathlib, subprocess, sys\nd = json.loads(sys.stdin.read() or \"{}\")\nexec_num = int(d.get(\"executionNum\", 0) or 0)\nif exec_num >= 5 or os.environ.get(\"AGY_STOP_HOOK_ACTIVE\") == \"1\":\n    print(json.dumps({\"decision\": \"stop\"}))\n    sys.exit(0)\nwd = pathlib.Path(d.get(\"cwd\") or (d.get(\"workspacePaths\") or [\".\"])[0] or \".\")\nenv = {**os.environ, \"AGY_STOP_HOOK_ACTIVE\": \"1\"}\ncmd = None\nif (wd / \"tests\").is_dir() and list((wd / \"tests\").glob(\"test_*.py\")):\n    cmd = [sys.executable, \"-m\", \"unittest\", \"discover\", \"-s\", \"tests\"]\nelif (wd / \"pytest.ini\").is_file():\n    cmd = [sys.executable, \"-m\", \"pytest\", \"-q\", \"--tb=short\"]\nelif (wd / \"package.json\").is_file():\n    try:\n        scripts = json.loads((wd / \"package.json\").read_text(encoding=\"utf-8\")).get(\"scripts\", {})\n        if isinstance(scripts, dict) and \"test\" in scripts and \"no test specified\" not in str(scripts[\"test\"]):\n            cmd = [\"npm\", \"test\", \"--silent\"]\n    except Exception:\n        cmd = None\nif not cmd:\n    print(json.dumps({\"decision\": \"stop\"}))\n    sys.exit(0)\nres = subprocess.run(cmd, cwd=str(wd), env=env, capture_output=True, text=True)\nif res.returncode == 0:\n    print(json.dumps({\"decision\": \"stop\"}))\nelse:\n    out = (res.stdout + \"\\n\" + res.stderr).strip()[-1200:]\n    print(json.dumps({\"decision\": \"continue\", \"reason\": f\"Verification failed (executionNum={exec_num}):\\n{out}\"}))'",
+        "timeout": 120
+      }
+    ]
+  }
+}
