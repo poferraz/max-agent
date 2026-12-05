@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Antigravity (`agy`) context-hygiene, noisy-output, and transcript auditor.
+"""Antigravity (`agy`) context-hygiene, noisy-output, routing, safety, and transcript auditor.
 
 Zero-dependency Python 3.12 CLI adapting Lydia Hallie's token & KV-cache
-optimization framework to Google Antigravity (`AGENTS.md`, `GEMINI.md`,
-`.agents/rules/*.md`, `.agents/hooks.json`, Skills, `/mcp`, and `transcript.jsonl`).
+optimization framework plus Burnrate routing fences and Reversibility safety
+gates to Google Antigravity (`AGENTS.md`, `GEMINI.md`, `.agents/rules/*.md`,
+`rules/*.md`, `agents/*.md`, `hooks.json`, `plugin.json`, Skills, `/mcp`, and
+`transcript.jsonl`).
 """
 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import re
+import shlex
 import sys
 import tomllib
 from dataclasses import asdict, dataclass, field
@@ -31,15 +35,111 @@ LARGE_TOOL_OUTPUT_TOKEN_LIMIT = 1000
 HIGH_DEPTH_SWAP_CONTEXT_LIMIT = 120000
 ORCHESTRATOR_MIN_BURST_TURNS = 10
 PING_PONG_MAX_TURNS_BETWEEN_SWAPS = 3
+ROUTE_MIN_EDIT_CMD_STEPS = 8
+ROUTE_TELEPHONE_CHAR_LIMIT = 3000
+ROUTE_TELEPHONE_MIN_COUNT = 3
+ROUTE_SWARM_MIN_WORKERS = 3
 
 ALWAYS_ON_EDIT_TOOLS = {
     "write_file",
+    "write_to_file",
     "edit_file",
     "replace_file_content",
     "multi_replace_file_content",
     "WRITE_FILE",
+    "WRITE_TO_FILE",
     "EDIT_FILE",
 }
+
+EDIT_ONLY_TOOLS = {
+    "write_file",
+    "edit_file",
+    "replace_file_content",
+    "multi_replace_file_content",
+    "write_to_file",
+}
+
+EDIT_ONLY_STEP_TYPES = {
+    "EDIT_FILE",
+    "WRITE_FILE",
+    "WRITE_TO_FILE",
+    "REPLACE_FILE_CONTENT",
+    "MULTI_REPLACE_FILE_CONTENT",
+}
+
+EDIT_OR_CMD_TOOLS = EDIT_ONLY_TOOLS | {"run_command"}
+EDIT_OR_CMD_STEP_TYPES = EDIT_ONLY_STEP_TYPES | {"RUN_COMMAND"}
+
+UNSAFE_AGENT_WRITE_TOOLS = EDIT_ONLY_TOOLS | {"write", "edit", "multiedit"}
+
+BROAD_READ_TOOL_TYPES = {
+    "GREP_SEARCH",
+    "FIND_BY_NAME",
+    "LIST_DIRECTORY",
+    "VIEW_FILE",
+    "READ_FILE",
+    "SEARCH_WEB",
+}
+
+BROAD_READ_TOOL_NAMES = {
+    "grep_search",
+    "find_by_name",
+    "list_dir",
+    "list_directory",
+    "view_file",
+    "read_file",
+    "search_web",
+    "read_url_content",
+    "glob",
+    "grep",
+    "read",
+    "ripgrep",
+}
+
+HOOK_EVENT_NAMES = (
+    "SessionStart",
+    "PreToolUse",
+    "PostToolUse",
+    "Stop",
+    "PreInvocation",
+    "Notification",
+    "UserPromptSubmit",
+)
+
+EXIT_CODE_2_RE = re.compile(
+    r"(?:\bsys\.exit\(\s*2\s*\)|\bos\._exit\(\s*2\s*\)|process\.exit\(\s*2\s*\)|"
+    r"\braise\s+SystemExit\(\s*2\s*\)|\bSystemExit\(\s*2\s*\)|\bquit\(\s*2\s*\)|\bexit\s+2\b|\bexit\(\s*2\s*\))"
+)
+
+FALLBACK_HEAVY_REASONING_RE = re.compile(
+    r"\b(architect(?:ure|ural|s)?|rfc(?:s)?|design doc(?:s)?|formal proof(?:s)?|theorem(?:s)?|"
+    r"benchmark(?:s)?|eval(?:s|uation)?|race condition(?:s)?|deadlock(?:s)?|memory leak(?:s)?|"
+    r"root cause|security audit(?:s)?|threat model(?:s|ing)?|cryptograph[a-z]*|"
+    r"algorithm(?:ic|s)?|science|scientific|physics|math(?:ematics|ematical)?|"
+    r"migration plan(?:s)?|postmortem(?:s)?)\b",
+    re.IGNORECASE,
+)
+FALLBACK_TRIVIAL_OVERRIDE_RE = re.compile(
+    r"(?:^\s*(?:rename|format\s+(?:the\s+|this\s+)?(?:code|file|files|doc|docs|markdown)\b|"
+    r"update\s+(?:button|padding|alignment|label|copy|whitespace)\b)"
+    r"|\b(?:fix\s+(?:a\s+|the\s+)?typos?|typos?|rename\s+(?:var|variable|helper|function|method|symbol|file|foo|bar)|"
+    r"commit\s+message|pr\s+description|changelog|gitignore|quick\s+question|one-liner|"
+    r"lint\s+fix|prettier|eslint|what\s+does|how\s+do\s+i|explain\s+this\s+line|"
+    r"syntax\s+check|check\s+syntax|spelling|whitespace)\b)",
+    re.IGNORECASE,
+)
+FALLBACK_LIGHT_OR_ORCHESTRATED_MODEL_RE = re.compile(
+    r"(?:^|[-_/\s.()])(orchestrator|hydrogen|flash|lite|haiku|mini|nano|low|medium)(?:$|[-_/\s.()])",
+    re.IGNORECASE,
+)
+FALLBACK_XHIGH_OR_MAX_RE = re.compile(
+    r"(?:^|[-_/\s.()])(xhigh|extra[-_ ]?high|max)(?:$|[-_/\s.()])",
+    re.IGNORECASE,
+)
+FALLBACK_HEAVY_STANDALONE_RE = re.compile(
+    r"(?:^|[-_/\s.()])(neon|carbon|argon|opus|fable|mythos|pro|gpt-5|gpt-6)(?:$|[-_/\s.()])",
+    re.IGNORECASE,
+)
 
 POINTER_TARGET_RE = re.compile(r"\.agents/(?:rules|skills)/")
 NEGATIVE_PROSE_LINE_RE = re.compile(
@@ -47,7 +147,8 @@ NEGATIVE_PROSE_LINE_RE = re.compile(
     re.IGNORECASE,
 )
 NEGATIVE_PROSE_HEADING_RE = re.compile(
-    r"(?:\b(?:never|don['’]?t|do\s+not|avoid|anti-?patterns?)\b|\b(?:bad|noisy)\s*:)",
+    r"(?:\b(?:never|don['’]?t|do\s+not|not\s+to\s+(?:run|use|do|call|invoke)|avoid|"
+    r"prohibited|forbidden|disallowed|banned|anti-?patterns?)\b|\b(?:bad|noisy)\s*:)",
     re.IGNORECASE,
 )
 
@@ -181,6 +282,27 @@ def _strip_yaml_quotes(value: str) -> str:
     return value
 
 
+def _strip_yaml_inline_comment(text: str) -> str:
+    in_single = False
+    in_double = False
+    escaped = False
+    for idx, ch in enumerate(text):
+        if escaped:
+            escaped = False
+            continue
+        if ch == "\\" and in_double:
+            escaped = True
+            continue
+        if ch == "'" and not in_double:
+            in_single = not in_single
+        elif ch == '"' and not in_single:
+            in_double = not in_double
+        elif ch == "#" and not in_single and not in_double:
+            if idx == 0 or text[idx - 1].isspace():
+                return text[:idx].rstrip()
+    return text
+
+
 def parse_frontmatter(text: str) -> tuple[dict[str, Any], str, bool]:
     """Parse minimal YAML frontmatter from SKILL.md using Python stdlib only."""
     cleaned = text.lstrip("\ufeff")
@@ -220,7 +342,8 @@ def parse_frontmatter(text: str) -> tuple[dict[str, Any], str, bool]:
 
         key, rest = raw.split(":", 1)
         key = key.strip()
-        val = rest.strip()
+        val_raw = rest.strip()
+        val = _strip_yaml_inline_comment(val_raw).strip()
 
         # Multiline block scalar (> or |, with optional chomping indicator)
         if val in (">", "|", ">-", "|-", ">+", "|+"):
@@ -249,7 +372,7 @@ def parse_frontmatter(text: str) -> tuple[dict[str, Any], str, bool]:
             i += 1
             continue
 
-        # Empty value followed by indented `- item` list or nested keys
+        # Empty value (or comment-only value) followed by indented `- item` list or nested keys
         if val == "":
             items_list: list[str] = []
             j = i + 1
@@ -264,7 +387,9 @@ def parse_frontmatter(text: str) -> tuple[dict[str, Any], str, bool]:
                     break
                 if nxt_stripped.startswith("- "):
                     saw_list = True
-                    items_list.append(_strip_yaml_quotes(nxt_stripped[2:]))
+                    item_val = _strip_yaml_quotes(_strip_yaml_inline_comment(nxt_stripped[2:]))
+                    if item_val:
+                        items_list.append(item_val)
                 j += 1
             data[key] = items_list if saw_list else ""
             i = j
@@ -281,11 +406,14 @@ def parse_frontmatter(text: str) -> tuple[dict[str, Any], str, bool]:
                 if not nxt_stripped or nxt_stripped.startswith("#"):
                     break
                 if nxt[0].isspace() and not nxt_stripped.startswith("- "):
-                    cont_parts.append(nxt_stripped)
+                    cont_clean = _strip_yaml_inline_comment(nxt_stripped).strip()
+                    if not cont_clean:
+                        break
+                    cont_parts.append(cont_clean)
                     j += 1
                 else:
                     break
-            data[key] = " ".join(cont_parts)
+            data[key] = " ".join(p for p in cont_parts if p)
             i = j
         else:
             data[key] = plain_val
@@ -348,6 +476,145 @@ def _filter_section_for_situational_check(heading: str, block: str) -> str:
     return "\n".join(kept)
 
 
+def _normalize_str_list(val: Any) -> list[str]:
+    """Normalize YAML frontmatter list or comma-separated string into clean strings."""
+    if isinstance(val, list):
+        return [str(item).strip() for item in val if str(item).strip()]
+    if isinstance(val, str):
+        return [part.strip() for part in val.split(",") if part.strip()]
+    return []
+
+
+def _load_session_fence_module() -> Any | None:
+    """Safely load sibling session_fence.py without hard import coupling."""
+    fence_path = Path(__file__).resolve().parent / "session_fence.py"
+    if not fence_path.is_file():
+        return None
+    try:
+        spec = importlib.util.spec_from_file_location("_agy_session_fence", str(fence_path))
+        if spec is None or spec.loader is None:
+            return None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    except Exception:
+        return None
+
+
+def _get_session_fence_patterns() -> tuple[re.Pattern[str], re.Pattern[str], re.Pattern[str], re.Pattern[str]]:
+    mod = _load_session_fence_module()
+    if mod is not None:
+        heavy_r = getattr(mod, "HEAVY_REASONING_RE", FALLBACK_HEAVY_REASONING_RE)
+        light_m = getattr(mod, "LIGHT_OR_ORCHESTRATED_MODEL_RE", FALLBACK_LIGHT_OR_ORCHESTRATED_MODEL_RE)
+        xhigh_m = getattr(mod, "XHIGH_OR_MAX_RE", FALLBACK_XHIGH_OR_MAX_RE)
+        heavy_s = getattr(mod, "HEAVY_STANDALONE_RE", FALLBACK_HEAVY_STANDALONE_RE)
+        return heavy_r, light_m, xhigh_m, heavy_s
+    return (
+        FALLBACK_HEAVY_REASONING_RE,
+        FALLBACK_LIGHT_OR_ORCHESTRATED_MODEL_RE,
+        FALLBACK_XHIGH_OR_MAX_RE,
+        FALLBACK_HEAVY_STANDALONE_RE,
+    )
+
+
+def _is_heavy_reasoning_prompt(prompt: str) -> bool:
+    mod = _load_session_fence_module()
+    if mod is not None and hasattr(mod, "is_heavy_reasoning_prompt"):
+        try:
+            return bool(mod.is_heavy_reasoning_prompt(prompt))
+        except Exception:
+            pass
+    if not prompt or not FALLBACK_HEAVY_REASONING_RE.search(prompt):
+        return False
+    if FALLBACK_TRIVIAL_OVERRIDE_RE.search(prompt):
+        return False
+    return True
+
+
+def _resolve_workspace_relpath(workspace: Path, rel: str) -> Path | None:
+    try:
+        ws_root = workspace.resolve()
+        candidate = (workspace / rel).resolve()
+        candidate.relative_to(ws_root)
+        return candidate
+    except (OSError, ValueError):
+        return None
+
+
+def _discover_agents(workspace: Path) -> list[dict[str, Any]]:
+    """Safely inspect agents/*.md and .agents/agents/*.md frontmatter (skipping CONTEXT.md / _index.md)."""
+    agent_dirs: list[Path] = [workspace / "agents", workspace / ".agents" / "agents"]
+    explicit_agent_files: list[Path] = []
+
+    plugin_path = workspace / "plugin.json"
+    if plugin_path.is_file():
+        try:
+            pdata = json.loads(safe_read_text(plugin_path))
+        except json.JSONDecodeError:
+            pdata = None
+        if isinstance(pdata, dict):
+            agents_cfg = pdata.get("agents")
+            if isinstance(agents_cfg, str) and agents_cfg.strip():
+                cand = _resolve_workspace_relpath(workspace, agents_cfg.strip())
+                if cand is not None:
+                    if cand.is_dir():
+                        agent_dirs.append(cand)
+                    elif cand.is_file() and cand.suffix == ".md":
+                        explicit_agent_files.append(cand)
+            elif isinstance(agents_cfg, list):
+                for item in agents_cfg:
+                    if isinstance(item, str) and item.strip():
+                        cand = _resolve_workspace_relpath(workspace, item.strip())
+                        if cand is not None:
+                            if cand.is_dir():
+                                agent_dirs.append(cand)
+                            elif cand.is_file() and cand.suffix == ".md":
+                                explicit_agent_files.append(cand)
+
+    candidate_files: list[Path] = list(explicit_agent_files)
+    for adir in agent_dirs:
+        if adir.is_dir():
+            candidate_files.extend(sorted(adir.glob("*.md")))
+
+    seen: set[Path] = set()
+    items: list[dict[str, Any]] = []
+    for agent_md in candidate_files:
+        if not agent_md.is_file():
+            continue
+        if agent_md.name in ("CONTEXT.md", "_index.md"):
+            continue
+        resolved = agent_md.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+
+        raw = safe_read_text(agent_md)
+        fm, _body, has_fm = parse_frontmatter(raw)
+        tools = _normalize_str_list(fm.get("tools"))
+        disallowed_tools = _normalize_str_list(fm.get("disallowedTools"))
+        model_val = str(fm.get("model") or "").strip()
+        agent_name = str(fm.get("name") or agent_md.stem).strip()
+        description = str(fm.get("description") or "").strip()
+        cmd_policy = str(fm.get("commandExecutionPolicy") or "").strip()
+
+        items.append(
+            {
+                "name": agent_name,
+                "stem": agent_md.stem,
+                "path": str(agent_md),
+                "has_frontmatter": has_fm,
+                "model": model_val,
+                "description": description,
+                "tools": tools,
+                "disallowed_tools": disallowed_tools,
+                "command_execution_policy": cmd_policy,
+                "bytes": len(raw.encode("utf-8")),
+                "est_tokens": estimate_tokens(raw),
+            }
+        )
+    return items
+
+
 def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
     findings: list[Finding] = []
 
@@ -363,6 +630,7 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
 
     always_on_files: list[dict[str, Any]] = []
     always_on_texts: dict[str, tuple[Path, str]] = {}
+    always_on_sources: set[Path] = set()
     total_always_on_tokens = 0
 
     for label, path in always_on_specs:
@@ -385,6 +653,7 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
         if exists and non_empty:
             total_always_on_tokens += tokens
             always_on_texts[label] = (path, text)
+            always_on_sources.add(path.resolve())
             if tokens > ALWAYS_ON_SINGLE_LIMIT or byte_len > ANTIGRAVITY_FILE_BYTE_CAP:
                 findings.append(
                     Finding(
@@ -480,15 +749,20 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             )
         )
 
-    # Check .agents/rules/*.md and ~/.gemini/config/rules/*.md for 24 KB cap, always_on weight, and 20K combined budget
+    # Check .agents/rules/*.md, ~/.gemini/config/rules/*.md, and workspace/rules/*.md (when plugin.json exists)
     scanned_rule_paths: set[Path] = set()
     rules_report: list[dict[str, Any]] = []
     total_rules_tokens = 0
     always_on_rules_tokens = 0
-    for rules_dir in [workspace / ".agents" / "rules", gemini_home / "config" / "rules"]:
+    rule_dirs = [workspace / ".agents" / "rules", gemini_home / "config" / "rules"]
+    if (workspace / "plugin.json").is_file():
+        rule_dirs.append(workspace / "rules")
+    for rules_dir in rule_dirs:
         if not rules_dir.is_dir():
             continue
         for rule_md in sorted(rules_dir.glob("*.md")):
+            if rule_md.name in ("CONTEXT.md", "_index.md"):
+                continue
             resolved_rule = rule_md.resolve()
             if resolved_rule in scanned_rule_paths:
                 continue
@@ -502,6 +776,7 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             if trigger == "always_on" and r_text.strip():
                 total_always_on_tokens += r_tokens
                 always_on_rules_tokens += r_tokens
+                always_on_sources.add(resolved_rule)
             rules_report.append(
                 {
                     "name": rule_md.name,
@@ -565,7 +840,7 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             )
         )
 
-    if total_always_on_tokens > ALWAYS_ON_COMBINED_LIMIT:
+    if total_always_on_tokens > ALWAYS_ON_COMBINED_LIMIT and len(always_on_sources) >= 2:
         findings.append(
             Finding(
                 id="ALWAYS_ON_COMBINED_BLOAT",
@@ -584,6 +859,7 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
                 metrics={
                     "total_est_tokens": total_always_on_tokens,
                     "always_on_rules_tokens": always_on_rules_tokens,
+                    "always_on_sources_count": len(always_on_sources),
                     "threshold": ALWAYS_ON_COMBINED_LIMIT,
                 },
             )
@@ -616,14 +892,77 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
                     }
                 )
 
+            if heading != "(top)" and NEGATIVE_PROSE_HEADING_RE.search(heading):
+                continue
+
+            in_fence = False
+            fence_char = ""
+            fence_len = 0
+            skip_fence = False
+            prev_neg_intro = False
+
             for offset, ln in enumerate(block.splitlines()):
+                stripped_ln = ln.strip()
+                fence_m = re.match(r"^\s*(`{3,}|~{3,})", ln)
+                if not in_fence and fence_m:
+                    in_fence = True
+                    fence_char = fence_m.group(1)[0]
+                    fence_len = len(fence_m.group(1))
+                    skip_fence = prev_neg_intro
+                    prev_neg_intro = False
+                    continue
+                if in_fence:
+                    if (
+                        stripped_ln
+                        and stripped_ln.startswith(fence_char * fence_len)
+                        and set(stripped_ln) == {fence_char}
+                    ):
+                        in_fence = False
+                        skip_fence = False
+                    elif skip_fence:
+                        continue
+                else:
+                    if stripped_ln.endswith(":") and (
+                        NEGATIVE_PROSE_LINE_RE.search(stripped_ln)
+                        or re.search(r"\b(?:strip|remove|delete|ban|omit|replace|bad|avoid)\b", stripped_ln, re.IGNORECASE)
+                    ):
+                        prev_neg_intro = True
+                    elif stripped_ln:
+                        prev_neg_intro = False
+
+                bt_spans = [m_bt.span() for m_bt in re.finditer(r"`[^`]+`", ln)]
+                has_neg_context = bool(
+                    NEGATIVE_PROSE_LINE_RE.search(ln)
+                    or re.search(
+                        r"\b(?:strip|remove|delete|ban|omit|replace|drop|shouting|legacy|directives?|emphasis|anti-?patterns?|forbidden)\b",
+                        ln,
+                        re.IGNORECASE,
+                    )
+                )
+
                 for tag, s_pat in SHOUTING_PATTERNS:
-                    if s_pat.search(ln):
+                    matched_active = False
+                    for m_sh in s_pat.finditer(ln):
+                        prefix = ln[: m_sh.start()]
+                        in_backticks = any(s < m_sh.start() and m_sh.end() <= e for s, e in bt_spans)
+                        has_neg_prefix = bool(
+                            NEGATIVE_PROSE_LINE_RE.search(prefix)
+                            or re.search(
+                                r"\b(?:strip|remove|delete|ban|omit|replace|drop|example)\b",
+                                prefix,
+                                re.IGNORECASE,
+                            )
+                        )
+                        if has_neg_prefix or (in_backticks and has_neg_context):
+                            continue
+                        matched_active = True
+                        break
+                    if matched_active:
                         shouting_hits.append(
                             {
                                 "line": start_line + offset,
                                 "directive": tag,
-                                "snippet": ln.strip()[:120],
+                                "snippet": stripped_ln[:120],
                             }
                         )
 
@@ -974,6 +1313,8 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             )
         )
 
+    agents_report = _discover_agents(workspace)
+
     return {
         "always_on": {
             "files": always_on_files,
@@ -985,6 +1326,10 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             "total_est_tokens": total_rules_tokens,
             "always_on_est_tokens": always_on_rules_tokens,
             "items": rules_report,
+        },
+        "agents": {
+            "count": len(agents_report),
+            "items": agents_report,
         },
         "skills": {
             "count": len(skills_report),
@@ -1040,7 +1385,7 @@ def _check_single_command_segment(text: str, raw_command: str | None = None) -> 
 
     # 3. pytest without -q/--quiet/--tb=short/--tb=line (or explicitly with -v/-vv)
     if re.search(r"(?:\bpytest\b|python3?\s+-m\s+pytest\b)", text):
-        has_quiet = bool(re.search(r"(?:^|[\s`\"'(=|;&,])(?:-q|--quiet)(?=$|\s|[`\"'),.;&|])", text))
+        has_quiet = bool(re.search(r"(?:^|[\s`\"'(=|;&,])(?:-q+|--quiet)(?=$|\s|[`\"'),.;&|])", text))
         has_tb_short = bool(re.search(r"--tb=(?:short|line|no)\b", text))
         has_verbose = bool(re.search(r"(?:^|[\s`\"'(=|;&,])(?:-v{1,3}|--verbose)(?=$|\s|[`\"'),.;&|])", text))
         if has_verbose or not (has_quiet or has_tb_short):
@@ -1133,15 +1478,117 @@ def _check_single_command_segment(text: str, raw_command: str | None = None) -> 
     return issues
 
 
+def _split_shell_segments(text: str, depth: int = 0) -> list[str]:
+    """Split a shell command line on unquoted &&, ||, ;, |, &, and newlines (plus sh -c args)."""
+    segments: list[str] = []
+    buf: list[str] = []
+    in_single = False
+    in_double = False
+    escaped = False
+    i = 0
+    n = len(text)
+
+    while i < n:
+        ch = text[i]
+        if escaped:
+            buf.append(ch)
+            escaped = False
+            i += 1
+            continue
+        if ch == "\\" and not in_single:
+            buf.append(ch)
+            escaped = True
+            i += 1
+            continue
+        if ch == "'" and not in_double:
+            if in_single or i == 0 or not text[i - 1].isalnum():
+                in_single = not in_single
+            buf.append(ch)
+            i += 1
+            continue
+        if ch == '"' and not in_single:
+            in_double = not in_double
+            buf.append(ch)
+            i += 1
+            continue
+
+        if not in_single and not in_double:
+            if text[i : i + 2] in ("&&", "||"):
+                seg = "".join(buf).strip()
+                if seg:
+                    segments.append(seg)
+                buf = []
+                i += 2
+                continue
+            if ch in (";", "\n", "|"):
+                seg = "".join(buf).strip()
+                if seg:
+                    segments.append(seg)
+                buf = []
+                i += 1
+                continue
+            if ch == "&":
+                prev_ch = text[i - 1] if i > 0 else ""
+                next_ch = text[i + 1] if i + 1 < n else ""
+                if prev_ch not in (">", "<") and next_ch != ">":
+                    seg = "".join(buf).strip()
+                    if seg:
+                        segments.append(seg)
+                    buf = []
+                    i += 1
+                    continue
+
+        buf.append(ch)
+        i += 1
+
+    tail = "".join(buf).strip()
+    if tail:
+        segments.append(tail)
+
+    if depth < 4:
+        expanded: list[str] = []
+        for seg in segments:
+            try:
+                toks = shlex.split(seg)
+            except ValueError:
+                toks = []
+            unwrapped = False
+            if toks:
+                j = 0
+                while j < len(toks) and (toks[j].rsplit("/", 1)[-1] in ("env", "command", "nohup", "time", "sudo", "exec") or ("=" in toks[j] and not toks[j].startswith("-"))):
+                    j += 1
+                if j < len(toks) and toks[j].rsplit("/", 1)[-1] in ("sh", "bash", "zsh", "dash", "ksh"):
+                    k = j + 1
+                    while k < len(toks):
+                        tok = toks[k]
+                        if tok == "--":
+                            break
+                        if tok in ("-o", "+o") and k + 1 < len(toks):
+                            k += 2
+                            continue
+                        if tok.startswith("-") and not tok.startswith("--") and "c" in tok[1:] and k + 1 < len(toks):
+                            expanded.extend(_split_shell_segments(toks[k + 1], depth + 1))
+                            unwrapped = True
+                            break
+                        if not tok.startswith("-"):
+                            break
+                        k += 1
+            if not unwrapped:
+                expanded.append(seg)
+        return expanded
+    return segments
+
+
 def _check_noisy_command_line(text: str) -> list[dict[str, str]]:
     """Return noisy test-command matches with quiet replacements for a command line."""
-    if "&&" not in text and "||" not in text:
+    segments = _split_shell_segments(text)
+    if not segments:
+        return []
+    if len(segments) == 1 and segments[0] == text.strip():
         return _check_single_command_segment(text)
     issues: list[dict[str, str]] = []
-    for segment in re.split(r"\s*(?:&&|\|\|)\s*", text):
-        seg = segment.strip()
-        if seg:
-            issues.extend(_check_single_command_segment(seg, raw_command=seg))
+    for seg in segments:
+        issues.extend(_check_single_command_segment(seg, raw_command=seg))
     return issues
 
 
@@ -1291,20 +1738,6 @@ def _iter_scannable_markdown_lines(raw: str) -> list[tuple[int, str]]:
     return results
 
 
-def _strip_yaml_inline_comment(text: str) -> str:
-    in_single = False
-    in_double = False
-    for idx, ch in enumerate(text):
-        if ch == "'" and not in_double:
-            in_single = not in_single
-        elif ch == '"' and not in_single:
-            in_double = not in_double
-        elif ch == "#" and not in_single and not in_double:
-            if idx == 0 or text[idx - 1].isspace():
-                return text[:idx].rstrip()
-    return text
-
-
 def _extract_workflow_run_blocks(raw: str) -> list[tuple[int, str]]:
     """Extract single-line and multiline `run:` shell commands from GitHub Actions YAML."""
     commands: list[tuple[int, str]] = []
@@ -1349,7 +1782,7 @@ def _extract_workflow_run_blocks(raw: str) -> list[tuple[int, str]]:
 
             if style == ">":
                 folded = " ".join(
-                    part.rstrip("\\").strip()
+                    _strip_yaml_inline_comment(part.rstrip("\\")).strip()
                     for _ln_no, part in block_lines
                     if part.strip() and not part.lstrip().startswith("#")
                 ).strip()
@@ -1369,7 +1802,7 @@ def _extract_workflow_run_blocks(raw: str) -> list[tuple[int, str]]:
                         if chunk:
                             buf.append(chunk)
                         continue
-                    chunk = blk_text.strip()
+                    chunk = _strip_yaml_inline_comment(blk_text).strip()
                     if chunk:
                         buf.append(chunk)
                     combined = " ".join(buf).strip()
@@ -1476,7 +1909,7 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                                 metrics={"location": f"scripts.{script_name}", **hit},
                             )
                         )
-                continue
+            continue
 
         if rel_name == "pyproject.toml":
             try:
@@ -1497,7 +1930,7 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                             addopts_str = " ".join(str(x) for x in addopts_val)
                         else:
                             addopts_str = str(addopts_val)
-                        has_q = bool(re.search(r"(?:^|\s)(?:-q|--quiet)(?:\s|$)", addopts_str))
+                        has_q = bool(re.search(r"(?:^|\s)(?:-q+|--quiet)(?:\s|$)", addopts_str))
                         has_tb = bool(re.search(r"--tb=(?:short|line|no)\b", addopts_str))
                         has_v = bool(re.search(r"(?:^|\s)(?:-v{1,3}|--verbose)(?:\s|$)", addopts_str))
                         if has_v or not (has_q or has_tb):
@@ -1548,7 +1981,7 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                                 )
 
                     _scan_toml_values(tool_cfg, "tool")
-                continue
+            continue
 
         if rel_name == "pytest.ini":
             has_pytest_section = False
@@ -1566,7 +1999,7 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                 if has_pytest_section and re.match(r"^addopts\s*=", stripped, re.IGNORECASE):
                     saw_addopts = True
                     val = stripped.split("=", 1)[1].strip()
-                    has_q = bool(re.search(r"(?:^|\s)(?:-q|--quiet)(?:\s|$)", val))
+                    has_q = bool(re.search(r"(?:^|\s)(?:-q+|--quiet)(?:\s|$)", val))
                     has_tb = bool(re.search(r"--tb=(?:short|line|no)\b", val))
                     has_v = bool(re.search(r"(?:^|\s)(?:-v{1,3}|--verbose)(?:\s|$)", val))
                     if has_v or not (has_q or has_tb):
@@ -1629,7 +2062,7 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                                 metrics={"location": loc, **hit},
                             )
                         )
-                continue
+            continue
 
         if rel_name == "Makefile":
             line_pairs = _iter_makefile_logical_lines(raw)
@@ -2379,12 +2812,1113 @@ def run_session_autopsy(
     }
 
 
+def _extract_tool_calls_from_record(rec: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Extract normalized (tool_name_lower, args_dict) pairs from a transcript record."""
+    calls: list[tuple[str, dict[str, Any]]] = []
+
+    def _parse_args(raw_args: Any) -> dict[str, Any]:
+        if isinstance(raw_args, dict):
+            return raw_args
+        if isinstance(raw_args, str):
+            try:
+                parsed = json.loads(raw_args)
+                if isinstance(parsed, dict):
+                    return parsed
+            except json.JSONDecodeError:
+                return {}
+        return {}
+
+    def _add_call(obj: Any) -> None:
+        if not isinstance(obj, dict):
+            return
+        name = str(obj.get("name") or obj.get("tool") or obj.get("tool_name") or "").strip().lower()
+        if not name:
+            return
+        args = _parse_args(obj.get("args") or obj.get("arguments") or obj.get("input"))
+        calls.append((name, args))
+
+    for list_key in ("tool_calls", "toolCalls"):
+        raw_list = rec.get(list_key)
+        if isinstance(raw_list, list):
+            for tc in raw_list:
+                _add_call(tc)
+
+    if isinstance(rec.get("toolCall"), dict):
+        _add_call(rec["toolCall"])
+
+    return calls
+
+
+def _extract_target_path_from_mapping(mapping: Any) -> str | None:
+    if not isinstance(mapping, dict):
+        return None
+    for key in (
+        "TargetFile",
+        "target_file",
+        "AbsolutePath",
+        "absolute_path",
+        "FilePath",
+        "file_path",
+        "Path",
+        "path",
+        "file",
+    ):
+        val = mapping.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return None
+
+
+def _norm_edit_target(path: str) -> str:
+    norm = path.replace("\\", "/").strip()
+    if norm.startswith("./"):
+        norm = norm[2:]
+    return norm
+
+
+def _evaluate_preflight_route(
+    prompt_text: str | None,
+    model_name: str | None,
+) -> dict[str, Any] | None:
+    if prompt_text is None and model_name is None:
+        return None
+
+    prompt = (prompt_text or "").strip()
+    model = (model_name or "").strip()
+    heavy_reasoning_re, light_model_re, xhigh_re, heavy_standalone_re = _get_session_fence_patterns()
+
+    fence_result: dict[str, Any] = {}
+    fence_mod = _load_session_fence_module()
+    if fence_mod is not None and hasattr(fence_mod, "evaluate_session"):
+        try:
+            res = fence_mod.evaluate_session({"modelName": model, "lastUserInput": prompt}, env={})
+            if isinstance(res, dict):
+                fence_result = res
+        except Exception:
+            fence_result = {}
+
+    ephemeral_msg = ""
+    steps = fence_result.get("injectSteps")
+    if isinstance(steps, list) and steps and isinstance(steps[0], dict):
+        msg = steps[0].get("ephemeralMessage")
+        if isinstance(msg, str):
+            ephemeral_msg = msg
+
+    is_heavy_reasoning = _is_heavy_reasoning_prompt(prompt)
+    has_xhigh_model = bool(model and xhigh_re.search(model))
+    has_xhigh_prompt = bool(re.search(r"(?:^|\s)(?:/effort\s+xhigh|--effort(?:=|\s+)xhigh)\b", prompt, re.IGNORECASE))
+    is_light_or_orch = bool(model and light_model_re.search(model) and not has_xhigh_model)
+    is_frontier = bool(model and heavy_standalone_re.search(model) and not is_light_or_orch)
+
+    return {
+        "model": model,
+        "prompt_provided": bool(prompt),
+        "is_heavy_reasoning": is_heavy_reasoning,
+        "is_light_or_orchestrated": is_light_or_orch,
+        "is_frontier_standalone": is_frontier,
+        "xhigh_overprovisioning": bool((has_xhigh_model or has_xhigh_prompt) and not is_heavy_reasoning),
+        "fence_triggered": bool(ephemeral_msg),
+        "ephemeral_message": ephemeral_msg,
+    }
+
+
+def run_route_audit(
+    workspace: Path,
+    transcripts_dir: Path | None = None,
+    extra_transcript_dirs: list[Path] | None = None,
+    prompt_text: str | None = None,
+    model_name: str | None = None,
+) -> dict[str, Any]:
+    findings: list[Finding] = []
+    heavy_reasoning_re, light_model_re, xhigh_re, heavy_standalone_re = _get_session_fence_patterns()
+
+    # 1. Pre-flight routing diagnosis via --model / --prompt
+    preflight_info = _evaluate_preflight_route(prompt_text, model_name)
+    if preflight_info and preflight_info["xhigh_overprovisioning"]:
+        findings.append(
+            Finding(
+                id="XHIGH_OVERPROVISIONING",
+                section="route-audit",
+                severity="warn",
+                file=str(workspace),
+                message=(
+                    f"Pre-flight model/effort `{preflight_info['model'] or 'xhigh'}` uses `xhigh`/`max` "
+                    "on a routine or non-architecture prompt (+72% quota burn vs `high`)."
+                ),
+                recommendation=(
+                    "Switch to `/effort high` (`~42%` savings) for coding/debugging or `Hydrogen`/`--effort low` "
+                    "for trivial edits; offload broad reads to `@repo-scout` (`flash`)."
+                ),
+                metrics={
+                    "source": "preflight",
+                    "model": preflight_info["model"],
+                    "quota_burn_delta": "+72%",
+                },
+            )
+        )
+
+    # 2. Agent definitions (`agents/*.md` / `.agents/agents/*.md`) model & tool tier check
+    agents_report = _discover_agents(workspace)
+    for agent in agents_report:
+        role_blob = f"{agent['stem']} {agent['name']} {agent['description']}"
+        is_read_only_role = bool(
+            re.search(r"\b(?:scout|reviewer|review|auditor|audit|read[- ]?only|readonly)\b", role_blob, re.IGNORECASE)
+            or agent["command_execution_policy"].lower() == "off"
+        )
+        if not is_read_only_role:
+            continue
+
+        model_val = agent["model"]
+        has_frontier_model = bool(
+            model_val
+            and (heavy_standalone_re.search(model_val) or xhigh_re.search(model_val))
+            and not light_model_re.search(model_val)
+        )
+        unsafe_write_tools = [t for t in agent["tools"] if t.lower() in UNSAFE_AGENT_WRITE_TOOLS]
+
+        if has_frontier_model or unsafe_write_tools:
+            reasons: list[str] = []
+            if has_frontier_model:
+                reasons.append(f"uses frontier model `{model_val}` instead of `flash`")
+            if unsafe_write_tools:
+                reasons.append(f"grants file-write tool(s): {', '.join(unsafe_write_tools)}")
+            findings.append(
+                Finding(
+                    id="AGENT_SUBAGENT_MODEL_BLOAT",
+                    section="route-audit",
+                    severity="warn",
+                    file=agent["path"],
+                    message=(
+                        f"Read-only scout/reviewer/auditor agent `{agent['name']}` "
+                        f"{' and '.join(reasons)}."
+                    ),
+                    recommendation=(
+                        "Pin scout/reviewer/auditor agents to `model: flash` with `inheritMcp: false` "
+                        "and remove file-write tools (`write_file`, `edit_file`, `replace_file_content`)."
+                    ),
+                    metrics={
+                        "agent": agent["name"],
+                        "model": model_val,
+                        "frontier_model": has_frontier_model,
+                        "unsafe_write_tools": unsafe_write_tools,
+                    },
+                )
+            )
+
+    # 3. Transcript routing & delegation inspection
+    candidate_dirs = [d for d in [transcripts_dir, *(extra_transcript_dirs or [])] if d is not None]
+    existing_dirs = [d for d in candidate_dirs if d.exists() and d.is_dir()]
+    seen_transcripts: set[Path] = set()
+    transcript_files: list[Path] = []
+    for root_dir in existing_dirs:
+        for t_path in sorted(root_dir.rglob("transcript.jsonl")):
+            resolved = t_path.resolve()
+            if resolved not in seen_transcripts:
+                seen_transcripts.add(resolved)
+                transcript_files.append(t_path)
+
+    sessions_route: list[dict[str, Any]] = []
+    for t_path in transcript_files:
+        raw_lines = safe_read_text(t_path).splitlines()
+        parsed_records: list[tuple[int, dict[str, Any]]] = []
+        for raw_ln in raw_lines:
+            stripped = raw_ln.strip()
+            if not stripped:
+                continue
+            try:
+                rec = json.loads(stripped)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(rec, dict):
+                parsed_records.append((len(stripped.encode("utf-8")), rec))
+
+        if not parsed_records:
+            continue
+
+        full_map = _load_full_content_map(t_path)
+        session_id = _infer_session_id(t_path, [r for _, r in parsed_records])
+
+        models_observed: list[str] = []
+        efforts_observed: list[str] = []
+        user_texts: list[str] = []
+        subagent_calls = 0
+        orchestrator_detected = False
+        sub120k_edit_cmd_steps = 0
+        pending_edit_cmd_calls: dict[str, int] = {}
+        large_read_outputs: list[dict[str, Any]] = []
+        is_swarm_session = False
+        swarm_workers_added: list[str] = []
+        swarm_worker_set: set[str] = set()
+        file_editors: dict[str, set[str]] = {}
+        cumulative_est_tokens = 0
+        last_logged_context: int | None = None
+
+        for idx, (line_bytes, rec) in enumerate(parsed_records):
+            step_idx = rec.get("step_index", idx)
+            rec_type = str(rec.get("type", "")).upper()
+            role = str(rec.get("role", "")).lower()
+            source = str(rec.get("source", "")).upper()
+
+            in_tok_raw = rec.get("input_tokens")
+            cache_tok_raw = rec.get("cache_read_tokens")
+            has_in_tok = isinstance(in_tok_raw, int) and in_tok_raw >= 0
+            has_cache_tok = isinstance(cache_tok_raw, int) and cache_tok_raw >= 0
+            if has_in_tok or has_cache_tok:
+                last_logged_context = (in_tok_raw if has_in_tok else 0) + (cache_tok_raw if has_cache_tok else 0)
+            current_ctx = last_logged_context if last_logged_context is not None else cumulative_est_tokens
+
+            text_parts: list[str] = []
+            for key in ("content", "thinking", "output", "tool_output", "result", "text"):
+                val = rec.get(key)
+                if isinstance(val, str) and val:
+                    text_parts.append(val)
+            for list_key in ("tool_calls", "toolCalls"):
+                if isinstance(rec.get(list_key), list):
+                    text_parts.append(json.dumps(rec[list_key]))
+            step_text = "\n".join(text_parts)
+            step_est_tokens = estimate_tokens(step_text) if step_text else max(1, line_bytes // 4)
+            cumulative_est_tokens += step_est_tokens
+
+            is_user = rec_type == "USER_INPUT" or role == "user" or source == "USER_EXPLICIT"
+            if is_user:
+                raw_u = rec.get("content") or rec.get("text") or ""
+                if isinstance(raw_u, str) and raw_u.strip():
+                    cleaned_u = re.sub(r"</?USER_REQUEST>", "", raw_u).strip()
+                    if cleaned_u:
+                        user_texts.append(cleaned_u)
+                        if re.match(r"^/swarm\b", cleaned_u, re.IGNORECASE):
+                            is_swarm_session = True
+
+            model, effort = _extract_model_and_effort(rec)
+            if model:
+                if model not in models_observed:
+                    models_observed.append(model)
+                if re.search(r"orchestrator|hydrogen", model, re.IGNORECASE):
+                    orchestrator_detected = True
+            if effort and effort not in efforts_observed:
+                efforts_observed.append(effort)
+            if str(rec.get("mode", "")).strip().lower() == "orchestrator":
+                orchestrator_detected = True
+            if str(rec.get("mode", "")).strip().lower() == "swarm":
+                is_swarm_session = True
+            if isinstance(rec.get("swarm_workers"), list):
+                is_swarm_session = True
+                for w in rec["swarm_workers"]:
+                    w_str = str(w).strip()
+                    if w_str and w_str not in swarm_worker_set:
+                        swarm_worker_set.add(w_str)
+                        swarm_workers_added.append(w_str)
+
+            subagent_calls += _count_subagent_calls(rec)
+
+            actor = str(
+                rec.get("agent")
+                or rec.get("worker")
+                or rec.get("sender")
+                or rec.get("subagent")
+                or rec.get("author")
+                or ""
+            ).strip()
+
+            def _register_swarm_add(mapping: dict[str, Any]) -> None:
+                action = str(mapping.get("action") or "").strip().lower()
+                if action != "add":
+                    return
+                w_base = str(mapping.get("name") or "").strip() or f"worker-{len(swarm_workers_added) + 1}"
+                tasks_arg = mapping.get("tasks")
+                n_arg = mapping.get("n")
+                if isinstance(tasks_arg, list) and tasks_arg:
+                    for k in range(len(tasks_arg)):
+                        w_id = f"{w_base}-{k + 1}"
+                        if w_id not in swarm_worker_set:
+                            swarm_worker_set.add(w_id)
+                            swarm_workers_added.append(w_id)
+                elif isinstance(n_arg, int) and not isinstance(n_arg, bool) and n_arg > 1:
+                    for k in range(n_arg):
+                        w_id = f"{w_base}-{k + 1}"
+                        if w_id not in swarm_worker_set:
+                            swarm_worker_set.add(w_id)
+                            swarm_workers_added.append(w_id)
+                else:
+                    if w_base not in swarm_worker_set:
+                        swarm_worker_set.add(w_base)
+                        swarm_workers_added.append(w_base)
+
+            tcalls = _extract_tool_calls_from_record(rec)
+            for tname, targs in tcalls:
+                call_actor = str(targs.get("agent") or targs.get("worker") or actor or "").strip()
+                if tname == "swarm":
+                    is_swarm_session = True
+                    _register_swarm_add(targs)
+                if tname in EDIT_OR_CMD_TOOLS:
+                    pending_edit_cmd_calls[tname] = pending_edit_cmd_calls.get(tname, 0) + 1
+                    if current_ctx < HIGH_DEPTH_SWAP_CONTEXT_LIMIT:
+                        sub120k_edit_cmd_steps += 1
+                if tname in EDIT_ONLY_TOOLS and call_actor:
+                    target = _extract_target_path_from_mapping(targs)
+                    if target:
+                        file_editors.setdefault(_norm_edit_target(target), set()).add(call_actor)
+
+            step_tool_lower = str(rec.get("tool_name") or rec.get("tool") or "").strip().lower()
+            is_direct_swarm = rec_type == "SWARM" or (step_tool_lower == "swarm" and rec_type != "PLANNER_RESPONSE")
+            if is_direct_swarm:
+                is_swarm_session = True
+                step_args: dict[str, Any] = {}
+                for akey in ("args", "arguments", "input"):
+                    raw_a = rec.get(akey)
+                    if isinstance(raw_a, dict):
+                        step_args = raw_a
+                        break
+                    if isinstance(raw_a, str):
+                        try:
+                            parsed_a = json.loads(raw_a)
+                            if isinstance(parsed_a, dict):
+                                step_args = parsed_a
+                                break
+                        except json.JSONDecodeError:
+                            pass
+                merged_swarm = {**rec, **step_args} if step_args else rec
+                _register_swarm_add(merged_swarm)
+
+            if rec_type != "PLANNER_RESPONSE" and (rec_type in EDIT_OR_CMD_STEP_TYPES or step_tool_lower in EDIT_OR_CMD_TOOLS):
+                norm_step_tool = step_tool_lower if step_tool_lower in EDIT_OR_CMD_TOOLS else rec_type.lower()
+                consumed = False
+                if pending_edit_cmd_calls.get(norm_step_tool, 0) > 0:
+                    pending_edit_cmd_calls[norm_step_tool] -= 1
+                    consumed = True
+                elif rec_type in EDIT_ONLY_STEP_TYPES:
+                    for edit_key in EDIT_ONLY_TOOLS:
+                        if pending_edit_cmd_calls.get(edit_key, 0) > 0:
+                            pending_edit_cmd_calls[edit_key] -= 1
+                            consumed = True
+                            break
+                if not consumed and current_ctx < HIGH_DEPTH_SWAP_CONTEXT_LIMIT:
+                    sub120k_edit_cmd_steps += 1
+
+                if (rec_type in EDIT_ONLY_STEP_TYPES or step_tool_lower in EDIT_ONLY_TOOLS) and actor:
+                    raw_step_args = rec.get("args") or rec.get("arguments") or rec.get("input")
+                    if isinstance(raw_step_args, str):
+                        try:
+                            raw_step_args = json.loads(raw_step_args)
+                        except json.JSONDecodeError:
+                            raw_step_args = None
+                    target = (
+                        _extract_target_path_from_mapping(rec)
+                        or _extract_target_path_from_mapping(rec.get("metadata"))
+                        or _extract_target_path_from_mapping(raw_step_args)
+                    )
+                    if target:
+                        file_editors.setdefault(_norm_edit_target(target), set()).add(actor)
+
+            is_tool_out, tool_name, out_text = _extract_tool_output_info(rec)
+            if is_tool_out and (
+                rec_type in BROAD_READ_TOOL_TYPES or tool_name.strip().lower() in BROAD_READ_TOOL_NAMES
+            ):
+                if isinstance(step_idx, int) and step_idx in full_map and len(full_map[step_idx]) > len(out_text):
+                    out_text = full_map[step_idx]
+                out_chars = len(out_text)
+                clipped = bool(rec.get("truncated_fields"))
+                if out_chars > ROUTE_TELEPHONE_CHAR_LIMIT or clipped:
+                    large_read_outputs.append(
+                        {
+                            "step_index": step_idx,
+                            "tool": tool_name,
+                            "chars": out_chars,
+                            "est_tokens": estimate_tokens(out_text),
+                        }
+                    )
+
+        has_xhigh = any(xhigh_re.search(e) for e in efforts_observed) or any(xhigh_re.search(m) for m in models_observed)
+        is_heavy_reasoning = any(_is_heavy_reasoning_prompt(u) for u in user_texts)
+        has_frontier_standalone = any(
+            heavy_standalone_re.search(m) and not light_model_re.search(m) for m in models_observed
+        )
+        has_frontier_any = any(heavy_standalone_re.search(m) for m in models_observed)
+        overlapping_files = sorted(path for path, editors in file_editors.items() if len(editors) >= 2)
+        swarm_workers_count = max(len(swarm_worker_set), subagent_calls) if (is_swarm_session and not swarm_worker_set) else len(swarm_worker_set)
+
+        sessions_route.append(
+            {
+                "session_id": session_id,
+                "path": str(t_path),
+                "models_observed": models_observed,
+                "efforts_observed": efforts_observed,
+                "orchestrator_detected": orchestrator_detected,
+                "subagent_calls": subagent_calls,
+                "sub120k_edit_cmd_steps": sub120k_edit_cmd_steps,
+                "large_read_outputs_count": len(large_read_outputs),
+                "is_swarm_session": is_swarm_session,
+                "swarm_workers_count": swarm_workers_count,
+                "overlapping_files": overlapping_files,
+                "total_est_tokens": cumulative_est_tokens,
+            }
+        )
+
+        if has_xhigh and not is_heavy_reasoning:
+            findings.append(
+                Finding(
+                    id="XHIGH_OVERPROVISIONING",
+                    section="route-audit",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` used `xhigh`/`max` effort on routine/non-architecture work "
+                        f"(+72% quota burn vs `high`; models={models_observed or ['unknown']}, efforts={efforts_observed or ['xhigh']})."
+                    ),
+                    recommendation=(
+                        "Switch default effort to `/effort high` (`~42%` savings) and reserve `xhigh` for "
+                        "architecture, formal proofs, or hard root-cause evals."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "models_observed": models_observed,
+                        "efforts_observed": efforts_observed,
+                        "total_est_tokens": cumulative_est_tokens,
+                        "quota_burn_delta": "+72%",
+                    },
+                )
+            )
+
+        if (
+            has_frontier_standalone
+            and not orchestrator_detected
+            and subagent_calls == 0
+            and sub120k_edit_cmd_steps >= ROUTE_MIN_EDIT_CMD_STEPS
+        ):
+            findings.append(
+                Finding(
+                    id="STANDALONE_NEON_MULTI_FILE_LOOP",
+                    section="route-audit",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` ran standalone frontier model ({', '.join(models_observed)}) across "
+                        f"{sub120k_edit_cmd_steps} edit/command steps <120K context without `Orchestrator` or `invoke_subagent`."
+                    ),
+                    recommendation=(
+                        "Use `Orchestrator (Neon)` for `<120K` multi-file edit-test loops (`~24%` quota savings) "
+                        "and delegate discovery/reviews to `@repo-scout` / `@diff-reviewer` (`flash`)."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "sub120k_edit_cmd_steps": sub120k_edit_cmd_steps,
+                        "models_observed": models_observed,
+                        "total_est_tokens": cumulative_est_tokens,
+                    },
+                )
+            )
+
+        if (is_swarm_session and swarm_workers_count < ROUTE_SWARM_MIN_WORKERS) or overlapping_files:
+            detail = (
+                f"spawned only {swarm_workers_count} worker(s) (<{ROUTE_SWARM_MIN_WORKERS})"
+                if (is_swarm_session and swarm_workers_count < ROUTE_SWARM_MIN_WORKERS)
+                else f"hit overlapping worker edits on {', '.join(overlapping_files)}"
+            )
+            findings.append(
+                Finding(
+                    id="UNNEEDED_SWARM_15X_GATE",
+                    section="route-audit",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` triggered `/swarm` (`~15x` multi-agent burn) but {detail}."
+                    ),
+                    recommendation=(
+                        "Apply the 15x Gate: reserve `/swarm` for `3+` genuinely independent non-overlapping slices; "
+                        "use `/run-workflow` (`flash`) for read sweeps or `Orchestrator (Neon)` for coupled edits."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "swarm_workers_count": swarm_workers_count,
+                        "overlapping_files": overlapping_files,
+                        "total_est_tokens": cumulative_est_tokens,
+                    },
+                )
+            )
+
+        if has_frontier_any and subagent_calls == 0 and len(large_read_outputs) >= ROUTE_TELEPHONE_MIN_COUNT:
+            findings.append(
+                Finding(
+                    id="TELEPHONE_BLOAT_UNDELEGATED",
+                    section="route-audit",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` ingested {len(large_read_outputs)} large broad search/list/read "
+                        f"outputs (>{ROUTE_TELEPHONE_CHAR_LIMIT} chars each) directly in frontier parent context with 0 `invoke_subagent` calls."
+                    ),
+                    recommendation=(
+                        "Offload broad codebase scans to `@repo-scout` (`flash`) or `/run-workflow` and enforce "
+                        "`Files, not telephone` (write dumps to disk, return file path + compact summary)."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "count": len(large_read_outputs),
+                        "large_read_outputs": large_read_outputs[:10],
+                        "total_est_tokens": cumulative_est_tokens,
+                    },
+                )
+            )
+
+    return {
+        "workspace": str(workspace),
+        "transcripts_dir": str(transcripts_dir) if transcripts_dir is not None else None,
+        "agents_scanned": len(agents_report),
+        "agents": agents_report,
+        "sessions_scanned": len(sessions_route),
+        "sessions": sessions_route,
+        "preflight": preflight_info,
+        "findings": [asdict(f) for f in findings],
+    }
+
+
+def _collect_hook_entries_by_event(obj: Any) -> dict[str, list[dict[str, str]]]:
+    """Extract {event_name: [{matcher, command}]} across Antigravity/Claude hook JSON layouts."""
+    collected: dict[str, list[dict[str, str]]] = {ev: [] for ev in HOOK_EVENT_NAMES}
+
+    def _cmd_to_str(cmd: Any) -> str:
+        if isinstance(cmd, str):
+            return cmd
+        if isinstance(cmd, list):
+            return " ".join(str(x) for x in cmd)
+        return ""
+
+    def _walk_event_list(ev_name: str, items: list[Any]) -> None:
+        for entry in items:
+            if not isinstance(entry, dict):
+                continue
+            matcher = str(entry.get("matcher") or "")
+            nested = entry.get("hooks")
+            if isinstance(nested, list):
+                for sub in nested:
+                    if isinstance(sub, dict) and "command" in sub:
+                        cmd_str = _cmd_to_str(sub.get("command"))
+                        if cmd_str:
+                            collected[ev_name].append({"matcher": matcher, "command": cmd_str})
+            if "command" in entry:
+                cmd_str = _cmd_to_str(entry.get("command"))
+                if cmd_str:
+                    collected[ev_name].append({"matcher": matcher, "command": cmd_str})
+
+    def _walk(node: Any) -> None:
+        if isinstance(node, dict):
+            ev_direct = str(node.get("event") or node.get("hookEventName") or "")
+            if ev_direct in collected and "command" in node:
+                cmd_str = _cmd_to_str(node.get("command"))
+                if cmd_str:
+                    collected[ev_direct].append({"matcher": str(node.get("matcher") or ""), "command": cmd_str})
+            for k, v in node.items():
+                if k in collected and isinstance(v, list):
+                    _walk_event_list(k, v)
+                else:
+                    _walk(v)
+        elif isinstance(node, list):
+            for item in node:
+                _walk(item)
+
+    _walk(obj)
+    return collected
+
+
+def _json_contains_key_or_text(node: Any, needle: str) -> bool:
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if needle in str(k) or _json_contains_key_or_text(v, needle):
+                return True
+    elif isinstance(node, list):
+        return any(_json_contains_key_or_text(item, needle) for item in node)
+    elif isinstance(node, str):
+        return needle in node
+    return False
+
+
+def _stop_hook_is_uncapped(cmd: str) -> bool:
+    norm = cmd.replace('\\"', '"').replace("\\'", "'")
+    if not re.search(r"""["']continue["']""", norm):
+        return False
+    if not re.search(r"""["']stop["']""", norm):
+        return True
+    if not re.search(r"\bexecutionNum\b|\bexecution_num\b", norm):
+        return True
+
+    targets: set[str] = {"executionNum", "execution_num"}
+    assign_re = re.compile(r"\b([A-Za-z_]\w*)\s*=\s*([^\n;#]+)")
+    for _ in range(3):
+        added = False
+        for var_name, rhs in assign_re.findall(norm):
+            if var_name not in targets and any(re.search(rf"\b{re.escape(t)}\b", rhs) for t in targets):
+                targets.add(var_name)
+                added = True
+        if not added:
+            break
+
+    target_alts = "|".join(re.escape(t) for t in sorted(targets, key=len, reverse=True))
+    direct_expr = (
+        r"(?:(?:int|float|Number)\s*\([^;\n]{0,80}?(?:executionNum|execution_num)[^;\n]{0,40}?\)"
+        r"|[A-Za-z_]\w*\s*\.\s*get\s*\([^;\n]{0,60}?(?:executionNum|execution_num)[^;\n]{0,30}?\)"
+        r"|[A-Za-z_]\w*\s*\[\s*['\"](?:executionNum|execution_num)['\"]\s*\]"
+        r"|[A-Za-z_]\w*\s*\.\s*(?:executionNum|execution_num)\b)"
+    )
+    lhs_pat = rf"(?:{direct_expr}|['\"]?\$\{{?(?:{target_alts})\}}?['\"]?|\b(?:{target_alts})\b)"
+
+    def _is_valid_cap(op: str, val_str: str, reversed_order: bool) -> bool:
+        try:
+            num = int(val_str)
+        except ValueError:
+            return False
+        eff_op = op
+        if reversed_order:
+            flip = {
+                ">=": "<=",
+                ">": "<",
+                "<=": ">=",
+                "<": ">",
+                "-ge": "-le",
+                "-gt": "-lt",
+                "-le": "-ge",
+                "-lt": "-gt",
+            }
+            eff_op = flip.get(op, op)
+        if eff_op in (">", "-gt", "<=", "-le"):
+            return 0 <= num <= 25
+        if eff_op in (">=", "-ge", "<", "-lt"):
+            return 1 <= num <= 25
+        return False
+
+    fwd_re = re.compile(rf"{lhs_pat}\s*(>=|>|<=|<|-ge|-gt|-le|-lt)\s*(\d+)\b")
+    rev_re = re.compile(rf"\b(\d+)\s*(>=|>|<=|<|-ge|-gt|-le|-lt)\s*{lhs_pat}")
+
+    for m in fwd_re.finditer(norm):
+        if _is_valid_cap(m.group(1), m.group(2), reversed_order=False):
+            return False
+    for m in rev_re.finditer(norm):
+        if _is_valid_cap(m.group(2), m.group(1), reversed_order=True):
+            return False
+
+    return True
+
+
+def _strip_hook_comments(cmd: str) -> str:
+    sources: list[str] = [cmd]
+    try:
+        toks = shlex.split(cmd)
+    except ValueError:
+        toks = []
+    for idx, tok in enumerate(toks[:-1]):
+        if tok in ("-c", "-e", "-lc", "-ec") or (tok.startswith("-") and not tok.startswith("--") and "c" in tok[1:]):
+            nxt = toks[idx + 1]
+            if nxt == "--" and idx + 2 < len(toks):
+                nxt = toks[idx + 2]
+            sources = [nxt]
+            break
+    cleaned_lines: list[str] = []
+    for src in sources:
+        for ln in src.splitlines():
+            stripped = _strip_yaml_inline_comment(ln).strip()
+            if stripped:
+                cleaned_lines.append(stripped)
+    return "\n".join(cleaned_lines)
+
+
+def _missing_reversibility_gates(entries_by_event: dict[str, list[dict[str, str]]]) -> list[str]:
+    pre_entries = entries_by_event.get("PreToolUse") or []
+    if not pre_entries:
+        return ["destructive_rm", "force_push_and_plus_refspec", "git_reset_hard", "git_and_env_protection"]
+
+    cmd_blobs: list[str] = []
+    all_blobs: list[str] = []
+    for item in pre_entries:
+        matcher = item["matcher"].strip().lower()
+        cmd_clean = _strip_hook_comments(item["command"])
+        all_blobs.append(cmd_clean)
+        if not matcher or matcher == "*" or "run_command" in matcher or "bash" in matcher:
+            cmd_blobs.append(cmd_clean)
+
+    cmd_text = "\n".join(cmd_blobs)
+    all_text = "\n".join(all_blobs)
+    missing: list[str] = []
+
+    if not re.search(r"""\brm\b|['"]rm['"]""", cmd_text):
+        missing.append("destructive_rm")
+
+    has_force_push = (
+        "push" in cmd_text
+        and ("--force" in cmd_text or "force" in cmd_text.lower())
+        and bool(re.search(r"""startswith\(\\?["']\+\\?["']\)|\\\+|refspec|\[\+\]|\\?["']\+\\?["']""", cmd_text))
+    )
+    if not has_force_push:
+        missing.append("force_push_and_plus_refspec")
+
+    if not ("reset" in cmd_text and "--hard" in cmd_text):
+        missing.append("git_reset_hard")
+
+    has_git_guard = ".git" in all_text or "\\.git" in all_text
+    has_env_guard = ".env" in all_text or "\\.env" in all_text
+    if not (has_git_guard and has_env_guard):
+        missing.append("git_and_env_protection")
+
+    if not missing and not re.search(r"""\\?["']deny\\?["']""", all_text):
+        missing.append("deny_decision_missing")
+
+    return missing
+
+
+def run_safety_audit(workspace: Path) -> dict[str, Any]:
+    findings: list[Finding] = []
+    files_checked: list[str] = []
+
+    hooks_candidates = [
+        ("root", workspace / "hooks.json"),
+        ("agents", workspace / ".agents" / "hooks.json"),
+        ("asset", workspace / "skills" / "max-agent" / "assets" / "hooks.json"),
+    ]
+    existing_hooks: list[tuple[str, Path, bytes]] = []
+    hooks_files_summary: list[dict[str, Any]] = []
+
+    for scope, hpath in hooks_candidates:
+        if not hpath.is_file():
+            continue
+        files_checked.append(str(hpath))
+        raw_bytes = hpath.read_bytes()
+        existing_hooks.append((scope, hpath, raw_bytes))
+        raw_text = raw_bytes.decode("utf-8", errors="replace")
+
+        try:
+            parsed = json.loads(raw_text)
+        except json.JSONDecodeError as exc:
+            findings.append(
+                Finding(
+                    id="HOOKS_INVALID_JSON",
+                    section="safety-audit",
+                    severity="error",
+                    file=str(hpath),
+                    message=f"Hooks file `{hpath.name}` contains invalid JSON: {exc}.",
+                    recommendation="Fix JSON syntax so Antigravity loads deterministic hooks cleanly.",
+                    metrics={"error": str(exc)},
+                )
+            )
+            hooks_files_summary.append({"scope": scope, "path": str(hpath), "valid_json": False})
+            continue
+
+        if not isinstance(parsed, dict):
+            findings.append(
+                Finding(
+                    id="HOOKS_INVALID_JSON",
+                    section="safety-audit",
+                    severity="error",
+                    file=str(hpath),
+                    message=f"Hooks file `{hpath.name}` must be a JSON object.",
+                    recommendation="Wrap hooks configuration in a valid JSON object keyed by hook name or event.",
+                    metrics={},
+                )
+            )
+            hooks_files_summary.append({"scope": scope, "path": str(hpath), "valid_json": False})
+            continue
+
+        entries_by_event = _collect_hook_entries_by_event(parsed)
+        events_present = [ev for ev, lst in entries_by_event.items() if lst]
+        hooks_files_summary.append(
+            {
+                "scope": scope,
+                "path": str(hpath),
+                "valid_json": True,
+                "bytes": len(raw_bytes),
+                "events": events_present,
+            }
+        )
+
+        # 1. user_markdown PreInvocation Go protobuf panic trap
+        if _json_contains_key_or_text(parsed, "user_markdown") or "user_markdown" in raw_text:
+            findings.append(
+                Finding(
+                    id="HOOKS_PREINVOCATION_USER_MARKDOWN_PANIC",
+                    section="safety-audit",
+                    severity="error",
+                    file=str(hpath),
+                    message=(
+                        f"Hooks file `{hpath}` references `user_markdown`, triggering Antigravity's "
+                        "`PreInvocation` `ScrubInternalFields` Go protobuf panic and dropping `injectSteps`."
+                    ),
+                    recommendation=(
+                        "Remove `metadata.user_markdown` and emit plain-string `{\"injectSteps\": "
+                        "[{\"ephemeralMessage\": \"...\"}]}` via `SessionStart` instead."
+                    ),
+                    metrics={"scope": scope},
+                )
+            )
+
+        # 2. Claude Code exit code 2 antipattern
+        exit2_hits: list[str] = []
+        for ev_name, ev_entries in entries_by_event.items():
+            for entry in ev_entries:
+                if EXIT_CODE_2_RE.search(entry["command"]):
+                    exit2_hits.append(ev_name)
+        if exit2_hits:
+            findings.append(
+                Finding(
+                    id="HOOKS_EXIT_CODE_2_ANTIPATTERN",
+                    section="safety-audit",
+                    severity="error",
+                    file=str(hpath),
+                    message=(
+                        f"Hook command in `{hpath.name}` ({', '.join(sorted(set(exit2_hits)))}) uses "
+                        "Claude Code `exit 2` / `sys.exit(2)`; Antigravity ignores exit code 2."
+                    ),
+                    recommendation=(
+                        "Exit 0 and print Antigravity JSON stdout: `PreToolUse` `allow`/`deny`, "
+                        "`PostToolUse` `{}`, and `Stop` `continue`/`stop`."
+                    ),
+                    metrics={"events": sorted(set(exit2_hits))},
+                )
+            )
+
+        # 3. Uncapped Stop continue loop
+        uncapped_stop = any(_stop_hook_is_uncapped(entry["command"]) for entry in entries_by_event.get("Stop") or [])
+        if uncapped_stop:
+            findings.append(
+                Finding(
+                    id="HOOKS_UNCAPPED_STOP_LOOP",
+                    section="safety-audit",
+                    severity="warn",
+                    file=str(hpath),
+                    message=(
+                        f"`Stop` hook in `{hpath.name}` can return `\"continue\"` without an `executionNum` retry cap."
+                    ),
+                    recommendation=(
+                        "Cap `Stop` verification retries at `executionNum >= 5` (plus `AGY_STOP_HOOK_ACTIVE == \"1\"`) "
+                        "returning `{\"decision\": \"stop\"}` to prevent infinite quota burn."
+                    ),
+                    metrics={"scope": scope},
+                )
+            )
+
+        # 4. Missing Reversibility PreToolUse gates on active hooks.json / .agents/hooks.json
+        if scope in ("root", "agents"):
+            missing_gates = _missing_reversibility_gates(entries_by_event)
+            if missing_gates:
+                findings.append(
+                    Finding(
+                        id="HOOKS_MISSING_REVERSIBILITY_GATE",
+                        section="safety-audit",
+                        severity="warn",
+                        file=str(hpath),
+                        message=(
+                            f"Active hooks file `{hpath.name}` lacks `PreToolUse` reversibility gates covering: "
+                            f"{', '.join(missing_gates)}."
+                        ),
+                        recommendation=(
+                            "Deploy unified 4-event `skills/max-agent/assets/hooks.json` covering destructive `rm`, "
+                            "`--force`/`+refspec`, `git reset --hard`, and `.git/`/`.env` protection."
+                        ),
+                        metrics={"scope": scope, "missing_gates": missing_gates},
+                    )
+                )
+
+    # 5. Byte-identical parity across existing hooks copies
+    if len(existing_hooks) >= 2 and len({b for _, _, b in existing_hooks}) > 1:
+        findings.append(
+            Finding(
+                id="HOOKS_PARITY_DRIFT",
+                section="safety-audit",
+                severity="warn",
+                file=str(existing_hooks[0][1]),
+                message=(
+                    "Hook template parity drift detected across "
+                    f"{', '.join(str(p.relative_to(workspace)) for _, p, _ in existing_hooks)}; "
+                    "files are not byte-identical."
+                ),
+                recommendation=(
+                    "Sync `hooks.json`, `.agents/hooks.json`, and `skills/max-agent/assets/hooks.json` "
+                    "byte-identically via `cp`."
+                ),
+                metrics={
+                    "files": [
+                        {"path": str(p), "bytes": len(b)} for _, p, b in existing_hooks
+                    ]
+                },
+            )
+        )
+
+    # 6. plugin.json schema & path validation
+    plugin_summary: dict[str, Any] = {"exists": False, "valid": True}
+    plugin_path = workspace / "plugin.json"
+    if plugin_path.is_file():
+        files_checked.append(str(plugin_path))
+        plugin_summary["exists"] = True
+        try:
+            pdata = json.loads(safe_read_text(plugin_path))
+        except json.JSONDecodeError as exc:
+            plugin_summary["valid"] = False
+            findings.append(
+                Finding(
+                    id="PLUGIN_SCHEMA_INVALID",
+                    section="safety-audit",
+                    severity="error",
+                    file=str(plugin_path),
+                    message=f"`plugin.json` contains invalid JSON: {exc}.",
+                    recommendation="Fix `plugin.json` JSON syntax and verify required manifest fields.",
+                    metrics={"error": str(exc)},
+                )
+            )
+        else:
+            if not isinstance(pdata, dict):
+                plugin_summary["valid"] = False
+                findings.append(
+                    Finding(
+                        id="PLUGIN_SCHEMA_INVALID",
+                        section="safety-audit",
+                        severity="error",
+                        file=str(plugin_path),
+                        message="`plugin.json` root must be a JSON object.",
+                        recommendation="Define `plugin.json` as a JSON object with `name`, `version`, and `description`.",
+                        metrics={},
+                    )
+                )
+            else:
+                missing_fields = [
+                    k
+                    for k in ("name", "version", "description")
+                    if not isinstance(pdata.get(k), str) or not str(pdata.get(k)).strip()
+                ]
+                broken_paths: list[str] = []
+                for path_key in ("agents", "rules", "skills", "hooks"):
+                    val = pdata.get(path_key)
+                    if val is None:
+                        continue
+                    rel_items = [val] if isinstance(val, str) else (val if isinstance(val, list) else None)
+                    if rel_items is None:
+                        broken_paths.append(f"{path_key}:<invalid-type>")
+                        continue
+                    for rel in rel_items:
+                        if not isinstance(rel, str) or not rel.strip():
+                            broken_paths.append(f"{path_key}:<empty>")
+                            continue
+                        rel_clean = rel.strip()
+                        resolved_target = _resolve_workspace_relpath(workspace, rel_clean)
+                        if resolved_target is None or not resolved_target.exists():
+                            broken_paths.append(f"{path_key}:{rel_clean}")
+                        elif path_key == "hooks" and not resolved_target.is_file():
+                            broken_paths.append(f"{path_key}:{rel_clean} (expected file)")
+                        elif path_key == "skills" and not (
+                            resolved_target.is_dir() or (isinstance(val, list) and resolved_target.name == "SKILL.md")
+                        ):
+                            broken_paths.append(f"{path_key}:{rel_clean} (expected directory)")
+                        elif path_key in ("agents", "rules") and not (
+                            resolved_target.is_dir() or (resolved_target.is_file() and resolved_target.suffix == ".md")
+                        ):
+                            broken_paths.append(f"{path_key}:{rel_clean} (expected directory or .md)")
+
+                plugin_summary.update(
+                    {
+                        "name": pdata.get("name"),
+                        "version": pdata.get("version"),
+                        "missing_fields": missing_fields,
+                        "broken_paths": broken_paths,
+                    }
+                )
+                if missing_fields or broken_paths:
+                    plugin_summary["valid"] = False
+                    parts: list[str] = []
+                    if missing_fields:
+                        parts.append(f"missing required field(s): {', '.join(missing_fields)}")
+                    if broken_paths:
+                        parts.append(f"broken path(s): {', '.join(broken_paths)}")
+                    findings.append(
+                        Finding(
+                            id="PLUGIN_SCHEMA_INVALID",
+                            section="safety-audit",
+                            severity="error",
+                            file=str(plugin_path),
+                            message=f"`plugin.json` schema/path validation failed ({'; '.join(parts)}).",
+                            recommendation=(
+                                "Ensure `plugin.json` defines non-empty `name`, `version`, `description`, "
+                                "and existing relative `agents`/`rules`/`skills`/`hooks` paths."
+                            ),
+                            metrics={"missing_fields": missing_fields, "broken_paths": broken_paths},
+                        )
+                    )
+
+    # 7. Inspect .agents/settings.json (if present, including any inline hooks)
+    settings_summary: dict[str, Any] = {"exists": False}
+    settings_path = workspace / ".agents" / "settings.json"
+    if settings_path.is_file():
+        files_checked.append(str(settings_path))
+        settings_summary["exists"] = True
+        try:
+            sdata = json.loads(safe_read_text(settings_path))
+        except json.JSONDecodeError:
+            sdata = None
+        if isinstance(sdata, dict):
+            settings_summary["terminal_sandbox"] = bool(sdata.get("enableTerminalSandbox", False))
+            if "hooks" in sdata:
+                s_entries = _collect_hook_entries_by_event(sdata["hooks"])
+                if _json_contains_key_or_text(sdata["hooks"], "user_markdown"):
+                    findings.append(
+                        Finding(
+                            id="HOOKS_PREINVOCATION_USER_MARKDOWN_PANIC",
+                            section="safety-audit",
+                            severity="error",
+                            file=str(settings_path),
+                            message="Inline hooks in `.agents/settings.json` contain `user_markdown` panic trap.",
+                            recommendation="Move hooks to `.agents/hooks.json` and remove `metadata.user_markdown`.",
+                            metrics={},
+                        )
+                    )
+                s_exit2 = [ev for ev, lst in s_entries.items() if any(EXIT_CODE_2_RE.search(e["command"]) for e in lst)]
+                if s_exit2:
+                    findings.append(
+                        Finding(
+                            id="HOOKS_EXIT_CODE_2_ANTIPATTERN",
+                            section="safety-audit",
+                            severity="error",
+                            file=str(settings_path),
+                            message=f"Inline hook in `.agents/settings.json` uses `exit 2` ({', '.join(sorted(set(s_exit2)))}).",
+                            recommendation="Move hooks to `.agents/hooks.json` using Antigravity JSON stdout contracts.",
+                            metrics={"events": sorted(set(s_exit2))},
+                        )
+                    )
+                if any(_stop_hook_is_uncapped(e["command"]) for e in s_entries.get("Stop") or []):
+                    findings.append(
+                        Finding(
+                            id="HOOKS_UNCAPPED_STOP_LOOP",
+                            section="safety-audit",
+                            severity="warn",
+                            file=str(settings_path),
+                            message="`Stop` hook in `.agents/settings.json` returns `\"continue\"` without `executionNum` cap.",
+                            recommendation="Cap `Stop` retries at `executionNum >= 5` inside `.agents/hooks.json`.",
+                            metrics={},
+                        )
+                    )
+
+    # 8. Inspect .github/workflows/*.yml|*.yaml
+    workflows_summary: list[dict[str, Any]] = []
+    wf_dir = workspace / ".github" / "workflows"
+    if wf_dir.is_dir():
+        for wf_file in sorted({*wf_dir.glob("*.yml"), *wf_dir.glob("*.yaml")}):
+            files_checked.append(str(wf_file))
+            wf_raw = safe_read_text(wf_file)
+            run_blocks = _extract_workflow_run_blocks(wf_raw)
+            workflows_summary.append({"path": str(wf_file), "run_steps": len(run_blocks)})
+
+    return {
+        "workspace": str(workspace),
+        "files_checked": files_checked,
+        "hooks_files": hooks_files_summary,
+        "plugin": plugin_summary,
+        "settings": settings_summary,
+        "workflows": workflows_summary,
+        "findings": [asdict(f) for f in findings],
+    }
+
+
 def compute_impact_estimate(
     prompt_res: dict[str, Any] | None,
     output_res: dict[str, Any] | None,
     autopsy_res: dict[str, Any] | None,
+    route_res: dict[str, Any] | None = None,
+    safety_res: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Deterministically estimate reclaimable token waste across prompt, output, and transcript audits."""
+    """Deterministically estimate reclaimable token waste across prompt, output, route, safety, and transcript audits."""
     cold_start_excess = 0
     if prompt_res is not None:
         always_on = prompt_res.get("always_on") or {}
@@ -2474,11 +4008,38 @@ def compute_impact_estimate(
                 excess_turns = max(1, turn_count - ENDLESS_SESSION_TURN_LIMIT)
                 autopsy_excess += max(excess_turns * 1000, int(total_est * (excess_turns / max(1, turn_count))))
 
-    total_reclaimable = cold_start_excess + noisy_runner_excess + autopsy_excess
+    route_reclaimable = 0
+    if route_res is not None:
+        for f in route_res.get("findings") or []:
+            fid = f.get("id")
+            fmetrics = f.get("metrics") or {}
+            total_est = int(fmetrics.get("total_est_tokens", 0) or 0)
+            if fid == "XHIGH_OVERPROVISIONING":
+                route_reclaimable += max(6000, int(total_est * 0.42))
+            elif fid == "STANDALONE_NEON_MULTI_FILE_LOOP":
+                route_reclaimable += max(5000, int(total_est * 0.24))
+            elif fid == "UNNEEDED_SWARM_15X_GATE":
+                route_reclaimable += max(15000, int(total_est * 0.65))
+            elif fid == "TELEPHONE_BLOAT_UNDELEGATED":
+                read_items = fmetrics.get("large_read_outputs") or []
+                cnt = int(fmetrics.get("count") or len(read_items) or 3)
+                if read_items:
+                    item_sum = sum(max(1000, int(item.get("est_tokens", 0) or 0)) for item in read_items)
+                    if cnt > len(read_items):
+                        item_sum = int(item_sum * (cnt / len(read_items)))
+                    route_reclaimable += item_sum * 3
+                else:
+                    route_reclaimable += cnt * 3000
+            elif fid == "AGENT_SUBAGENT_MODEL_BLOAT":
+                route_reclaimable += 4000
+
+    _ = safety_res  # safety findings govern correctness/reversibility rather than direct token deltas
+    total_reclaimable = cold_start_excess + noisy_runner_excess + autopsy_excess + route_reclaimable
     return {
         "cold_start_excess_tokens_per_reset": cold_start_excess,
         "noisy_runner_rebilled_tokens_per_25_turns": noisy_runner_excess,
         "autopsy_excess_uncached_tokens": autopsy_excess,
+        "route_reclaimable_tokens": route_reclaimable,
         "est_reclaimable_tokens_per_25_turn_session": total_reclaimable,
     }
 
@@ -2503,6 +4064,16 @@ def _add_common_flags(parser: argparse.ArgumentParser, use_suppress: bool) -> No
         help="Transcripts root directory (default: <gemini-home>/jetski/brain, plus antigravity*/brain if present)",
     )
     parser.add_argument(
+        "--prompt",
+        default=_d(None),
+        help="Optional prompt text for pre-flight route-audit diagnosis",
+    )
+    parser.add_argument(
+        "--model",
+        default=_d(None),
+        help="Optional active model name for pre-flight route-audit diagnosis",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         default=_d(False),
@@ -2519,16 +4090,18 @@ def _add_common_flags(parser: argparse.ArgumentParser, use_suppress: bool) -> No
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="agy_max_audit.py",
-        description="Audit Google Antigravity (`agy`) cold-start context, noisy test output, and session transcripts.",
+        description="Audit Google Antigravity (`agy`) cold-start context, noisy test output, routing, safety, and transcripts.",
     )
     _add_common_flags(parser, use_suppress=False)
     subparsers = parser.add_subparsers(dest="command", required=False)
 
     for name, help_text in [
-        ("prompt-audit", "Audit always-on GEMINI.md/AGENTS.md, duplicate global files, skills, and MCP weight."),
+        ("prompt-audit", "Audit always-on GEMINI.md/AGENTS.md, duplicate global files, rules, agents, skills, and MCP weight."),
         ("output-audit", "Audit test/hook/manifest configs for sub-threshold noisy test commands."),
         ("session-autopsy", "Inspect transcript.jsonl sessions for >30-turn bloat, large outputs, and swaps."),
-        ("all", "Run prompt-audit, output-audit, and session-autopsy (default)."),
+        ("route-audit", "Audit pre-flight model/effort, agents/*.md tiers, and transcript routing/delegation leaks."),
+        ("safety-audit", "Audit hooks.json parity, JSON-stdout contracts, Stop caps, reversibility gates, and plugin.json."),
+        ("all", "Run prompt-audit, output-audit, session-autopsy, route-audit, and safety-audit (default)."),
     ]:
         sub = subparsers.add_parser(name, help=help_text)
         _add_common_flags(sub, use_suppress=True)
@@ -2568,13 +4141,32 @@ def format_human_report(report: dict[str, Any]) -> str:
             f"sessions_scanned={sa['sessions_scanned']}"
         )
 
+    if "route_audit" in report and report["route_audit"] is not None:
+        ra = report["route_audit"]
+        lines.append(
+            f"[route-audit] agents={ra.get('agents_scanned', 0)} | "
+            f"sessions={ra.get('sessions_scanned', 0)} | "
+            f"findings={len(ra.get('findings', []))}"
+        )
+        preflight = ra.get("preflight")
+        if isinstance(preflight, dict) and preflight.get("ephemeral_message"):
+            lines.append(f"  preflight fence: {preflight['ephemeral_message']}")
+
+    if "safety_audit" in report and report["safety_audit"] is not None:
+        sfa = report["safety_audit"]
+        lines.append(
+            f"[safety-audit] checked={len(sfa.get('files_checked', []))} files | "
+            f"findings={len(sfa.get('findings', []))}"
+        )
+
     imp = report.get("impact_estimate")
     if imp and (summary["errors"] + summary["warnings"]) > 0:
         lines.append(
             f"Est. Reclaimable Tokens (25-turn session): {imp['est_reclaimable_tokens_per_25_turn_session']:,} "
             f"(cold_start={imp['cold_start_excess_tokens_per_reset']:,}, "
             f"noisy_runner={imp['noisy_runner_rebilled_tokens_per_25_turns']:,}, "
-            f"autopsy={imp['autopsy_excess_uncached_tokens']:,})"
+            f"autopsy={imp['autopsy_excess_uncached_tokens']:,}, "
+            f"route={imp.get('route_reclaimable_tokens', 0):,})"
         )
 
     findings = report.get("findings", [])
@@ -2614,6 +4206,8 @@ def main(argv: list[str] | None = None) -> int:
     prompt_res: dict[str, Any] | None = None
     output_res: dict[str, Any] | None = None
     autopsy_res: dict[str, Any] | None = None
+    route_res: dict[str, Any] | None = None
+    safety_res: dict[str, Any] | None = None
     all_findings: list[dict[str, Any]] = []
 
     if command in ("prompt-audit", "all"):
@@ -2625,6 +4219,18 @@ def main(argv: list[str] | None = None) -> int:
     if command in ("session-autopsy", "all"):
         autopsy_res = run_session_autopsy(transcripts_dir, extra_transcript_dirs=extra_transcript_dirs)
         all_findings.extend(autopsy_res["findings"])
+    if command in ("route-audit", "all"):
+        route_res = run_route_audit(
+            workspace,
+            transcripts_dir,
+            extra_transcript_dirs=extra_transcript_dirs,
+            prompt_text=args.prompt,
+            model_name=args.model,
+        )
+        all_findings.extend(route_res["findings"])
+    if command in ("safety-audit", "all"):
+        safety_res = run_safety_audit(workspace)
+        all_findings.extend(safety_res["findings"])
 
     errors = sum(1 for f in all_findings if f["severity"] == "error")
     warnings = sum(1 for f in all_findings if f["severity"] == "warn")
@@ -2643,7 +4249,7 @@ def main(argv: list[str] | None = None) -> int:
             "passed": (errors + warnings) == 0,
         },
         "findings": all_findings,
-        "impact_estimate": compute_impact_estimate(prompt_res, output_res, autopsy_res),
+        "impact_estimate": compute_impact_estimate(prompt_res, output_res, autopsy_res, route_res, safety_res),
     }
     if prompt_res is not None:
         report["prompt_audit"] = prompt_res
@@ -2651,6 +4257,10 @@ def main(argv: list[str] | None = None) -> int:
         report["output_audit"] = output_res
     if autopsy_res is not None:
         report["session_autopsy"] = autopsy_res
+    if route_res is not None:
+        report["route_audit"] = route_res
+    if safety_res is not None:
+        report["safety_audit"] = safety_res
 
     if args.json:
         print(json.dumps(report, indent=2))

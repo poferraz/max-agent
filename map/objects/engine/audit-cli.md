@@ -1,51 +1,52 @@
 ---
 type: object
 title: Audit CLI
-description: Zero-dependency Python 3.12 CLI auditing prompts, noisy runners, and transcripts.
+description: Zero-dependency Python 3.12 v3 CLI auditing prompts, outputs, transcripts, routing, and safety across 33 rules.
 cluster: engine
 universe: live
 status: verified
 verified_date: 2026-12-05
-verified_commit: b92fee8
+verified_commit: e4cceae
 entity: skills/max-agent/scripts/agy_max_audit.py
 ---
 
 # Audit CLI (`agy_max_audit.py`)
 
-`agy_max_audit.py` is the zero-dependency Python 3.12 CLI auditing workspace cold-start bloat, sub-threshold noisy test commands, and `transcript.jsonl` cache leaks across 21 deterministic rules.
+`agy_max_audit.py` is the zero-dependency Python 3.12 v3 CLI auditing cold-start bloat, noisy test commands, `transcript.jsonl` cache leaks, Burnrate routing leaks, and Reversibility/hooks safety contracts across `33` rules.
 
 ## Why this shape
 
-Pure Python 3.12 stdlib execution lets developers, CI, and Remote Agents run deterministic audits with zero `pip` installs or network calls, while read-only inspection avoids mid-session edits to `AGENTS.md`/`GEMINI.md` that invalidate KV caches.
+Pure Python 3.12 stdlib execution lets developers, CI, and Remote Agents run deterministic audits with zero `pip` or Node installs, while read-only inspection avoids mid-session `AGENTS.md`/`GEMINI.md` edits that invalidate KV caches.
 
 ## Shape
 
-- **Thresholds:** `500` single / `1,000` combined always-on tokens; `24,000` byte cap & `20,000` aggregate rules budget; `5,000` skill body / `4,000` deduplicated skill-description tokens; `>5` active MCPs; `>30`-turn monotonic sessions; `>4,000`-char / `>1,000`-token outputs; `>=120K` / `<=3`-turn ping-pong swaps vs. `<120K` `10+`-turn Orchestrator bursts.
-- **Token formula:** `estimate_tokens` uses `max(len(text) // 4, int(words * 1.3))`.
-- **Subcommands:** `prompt-audit`, `output-audit`, `session-autopsy`, and `all` (default) with `--workspace`, `--gemini-home`, `--transcripts`, `--json`, and `--fail-on-warn` (exit `1` on warnings/errors).
-- **Impact estimator:** `compute_impact_estimate` emits `est_reclaimable_tokens_per_25_turn_session` (`0` on clean setups).
+- **Thresholds & frontmatter (`25-153`, `285-422`):** `500`/`1,000` always-on tokens (combined bloat gated on `>=2` sources); `24 KB` / `20,000`-token rules budget (scanning `rules/*.md` when `plugin.json` exists, skipping `CONTEXT.md`/`_index.md`, plus `agents/*.md`); `5,000` skill body / `4,000` deduped descriptions; `>5` MCPs; `>30` turns; `>4,000`-char outputs; `>=120K`/`<=3`-turn swaps vs `<120K` `10+`-turn Orchestrator bursts; inline YAML `#` stripping and `NEGATIVE_PROSE_HEADING_RE` (`What NOT to Run`, `Prohibited`, `Forbidden`, `Disallowed`, `Banned`).
+- **`prompt-audit` & `output-audit` (`618-1348`, `1351-2101`):** Exempts negative-framed/backticked shouting references, splits shell segments across `;`/`&&`/`||`/`|`/`&`/`\n` + unwraps `sh -c` (`_split_shell_segments`), and unconditionally guards broken `package.json`/`pyproject.toml`/`.agents/hooks.json` against raw line-scan fallthrough.
+- **`route-audit` (`2879-3372`):** Pre-flight `--prompt`/`--model` diagnosis via `_is_heavy_reasoning_prompt` (`520-531`) + `session_fence.py` (`488-517`) so mixed trivial prompts trigger `XHIGH_OVERPROVISIONING`; scans `transcript.jsonl` (incl. `SWARM` `args`/`tasks`/`n`) + `agents/*.md` for `STANDALONE_NEON_MULTI_FILE_LOOP` (`>=8` steps `<120K`), `UNNEEDED_SWARM_15X_GATE`, `TELEPHONE_BLOAT_UNDELEGATED`, and `AGENT_SUBAGENT_MODEL_BLOAT`.
+- **`safety-audit` (`3375-3911`):** Audits 3-way `hooks.json`, `plugin.json` (path-type checks at `3742-3839`), `.agents/settings.json`, and `.github/workflows/*.yml|*.yaml` for `HOOKS_EXIT_CODE_2_ANTIPATTERN` (incl. `raise SystemExit(2)` / `quit(2)`), `HOOKS_PREINVOCATION_USER_MARKDOWN_PANIC`, `PLUGIN_SCHEMA_INVALID`, `HOOKS_INVALID_JSON`, `HOOKS_UNCAPPED_STOP_LOOP` (`1..25` bounds), `HOOKS_MISSING_REVERSIBILITY_GATE` (comment-stripped `"deny"` check), and `HOOKS_PARITY_DRIFT`.
+- **CLI & impact (`3914-4276`):** `prompt-audit`, `output-audit`, `session-autopsy` (`2313-2812`), `route-audit`, `safety-audit`, and `all` (default) emit `--json` / human summary (`est_reclaimable_tokens_per_25_turn_session`, `0` clean) and exit `1` under `--fail-on-warn`.
 
-Citations: `skills/max-agent/scripts/agy_max_audit.py:9-33`, `skills/max-agent/scripts/agy_max_audit.py:163-168`, `skills/max-agent/scripts/agy_max_audit.py:351-1003`, `skills/max-agent/scripts/agy_max_audit.py:1423-1668`, `skills/max-agent/scripts/agy_max_audit.py:1880-2483`, `skills/max-agent/scripts/agy_max_audit.py:2519-2663`
+Citations: `skills/max-agent/scripts/agy_max_audit.py:25-153`, `skills/max-agent/scripts/agy_max_audit.py:285-422`, `skills/max-agent/scripts/agy_max_audit.py:488-615`, `skills/max-agent/scripts/agy_max_audit.py:618-1348`, `skills/max-agent/scripts/agy_max_audit.py:1351-2101`, `skills/max-agent/scripts/agy_max_audit.py:2313-2812`, `skills/max-agent/scripts/agy_max_audit.py:2879-3372`, `skills/max-agent/scripts/agy_max_audit.py:3375-3911`, `skills/max-agent/scripts/agy_max_audit.py:3914-4276`
 
 ## Connected to
 
-- **owns:** `run_prompt_audit`, `run_output_audit`, `run_session_autopsy`, `compute_impact_estimate`
+- **owns:** `run_prompt_audit`, `run_output_audit`, `run_session_autopsy`, `run_route_audit`, `run_safety_audit`, `compute_impact_estimate`
 - **owned-by:** [Skill Package](../skill/skill-package.md) (`skills/max-agent/scripts/`)
-- **joins:** [Benchmark Harness](benchmark-harness.md) (Suite 1 & 4 target), [Hooks Contract](hooks-contract.md) (`output-audit` inspects `Stop`/`PostToolUse`, skips `PreToolUse` regexes)
+- **joins:** [Session Fence](../plugin/session-fence.md) (`route-audit` pre-flight), [Hooks Contract](hooks-contract.md) (`safety-audit` + `output-audit`), [Plugin Manifest](../plugin/plugin-manifest.md), [Flash Subagents](../plugin/flash-subagents.md), [Guardrail Rules](../plugin/guardrail-rules.md), [Benchmark Harness](benchmark-harness.md)
 - **looks-like-but-is-not:** `benchmarks/run_max_agent_benchmark.py` (harness invoking this CLI rather than implementing detection rules)
 
 ## If you change this
 
-- **Hits:** `tests/test_agy_max_audit.py` (30 tests), [Benchmark Harness](benchmark-harness.md) (`ALL_RULE_IDS` 21-rule corpus), `~/.gemini/skills/max-agent/scripts/agy_max_audit.py`, and [Evidence Vault](../docs/evidence-vault.md).
+- **Hits:** `tests/test_agy_max_audit.py` (`66` tests) & `tests/test_session_fence.py` (`24` tests), [Benchmark Harness](benchmark-harness.md) Suites 1, 2, 6 & 7, `~/.gemini/skills/max-agent/scripts/agy_max_audit.py`, and [Evidence Vault](../docs/evidence-vault.md).
 - **Does not hit:** Runtime [Hooks Contract](hooks-contract.md) execution or [Public README](../docs/public-readme.md) CTA PNG banners.
 
 ## Surfaces
 
 | Surface | Role |
 |---|---|
-| Developer / Antigravity CLI | Runs `all`, `prompt-audit`, `output-audit`, `session-autopsy` |
+| Developer / Antigravity CLI & `@quota-auditor` | Runs `all`, `prompt-audit`, `output-audit`, `session-autopsy`, `route-audit`, `safety-audit` |
 | GitHub Actions (`.github/workflows/ci.yml`) | Runs `--fail-on-warn` self-audit gate |
-| `benchmarks/run_max_agent_benchmark.py` | Invokes `--json` subprocesses in Suites 1, 2, 4 |
+| `benchmarks/run_max_agent_benchmark.py` | Invokes `--json` subprocesses in Suites 1, 2, 6 & 7 |
 
 ## See
 

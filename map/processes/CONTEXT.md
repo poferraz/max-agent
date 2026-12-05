@@ -4,9 +4,9 @@ Real repeating movements in `poferraz/max-agent`. Open [_index.md](_index.md) to
 
 | Process | Movement | Card |
 |---|---|---|
-| `run-audit` | Workspace & transcripts -> 21-rule audit + `impact_estimate` | [run-audit.md](run-audit.md) |
-| `run-benchmark` | CLI & hooks -> 4-suite verification & `latest.json` | [run-benchmark.md](run-benchmark.md) |
-| `sync-skill` | `skills/max-agent/` -> `.agents/hooks.json` & `~/.gemini/skills/max-agent` | [sync-skill.md](sync-skill.md) |
-| `release-verify` | Working tree -> pre-commit & CI 5-gate verification | [release-verify.md](release-verify.md) |
+| `run-audit` | Workspace, plugin & transcripts -> v3 5-subcommand audit + `impact_estimate` | [run-audit.md](run-audit.md) |
+| `run-benchmark` | CLI & hooks -> 7-suite verification, `latest.json` & `loop-history.json` | [run-benchmark.md](run-benchmark.md) |
+| `sync-skill` | 3 skill bundles & 3-way `hooks.json` -> runtime homes & `.agents/` | [sync-skill.md](sync-skill.md) |
+| `release-verify` | Working tree -> 3-way parity, 90 tests, self-audit, `--verify` & links gate | [release-verify.md](release-verify.md) |
 
 Schema & generated index rules: [../_meta/schema.md](../_meta/schema.md) and [../CONTEXT.md](../CONTEXT.md).

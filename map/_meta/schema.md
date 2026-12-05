@@ -13,11 +13,11 @@ Copy starter from `../_templates/object.md`. Used under `map/objects/<cluster>/`
 type: object
 title: Audit CLI
 description: One-line summary shown in _index.md and viz.html.
-cluster: engine        # closed enum: engine | skill | docs
+cluster: engine        # closed enum: engine | plugin | skill | docs
 universe: live         # closed enum: live | leftover | ghost
 status: verified       # closed enum: stub | verified | stale
 verified_date: 2026-12-05
-verified_commit: b92fee8
+verified_commit: e4cceae
 entity: skills/max-agent/scripts/agy_max_audit.py
 ---
 ```

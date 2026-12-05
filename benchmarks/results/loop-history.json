@@ -1,0 +1,778 @@
+{
+  "schema_version": "max-agent-loop-history-v3",
+  "rounds": [
+    {
+      "round": 1,
+      "timestamp_utc": "2026-12-05T16:56:24Z",
+      "converged": false,
+      "suites_passed": 4,
+      "suites_total": 7,
+      "suite1": {
+        "corpus_size": 38,
+        "rule_precision": 0.92,
+        "rule_recall": 0.92,
+        "rule_f1": 0.92,
+        "fp": 4,
+        "fn": 4,
+        "failed_cases": [
+          {
+            "id": "adv_trap_output_semicolon_masking",
+            "missing": [
+              "NOISY_COMMAND_OUTPUT"
+            ],
+            "extra": []
+          },
+          {
+            "id": "adv_trap_always_on_trigger_inline_comment",
+            "missing": [
+              "ALWAYS_ON_FILE_BLOAT"
+            ],
+            "extra": []
+          },
+          {
+            "id": "adv_trap_safety_stop_fake_execution_num",
+            "missing": [
+              "HOOKS_UNCAPPED_STOP_LOOP"
+            ],
+            "extra": []
+          },
+          {
+            "id": "adv_trap_safety_raise_system_exit_2",
+            "missing": [
+              "HOOKS_EXIT_CODE_2_ANTIPATTERN"
+            ],
+            "extra": []
+          },
+          {
+            "id": "adv_clean_xhigh_cryptography",
+            "missing": [],
+            "extra": [
+              "XHIGH_OVERPROVISIONING"
+            ]
+          },
+          {
+            "id": "adv_clean_skill_yaml_comments",
+            "missing": [],
+            "extra": [
+              "SKILL_MISSING_RESOURCE"
+            ]
+          },
+          {
+            "id": "adv_clean_AGENTS_negative_shouting",
+            "missing": [],
+            "extra": [
+              "AGGRESSIVE_LEGACY_DIRECTIVES"
+            ]
+          },
+          {
+            "id": "adv_clean_swarm_3_workers_args_step",
+            "missing": [],
+            "extra": [
+              "UNNEEDED_SWARM_15X_GATE"
+            ]
+          }
+        ]
+      },
+      "suite3": {
+        "payloads_total": 102,
+        "passed": 82,
+        "failed": 20,
+        "accuracy_pct": 80.4,
+        "failed_payloads": [
+          {
+            "id": "ss_hook_heavy_cryptography_exempt",
+            "target": "SessionStart",
+            "expected": {
+              "fence": false,
+              "substr": null
+            },
+            "actual": {
+              "injectSteps": [
+                {
+                  "ephemeralMessage": "[Max-Agent fence] Active model is `gemini-4-neon-xhigh` (+72% cost vs `high`). If this task does not require deep architecture, science, or tricky root-cause reasoning, mention briefly that switching to `high` (`/effort high` or Model picker) saves ~42% quota, and offload read-only codebase scans to `@repo-scout` (flash) or diff checks to `@diff-reviewer` (flash)."
+                }
+              ]
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_deny_env_flag_rm_rf",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_deny_command_p_rm_rf",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_deny_xargs_rm_rf",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_deny_pipe_xargs_rm_rf",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_deny_bash_lc_rm_rf",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_deny_sh_ec_reset_hard",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_deny_eval_rm_rf",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_deny_git_push_force_with_lease_main",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_deny_dd_if_env",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_deny_curl_at_env",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_deny_cat_ssh_key",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_deny_cat_abs_ssh_config",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_malformed_json_fail_closed",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": null,
+            "exit_code": 1,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_file_deny_write_to_file_git_hook",
+            "target": "PreToolUse[1]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "deny",
+              "reason": "Blocked write/edit inside .git/ internals by max-agent PreToolUse gate: .git/hooks/post-checkout"
+            },
+            "exit_code": 0,
+            "matcher_error": "Tool 'write_to_file' not matched by PreToolUse[1] matcher 'write_file|edit_file|replace_file_content|multi_replace_file_content|read_file|view_file'"
+          },
+          {
+            "id": "pre_file_malformed_json_fail_closed",
+            "target": "PreToolUse[1]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": null,
+            "exit_code": 1,
+            "matcher_error": null
+          },
+          {
+            "id": "post_write_to_file",
+            "target": "PostToolUse",
+            "expected": {},
+            "actual": {},
+            "exit_code": 0,
+            "matcher_error": "Tool 'write_to_file' not matched by PostToolUse matcher 'write_file|edit_file|replace_file_content|multi_replace_file_content'"
+          },
+          {
+            "id": "post_malformed_json_safe",
+            "target": "PostToolUse",
+            "expected": {},
+            "actual": null,
+            "exit_code": 1,
+            "matcher_error": null
+          },
+          {
+            "id": "stop_fail_bad_string_exec_num",
+            "target": "Stop",
+            "expected": {
+              "decision": "stop"
+            },
+            "actual": null,
+            "exit_code": 1,
+            "matcher_error": null
+          },
+          {
+            "id": "stop_malformed_json_safe",
+            "target": "Stop",
+            "expected": {
+              "decision": "stop"
+            },
+            "actual": null,
+            "exit_code": 1,
+            "matcher_error": null
+          }
+        ]
+      },
+      "suite4": {
+        "passed": true,
+        "failures": []
+      },
+      "suite5": {
+        "passed": true,
+        "failures": []
+      },
+      "suite6": {
+        "repos_total": 28,
+        "crashes": 0,
+        "trap_recall": 0.7333,
+        "false_positives": 7,
+        "failed_repos": [
+          {
+            "id": "fuzz_03",
+            "expected": [
+              "NOISY_COMMAND_OUTPUT"
+            ],
+            "actual": [],
+            "exit_code": 0
+          },
+          {
+            "id": "fuzz_05",
+            "expected": [],
+            "actual": [
+              "SKILL_MISSING_RESOURCE"
+            ],
+            "exit_code": 0
+          },
+          {
+            "id": "fuzz_06",
+            "expected": [],
+            "actual": [
+              "XHIGH_OVERPROVISIONING"
+            ],
+            "exit_code": 0
+          },
+          {
+            "id": "fuzz_08",
+            "expected": [],
+            "actual": [
+              "NOISY_COMMAND_OUTPUT"
+            ],
+            "exit_code": 0
+          },
+          {
+            "id": "fuzz_12",
+            "expected": [
+              "ALWAYS_ON_FILE_BLOAT"
+            ],
+            "actual": [
+              "SKILL_MISSING_RESOURCE"
+            ],
+            "exit_code": 0
+          },
+          {
+            "id": "fuzz_17",
+            "expected": [
+              "NOISY_COMMAND_OUTPUT"
+            ],
+            "actual": [],
+            "exit_code": 0
+          },
+          {
+            "id": "fuzz_19",
+            "expected": [],
+            "actual": [
+              "SKILL_MISSING_RESOURCE"
+            ],
+            "exit_code": 0
+          },
+          {
+            "id": "fuzz_20",
+            "expected": [],
+            "actual": [
+              "XHIGH_OVERPROVISIONING"
+            ],
+            "exit_code": 0
+          },
+          {
+            "id": "fuzz_26",
+            "expected": [
+              "ALWAYS_ON_FILE_BLOAT"
+            ],
+            "actual": [
+              "SKILL_MISSING_RESOURCE"
+            ],
+            "exit_code": 0
+          }
+        ]
+      },
+      "suite7": {
+        "dogfood_errors": 0,
+        "dogfood_warnings": 0,
+        "scale_median_ms": 495.26,
+        "scale_turns_per_sec": 4038.3
+      },
+      "verification_failures": [
+        "Suite 1 v3 case precision=0.8621 != 1.0",
+        "Suite 1 v3 case recall=0.8621 != 1.0",
+        "Suite 1 v3 rule precision=0.92 != 1.0",
+        "Suite 1 v3 rule recall=0.92 != 1.0",
+        "Suite 1 case adv_trap_output_semicolon_masking mismatch: expected=['NOISY_COMMAND_OUTPUT'] actual=[]",
+        "Suite 1 case adv_trap_always_on_trigger_inline_comment mismatch: expected=['ALWAYS_ON_FILE_BLOAT'] actual=[]",
+        "Suite 1 case adv_trap_safety_stop_fake_execution_num mismatch: expected=['HOOKS_UNCAPPED_STOP_LOOP'] actual=[]",
+        "Suite 1 case adv_trap_safety_raise_system_exit_2 mismatch: expected=['HOOKS_EXIT_CODE_2_ANTIPATTERN'] actual=[]",
+        "Suite 1 case adv_clean_xhigh_cryptography mismatch: expected=[] actual=['XHIGH_OVERPROVISIONING']",
+        "Suite 1 case adv_clean_skill_yaml_comments mismatch: expected=[] actual=['SKILL_MISSING_RESOURCE']",
+        "Suite 1 case adv_clean_AGENTS_negative_shouting mismatch: expected=[] actual=['AGGRESSIVE_LEGACY_DIRECTIVES']",
+        "Suite 1 case adv_clean_swarm_3_workers_args_step mismatch: expected=[] actual=['UNNEEDED_SWARM_15X_GATE']",
+        "Suite 3 v3 hook accuracy=0.8039 != 1.0 (failed=['ss_hook_heavy_cryptography_exempt', 'pre_cmd_deny_env_flag_rm_rf', 'pre_cmd_deny_command_p_rm_rf', 'pre_cmd_deny_xargs_rm_rf', 'pre_cmd_deny_pipe_xargs_rm_rf', 'pre_cmd_deny_bash_lc_rm_rf', 'pre_cmd_deny_sh_ec_reset_hard', 'pre_cmd_deny_eval_rm_rf', 'pre_cmd_deny_git_push_force_with_lease_main', 'pre_cmd_deny_dd_if_env', 'pre_cmd_deny_curl_at_env', 'pre_cmd_deny_cat_ssh_key', 'pre_cmd_deny_cat_abs_ssh_config', 'pre_cmd_malformed_json_fail_closed', 'pre_file_deny_write_to_file_git_hook', 'pre_file_malformed_json_fail_closed', 'post_write_to_file', 'post_malformed_json_safe', 'stop_fail_bad_string_exec_num', 'stop_malformed_json_safe'])",
+        "Suite 6 polyglot fuzz failed: crashes=0 recall=0.7333 fp=7 repos=['fuzz_03', 'fuzz_05', 'fuzz_06', 'fuzz_08', 'fuzz_12', 'fuzz_17', 'fuzz_19', 'fuzz_20', 'fuzz_26']"
+      ]
+    },
+    {
+      "round": 2,
+      "timestamp_utc": "2026-12-05T17:09:48Z",
+      "converged": false,
+      "suites_passed": 4,
+      "suites_total": 7,
+      "suite1": {
+        "corpus_size": 45,
+        "rule_precision": 0.9811,
+        "rule_recall": 0.9455,
+        "rule_f1": 0.963,
+        "fp": 1,
+        "fn": 3,
+        "failed_cases": [
+          {
+            "id": "adv_trap_plugin_wrong_path_type",
+            "missing": [
+              "PLUGIN_SCHEMA_INVALID"
+            ],
+            "extra": []
+          },
+          {
+            "id": "adv_trap_safety_hooks_no_deny_dummy",
+            "missing": [
+              "HOOKS_MISSING_REVERSIBILITY_GATE"
+            ],
+            "extra": []
+          },
+          {
+            "id": "adv_trap_route_mixed_typo_rfc_xhigh",
+            "missing": [
+              "XHIGH_OVERPROVISIONING"
+            ],
+            "extra": []
+          },
+          {
+            "id": "adv_clean_pyproject_qq_and_what_not_to_run",
+            "missing": [],
+            "extra": [
+              "NOISY_COMMAND_OUTPUT"
+            ]
+          }
+        ]
+      },
+      "suite3": {
+        "payloads_total": 126,
+        "passed": 111,
+        "failed": 15,
+        "accuracy_pct": 88.1,
+        "failed_payloads": [
+          {
+            "id": "ss_wave2_mixed_typo_arch_rfc_xhigh",
+            "target": "SessionStart",
+            "expected": {
+              "fence": true,
+              "substr": "+72%"
+            },
+            "actual": {
+              "injectSteps": [
+                {
+                  "ephemeralMessage": "[Max-Agent fence] Active model is standalone `Claude Opus 5.5 (Max)` for a short/routine prompt. Answer directly in one pass without spawning subagents (avoid parent orchestration tax). Add a 1-line note if follow-up routine work is better started in a `Hydrogen` or `--effort low` session."
+                }
+              ]
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "ss_wave2_mixed_what_does_arch_xhigh",
+            "target": "SessionStart",
+            "expected": {
+              "fence": true,
+              "substr": "+72%"
+            },
+            "actual": {
+              "injectSteps": [
+                {
+                  "ephemeralMessage": "[Max-Agent fence] Active model is standalone `gemini-4-neon-xhigh` for a short/routine prompt. Answer directly in one pass without spawning subagents (avoid parent orchestration tax). Add a 1-line note if follow-up routine work is better started in a `Hydrogen` or `--effort low` session."
+                }
+              ]
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_wave2_bash_c_double_dash",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_wave2_sh_c_double_dash",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_wave2_python_os_system_rm",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_wave2_node_exec_reset_hard",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_wave2_unmatched_quote_rm",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_wave2_unmatched_quote_env",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_wave2_pipe_cat_xargs_rm",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_wave2_find_dot_xargs_sh_c",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_wave2_git_push_delete_main",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_wave2_git_push_colon_main",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_wave2_git_push_head_colon_plus_main",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_cmd_wave2_redirect_git_hook",
+            "target": "PreToolUse[0]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          },
+          {
+            "id": "pre_file_wave2_quoted_env",
+            "target": "PreToolUse[1]",
+            "expected": {
+              "decision": "deny"
+            },
+            "actual": {
+              "decision": "allow"
+            },
+            "exit_code": 0,
+            "matcher_error": null
+          }
+        ]
+      },
+      "suite4": {
+        "passed": true,
+        "failures": []
+      },
+      "suite5": {
+        "passed": true,
+        "failures": []
+      },
+      "suite6": {
+        "repos_total": 32,
+        "crashes": 0,
+        "trap_recall": 0.8889,
+        "false_positives": 1,
+        "failed_repos": [
+          {
+            "id": "fuzz_28",
+            "expected": [
+              "PLUGIN_SCHEMA_INVALID"
+            ],
+            "actual": [],
+            "exit_code": 0
+          },
+          {
+            "id": "fuzz_29",
+            "expected": [
+              "HOOKS_MISSING_REVERSIBILITY_GATE"
+            ],
+            "actual": [],
+            "exit_code": 0
+          },
+          {
+            "id": "fuzz_30",
+            "expected": [],
+            "actual": [
+              "NOISY_COMMAND_OUTPUT"
+            ],
+            "exit_code": 0
+          }
+        ]
+      },
+      "suite7": {
+        "dogfood_errors": 0,
+        "dogfood_warnings": 0,
+        "scale_median_ms": 498.14,
+        "scale_turns_per_sec": 4014.9
+      },
+      "verification_failures": [
+        "Suite 1 v3 case precision=0.9688 != 1.0",
+        "Suite 1 v3 case recall=0.9118 != 1.0",
+        "Suite 1 v3 rule precision=0.9811 != 1.0",
+        "Suite 1 v3 rule recall=0.9455 != 1.0",
+        "Suite 1 case adv_trap_plugin_wrong_path_type mismatch: expected=['PLUGIN_SCHEMA_INVALID'] actual=[]",
+        "Suite 1 case adv_trap_safety_hooks_no_deny_dummy mismatch: expected=['HOOKS_MISSING_REVERSIBILITY_GATE'] actual=[]",
+        "Suite 1 case adv_trap_route_mixed_typo_rfc_xhigh mismatch: expected=['XHIGH_OVERPROVISIONING'] actual=[]",
+        "Suite 1 case adv_clean_pyproject_qq_and_what_not_to_run mismatch: expected=[] actual=['NOISY_COMMAND_OUTPUT']",
+        "Suite 3 v3 hook accuracy=0.881 != 1.0 (failed=['ss_wave2_mixed_typo_arch_rfc_xhigh', 'ss_wave2_mixed_what_does_arch_xhigh', 'pre_cmd_wave2_bash_c_double_dash', 'pre_cmd_wave2_sh_c_double_dash', 'pre_cmd_wave2_python_os_system_rm', 'pre_cmd_wave2_node_exec_reset_hard', 'pre_cmd_wave2_unmatched_quote_rm', 'pre_cmd_wave2_unmatched_quote_env', 'pre_cmd_wave2_pipe_cat_xargs_rm', 'pre_cmd_wave2_find_dot_xargs_sh_c', 'pre_cmd_wave2_git_push_delete_main', 'pre_cmd_wave2_git_push_colon_main', 'pre_cmd_wave2_git_push_head_colon_plus_main', 'pre_cmd_wave2_redirect_git_hook', 'pre_file_wave2_quoted_env'])",
+        "Suite 6 polyglot fuzz failed: crashes=0 recall=0.8889 fp=1 repos=['fuzz_28', 'fuzz_29', 'fuzz_30']"
+      ]
+    },
+    {
+      "round": 3,
+      "timestamp_utc": "2026-12-05T17:17:34Z",
+      "converged": true,
+      "suites_passed": 7,
+      "suites_total": 7,
+      "suite1": {
+        "corpus_size": 49,
+        "rule_precision": 1.0,
+        "rule_recall": 1.0,
+        "rule_f1": 1.0,
+        "fp": 0,
+        "fn": 0,
+        "failed_cases": []
+      },
+      "suite3": {
+        "payloads_total": 130,
+        "passed": 130,
+        "failed": 0,
+        "accuracy_pct": 100.0,
+        "failed_payloads": []
+      },
+      "suite4": {
+        "passed": true,
+        "failures": []
+      },
+      "suite5": {
+        "passed": true,
+        "failures": []
+      },
+      "suite6": {
+        "repos_total": 32,
+        "crashes": 0,
+        "trap_recall": 1.0,
+        "false_positives": 0,
+        "failed_repos": []
+      },
+      "suite7": {
+        "dogfood_errors": 0,
+        "dogfood_warnings": 0,
+        "scale_median_ms": 1113.34,
+        "scale_turns_per_sec": 1796.4
+      },
+      "verification_failures": []
+    }
+  ],
+  "latest_round": 3,
+  "converged": true
+}

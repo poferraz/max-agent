@@ -1,46 +1,46 @@
 ---
 type: process
 title: Sync Skill
-description: Synchronize hooks parity and install skills/max-agent into runtime homes.
+description: Synchronize 3-way hooks parity and install all 3 skill bundles into runtime homes.
 status: verified
 verified_date: 2026-12-05
-verified_commit: b92fee8
-consumes: [../objects/skill/skill-package.md, ../objects/engine/hooks-contract.md]
-produces: [../objects/engine/hooks-contract.md, ../objects/skill/skill-package.md]
+verified_commit: e4cceae
+consumes: [../objects/skill/skill-package.md, ../objects/skill/burnrate-skill.md, ../objects/skill/optimizer-skill.md, ../objects/engine/hooks-contract.md, ../objects/plugin/plugin-manifest.md, ../objects/plugin/session-fence.md]
+produces: [../objects/engine/hooks-contract.md, ../objects/skill/skill-package.md, ../objects/skill/burnrate-skill.md, ../objects/skill/optimizer-skill.md]
 ---
 
 # sync-skill
 
-Synchronizes `skills/max-agent/assets/hooks.json` with `.agents/hooks.json` and installs `skills/max-agent/` into Antigravity's global (`~/.gemini/skills/max-agent`) or per-workspace (`.agents/skills/max-agent`) runtime directories.
+Synchronizes 3-way `hooks.json` parity (`hooks.json`, `.agents/hooks.json`, and `skills/max-agent/assets/hooks.json`) and installs all three companion skills (`max-agent`, `burnrate`, `antigravity-optimizer`) into Antigravity's global (`~/.gemini/skills/*`) or workspace (`.agents/skills/*`) runtime directories.
 
 ## Input → Movement → Output
 
-Inputs are edited files inside `skills/max-agent/` (`SKILL.md`, `references/*.md`, `scripts/agy_max_audit.py`, `assets/hooks.json`). Hook edits copy byte-for-byte to `.agents/hooks.json`, and the bundle deploys to `~/.gemini/skills/max-agent` via Antigravity `save_skill` (or `cp -R`). Output is byte-identical hooks parity plus a live skill install passing `agy_max_audit.py all --gemini-home ~/.gemini --fail-on-warn`.
+Inputs are edited files inside `skills/max-agent/`, `skills/burnrate/`, and `skills/antigravity-optimizer/` (`SKILL.md`, `references/*.md`, `scripts/{agy_max_audit.py,session_fence.py}`, `assets/hooks.json`). Any `assets/hooks.json` update copies byte-for-byte to root `hooks.json` and `.agents/hooks.json`, and each bundle deploys to `~/.gemini/skills/<name>` via `save_skill` or `cp -R`. Output is verified 3-way hooks parity plus clean `agy_max_audit.py all --workspace . --gemini-home ~/.gemini --fail-on-warn`.
 
 ## Why this shape
 
-`skills/max-agent/` is the canonical repo source, while `.agents/hooks.json` and `~/.gemini/skills/max-agent` are runtime copies that drift silently without explicit parity sync; `save_skill` also strips the 6-line `file_names:` block in `~/.gemini/skills/max-agent/SKILL.md` while keeping bundled assets, scripts, and references byte-identical.
+`skills/{max-agent,burnrate,antigravity-optimizer}/` and `hooks.json` are the canonical repo sources, while `.agents/hooks.json` and `~/.gemini/skills/*` drift silently without explicit parity sync; `save_skill` strips `file_names:` frontmatter in installed `SKILL.md` copies while keeping `assets/`, `references/`, and `scripts/` byte-identical (`skills/CONTEXT.md:13-16`).
 
 ## Steps
 
-1. Edit files strictly inside `skills/max-agent/` (never place `CONTEXT.md` inside `skills/max-agent/`) and keep `SKILL.md` under `2,500` est. tokens / `24,000` bytes with valid `file_names:` (`skills/CONTEXT.md:13-16`, `skills/max-agent/SKILL.md:1-10`).
-2. If `skills/max-agent/assets/hooks.json` changed, copy it byte-for-byte to `.agents/hooks.json` and verify `cmp -s skills/max-agent/assets/hooks.json .agents/hooks.json` (`skills/CONTEXT.md:16`, `tests/test_agy_max_audit.py:1030-1037`).
-3. Sync `skills/max-agent` to `~/.gemini/skills/max-agent` via `save_skill` (or `README.md:151-156` `cp -R`) and optionally `.agents/skills/max-agent` (`README.md:160-164`).
-4. Run `python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --gemini-home ~/.gemini --fail-on-warn` to verify `0` warnings across workspace and global skills (`skills/CONTEXT.md:22`).
+1. Edit strictly inside each skill directory (keep `skills/CONTEXT.md` outside all 3 skill dirs), keep every `SKILL.md` under `2,500` est. tokens / `24,000` bytes with valid `file_names:`, and keep `session_fence.py` (`chmod +x`) + `agy_max_audit.py` Python 3.12 stdlib-only (`skills/CONTEXT.md:13-15`, `skills/max-agent/SKILL.md:1-11`, `skills/burnrate/SKILL.md:1-8`, `skills/antigravity-optimizer/SKILL.md:1-8`).
+2. If `skills/max-agent/assets/hooks.json` changed, copy it byte-for-byte to `hooks.json` and `.agents/hooks.json` and verify `cmp -s hooks.json .agents/hooks.json && cmp -s hooks.json skills/max-agent/assets/hooks.json` (`25,147` bytes; `skills/CONTEXT.md:16`, `tests/test_agy_max_audit.py:1079-1093`).
+3. Sync `skills/max-agent`, `skills/burnrate`, and `skills/antigravity-optimizer` to `~/.gemini/skills/` via `save_skill` or `cp -R` (and `.agents/skills/` when installing per-workspace).
+4. Run `python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --gemini-home ~/.gemini --fail-on-warn` to verify `0` errors and `0` warnings across deduplicated global + workspace catalogs and 3-way hooks parity (`skills/CONTEXT.md:22`).
 
 ## If you change this
 
-- **Hits:** `.agents/hooks.json`, `~/.gemini/skills/max-agent/`, `tests/test_agy_max_audit.py` byte-parity check, and `prompt-audit` skill catalog counts.
+- **Hits:** `hooks.json`, `.agents/hooks.json`, `~/.gemini/skills/{max-agent,burnrate,antigravity-optimizer}/`, `tests/test_agy_max_audit.py` parity checks, and `safety-audit` (`HOOKS_PARITY_DRIFT`).
 - **Does not hit:** `docs/hyperresearch-antigravity-adaptation.md`, `docs/improved-prompt.md`, or `map/_meta/schema.md`.
 
 ## Surfaces
 
 | Surface | Role |
 |---|---|
-| Maintainers / coordinator | Syncs `.agents/hooks.json` and runs `save_skill` |
-| External users (`README.md`) | Runs `cp -R` install commands from `Deploy in 15 Seconds` |
+| Maintainers / coordinator | Syncs 3-way `hooks.json` parity and runs `save_skill` |
+| External users (`plugin.json` / `README.md`) | Installs unified plugin or copies skill bundles globally/locally |
 
 ## See
 
-- Objects: [Skill Package](../objects/skill/skill-package.md), [Hooks Contract](../objects/engine/hooks-contract.md)
-- Source: [skills/CONTEXT.md](../../skills/CONTEXT.md), [README.md](../../README.md)
+- Objects: [Skill Package](../objects/skill/skill-package.md), [Burnrate Skill](../objects/skill/burnrate-skill.md), [Optimizer Skill](../objects/skill/optimizer-skill.md), [Hooks Contract](../objects/engine/hooks-contract.md), [Plugin Manifest](../objects/plugin/plugin-manifest.md), [Session Fence](../objects/plugin/session-fence.md)
+- Source: [skills/CONTEXT.md](../../skills/CONTEXT.md), [plugin.json](../../plugin.json)

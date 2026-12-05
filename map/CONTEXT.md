@@ -12,7 +12,7 @@ Walk the map on demand rather than loading whole folders: open root `AGENTS.md` 
 ## Tooling (`_tools/`, run from repo root)
 
 - **Regenerate `_index.md` (never hand-edit):**
-  `python3 -I _tools/index.py map/objects/engine map/objects/skill map/objects/docs map/processes`
+  `python3 -I _tools/index.py map/objects/engine map/objects/plugin map/objects/skill map/objects/docs map/processes`
 - **Validate all markdown links, frontmatter edges, `@` imports & `## Inputs` paths:**
   `python3 -I _tools/links.py`
 - **Render interactive HTML graph:**
