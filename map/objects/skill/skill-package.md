@@ -6,7 +6,7 @@ cluster: skill
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: 5e12238
+verified_commit: f93e906
 entity: skills/max-agent/SKILL.md
 ---
 
@@ -16,16 +16,16 @@ entity: skills/max-agent/SKILL.md
 
 ## Why this shape
 
-Antigravity injects `name` + `description` into the Turn-1 customization catalog (`<4,000`-token budget across all unique skills), truncates preloaded skill bodies from the bottom at `24,000` bytes (`~5,000` tokens), and exposes bundled files via `file_names:` + `get_skill_resources`; keeping `SKILL.md` at `2,343` est. tokens with core workflows in lines `26-77` ensures single-read fidelity.
+Antigravity injects `name` + `description` into the Turn-1 customization catalog (`<4,000`-token budget across all unique skills), truncates preloaded skill bodies from the bottom at `24,000` bytes (`~5,000` tokens), and exposes bundled files via `file_names:` + `get_skill_resources`; keeping `SKILL.md` well under `2,500` est. tokens with core workflows in lines `26-79` ensures single-read fidelity.
 
 ## Shape
 
-- **Entrypoint (`1-18`, `19`):** `skills/max-agent/SKILL.md` (`84` lines, `9,390` bytes, `2,343` est. tokens) declares `name: max-agent`, `description:`, and `13` `file_names:` (`scripts/agy_max_audit.py`, `scripts/session_fence.py`, `scripts/_audit/*.py`, `assets/hooks.json`, and 3 `references/*.md`), linking companions `burnrate` and `antigravity-optimizer`.
-- **Workflows (`26-77`):** Deterministic v3 cold-start/route/safety audits (`all`, `prompt-audit`, `output-audit`, `route-audit`, `safety-audit`), KV-prefix & `<120K`/`>150K` Orchestrator lock, output bloat & 4-event JSON hooks (`SessionStart` + `PreToolUse[0..1]` + `PostToolUse` + `Stop`), warm `/compact`/`/clear`/`/rewind`/`/fork`, and failure triage + Enterprise governance.
+- **Entrypoint (`1-18`, `19`):** `skills/max-agent/SKILL.md` (`86` lines) declares `name: max-agent`, `description:`, and `13` `file_names:` (`scripts/agy_max_audit.py`, `scripts/session_fence.py`, `scripts/_audit/*.py`, `assets/hooks.json`, and 3 `references/*.md`), linking companions `burnrate` and `antigravity-optimizer`.
+- **Workflows (`26-79`):** Deterministic v3 cold-start/route/safety audits (`all`, `prompt-audit`, `output-audit`, `route-audit`, `safety-audit`, `cost-trend`, `fix`), KV-prefix & `<120K`/`>150K` Orchestrator lock, output bloat & 4-event JSON hooks (`SessionStart` + `PreToolUse[0..1]` + `PostToolUse` prefix-wipe guard + `Stop`), warm `/compact`/`/clear`/`/rewind`/`/fork`, and failure triage + Enterprise governance.
 - **References (`references/*.md`):** `cacheonomics-and-prefix-mechanics.md` (`1-96`), `prompt-and-mcp-audit-playbook.md` (`1-118`), and `team-and-enterprise-governance.md` (`1-84`).
 - **External parity:** Workspace `skills/CONTEXT.md` stays strictly outside all 3 skill subdirs; `save_skill` writes `~/.gemini/skills/max-agent/SKILL.md` (stripping `file_names:` frontmatter) while keeping `assets/`, `references/`, and `scripts/` byte-identical.
 
-Citations: `skills/max-agent/SKILL.md:1-18`, `skills/max-agent/SKILL.md:19-84`, `skills/max-agent/references/cacheonomics-and-prefix-mechanics.md:1-96`, `skills/max-agent/references/prompt-and-mcp-audit-playbook.md:1-118`, `skills/max-agent/references/team-and-enterprise-governance.md:1-84`, `skills/CONTEXT.md:13-16`
+Citations: `skills/max-agent/SKILL.md:1-18`, `skills/max-agent/SKILL.md:19-86`, `skills/max-agent/references/cacheonomics-and-prefix-mechanics.md:1-96`, `skills/max-agent/references/prompt-and-mcp-audit-playbook.md:1-118`, `skills/max-agent/references/team-and-enterprise-governance.md:1-84`, `skills/CONTEXT.md:13-16`
 
 ## Connected to
 
