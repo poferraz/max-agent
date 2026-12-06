@@ -96,3 +96,12 @@ Desktop.ini
 *.swp
 *.swo
 *~
+
+# Impeccable runtime working directories (keep PRODUCT.md, DESIGN.md, .impeccable/config.json, surfaces/, design.json tracked)
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/questions/
+.impeccable/build/
+.impeccable/reference/
+.impeccable/critique/snapshots/
+.impeccable/config.local.json

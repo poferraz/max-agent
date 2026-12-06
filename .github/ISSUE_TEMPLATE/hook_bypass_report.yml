@@ -1,0 +1,36 @@
+name: Hook Guardrail Bypass / False Positive Report
+description: Report a shell command evasion or benign command false positive in PreToolUse / Stop hooks (no live secrets)
+title: "[Hooks]: "
+labels: ["hooks", "security"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Warning:** Never paste real `.env` files, tokens, keys, or personal paths. For severe security flaws, prefer GitHub **Security -> Report a vulnerability**.
+  - type: dropdown
+    id: event_type
+    attributes:
+      label: Hook Event
+      options:
+        - PreToolUse (run_command)
+        - PreToolUse (view_file / write_to_file / replace_file_content)
+        - SessionStart
+        - PostToolUse
+        - Stop
+    validations:
+      required: true
+  - type: textarea
+    id: payload
+    attributes:
+      label: Synthetic JSON Stdin Payload
+      description: Paste sanitized JSON sent to stdin of hooks.json handler.
+      render: json
+    validations:
+      required: true
+  - type: textarea
+    id: expected_decision
+    attributes:
+      label: Expected Decision vs. Observed Decision
+      placeholder: Expected {"decision":"deny"} (exit 2), observed {} (exit 0)
+    validations:
+      required: true

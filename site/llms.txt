@@ -1,0 +1,19 @@
+# poferraz/max-agent (v3.1.0)
+
+Zero-dependency Python 3.12 Antigravity plugin uniting KV-cache prefix budget control (`max-agent`), flash effort routing (`burnrate`), 4-event execution firewall hooks (`antigravity-optimizer`), zero-`E0` provenance across 45 sources, and a 5-layer continuous CI eval loop.
+
+- Homepage: https://poferraz.github.io/max-agent/
+- Repository: https://github.com/poferraz/max-agent
+- Technical Paper (12p PDF): https://poferraz.github.io/max-agent/assets/max_agent_report.pdf
+- Source Registry (45 sources, zero E0): https://github.com/poferraz/max-agent/blob/main/SOURCES.md
+- 7-Suite Benchmark Report: https://github.com/poferraz/max-agent/blob/main/docs/benchmark-report.md
+- License: MIT (`python >= 3.12`, stdlib-only)
+
+## Core Verified Metrics (E1)
+
+- Always-on prompt prefix budget: `465` est. tokens (strict ceiling `<= 480` tokens)
+- Workspace audit Rule F1 (`33` static rules, `50` synthetic repos): `1.0000` (`0` FP, `0` FN vs `0.5918` baseline `ca6da4a`)
+- Compiled 4-event hook payloads (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`): `157/157` passing (`100.0%`, `53.96` ms p50, `80.01` ms p95; 3-way `33,149` B parity)
+- Polyglot fuzzing (`32` repos across `7` families): `1.00` trap recall, `0` FP, `0` crashes
+- Scale benchmark (`100` skills, `2,000` transcript turns): `397.40` ms median (`5,032.7` turns/s, `26,176` KB max RSS)
+- Evaluation loop (`evals/run_eval_loop.py`): `115` stdlib unit tests, `33/33` SHA-256 immutable dev+holdout corpus, `594` verified ICM graph links (`0` broken)

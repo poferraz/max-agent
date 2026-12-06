@@ -113,6 +113,7 @@ def run_eval_loop(
     prose_mod = _load_mod("prose_audit", workspace / "evals" / "checks" / "prose_audit.py")
     metrics_mod = _load_mod("metrics_sync", workspace / "evals" / "checks" / "metrics_sync.py")
     hygiene_mod = _load_mod("hygiene_audit", workspace / "evals" / "checks" / "hygiene_audit.py")
+    release_mod = _load_mod("release_hygiene", workspace / "evals" / "checks" / "release_hygiene.py")
 
     prov_res = prov_mod.verify_provenance(
         workspace,
@@ -122,12 +123,14 @@ def run_eval_loop(
     prose_res = prose_mod.audit_prose(workspace, strict=prose_strict)
     metrics_res = metrics_mod.audit_metrics_sync(workspace, strict=metrics_strict)
     hygiene_res = hygiene_mod.audit_hygiene(workspace, quick=False, strict=metrics_strict)
+    release_res = release_mod.audit_release_hygiene(workspace, strict=metrics_strict)
 
     for label, sub in (
         ("provenance", prov_res),
         ("prose", prose_res),
         ("metrics_sync", metrics_res),
         ("hygiene", hygiene_res),
+        ("release_hygiene", release_res),
     ):
         for e in sub.get("errors", []):
             errors.append(f"[{label}] {e}")
@@ -140,6 +143,7 @@ def run_eval_loop(
         "prose_ok": prose_res["ok"],
         "metrics_sync_ok": metrics_res["ok"],
         "hygiene_ok": hygiene_res["ok"],
+        "release_hygiene_ok": release_res["ok"],
         "always_on_tokens": metrics_res.get("facts", {}).get("always_on_tokens"),
     }
 

@@ -1,0 +1,11 @@
+# Default owner across repository subsystems
+* @poferraz
+
+# Critical plugin & evaluation contracts
+/plugin.json @poferraz
+/hooks.json @poferraz
+/.agents/hooks.json @poferraz
+/skills/max-agent/assets/hooks.json @poferraz
+/evals/ @poferraz
+/sources/registry.json @poferraz
+/.github/ @poferraz

@@ -28,6 +28,8 @@ hygiene_audit = _load("hygiene_audit", "evals/checks/hygiene_audit.py")
 corpus_integrity = _load("corpus_integrity", "evals/checks/corpus_integrity.py")
 po_bridge = _load("paper_orchestra_bridge", "evals/adapters/paper_orchestra_bridge.py")
 run_eval_loop = _load("run_eval_loop", "evals/run_eval_loop.py")
+release_hygiene = _load("release_hygiene", "evals/checks/release_hygiene.py")
+release_bump = _load("release_bump", "evals/release_bump.py")
 
 
 class EvalLoopTests(unittest.TestCase):
@@ -164,6 +166,69 @@ class EvalLoopTests(unittest.TestCase):
         bad["always_on_tokens"] = 510
         errs = run_eval_loop.check_monotonic_ratchet(floors, bad)
         self.assertEqual(len(errs), 2)
+
+    @staticmethod
+    def _build_temp_release_workspace(root: Path) -> None:
+        required_copy = (
+            *release_hygiene.REQUIRED_COMMUNITY_FILES,
+            *release_hygiene.REQUIRED_VISUAL_FILES,
+            *release_hygiene.REQUIRED_GITHUB_FILES,
+            *release_hygiene.REQUIRED_SITE_FILES,
+            "plugin.json",
+            "sources/registry.json",
+            "docs/benchmark-report.md",
+            "docs/references.bib",
+            "SOURCES.md",
+            "evals/checks/provenance_audit.py",
+        )
+        for rel in required_copy:
+            src = REPO_ROOT / rel
+            dst = root / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            if src.is_file():
+                shutil.copy2(src, dst)
+            else:
+                dst.write_text("placeholder\n", encoding="utf-8")
+
+    def test_release_hygiene_passes_repo_and_detects_version_drift(self) -> None:
+        live = release_hygiene.audit_release_hygiene(REPO_ROOT, strict=True)
+        self.assertTrue(live["ok"], live)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            self._build_temp_release_workspace(ws)
+            p_path = ws / "plugin.json"
+            pdata = json.loads(p_path.read_text(encoding="utf-8"))
+            pdata["version"] = "9.9.9"
+            p_path.write_text(json.dumps(pdata, indent=2) + "\n", encoding="utf-8")
+
+            bad = release_hygiene.audit_release_hygiene(ws, strict=True)
+            self.assertFalse(bad["ok"])
+            joined = "\n".join(bad["errors"])
+            for target in (
+                "sources/registry.json",
+                "CITATION.cff",
+                "CHANGELOG.md",
+                "README.md",
+                "site/index.html",
+            ):
+                self.assertIn(target, joined, joined)
+
+    def test_release_bump_dry_run_does_not_mutate_workspace(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            self._build_temp_release_workspace(ws)
+            dry = release_bump.plan_bump(ws, "3.2.0", "2026-12-07", apply=False)
+            self.assertTrue(dry["ok"])
+            self.assertFalse(dry["applied"])
+            self.assertTrue(len(dry["files_changed"]) > 0)
+            after_dry = json.loads((ws / "plugin.json").read_text(encoding="utf-8"))["version"]
+            self.assertEqual(after_dry, "3.1.0")
+
+            applied = release_bump.plan_bump(ws, "3.2.0", "2026-12-07", apply=True)
+            self.assertTrue(applied["applied"])
+            recheck = release_hygiene.audit_release_hygiene(ws, strict=True)
+            self.assertTrue(recheck["ok"], recheck)
 
 
 if __name__ == "__main__":

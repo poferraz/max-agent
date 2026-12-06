@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://poferraz.github.io/max-agent/sitemap.xml

@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>max-agent v3.1.0 | Context Budget Control, Execution Guardrails &amp; Reproducible Evaluation for Google Antigravity</title>
+  <meta name="description" content="Zero-dependency Python 3.12 plugin for Google Antigravity (agy): 465t always-on budget control, 157/157 compiled 4-event execution hooks, zero-E0 provenance across 45 sources, and a 5-layer continuous CI eval loop.">
+  <meta name="theme-color" content="#6E24B3">
+  <link rel="canonical" href="https://poferraz.github.io/max-agent/">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="poferraz/max-agent">
+  <meta property="og:title" content="max-agent v3.1.0 | Bounded Context &amp; Verified Execution for Google Antigravity">
+  <meta property="og:description" content="465t always-on prefix ceiling, 1.0000 Rule F1 across 33 audit rules, 157/157 live execution hooks, 45 zero-E0 sources, and a 12-page technical report.">
+  <meta property="og:url" content="https://poferraz.github.io/max-agent/">
+  <meta property="og:image" content="https://poferraz.github.io/max-agent/og-card.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="max-agent v3.1.0 | Bounded Context &amp; Verified Execution">
+  <meta name="twitter:description" content="Python 3.12 stdlib plugin for Google Antigravity uniting KV-cache auditing, 4-event execution hooks, zero-E0 provenance, and 5-layer CI evals.">
+  <meta name="twitter:image" content="https://poferraz.github.io/max-agent/og-card.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "max-agent",
+        "alternateName": "poferraz/max-agent",
+        "softwareVersion": "3.1.0",
+        "programmingLanguage": "Python 3.12",
+        "runtimePlatform": "Google Antigravity (agy)",
+        "license": "https://opensource.org/licenses/MIT",
+        "codeRepository": "https://github.com/poferraz/max-agent",
+        "url": "https://poferraz.github.io/max-agent/",
+        "description": "Context budget control, bounded execution guardrails, verified zero-E0 provenance, and a 5-layer continuous evaluation loop for Google Antigravity."
+      },
+      {
+        "@type": "ScholarlyArticle",
+        "headline": "Max-Agent: Context Budget Control, Bounded Execution Guardrails, and Reproducible Evaluation for Agentic Coding",
+        "author": { "@type": "Person", "name": "poferraz" },
+        "datePublished": "2026-12-05",
+        "url": "https://poferraz.github.io/max-agent/assets/max_agent_report.pdf"
+      }
+    ]
+  }
+  </script>
+
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="max-agent home">
+        <img class="brand-mark" src="./assets/logo.svg" alt="max-agent orbital route logo" width="38" height="38">
+        <span class="wordmark">MAX-AGENT</span>
+        <span class="brand-ver">v3.1.0</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a class="nav-link" href="#why">Why max-agent</a>
+        <a class="nav-link" href="#stack-reel">Stack</a>
+        <a class="nav-link" href="#hooks">Firewall</a>
+        <a class="nav-link" href="#quickstart">Quickstart</a>
+        <a class="nav-link" href="#paper">Paper</a>
+        <a class="nav-link" href="https://github.com/poferraz/max-agent" rel="noopener">GitHub</a>
+      </nav>
+
+      <a class="version-pill tabular" href="https://github.com/poferraz/max-agent/releases/tag/v3.1.0" rel="noopener">v3.1.0 · MIT</a>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Stage 1: Scroll-driven 3D Orienteering Route Hero -->
+    <section id="route-stage" class="hero-stage" aria-labelledby="hero-heading">
+      <div class="hero-stage__pin">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <h1 id="hero-heading" class="display-title">
+              <span class="hero-line">BOUND THE CONTEXT,</span><br>
+              <span class="hero-line">OWN THE ROUTE</span>
+            </h1>
+
+            <p class="hero-subtitle">Cut wasted AI context tokens, block destructive shell wrappers before they run, and ship verified Antigravity workflows with zero external packages.</p>
+
+            <div class="cta-row">
+              <button id="copy-audit-btn" type="button" class="btn btn-primary">
+                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span class="btn-label">COPY AUDIT CMD</span>
+              </button>
+              <a class="btn btn-outline" href="#quickstart">
+                <span>30-SECOND QUICKSTART</span>
+              </a>
+              <a id="read-paper-link" class="text-cta" href="#paper">Read 12-Page Paper &rarr;</a>
+            </div>
+
+            <p class="telemetry-line tabular">
+              <span>465t Prefix</span><span class="sep">·</span>
+              <span>157/157 Hooks</span><span class="sep">·</span>
+              <span>115 Tests</span><span class="sep">·</span>
+              <span>Zero Runtime Deps</span>
+            </p>
+
+            <div class="hero-route-meter">
+              <div id="hero-step-ticks" class="step-ticks" aria-hidden="true">
+                <span class="step-tick is-active"></span>
+                <span class="step-tick"></span>
+                <span class="step-tick"></span>
+                <span class="step-tick"></span>
+                <span class="step-tick"></span>
+              </div>
+              <span id="hud-step" class="hud-readout tabular">01 / 05</span>
+              <span class="hud-hint">Scroll to crane camera &amp; draw the 5-control route</span>
+            </div>
+          </div>
+
+          <div class="topo-stage" aria-label="Interactive 3D topographic architecture survey map">
+            <div class="topo-hud-bar" aria-hidden="true">
+              <span id="hud-azimuth" class="hud-readout tabular">AZ 033°</span>
+              <span id="hud-elevation" class="hud-readout tabular">EL 40.2°</span>
+              <span id="hud-route-pct" class="hud-readout tabular">ROUTE 026%</span>
+            </div>
+
+            <div class="topo-canvas-wrap">
+              <canvas id="topo-canvas" class="topo-canvas"></canvas>
+              <div id="topo-pins" class="topo-pins"></div>
+
+              <div class="topo-corner-controls">
+                <button id="toggle-motion-btn" type="button" class="chip-btn" aria-pressed="false">PAUSE 3D</button>
+                <button id="reset-view-btn" type="button" class="chip-btn">RESET VIEW</button>
+              </div>
+
+              <aside id="control-card" class="control-card" aria-live="polite">
+                <div class="control-card-head">
+                  <span id="control-card-title" class="control-card-title">01 · Bounded Always-On Prefix</span>
+                  <span id="control-card-tier" class="tier-chip" data-tier="E1">E1</span>
+                </div>
+                <p id="control-card-metric" class="control-card-meta tabular">465t / 480t Cap · 35 ICM Routes (&lt;8,000t)</p>
+                <p id="control-card-detail" class="control-card-meta">Keep AGENTS.md + GEMINI.md lean at 465 estimated tokens so prompt caches stay warm across long coding sessions.</p>
+              </aside>
+
+              <div id="topo-fallback" class="topo-fallback" hidden>
+                <svg viewBox="0 0 640 420" width="100%" height="100%" role="img" aria-label="Topographic architecture route fallback">
+                  <rect width="640" height="420" rx="10" fill="#F2EFE6" stroke="#DDD7C7"/>
+                  <path d="M40 310 Q180 240 320 265 T600 200" fill="none" stroke="#8C5A2B" stroke-width="2" opacity="0.5"/>
+                  <path d="M60 180 Q210 110 350 155 T590 120" fill="none" stroke="#8C5A2B" stroke-width="2" opacity="0.5"/>
+                  <path d="M90 280 C180 180 290 150 380 220 C460 280 510 175 565 190" fill="none" stroke="#6E24B3" stroke-width="5"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-rule">
+
+    <!-- Section 2: Product Marketing Pillars -->
+    <section id="why" class="survey-section">
+      <div class="container">
+        <div class="section-header" data-reveal style="--i: 0">
+          <h2 class="section-title">Why Antigravity Teams Install Max-Agent</h2>
+          <p class="section-lead">Agentic coding sessions fail silently from bloated system prefixes, unguarded shell commands, and noisy test logs. <code>max-agent</code> enforces hard architectural limits across every turn.</p>
+        </div>
+
+        <div class="pillar-grid">
+          <article class="survey-panel pillar-card" data-reveal style="--i: 0">
+            <div class="pillar-top">
+              <span class="pillar-num tabular">01</span>
+              <span class="tier-chip" data-tier="E1">465t / 480t</span>
+            </div>
+            <h3>Keep Prompt Caches Warm</h3>
+            <p>Always-on <code>AGENTS.md</code> and <code>GEMINI.md</code> files stay capped at <code>465</code> estimated tokens while workflows load lazily via <code>model_decision</code> rules (<code>&lt;600t</code> each) and quiet output discipline avoids log flood (<code>-16.1%</code> modeled cost in <code>R5</code>).</p>
+          </article>
+
+          <article class="survey-panel pillar-card" data-reveal style="--i: 1">
+            <div class="pillar-top">
+              <span class="pillar-num tabular">02</span>
+              <span class="tier-chip" data-tier="E1">157 / 157 LIVE</span>
+            </div>
+            <h3>Stop Hazardous Tool Calls Early</h3>
+            <p>Compiled 4-event handlers normalize nested shell wrappers (<code>env -S</code>, subshells), block <code>.env*</code> credential reads and forced <code>PLAN.md</code> commits at <code>53.96ms</code> median latency, and cap runaway <code>Stop</code> retries at <code>executionNum &gt;= 5</code>.</p>
+          </article>
+
+          <article class="survey-panel pillar-card" data-reveal style="--i: 2">
+            <div class="pillar-top">
+              <span class="pillar-num tabular">03</span>
+              <span class="tier-chip" data-tier="E1">1.0000 RULE F1</span>
+            </div>
+            <h3>Ship Verified Repo Standards</h3>
+            <p><code>agy_max_audit.py</code> checks <code>33</code> static workspace rules in pure Python 3.12 stdlib (zero false positives across <code>50</code> repos), wired into <code>115</code> unit tests, <code>33</code> SHA-256 corpus traps, and automated SemVer release hygiene.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-rule">
+
+    <!-- Stage 2: Sideways Architecture Stack Reel -->
+    <section id="stack-reel" class="reel-stage" aria-labelledby="stack-reel-title">
+      <div class="reel-stage__pin">
+        <div class="container reel-layout">
+          <div class="reel-intro">
+            <h2 id="stack-reel-title" class="section-title">One Plugin.<br>Four Engines.</h2>
+            <p class="reel-desc">Unified Antigravity architecture: context budgeting, Flash effort routing, compiled 4-event execution hooks, and continuous 5-layer CI evals.</p>
+            <p class="reel-counter tabular" aria-hidden="true">
+              <span id="reel-now">01</span> / 04
+              <span class="reel-bar"><span id="reel-bar-fill"></span></span>
+            </p>
+          </div>
+
+          <div id="reel-viewport" class="reel-viewport">
+          <ol id="reel-track" class="reel-track">
+            <li class="reel-card">
+              <div class="reel-card-head">
+                <span class="reel-idx tabular">01 · CACHE AUDITOR</span>
+                <span class="tier-chip" data-tier="E1">33 RULES</span>
+              </div>
+              <h3>max-agent CLI &amp; Telemetry</h3>
+              <p>Inspects workspace prompt prefixes, active MCP bloat, chatty test runners, and session swap patterns from <code>transcript.jsonl</code> at <code>5,032.7 turns/s</code>.</p>
+              <code class="reel-path">skills/max-agent/scripts/agy_max_audit.py</code>
+            </li>
+
+            <li class="reel-card">
+              <div class="reel-card-head">
+                <span class="reel-idx tabular">02 · EFFORT ROUTING</span>
+                <span class="tier-chip" data-tier="E1">4 FLASH AGENTS</span>
+              </div>
+              <h3>burnrate Effort Discipline</h3>
+              <p>Keeps <code>@repo-scout</code>, <code>@diff-reviewer</code>, and <code>@quota-auditor</code> read-only on Flash while flagging mismatched <code>xhigh</code> typo runs (<code>+72%</code> modeled overkill in <code>R7</code>).</p>
+              <code class="reel-path">agents/ · skills/max-agent/scripts/session_fence.py</code>
+            </li>
+
+            <li class="reel-card">
+              <div class="reel-card-head">
+                <span class="reel-idx tabular">03 · GUARDRAILS</span>
+                <span class="tier-chip" data-tier="E1">33,149 B PARITY</span>
+              </div>
+              <h3>antigravity-optimizer Firewall</h3>
+              <p>Compiles readable Python modules into 3-way byte-identical <code>hooks.json</code> configs covering <code>SessionStart</code>, <code>PreToolUse</code>, <code>PostToolUse</code>, and <code>Stop</code>.</p>
+              <code class="reel-path">evals/hooks_src/ &rarr; hooks.json</code>
+            </li>
+
+            <li class="reel-card">
+              <div class="reel-card-head">
+                <span class="reel-idx tabular">04 · CONTINUOUS CI</span>
+                <span class="tier-chip" data-tier="E1">115 TESTS</span>
+              </div>
+              <h3>5-Layer Eval &amp; Provenance Loop</h3>
+              <p>Enforces zero-<code>E0</code> provenance across <code>45</code> sources, <code>592</code> verified ICM graph links, anti-slop prose checks, and monotonic benchmark floor ratchets on every PR.</p>
+              <code class="reel-path">evals/run_eval_loop.py --mode ci --verify</code>
+            </li>
+          </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-rule">
+
+    <!-- Section 4: Live Interactive 4-Event Execution Firewall -->
+    <section id="hooks" class="survey-section">
+      <div class="container">
+        <div class="section-header" data-reveal style="--i: 0">
+          <h2 class="section-title">Inspect Live 4-Event Firewall Decisions</h2>
+          <p class="section-lead">Every claim is backed by isolated subprocess tests against compiled <code>hooks.json</code>. Select a real Suite 3 test vector below to inspect the exact stdin JSON and exit-0 stdout response.</p>
+        </div>
+
+        <div class="hook-workbench" data-reveal style="--i: 1">
+          <div id="hook-scenario-list" class="scenario-list" role="listbox" aria-label="Hook execution scenarios"></div>
+
+          <div class="hook-console" aria-live="polite">
+            <div class="hook-console-header">
+              <span id="console-title" class="console-title">PreToolUse · pre_tool_cmd.py</span>
+              <span id="console-latency" class="console-latency tabular">DENY (exit 0) · 53.42 ms p50</span>
+            </div>
+            <div class="hook-console-body">
+              <div class="console-pane">
+                <span class="console-label">Hook Stdin JSON</span>
+                <pre id="console-stdin"></pre>
+              </div>
+              <div class="console-pane">
+                <span class="console-label">Compiled Hook Stdout</span>
+                <pre id="console-stdout"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-rule">
+
+    <!-- Section 5: 30-Second Quickstart -->
+    <section id="quickstart" class="survey-section">
+      <div class="container">
+        <div class="section-header" data-reveal style="--i: 0">
+          <h2 class="section-title">Run Your First Audit in 30 Seconds</h2>
+          <p class="section-lead">No third-party packages, no Node runtime, and zero network calls at runtime. Copy any workflow directly into a Python 3.12 terminal.</p>
+        </div>
+
+        <div class="survey-panel quickstart-panel" data-reveal style="--i: 1">
+          <div class="bench-tabs" role="tablist" aria-label="Quickstart workflow commands">
+            <button type="button" class="chip-btn" role="tab" aria-selected="true" data-qs-tab="audit">Audit a Workspace</button>
+            <button type="button" class="chip-btn" role="tab" aria-selected="false" data-qs-tab="hooks">Verify 3-Way Hooks</button>
+            <button type="button" class="chip-btn" role="tab" aria-selected="false" data-qs-tab="ci">Run 5-Layer CI Loop</button>
+          </div>
+
+          <p id="qs-label" class="qs-label">1. Audit any workspace in seconds (zero external dependencies)</p>
+
+          <div class="quickstart-code-row">
+            <pre class="code-strip"><code id="qs-code"></code></pre>
+            <button id="qs-copy-btn" type="button" class="btn btn-primary qs-copy-btn">
+              <span class="btn-label">COPY COMMAND</span>
+            </button>
+          </div>
+
+          <p id="qs-note" class="qs-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-rule">
+
+    <!-- Section 6: Dedicated Technical Paper, Reproducible Benchmarks & Provenance -->
+    <section id="paper" class="survey-section">
+      <div class="container">
+        <div class="section-header" data-reveal style="--i: 0">
+          <h2 class="section-title">Technical Paper, Benchmarks &amp; Provenance</h2>
+          <p class="section-lead">Research wing grounded in <code>sources/registry.json</code> (<code>45</code> sources: <code>2 E1</code>, <code>32 E2-primary</code>, <code>9 E2-secondary</code>, <code>1 E2-community-unreproduced</code>, <code>1 E3-model</code>, zero <code>E0</code>) and audited via <code>google-research/paper-orchestra</code>.</p>
+        </div>
+
+        <div class="split-panels paper-top-grid" data-reveal style="--i: 1">
+          <div class="survey-panel">
+            <h3>12-Page Technical Report (Draft 2)</h3>
+            <p>Full publication covering bounded recursive shell normalization (Section 3.2), all <code>33</code> workspace audit rules, <code>5-layer</code> CI evaluation, and threats to validity. Peer-review progression: <code>AgentReview Overall 3 &rarr; 4</code>, <code>LitReviewQuality 46 &rarr; 53</code>, <code>Citation F1 = 1.0000</code>, dual-order debiased <code>SxS = +2</code>.</p>
+            <div class="cta-row" style="margin-top: 20px;">
+              <a class="btn btn-primary" href="./assets/max_agent_report.pdf">OPEN PDF REPORT (12p)</a>
+              <a class="btn btn-outline" href="https://github.com/poferraz/max-agent/blob/main/docs/benchmark-report.md" rel="noopener">BENCHMARK REPORT</a>
+              <a class="text-cta" href="https://github.com/poferraz/max-agent/blob/main/SOURCES.md" rel="noopener">Browse 45 Sources &rarr;</a>
+            </div>
+            <div class="bibtex-row" style="margin-top: 20px;">
+              <div class="bibtex-box">
+                <code>@techreport{poferraz2026maxagent, title={Max-Agent...}, version={3.1.0}}</code>
+                <button id="copy-bibtex-btn" type="button" class="chip-btn">COPY BIBTEX</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="survey-panel">
+            <h3>Explicit Methodology Boundaries</h3>
+            <p>Every surface enforces an honest visual split between executable <code>E1</code> measurements and analytical <code>E3-model</code> sensitivity projections.</p>
+            <div class="boundary-note">
+              <strong>Offline Regression Scope:</strong> Suites 1, 3, and 6 evaluate curated regression repos, adversarial shell vectors, and seeded polyglot mutations rather than live third-party trajectories.
+            </div>
+            <div class="boundary-note">
+              <strong>Exogenous Sensitivity Modeling:</strong> Suite 2 fixes turn counts and output length (<code>280</code> tokens) under documented constants (<code>evals/model_constants.json</code>) rather than proprietary billing tables.
+            </div>
+            <div class="boundary-note">
+              <strong>Zero-E0 &amp; Headline Gate:</strong> Unreproduced social reports without raw logs are blocked from product headlines by CI (<code>--strict-headlines</code>).
+            </div>
+          </div>
+        </div>
+
+        <div class="bench-tabs" role="tablist" aria-label="Benchmark chart view" style="margin-top: 28px;">
+          <button type="button" class="chip-btn" role="tab" aria-selected="true" data-bench-tab="e1">E1 Executable Convergence</button>
+          <button type="button" class="chip-btn" role="tab" aria-selected="false" data-bench-tab="e3">E3-Model Sensitivity Regimes</button>
+        </div>
+
+        <div class="chart-card" data-bench-panel="e1">
+          <img src="./assets/fig-suite1-3-convergence.svg" alt="Detection and Hook Safety Convergence comparing v1 Baseline ca6da4a against v3.1.0 HEAD: Case Precision 100%, Case Recall 100%, Rule F1 1.0000, Hook Accuracy 100% (157/157)" width="960" height="440">
+          <p class="chart-caption">Deterministic SVG rendered directly from <code>benchmarks/results/latest.json</code> via <code>evals/render_figures.py</code>.</p>
+        </div>
+
+        <div class="chart-card" data-bench-panel="e3" hidden>
+          <img src="./assets/fig-suite2-sensitivity.svg" alt="Exogenous Model Cost Regimes R1 through R8 compared to R6 Anchored Flash Reference under fixed turn and output assumptions" width="960" height="440">
+          <p class="chart-caption">Exogenous model-sensitivity regimes (<code>E3-model</code>) rendered from <code>evals/model_constants.json</code> and <code>benchmarks/results/latest.json</code>.</p>
+        </div>
+
+        <div class="table-scroll" role="region" aria-label="7-Suite Verification Summary Table">
+          <table class="data-table tabular">
+            <thead>
+              <tr>
+                <th>Suite / Layer</th>
+                <th>Tier</th>
+                <th>Baseline (ca6da4a)</th>
+                <th>Converged v3.1.0</th>
+                <th>Scope &amp; Key Invariant</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Suite 1: Audit Detection</strong></td>
+                <td><code>E1</code></td>
+                <td>Rule F1 0.5918 (8 FP, 32 FN)</td>
+                <td><strong>Rule F1 1.0000</strong> (0 FP, 0 FN)</td>
+                <td>50 curated workspaces (37 traps, 13 clean), 33 rules (1,650 checks)</td>
+              </tr>
+              <tr>
+                <td><strong>Suite 3: Live Hook Payloads</strong></td>
+                <td><code>E1</code></td>
+                <td>35.0% (55/157)</td>
+                <td><strong>100.0% (157/157)</strong></td>
+                <td>25 SessionStart, 107 PreToolUse, 5 PostToolUse, 20 Stop (53.96 ms p50, 80.01 ms p95)</td>
+              </tr>
+              <tr>
+                <td><strong>Suite 4: Plugin Contracts</strong></td>
+                <td><code>E1</code></td>
+                <td>N/A</td>
+                <td><strong>passed = true</strong> (0 fails)</td>
+                <td>manifest v3.1.0, 3 skills (231t), 4 Flash agents, 3 rules, 33,149 B 3-way parity</td>
+              </tr>
+              <tr>
+                <td><strong>Suite 5: ICM Context Graph</strong></td>
+                <td><code>E1</code></td>
+                <td>N/A</td>
+                <td><strong>passed = true</strong> (0 broken)</td>
+                <td>75 files, 592 links checked, 190 citation bounds, 35 routes (max 6,072t &lt; 8,000t)</td>
+              </tr>
+              <tr>
+                <td><strong>Suite 6: Polyglot Fuzz</strong></td>
+                <td><code>E1</code></td>
+                <td>N/A</td>
+                <td><strong>1.00 recall</strong>, 0 FP, 0 crashes</td>
+                <td>32 seeded multi-language repos across 7 mutation families</td>
+              </tr>
+              <tr>
+                <td><strong>Suite 7: Dogfood &amp; Scale</strong></td>
+                <td><code>E1</code></td>
+                <td>265.87 ms (7,522.5 t/s)</td>
+                <td>397.40 ms (<strong>5,032.7 t/s</strong>)</td>
+                <td>5 isolated audits (241.02 ms med., 0 warns); 100 skills, 2,000 turns, 26,176 KB RSS</td>
+              </tr>
+              <tr>
+                <td><strong>Eval Loop &amp; SHA-256 Corpus</strong></td>
+                <td><code>E1</code></td>
+                <td>N/A</td>
+                <td><strong>115 tests</strong>, 33/33 corpus</td>
+                <td>18 dev + 15 locked holdout cases + monotonic floors (<code>evals/baseline_floors.json</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <hr class="section-rule">
+
+    <!-- Section 7: Closing CTA + Edge-to-Edge Measured Wordmark -->
+    <section class="closing-section" aria-label="Install and release links">
+      <div class="container">
+        <div class="closing-cta-row">
+          <div>
+            <h2 class="section-title">Ship Bounded Antigravity Plugins</h2>
+            <p class="section-lead">Everything ships MIT-licensed, Python 3.12 stdlib-only, and continuously verified.</p>
+          </div>
+          <div class="cta-row" style="margin-top: 0;">
+            <a class="btn btn-primary" href="https://github.com/poferraz/max-agent" rel="noopener">VIEW GITHUB REPOSITORY</a>
+            <a class="btn btn-outline" href="https://github.com/poferraz/max-agent/releases/tag/v3.1.0" rel="noopener">V3.1.0 RELEASE</a>
+          </div>
+        </div>
+        <p id="closing-wordmark" class="closing-wordmark" aria-hidden="true">MAX-AGENT</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <img class="brand-mark-sm" src="./assets/logo.svg" alt="" width="30" height="30">
+        <span><strong>poferraz/max-agent</strong> <span class="brand-ver">v3.1.0 · MIT License · Python 3.12 stdlib</span></span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/poferraz/max-agent" rel="noopener">Repository</a>
+        <a href="./assets/max_agent_report.pdf">Technical Report</a>
+        <a href="https://github.com/poferraz/max-agent/blob/main/docs/benchmark-report.md" rel="noopener">Benchmark Report</a>
+        <a href="https://github.com/poferraz/max-agent/blob/main/CHANGELOG.md" rel="noopener">Changelog</a>
+        <a href="./llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

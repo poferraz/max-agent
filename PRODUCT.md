@@ -1,0 +1,57 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Plain static HTML/CSS/JS + deterministic SVG figures deployed via GitHub Pages Actions (`site/` -> `https://poferraz.github.io/max-agent/`), paired with GitHub-native repository marketing surfaces (`README.md`, social preview card, community health files, SemVer releases).
+
+## Users
+
+Software engineers, developer-platform leads, and AI-coding power users running Google Antigravity (`agy`) on production repositories who need predictable context budgets, safe autonomous shell/file execution, and verifiable evaluation loops.
+
+## Product Purpose
+
+`poferraz/max-agent` (`v3.1.0`) is a zero-dependency Python 3.12 plugin for Google Antigravity that unifies KV-cache prefix discipline and workspace auditing (`max-agent`), model-tier and effort routing (`burnrate`), and reversibility hooks and sandboxing (`antigravity-optimizer`). Success means a visiting engineer immediately verifies real engineering proof within seconds, installs or audits a workspace in one command, cites or reads the 12-page technical report, and trusts the project's continuous verification and release discipline.
+
+## Positioning
+
+Unlike generic prompt packs or unverified AI tooling repos, every claim in `max-agent` is backed by a zero-`E0` provenance registry (`sources/registry.json`, `45` entries), a deterministic 7-suite benchmark comparing baseline `ca6da4a` against converged `v3.1.0`, `157/157` live subprocess hook assertions, `113` stdlib unit tests, a 5-layer continuous eval loop with monotonic ratchet floors, and a 12-page PaperOrchestra-iterated technical report (`docs/paper/max_agent_report.pdf`) — all enforced in CI with zero third-party Python runtime dependencies.
+
+## Operating Context
+
+- GitHub repository discovery (`github.com/poferraz/max-agent`), `README.md` first impression, GitHub Releases/tags, social sharing previews (`1280x640` Open Graph / Twitter cards), and GitHub Pages showcase (`poferraz.github.io/max-agent`).
+- Local CLI evaluation (`agy_max_audit.py`, `evals/run_eval_loop.py`, `benchmarks/run_max_agent_benchmark.py`, `_tools/links.py`) and GitHub Actions CI/release workflows.
+- Academic and engineering reference workflows (`CITATION.cff`, `docs/references.bib`, `SOURCES.md`, `docs/paper/max_agent_report.pdf`).
+
+## Capabilities and Constraints
+
+- **Runtime invariant:** Python 3.12 stdlib-only across `skills/`, `benchmarks/`, `evals/`, `_tools/`, and `tests/`.
+- **Always-on budget ceiling:** `AGENTS.md` + `GEMINI.md` strictly `<= 480` estimated tokens (currently `465`t).
+- **3-way hooks parity:** `hooks.json`, `.agents/hooks.json`, and `skills/max-agent/assets/hooks.json` compiled byte-identically (`33,149` bytes) from `evals/hooks_src/*.py`.
+- **Zero-slop & zero-`E0` invariant:** Every marketing surface must pass `evals/checks/prose_audit.py --strict`, `evals/checks/metrics_sync.py --strict`, `evals/checks/provenance_audit.py --strict-headlines`, `evals/checks/hygiene_audit.py`, and `_tools/links.py` (no hype superlatives, no clickbait star CTAs, no decorative hype emojis, no `SRC-007` in headlines, no invented testimonials or billing claims).
+- **ICM conformance:** All L0–L2 `CONTEXT.md` contracts, `map/` object/process schemas, and `tests/test_icm_tools.py` invariants must stay green (`34+` cold-walk routes `< 8,000`t).
+- **Live GitHub updates approved by user:** Updating repo metadata/topics/homepage and creating `v3.1.0` annotated tag/release as part of the full marketing & release package.
+
+## Brand Commitments
+
+- Voice: Evidence-first systems engineering — concise, falsifiable, transparent about boundaries (`E1` vs `E2` vs `E3-model`), zero SaaS hype.
+- Canonical identity: `poferraz/max-agent`, MIT License, Google Antigravity (`agy`) unified plugin.
+
+## Evidence on Hand
+
+- Executable benchmarks: [benchmarks/results/latest.json](benchmarks/results/latest.json) (`Suite 1` rule F1 `0.5918 -> 1.0000` across `50` repos / `33` rules; `Suite 3` live hooks `35.0% -> 100.0%` on `157/157` payloads, `58.66` ms p50 / `101.29` ms p95; `Suite 5` ICM `534` links `0` broken, `5,972`t max cold walk across `34` routes; `Suite 6` `32` polyglot fuzz repos `1.00` recall / `0` FP / `0` crashes; `Suite 7` `4,681.2` turns/s / `25,908` KB RSS; `Suite 2` `E3-model` parameterized via [evals/model_constants.json](evals/model_constants.json)).
+- Source registry & bibliography: [sources/registry.json](sources/registry.json) (`45` sources, zero `E0`), [SOURCES.md](SOURCES.md), [docs/references.bib](docs/references.bib), [CITATION.cff](CITATION.cff).
+- Technical report & deterministic SVGs: [docs/paper/max_agent_report.pdf](docs/paper/max_agent_report.pdf) (`12` pages), [docs/benchmark-report.md](docs/benchmark-report.md), [docs/assets/fig-suite1-3-convergence.svg](docs/assets/fig-suite1-3-convergence.svg), [docs/assets/fig-suite2-sensitivity.svg](docs/assets/fig-suite2-sensitivity.svg).
+- Explicit absences (must not fabricate): no third-party customer logos, no fabricated user testimonials, no unverified subscription dollar savings, and no live SWE-bench trajectory scores.
+
+## Product Principles
+
+1. Show executable proof before claims; separate `E1` measured ground truth from `E3-model` parametric sensitivity visibly.
+2. Keep every surface reproducible, synchronized, and guarded in CI so marketing and versioning never drift from code.
+3. Respect engineer attention: fast scanning, real commands, zero clickbait or filler prose.
+4. Treat open-source governance (SemVer, changelog, security policy, issue forms, citation metadata) as first-class engineering craft.
