@@ -2874,6 +2874,86 @@ class TestAgyMaxAudit(unittest.TestCase):
         self.assertEqual(imp["noisy_runner_rebilled_tokens_per_25_turns"], int(mc["impact_estimate_heuristics"]["noisy_runner_tokens_per_25_turns"]))
         self.assertEqual(imp["safety_findings_observed"], 1)
 
+    def test_init_subcommand_dry_run_apply_and_skip_existing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            res_dry = run_cli("init", "--workspace", str(ws), "--dry-run", "--json")
+            self.assertEqual(res_dry.returncode, 0, res_dry.stderr)
+            dry_data = json.loads(res_dry.stdout)
+            self.assertTrue(dry_data["dry_run"])
+            self.assertFalse((ws / ".agents" / "hooks.json").exists())
+
+            res_apply = run_cli("init", "--workspace", str(ws), "--json")
+            self.assertEqual(res_apply.returncode, 0, res_apply.stderr)
+            self.assertTrue((ws / ".agents" / "hooks.json").is_file())
+            self.assertTrue((ws / ".agyauditignore").is_file())
+            self.assertEqual((ws / ".agents" / "hooks.json").read_bytes(), HOOKS_PATH.read_bytes())
+
+            # Second run skips existing without --force
+            res_skip = run_cli("init", "--workspace", str(ws), "--json")
+            self.assertEqual(res_skip.returncode, 0, res_skip.stderr)
+            acts = {a["file"]: a["action"] for a in json.loads(res_skip.stdout)["actions"]}
+            self.assertEqual(acts[".agents/hooks.json"], "skipped_exists")
+
+    def test_agyauditignore_suppression_and_no_ignore_override(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "AGENTS.md").write_text("IMPORTANT! Always run `pytest`.\n", encoding="utf-8")
+            (ws / ".agyauditignore").write_text("# Ignore shouting in AGENTS.md\nAGGRESSIVE_LEGACY_DIRECTIVES:AGENTS.md\n", encoding="utf-8")
+
+            res_sup = run_cli("prompt-audit", "--workspace", str(ws), "--isolated", "--json", "--fail-on-warn")
+            self.assertEqual(res_sup.returncode, 0, res_sup.stderr + res_sup.stdout)
+            data_sup = json.loads(res_sup.stdout)
+            self.assertEqual(data_sup["summary"]["suppressed"], 1)
+            self.assertEqual(data_sup["findings"], [])
+
+            res_no_ign = run_cli("prompt-audit", "--workspace", str(ws), "--isolated", "--no-ignore", "--json", "--fail-on-warn")
+            self.assertEqual(res_no_ign.returncode, 1)
+            data_no = json.loads(res_no_ign.stdout)
+            self.assertEqual(data_no["summary"]["suppressed"], 0)
+            self.assertIn("AGGRESSIVE_LEGACY_DIRECTIVES", [f["id"] for f in data_no["findings"]])
+
+    def test_transcript_filters_since_session_and_limit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            brain = Path(tmp)
+            for name, mtime in (("sess-alpha", 1700000000), ("sess-beta", 1765000000), ("sess-gamma", 1766000000)):
+                p = brain / name / ".system_generated" / "logs" / "transcript.jsonl"
+                p.parent.mkdir(parents=True)
+                p.write_text(json.dumps({"step_index": 1, "turn": 1, "type": "USER_INPUT", "content": name}) + "\n", encoding="utf-8")
+                os.utime(p, (mtime, mtime))
+
+            res_sess = run_cli("session-autopsy", "--transcripts", str(brain), "--session", "beta", "--json")
+            self.assertEqual(res_sess.returncode, 0, res_sess.stderr)
+            self.assertEqual(json.loads(res_sess.stdout)["session_autopsy"]["sessions_scanned"], 1)
+
+            res_since = run_cli("session-autopsy", "--transcripts", str(brain), "--since", "2025-01-01", "--json")
+            self.assertEqual(res_since.returncode, 0, res_since.stderr)
+            self.assertEqual(json.loads(res_since.stdout)["session_autopsy"]["sessions_scanned"], 2)
+
+            res_lim = run_cli("session-autopsy", "--transcripts", str(brain), "--limit", "1", "--json")
+            self.assertEqual(res_lim.returncode, 0, res_lim.stderr)
+            d_lim = json.loads(res_lim.stdout)
+            self.assertEqual(d_lim["session_autopsy"]["sessions_scanned"], 1)
+            self.assertEqual(d_lim["session_autopsy"]["sessions"][0]["session_id"], "sess-gamma")
+
+    def test_sarif_output_schema_and_action_yml_present(self) -> None:
+        self.assertTrue((REPO_ROOT / "action.yml").is_file())
+        action_text = (REPO_ROOT / "action.yml").read_text(encoding="utf-8")
+        self.assertIn('using: "composite"', action_text)
+        self.assertIn("--sarif", action_text)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "AGENTS.md").write_text("IMPORTANT! Always run `pytest`.\n", encoding="utf-8")
+            res = run_cli("prompt-audit", "--workspace", str(ws), "--isolated", "--sarif")
+            self.assertEqual(res.returncode, 0, res.stderr)
+            sarif = json.loads(res.stdout)
+            self.assertEqual(sarif["version"], "2.1.0")
+            self.assertEqual(sarif["runs"][0]["tool"]["driver"]["name"], "max-agent")
+            results = sarif["runs"][0]["results"]
+            self.assertTrue(any(r["ruleId"] == "AGGRESSIVE_LEGACY_DIRECTIVES" for r in results))
+            self.assertEqual(results[0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"], "AGENTS.md")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,64 @@
+name: "Max-Agent Audit"
+description: "Audit Antigravity context hygiene, quiet test runners, routing, transcripts, and 4-event hooks with zero third-party Python dependencies."
+author: "poferraz"
+
+branding:
+  icon: "shield"
+  color: "purple"
+
+inputs:
+  workspace:
+    description: "Workspace directory to audit"
+    required: false
+    default: "."
+  command:
+    description: "Audit subcommand (all, prompt-audit, output-audit, session-autopsy, route-audit, safety-audit)"
+    required: false
+    default: "all"
+  verify-hooks-behavior:
+    description: "Execute live subprocess allow/deny probes against active hooks"
+    required: false
+    default: "true"
+  fail-on-warn:
+    description: "Fail the workflow step when warnings or errors are detected"
+    required: false
+    default: "true"
+  sarif-file:
+    description: "Optional output path to write SARIF 2.1.0 results for GitHub Code Scanning"
+    required: false
+    default: ""
+  python-version:
+    description: "Python version to configure"
+    required: false
+    default: "3.12"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Run max-agent audit
+      shell: bash
+      env:
+        AGY_WORKSPACE: ${{ inputs.workspace }}
+        AGY_COMMAND: ${{ inputs.command }}
+        AGY_VERIFY_HOOKS: ${{ inputs.verify-hooks-behavior }}
+        AGY_FAIL_ON_WARN: ${{ inputs.fail-on-warn }}
+        AGY_SARIF_FILE: ${{ inputs.sarif-file }}
+      run: |
+        ARGS=("$AGY_COMMAND" --workspace "$AGY_WORKSPACE" --isolated)
+        if [ "$AGY_VERIFY_HOOKS" = "true" ]; then
+          ARGS+=(--verify-hooks-behavior)
+        fi
+        if [ "$AGY_FAIL_ON_WARN" = "true" ]; then
+          ARGS+=(--fail-on-warn)
+        fi
+        if [ -n "$AGY_SARIF_FILE" ]; then
+          mkdir -p "$(dirname "$AGY_SARIF_FILE")"
+          python3 "${{ github.action_path }}/skills/max-agent/scripts/agy_max_audit.py" "${ARGS[@]}" --sarif > "$AGY_SARIF_FILE"
+        else
+          python3 "${{ github.action_path }}/skills/max-agent/scripts/agy_max_audit.py" "${ARGS[@]}"
+        fi

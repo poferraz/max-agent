@@ -215,12 +215,18 @@ def run_session_autopsy(
     transcripts_dir: Path,
     extra_transcript_dirs: list[Path] | None = None,
     transcript_cache: dict[Path, dict[str, Any]] | None = None,
+    since_date: str | None = None,
+    session_filter: str | None = None,
+    limit: int | None = None,
 ) -> dict[str, Any]:
     findings: list[Finding] = []
     existing_dirs, loaded_transcripts = load_transcripts_once(
         transcripts_dir,
         extra_transcript_dirs=extra_transcript_dirs,
         cache=transcript_cache,
+        since_date=since_date,
+        session_filter=session_filter,
+        limit=limit,
     )
     if not existing_dirs:
         return {
@@ -807,6 +813,9 @@ def run_route_audit(
     prompt_text: str | None = None,
     model_name: str | None = None,
     transcript_cache: dict[Path, dict[str, Any]] | None = None,
+    since_date: str | None = None,
+    session_filter: str | None = None,
+    limit: int | None = None,
 ) -> dict[str, Any]:
     findings: list[Finding] = []
     _heavy_reasoning_re, light_model_re, xhigh_re, heavy_standalone_re = _get_session_fence_patterns()
@@ -886,6 +895,9 @@ def run_route_audit(
         transcripts_dir,
         extra_transcript_dirs=extra_transcript_dirs,
         cache=transcript_cache,
+        since_date=since_date,
+        session_filter=session_filter,
+        limit=limit,
     )
 
     sessions_route: list[dict[str, Any]] = []

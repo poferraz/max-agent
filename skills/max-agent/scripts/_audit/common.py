@@ -642,8 +642,13 @@ def load_transcripts_once(
     transcripts_dir: Path | None,
     extra_transcript_dirs: list[Path] | None = None,
     cache: dict[Path, dict[str, Any]] | None = None,
+    since_date: str | None = None,
+    session_filter: str | None = None,
+    limit: int | None = None,
 ) -> tuple[list[Path], list[dict[str, Any]]]:
     """Discover and parse transcript.jsonl files once (or a single file path), reusing an optional session cache."""
+    import datetime as dt
+
     candidate_paths = [d for d in [transcripts_dir, *(extra_transcript_dirs or [])] if d is not None]
     existing_roots: list[Path] = []
     seen_transcripts: set[Path] = set()
@@ -675,41 +680,137 @@ def load_transcripts_once(
     if not transcript_files:
         return existing_roots, []
 
+    since_cutoff: dt.date | None = None
+    if since_date:
+        try:
+            since_cutoff = dt.date.fromisoformat(since_date.strip())
+        except ValueError:
+            since_cutoff = None
+
     loaded: list[dict[str, Any]] = []
     for t_path in transcript_files:
+        if since_cutoff is not None:
+            try:
+                mtime_date = dt.datetime.fromtimestamp(t_path.stat().st_mtime, tz=dt.timezone.utc).date()
+                if mtime_date < since_cutoff:
+                    continue
+            except OSError:
+                continue
+
         resolved = t_path.resolve()
         if cache is not None and resolved in cache:
             entry = cache[resolved]
-            if entry["parsed_records"]:
-                loaded.append(entry)
-            continue
+        else:
+            raw_lines = safe_read_text(t_path).splitlines()
+            parsed_records: list[tuple[int, dict[str, Any]]] = []
+            malformed_lines = 0
+            for raw_ln in raw_lines:
+                stripped = raw_ln.strip()
+                if not stripped:
+                    continue
+                try:
+                    rec = json.loads(stripped)
+                except json.JSONDecodeError:
+                    malformed_lines += 1
+                    continue
+                if isinstance(rec, dict):
+                    parsed_records.append((len(stripped.encode("utf-8")), rec))
 
-        raw_lines = safe_read_text(t_path).splitlines()
-        parsed_records: list[tuple[int, dict[str, Any]]] = []
-        malformed_lines = 0
-        for raw_ln in raw_lines:
-            stripped = raw_ln.strip()
-            if not stripped:
-                continue
             try:
-                rec = json.loads(stripped)
-            except json.JSONDecodeError:
-                malformed_lines += 1
-                continue
-            if isinstance(rec, dict):
-                parsed_records.append((len(stripped.encode("utf-8")), rec))
+                mtime_val = t_path.stat().st_mtime
+            except OSError:
+                mtime_val = 0.0
 
-        entry = {
-            "path": t_path,
-            "resolved": resolved,
-            "parsed_records": parsed_records,
-            "malformed_lines": malformed_lines,
-            "full_map": _load_full_content_map(t_path) if parsed_records else {},
-            "session_id": _infer_session_id(t_path, [r for _, r in parsed_records]) if parsed_records else "",
-        }
-        if cache is not None:
-            cache[resolved] = entry
-        if parsed_records:
-            loaded.append(entry)
+            entry = {
+                "path": t_path,
+                "resolved": resolved,
+                "mtime": mtime_val,
+                "parsed_records": parsed_records,
+                "malformed_lines": malformed_lines,
+                "full_map": _load_full_content_map(t_path) if parsed_records else {},
+                "session_id": _infer_session_id(t_path, [r for _, r in parsed_records]) if parsed_records else "",
+            }
+            if cache is not None:
+                cache[resolved] = entry
+
+        if not entry["parsed_records"]:
+            continue
+        if session_filter:
+            needle = session_filter.strip().lower()
+            sid_low = str(entry.get("session_id", "")).lower()
+            path_low = str(t_path).lower()
+            if needle not in sid_low and needle not in path_low:
+                continue
+        loaded.append(entry)
+
+    if limit is not None and limit >= 0 and len(loaded) > limit:
+        loaded = sorted(loaded, key=lambda e: float(e.get("mtime", 0.0)), reverse=True)[:limit]
 
     return existing_roots, loaded
+
+
+def load_audit_ignore(workspace: Path) -> list[tuple[str | None, str | None]]:
+    """Parse optional .agyauditignore rules: RULE_ID, RULE_ID:glob, or glob."""
+    ignore_path = workspace / ".agyauditignore"
+    if not ignore_path.is_file():
+        return []
+    rules: list[tuple[str | None, str | None]] = []
+    for raw_ln in safe_read_text(ignore_path).splitlines():
+        line = raw_ln.strip()
+        if not line or line.startswith("#"):
+            continue
+        if ":" in line:
+            left, right = line.split(":", 1)
+            rule_part = left.strip()
+            glob_part = right.strip()
+            if re.fullmatch(r"[A-Z][A-Z0-9_]+", rule_part) and glob_part:
+                rules.append((rule_part, glob_part))
+                continue
+        if re.fullmatch(r"[A-Z][A-Z0-9_]+", line):
+            rules.append((line, None))
+        else:
+            rules.append((None, line))
+    return rules
+
+
+def filter_suppressed_findings(
+    findings: list[dict[str, Any]],
+    ignore_rules: list[tuple[str | None, str | None]],
+    workspace: Path,
+) -> tuple[list[dict[str, Any]], int]:
+    """Return (remaining_findings, suppressed_count) applying .agyauditignore rules."""
+    import fnmatch
+
+    if not ignore_rules or not findings:
+        return findings, 0
+
+    ws_resolved = workspace.resolve()
+    kept: list[dict[str, Any]] = []
+    suppressed = 0
+    for f in findings:
+        fid = str(f.get("id", ""))
+        raw_file = str(f.get("file", ""))
+        rel_file = raw_file.replace("\\", "/")
+        try:
+            p_obj = Path(raw_file)
+            if p_obj.is_absolute():
+                rel_file = p_obj.resolve().relative_to(ws_resolved).as_posix()
+        except Exception:
+            pass
+        base_file = rel_file.rsplit("/", 1)[-1]
+
+        matched = False
+        for rule_id, glob_pat in ignore_rules:
+            if rule_id is not None and rule_id != fid:
+                continue
+            if glob_pat is not None:
+                gp = glob_pat.replace("\\", "/")
+                if not (fnmatch.fnmatch(rel_file, gp) or fnmatch.fnmatch(base_file, gp)):
+                    continue
+            matched = True
+            break
+        if matched:
+            suppressed += 1
+        else:
+            kept.append(f)
+    return kept, suppressed

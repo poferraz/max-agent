@@ -104,12 +104,30 @@ python3 max-agent/skills/max-agent/scripts/agy_max_audit.py all \
   --fail-on-warn
 ```
 
-Audit a recorded `transcript.jsonl` session trace for context bloat and uncached model swaps:
+Audit a recorded `transcript.jsonl` session trace (or filter a brain directory with `--since`, `--session`, `--limit`):
 
 ```bash
 python3 skills/max-agent/scripts/agy_max_audit.py session-autopsy \
   --transcript path/to/transcript.jsonl
 ```
+
+### Install, Configure & Uninstall
+
+- **Bootstrap a workspace (hooks + starter `.agyauditignore`):**
+  ```bash
+  python3 max-agent/skills/max-agent/scripts/agy_max_audit.py init --workspace /path/to/your/project --dry-run
+  python3 max-agent/skills/max-agent/scripts/agy_max_audit.py init --workspace /path/to/your/project
+  ```
+- **Reusable GitHub Action with SARIF 2.1.0 ([`action.yml`](action.yml)):**
+  ```yaml
+  - uses: poferraz/max-agent@v3.1.0
+    with:
+      workspace: "."
+      verify-hooks-behavior: "true"
+      sarif-file: "max-agent.sarif"
+  ```
+- **Custom hook policy:** Pass `--policy .agents/max-agent.toml` to `evals/checks/hooks_sync.py --build` to extend `extra_priv_cmds`, `extra_env_exempt`, or `stop.max_retries` / `stop.timeout_seconds`.
+- **Disable or uninstall:** Silence the `SessionStart` routing fence with `MAX_AGENT_DISABLE_HOOK=1` or `BURNRATE_DISABLE_HOOK=1`; remove workspace hooks by deleting `.agents/hooks.json` and `.agyauditignore` (and `~/.gemini/skills/{max-agent,burnrate,antigravity-optimizer}` if installed globally).
 
 ---
 
