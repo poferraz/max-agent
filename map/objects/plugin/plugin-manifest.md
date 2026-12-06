@@ -6,7 +6,7 @@ cluster: plugin
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: 3a865e8
+verified_commit: d001591
 entity: plugin.json
 ---
 

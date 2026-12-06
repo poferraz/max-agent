@@ -6,7 +6,7 @@ cluster: engine
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: f93e906
+verified_commit: d001591
 entity: skills/max-agent/scripts/agy_max_audit.py
 ---
 
