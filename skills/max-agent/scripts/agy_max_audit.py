@@ -274,7 +274,7 @@ def format_human_report(report: dict[str, Any]) -> str:
 
 def format_sarif_report(report: dict[str, Any], workspace: Path) -> dict[str, Any]:
     """Convert an agy_max_audit report dict into SARIF 2.1.0 JSON."""
-    plugin_ver = "3.1.0"
+    plugin_ver = "0.0.0"
     plugin_path = _SCRIPT_DIR.parent.parent.parent / "plugin.json"
     if plugin_path.is_file():
         try:

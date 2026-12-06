@@ -5,8 +5,8 @@ description: Antigravity max-agent SKILL.md entrypoint, references, hooks asset,
 cluster: skill
 universe: live
 status: verified
-verified_date: 2026-12-05
-verified_commit: 9de2d34
+verified_date: 2026-12-06
+verified_commit: 3a865e8
 entity: skills/max-agent/SKILL.md
 ---
 

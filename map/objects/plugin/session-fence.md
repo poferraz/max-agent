@@ -5,8 +5,8 @@ description: Python 3.12 stdlib SessionStart hook flagging pre-flight model/effo
 cluster: plugin
 universe: live
 status: verified
-verified_date: 2026-12-05
-verified_commit: 9de2d34
+verified_date: 2026-12-06
+verified_commit: 3a865e8
 entity: skills/max-agent/scripts/session_fence.py
 ---
 
@@ -20,7 +20,7 @@ Plugins cannot programmatically flip Antigravity's Model picker or `/effort`; in
 
 ## Shape
 
-- **Kill switches & fail-open (`89-120`, `172-181`):** Silences (`{}`) when `MAX_AGENT_DISABLE_HOOK` or `BURNRATE_DISABLE_HOOK` is `"1"`/`"true"`, when `modelName` is missing or light/orchestrated (`orchestrator`, `hydrogen`, `flash`, `lite`, `haiku`, `mini`, `nano`, `low`, `medium`), or on invalid/non-dict JSON stdin.
+- **Kill switches & fail-open (`89-120`, `172-192`):** Silences (`{}`) when `MAX_AGENT_DISABLE_HOOK` or `BURNRATE_DISABLE_HOOK` is `"1"`/`"true"`, when `modelName` is missing or light/orchestrated (`orchestrator`, `hydrogen`, `flash`, `lite`, `haiku`, `mini`, `nano`, `low`, `medium`), or on invalid/non-dict JSON stdin.
 - **Heavy-reasoning & inflections (`21-82`):** Matches `cryptograph[a-z]*` (`24`) and loop inflections (`36-41`), while `is_heavy_reasoning_prompt()` (`75-81`) applies `TRIVIAL_OVERRIDE_RE` (`49-57`) so mixed trivial/question prompts (`"Fix typo in our consensus architecture RFC"`) trigger Fence 1 (`+72%`) rather than false-exempting.
 - **4 plain-string `ephemeralMessage` fences (`131-169`):** Never emits `metadata.user_markdown`:
   1. `xhigh` / `extra-high` / `max` (including `Claude Opus 5.5 (Max)`) on non-heavy-reasoning tasks -> `/effort high`, `@repo-scout`, `@diff-reviewer`.
@@ -29,7 +29,7 @@ Plugins cannot programmatically flip Antigravity's Model picker or `/effort`; in
   4. Standalone frontier on multi-file edit-test loops -> `@repo-scout`, `@diff-reviewer`, `Orchestrator (Neon)` (`<120K` `~24%` savings, warm `/compact` before `>120K-150K`).
 - **Shared heuristics (`_audit/common.py`, `_audit/session_route.py`):** `agy_max_audit.py` loads `session_fence.py` once via `@functools.lru_cache(maxsize=1)` and reuses patterns and `evaluate_session` for `route-audit` pre-flight checks.
 
-Citations: `skills/max-agent/scripts/session_fence.py:1-10`, `skills/max-agent/scripts/session_fence.py:21-82`, `skills/max-agent/scripts/session_fence.py:84-185`, `hooks.json:2-10`, `skills/max-agent/scripts/_audit/common.py:476-521`, `skills/max-agent/scripts/_audit/session_route.py:756-801`
+Citations: `skills/max-agent/scripts/session_fence.py:1-10`, `skills/max-agent/scripts/session_fence.py:21-82`, `skills/max-agent/scripts/session_fence.py:84-192`, `hooks.json:2-10`, `skills/max-agent/scripts/_audit/common.py:476-521`, `skills/max-agent/scripts/_audit/session_route.py:756-801`
 
 ## Connected to
 
@@ -40,7 +40,7 @@ Citations: `skills/max-agent/scripts/session_fence.py:1-10`, `skills/max-agent/s
 
 ## If you change this
 
-- **Hits:** `tests/test_session_fence.py` (`25` tests including `SessionStart` hook integration), `agy_max_audit.py` (`route-audit` regex alignment and pre-flight `--prompt`/`--model` test assertions), [Benchmark Harness](../engine/benchmark-harness.md) Suite 3 (`25` `SessionStart` payloads), and `SessionStart` across all 3 `hooks.json` copies if signature changes.
+- **Hits:** `tests/test_session_fence.py` (`27` tests including `SessionStart` hook integration), `agy_max_audit.py` (`route-audit` regex alignment and pre-flight `--prompt`/`--model` test assertions), [Benchmark Harness](../engine/benchmark-harness.md) Suite 3 (`25` `SessionStart` payloads), and `SessionStart` across all 3 `hooks.json` copies if signature changes.
 - **Does not hit:** `PreToolUse` / `PostToolUse` / `Stop` hook logic or `benchmarks/results/latest.json`.
 
 ## Surfaces

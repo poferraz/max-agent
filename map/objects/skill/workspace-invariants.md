@@ -5,14 +5,14 @@ description: Always-on AGENTS.md/GEMINI.md pointer, root CONTEXT.md, and eight L
 cluster: skill
 universe: live
 status: verified
-verified_date: 2026-12-05
-verified_commit: 9de2d34
+verified_date: 2026-12-06
+verified_commit: 3a865e8
 entity: AGENTS.md
 ---
 
 # Workspace Invariants (`AGENTS.md`, `GEMINI.md`, `CONTEXT.md`, and L2 Contracts)
 
-Root `AGENTS.md`, `GEMINI.md`, `CONTEXT.md`, and the eight L2 `CONTEXT.md` files establish the always-on invariants and 1-hop ICM routing for `poferraz/max-agent`.
+Root `AGENTS.md`, `GEMINI.md`, `CONTEXT.md`, and the L2 `CONTEXT.md` files establish the always-on invariants and 1-hop ICM routing for `poferraz/max-agent`.
 
 ## Why this shape
 
@@ -20,12 +20,12 @@ Antigravity auto-injects root `AGENTS.md` and `GEMINI.md` into Turn 1 and every 
 
 ## Shape
 
-- **`AGENTS.md` (`1-30`):** Unified v3.1 identity (`1-3`), `Where things live` (`5-13`: `plugin.json`, `hooks.json`, `skills/`, `agents/`, `rules/`, `map/`, `sources/`, `evals/`, `tests/`, `benchmarks/`, `docs/`, `.agents/`, `_tools/`), `Route by task` (`15-23`), and `Workspace Invariants` (`25-30`: stdlib-only Python 3.12, 3-way hooks parity & 4-event JSON stdout, `sources/registry.json` provenance & gitignored personal/plan paths, 5 verification checks) with zero shouting/situational bloat.
+- **`AGENTS.md` (`1-30`):** Unified v3.2 identity (`1-3`), `Where things live` (`5-13`: `plugin.json`, `hooks.json`, `skills/`, `agents/`, `rules/`, `map/`, `sources/`, `evals/`, `tests/`, `benchmarks/`, `docs/`, `.agents/`, `_tools/`), `Route by task` (`15-23`), and `Workspace Invariants` (`25-30`: stdlib-only Python 3.12, 3-way hooks parity & 4-event JSON stdout, `sources/registry.json` provenance & gitignored personal/plan paths, 5 verification checks) with zero shouting/situational bloat.
 - **`GEMINI.md` (`1`):** Single-line `@./AGENTS.md` pointer preventing duplicate always-on bloat.
-- **`CONTEXT.md` (`1-26`):** Declares ICM form (`System Map + L2 Working Contracts`), Factory vs. Product split (`5-8`), Status on Disk (`10-14`), and links to `map/AGENTS.md` plus all 8 L2 contracts (`16-25`).
+- **`CONTEXT.md` (`1-27`):** Declares ICM form (`System Map + L2 Working Contracts`), Factory vs. Product split (`5-8`), Status on Disk (`10-14`), and links to `map/AGENTS.md` plus all L2 contracts (`16-26`).
 - **L2 Contracts (`8`):** `skills/CONTEXT.md` (`1-22`, strictly outside all 3 skill subdirs), `agents/CONTEXT.md` (`1-20`), `rules/CONTEXT.md` (`1-20`), `sources/CONTEXT.md` (`1-20`), `evals/CONTEXT.md` (`1-22`), `tests/CONTEXT.md` (`1-21`), `benchmarks/CONTEXT.md` (`1-20`), and `docs/CONTEXT.md` (`1-23`), each defining `## Inputs`, `Do NOT load:`, `## Process`, `## Outputs`, and `## Check`.
 
-Citations: `AGENTS.md:1-30`, `GEMINI.md:1`, `CONTEXT.md:1-26`, `skills/CONTEXT.md:1-22`, `agents/CONTEXT.md:1-20`, `rules/CONTEXT.md:1-20`, `sources/CONTEXT.md:1-20`, `evals/CONTEXT.md:1-22`, `tests/CONTEXT.md:1-21`, `benchmarks/CONTEXT.md:1-20`, `docs/CONTEXT.md:1-23`
+Citations: `AGENTS.md:1-30`, `GEMINI.md:1`, `CONTEXT.md:1-27`, `skills/CONTEXT.md:1-22`, `agents/CONTEXT.md:1-20`, `rules/CONTEXT.md:1-20`, `sources/CONTEXT.md:1-20`, `evals/CONTEXT.md:1-22`, `tests/CONTEXT.md:1-21`, `benchmarks/CONTEXT.md:1-20`, `docs/CONTEXT.md:1-23`
 
 ## Connected to
 

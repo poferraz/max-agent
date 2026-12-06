@@ -222,6 +222,65 @@ class TestIcmTools(unittest.TestCase):
             self.assertIn("STALE:", proc.stdout)
             self.assertIn("missing entity `nope.py`", proc.stdout)
 
+    def test_links_tool_check_staleness_passes_fresh_and_handles_shallow_clone(self) -> None:
+        import importlib.util
+        from unittest import mock
+
+        spec = importlib.util.spec_from_file_location("icm_links", str(LINKS_TOOL))
+        assert spec and spec.loader
+        links_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(links_mod)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init"], cwd=str(root), capture_output=True, check=True)
+            subprocess.run(["git", "config", "user.email", "t@example.com"], cwd=str(root), capture_output=True, check=True)
+            subprocess.run(["git", "config", "user.name", "Test"], cwd=str(root), capture_output=True, check=True)
+            (root / "target.py").write_text("x = 1\n", encoding="utf-8")
+            subprocess.run(["git", "add", "target.py"], cwd=str(root), capture_output=True, check=True)
+            subprocess.run(["git", "commit", "-m", "init"], cwd=str(root), capture_output=True, check=True)
+            head_sha = subprocess.run(
+                ["git", "rev-parse", "--short", "HEAD"],
+                cwd=str(root),
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+
+            (root / "map").mkdir()
+            card = root / "map" / "card.md"
+            card.write_text(
+                f"---\ntype: object\ntitle: Target\ndescription: x\nverified_commit: {head_sha}\nentity: target.py\n---\n# Target\n",
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [sys.executable, "-I", str(LINKS_TOOL), str(root), "--check-staleness"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+            # Invalid commit in a full clone fails, while a shallow clone skips cleanly
+            card.write_text(
+                "---\ntype: object\ntitle: Target\ndescription: x\nverified_commit: deadbeef0000\nentity: target.py\n---\n# Target\n",
+                encoding="utf-8",
+            )
+            full_stale = links_mod._check_map_staleness(root, [card])
+            self.assertEqual(len(full_stale), 1)
+            self.assertIn("invalid verified_commit", full_stale[0])
+
+            orig_run = subprocess.run
+
+            def _fake_run(cmd, *args, **kwargs):
+                if cmd[:2] == ["git", "rev-parse"] and "--is-shallow-repository" in cmd:
+                    return subprocess.CompletedProcess(cmd, 0, stdout="true\n", stderr="")
+                return orig_run(cmd, *args, **kwargs)
+
+            with mock.patch("subprocess.run", side_effect=_fake_run):
+                shallow_stale = links_mod._check_map_staleness(root, [card])
+            self.assertEqual(shallow_stale, [])
+
 
 if __name__ == "__main__":
     unittest.main()

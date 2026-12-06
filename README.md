@@ -56,7 +56,7 @@ flowchart LR
   E --> P["45 Zero-E0 Sources & 12p Report"]
 ```
 
-- **Plugin Surface ([`plugin.json`](plugin.json)):** Declares version `3.1.0`, `3` skills ([max-agent](skills/max-agent/SKILL.md), [burnrate](skills/burnrate/SKILL.md), [antigravity-optimizer](skills/antigravity-optimizer/SKILL.md)), `4` `flash` subagents under [agents/](agents/CONTEXT.md), `3` `model_decision` rules under [rules/](rules/CONTEXT.md), and the compiled 4-event [hooks.json](hooks.json) manifest.
+- **Plugin Surface ([`plugin.json`](plugin.json)):** Declares version `3.2.0`, `3` skills ([max-agent](skills/max-agent/SKILL.md), [burnrate](skills/burnrate/SKILL.md), [antigravity-optimizer](skills/antigravity-optimizer/SKILL.md)), `4` `flash` subagents under [agents/](agents/CONTEXT.md), `3` `model_decision` rules under [rules/](rules/CONTEXT.md), and the compiled 4-event [hooks.json](hooks.json) manifest.
 - **Zero External Runtime Dependencies:** Every audit CLI, hook handler, benchmark suite, eval layer, and ICM verifier runs exclusively on Python `3.12` stdlib (`0` third-party runtime packages).
 
 ---
@@ -75,11 +75,11 @@ Head-to-head comparison between baseline commit [`ca6da4a`](https://github.com/p
 |---|---|---|---|---|
 | **Suite 1: Detection Audit** | `E1` | `0.5918` Rule F1 (`8` FP, `32` FN) | **`1.0000` Rule F1** (`0` FP, `0` FN) | `50` in-repo synthetic fixture repos (`37` traps, `13` clean), `33` audit rules, `1,650` decisions |
 | **Suite 2: Cacheonomics Sensitivity** | `E3-model` | `8.27x` unoptimized `R1` (`0.05x` read) | **`1.00x` `R6` stack** (`87.9%` modeled cut) | `11` deterministic regimes (`280` out-tok); ratio vs `R6`, not live billing |
-| **Suite 3: Live Hook Subprocesses** | `E1` | `35.0%` (`55/157`), `38.45` ms p50 | **`100.0%` (`157/157`)**, **`53.96` ms p50** | `157` live stdin JSON subprocess pipes across all `4` lifecycle events |
-| **Suite 4: Contracts & Hook Parity** | `E1` | N/A | **`passed = true`** (`0` errors) | `plugin.json` `3.1.0`, `3` skills, `4` agents, `3` rules, 3-way compiled hook parity |
-| **Suite 5: ICM Context Graph** | `E1` | N/A | **`passed = true`** (`0` broken) | `74` files, `594` link checks, `190` citation bounds, `35` cold walks (`<= 6,072`t) |
+| **Suite 3: Live Hook Subprocesses** | `E1` | `35.0%` (`55/157`), `40.16` ms p50 | **`100.0%` (`157/157`)**, **`60.25` ms p50** | `157` live stdin JSON subprocess pipes across all `4` lifecycle events |
+| **Suite 4: Contracts & Hook Parity** | `E1` | N/A | **`passed = true`** (`0` errors) | `plugin.json` `3.2.0`, `3` skills, `4` agents, `3` rules, 3-way compiled hook parity |
+| **Suite 5: ICM Context Graph** | `E1` | N/A | **`passed = true`** (`0` broken) | `75` files, `607` link checks, `192` citation bounds, `36` cold walks (`<= 6,314`t) |
 | **Suite 6: Polyglot Fuzz Matrix** | `E1` | N/A | **`1.00` trap recall**, `0` FP, `0` crashes | `32` seeded multi-language workspaces across `7` mutation families |
-| **Suite 7: Dogfood & Scale Stress** | `E1` | `265.87` ms (`7,522.5` turns/s) | `397.40` ms (**`5,032.7` turns/s**) | `5` isolated self-audits (`0` warns); `100` skills, `2,000` turns, `26,176` KB RSS |
+| **Suite 7: Dogfood & Scale Stress** | `E1` | `258.89` ms (`7,725.3` turns/s) | `386.89` ms (**`5,169.4` turns/s**) | `5` isolated self-audits (`0` warns); `100` skills, `2,000` turns, `26,144` KB RSS |
 
 <div align="center">
 
