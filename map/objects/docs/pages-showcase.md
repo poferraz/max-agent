@@ -22,7 +22,7 @@ Zero build steps and self-hosted fonts/vendor bundles (`site/vendor/`, `site/fon
 
 - **Markup & SEO (`site/index.html`, `site/404.html`, `site/robots.txt`, `site/sitemap.xml`, `site/llms.txt`):** Canonical Open Graph/Twitter cards, JSON-LD `SoftwareSourceCode` synced to `plugin.json` version, mobile nav drawer, skip-link target, and accessible `#live-announcer`.
 - **Interactive Motion & WebGL (`site/js/scroll-math.js`, `site/js/scroll-engine.js`, `site/js/topo-hero.js`, `site/js/app.js`, `site/styles.css`):** `fwidth()`-antialiased contour terrain with feathered GLSL contact shadow, `visibilitychange` rAF pause/resume, `prefers-reduced-motion: reduce` support with opt-in `RESUME 3D`, scrollspy + progress hairline, and clickable `01`–`04` reel step jumps.
-- **Synced Assets (`site/og-card.png`, `site/assets/`):** Byte-identical parity with `docs/assets/{social-preview.png,logo.svg,fig-suite1-3-convergence.svg,fig-suite2-cacheonomics.svg}` and `docs/paper/max_agent_report.pdf`, verified by `evals/checks/release_hygiene.py --strict`.
+- **Synced Assets (`site/og-card.png`, `site/assets/`):** Byte-identical parity with `docs/assets/{social-preview.png,logo.svg,fig-suite1-3-convergence.svg,fig-suite2-sensitivity.svg}` and `docs/paper/max_agent_report.pdf`, verified by `evals/checks/release_hygiene.py --strict`.
 
 Citations: `site/index.html:1-120`, `site/404.html:1-26`, `evals/checks/release_hygiene.py:210-275`, `.github/workflows/pages.yml:1-65`
 

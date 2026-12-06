@@ -169,7 +169,7 @@ const BIBTEX_SNIPPET = `@techreport{poferraz2026maxagent,
   author = {poferraz},
   year   = {2026},
   month  = {December},
-  version = {3.1.0},
+  version = {3.2.0},
   url    = {https://github.com/poferraz/max-agent}
 }`;
 

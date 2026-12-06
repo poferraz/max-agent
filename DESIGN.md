@@ -268,7 +268,7 @@ Every UI control translates cartographic discipline into direct, low-friction de
 - **Shadow Strategy:** Scenario buttons and benchmark tables rest flat on paper with `1px` datum borders; only the floating map control card takes ambient elevation.
 
 ### Navigation
-- Sticky frosted top bar (`72px` height) displaying the tilted `38x38px` orbital route logo beside uppercase condensed `MAX-AGENT` wordmark, muted `v3.1.0` label, uppercase nav links (`Why max-agent`, `Stack`, `Firewall`, `Quickstart`, `Paper`, `GitHub`), and solid purple `v3.1.0 · MIT` capsule pill; collapses center links cleanly below `720px`.
+- Sticky frosted top bar (`72px` height) displaying the tilted `38x38px` orbital route logo beside uppercase condensed `MAX-AGENT` wordmark, muted `v3.2.0` label, uppercase nav links (`Why max-agent`, `Stack`, `Firewall`, `Quickstart`, `Paper`, `GitHub`), and solid purple `v3.2.0 · MIT` capsule pill; collapses center links cleanly below `720px`.
 
 ### Interactive Three.js Topographic Stage & Waypoint Pins
 - Full WebGL Three.js 3D survey terrain with custom contour GLSL fragment lines, beveled earth walls, elevated purple spline, animated route pulse, orbit drag controls, Pause/Reset chip buttons, and five projected `34px` circular waypoint pins (`1`–`5`) that snap active state cleanly (`scale(1.16)`), backed by a static SVG `<noscript>`/WebGL-unavailable fallback.

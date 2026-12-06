@@ -16,11 +16,11 @@ Software engineers, developer-platform leads, and AI-coding power users running 
 
 ## Product Purpose
 
-`poferraz/max-agent` (`v3.1.0`) is a zero-dependency Python 3.12 plugin for Google Antigravity that unifies KV-cache prefix discipline and workspace auditing (`max-agent`), model-tier and effort routing (`burnrate`), and reversibility hooks and sandboxing (`antigravity-optimizer`). Success means a visiting engineer immediately verifies real engineering proof within seconds, installs or audits a workspace in one command, cites or reads the 12-page technical report, and trusts the project's continuous verification and release discipline.
+`poferraz/max-agent` (`v3.2.0`) is a zero-dependency Python 3.12 plugin for Google Antigravity that unifies KV-cache prefix discipline and workspace auditing (`max-agent`), model-tier and effort routing (`burnrate`), and reversibility hooks and sandboxing (`antigravity-optimizer`). Success means a visiting engineer immediately verifies real engineering proof within seconds, installs or audits a workspace in one command, cites or reads the 12-page technical report, and trusts the project's continuous verification and release discipline.
 
 ## Positioning
 
-Unlike generic prompt packs or unverified AI tooling repos, every claim in `max-agent` is backed by a zero-`E0` provenance registry (`sources/registry.json`, `45` entries), a deterministic 7-suite benchmark comparing baseline `ca6da4a` against converged `v3.1.0`, `157/157` live subprocess hook assertions, `115+` stdlib unit tests, a 5-layer continuous eval loop with monotonic ratchet floors, and a 12-page PaperOrchestra-iterated technical report (`docs/paper/max_agent_report.pdf`) — all enforced in CI with zero third-party Python runtime dependencies.
+Unlike generic prompt packs or unverified AI tooling repos, every claim in `max-agent` is backed by a zero-`E0` provenance registry (`sources/registry.json`, `45` entries), a deterministic 7-suite benchmark comparing baseline `ca6da4a` against converged `v3.2.0`, `157/157` live subprocess hook assertions, `115+` stdlib unit tests, a 5-layer continuous eval loop with monotonic ratchet floors, and a 12-page PaperOrchestra-iterated technical report (`docs/paper/max_agent_report.pdf`) — all enforced in CI with zero third-party Python runtime dependencies.
 
 ## Operating Context
 
@@ -35,7 +35,7 @@ Unlike generic prompt packs or unverified AI tooling repos, every claim in `max-
 - **3-way hooks parity:** `hooks.json`, `.agents/hooks.json`, and `skills/max-agent/assets/hooks.json` compiled byte-identically from `evals/hooks_src/*.py` and `skills/max-agent/scripts/session_fence.py`.
 - **Zero-slop & zero-`E0` invariant:** Every marketing surface must pass `evals/checks/prose_audit.py --strict`, `evals/checks/metrics_sync.py --strict`, `evals/checks/provenance_audit.py --strict-headlines`, `evals/checks/hygiene_audit.py`, and `_tools/links.py` (no hype superlatives, no clickbait star CTAs, no decorative hype emojis, no `SRC-007` in headlines, no invented testimonials or billing claims).
 - **ICM conformance:** All L0–L2 `CONTEXT.md` contracts, `map/` object/process schemas, and `tests/test_icm_tools.py` invariants must stay green (`34+` cold-walk routes `< 8,000`t).
-- **Live GitHub updates approved by user:** Updating repo metadata/topics/homepage and creating `v3.1.0` annotated tag/release as part of the full marketing & release package.
+- **Live GitHub updates approved by user:** Updating repo metadata/topics/homepage and creating `v3.2.0` annotated tag/release as part of the full marketing & release package.
 
 ## Brand Commitments
 

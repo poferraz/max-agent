@@ -1,4 +1,4 @@
-# poferraz/max-agent (v3.1.0)
+# poferraz/max-agent (v3.2.0)
 
 Zero-dependency Python 3.12 Antigravity plugin uniting KV-cache prefix budget control (`max-agent`), flash effort routing (`burnrate`), 4-event execution firewall hooks (`antigravity-optimizer`), zero-`E0` provenance across 45 sources, and a 5-layer continuous CI eval loop.
 

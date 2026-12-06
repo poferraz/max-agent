@@ -12,12 +12,12 @@
     .foot { font: 400 11px 'Public Sans', system-ui, -apple-system, sans-serif; fill: #454D5E; }
   </style></defs>
   <rect class="bg" width="880" height="420" rx="8" stroke="#DDD7C7"/>
-  <text class="title" x="32" y="34">Detection &amp; Hook Safety Convergence (v1 Baseline ca6da4a vs. v3.1 HEAD)</text>
+  <text class="title" x="32" y="34">Detection &amp; Hook Safety Convergence (v1 Baseline ca6da4a vs. v3.2 HEAD)</text>
   <text class="sub" x="32" y="54">E1 Executable Ground Truth: Suite 1 (50 workspaces, 33 rules) and Suite 3 (157 live hook subprocess assertions)</text>
   <rect class="v1" x="32" y="66" width="12" height="12" rx="2"/>
   <text class="sub" x="50" y="76">v1 Baseline (ca6da4a)</text>
   <rect class="v3" x="210" y="66" width="12" height="12" rx="2"/>
-  <text class="sub" x="228" y="76">v3.1 Converged (HEAD)</text>
+  <text class="sub" x="228" y="76">v3.2 Converged (HEAD)</text>
   <line class="grid" x1="72" y1="314.0" x2="844" y2="314.0"/>
   <text class="axis" x="62" y="318.0" text-anchor="end">0%</text>
   <line class="grid" x1="72" y1="259.0" x2="844" y2="259.0"/>

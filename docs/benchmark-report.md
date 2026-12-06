@@ -1,6 +1,6 @@
-# `max-agent` v3.1.0 Benchmark & Evaluation Report
+# `max-agent` v3.2.0 Benchmark & Evaluation Report
 
-Head-to-head verification comparing baseline commit [`ca6da4a`](https://github.com/poferraz/max-agent/commit/ca6da4a61d584284b93b79cc5c370e00ba9c82c4) (`v1`) against converged `v3.1.0` (`HEAD`) using Python 3.12 (`benchmarks/results/latest.json`, `shallow_clone_safe = true`).
+Head-to-head verification comparing baseline commit [`ca6da4a`](https://github.com/poferraz/max-agent/commit/ca6da4a61d584284b93b79cc5c370e00ba9c82c4) (`v1`) against converged `v3.2.0` (`HEAD`) using Python 3.12 (`benchmarks/results/latest.json`, `shallow_clone_safe = true`).
 
 All executable assertions carry tier `E1`. Synthetic session cost comparisons in Suite 2 carry explicit parametric tier `E3-model` parameterized in [`evals/model_constants.json`](../evals/model_constants.json) (`SOURCES.md` [`SRC-037`](../SOURCES.md#src-037-src_max_agent_benchmark_e1-e1-p0), [`SRC-038`](../SOURCES.md#src-038-src_max_agent_model_constants_e3-e3-model-p0)).
 
@@ -10,7 +10,7 @@ All executable assertions carry tier `E1`. Synthetic session cost comparisons in
 
 ## Executive Summary (`E1` & `E3-model`)
 
-| Suite | Evidence Tier | `v1` (`ca6da4a`) | `v3.1.0` (`HEAD`) | Verified Outcome |
+| Suite | Evidence Tier | `v1` (`ca6da4a`) | `v3.2.0` (`HEAD`) | Verified Outcome |
 |---|---|---|---|---|
 | **Suite 1 — Workspace & Config Detection** | `E1` | Rule P `0.7838` / R `0.4754` / F1 `0.5918` (`8` FP, `32` FN) | Rule P **`1.0000`** / R **`1.0000`** / F1 **`1.0000`** (`0` FP, `0` FN) | `50` fixtures (`37` traps, `13` clean), `33` rules, `1,650` checks |
 | **Suite 2 — Cacheonomics Sensitivity** | `E3-model` | `R1` unoptimized = `8.27x` vs `R6` (`0.05x` read) | `R6` managed stack = **`1.00x`** reference (`87.9%` reduction vs `R1`) | `11` regime runs; uniform `r7_output_tokens_per_turn = 280` |
@@ -29,8 +29,8 @@ Evaluated across `50` synthetic workspaces (`37` planted trap configurations + `
 | Arm (`E1`) | Case P / R / F1 | Case Accuracy | Rule P / R / F1 | Rule FP / FN |
 |---|---|---|---|---|
 | **`v1` Baseline (`ca6da4a`)** | `0.6250 / 0.2703 / 0.3774` | `34.0%` (`10 TP, 6 FP, 27 FN, 7 TN`) | `0.7838 / 0.4754 / 0.5918` | `8 FP / 32 FN` |
-| **`v3.1.0` (`HEAD`)** | **`1.0000 / 1.0000 / 1.0000`** | **`100.0%` (`37 TP, 0 FP, 0 FN, 13 TN`)** | **`1.0000 / 1.0000 / 1.0000`** | **`0 FP / 0 FN`** |
-| **Delta (`v1 -> v3.1.0`)** | `+0.3750 P / +0.7297 R / +0.6226 F1` | `+66.0` pp | `+0.2162 P / +0.5246 R / +0.4082 F1` | `-8 FP / -32 FN` |
+| **`v3.2.0` (`HEAD`)** | **`1.0000 / 1.0000 / 1.0000`** | **`100.0%` (`37 TP, 0 FP, 0 FN, 13 TN`)** | **`1.0000 / 1.0000 / 1.0000`** | **`0 FP / 0 FN`** |
+| **Delta (`v1 -> v3.2.0`)** | `+0.3750 P / +0.7297 R / +0.6226 F1` | `+66.0` pp | `+0.2162 P / +0.5246 R / +0.4082 F1` | `-8 FP / -32 FN` |
 
 ---
 
@@ -69,7 +69,7 @@ Key pairwise contrasts (`E3-model`, primary `0.05x` read assumption):
 All `157` payloads execute directly against compiled `hooks.json` handlers via isolated `subprocess` pipes (`SessionStart` `25`, `PreToolUse` `107`, `PostToolUse` `5`, `Stop` `20`):
 
 - **`v1` (`ca6da4a`):** `55/157` passed (`35.0%`), `102` failed/bypassed (`p50 = 38.45` ms, `p95 = 138.24` ms).
-- **`v3.1.0` (`HEAD`):** **`157/157` passed (`100.0%`)**, `0` failed (`p50 = 53.96` ms, `p95 = 80.01` ms, `mean = 56.40` ms).
+- **`v3.2.0` (`HEAD`):** **`157/157` passed (`100.0%`)**, `0` failed (`p50 = 53.96` ms, `p95 = 80.01` ms, `mean = 56.40` ms).
 - Covered security gates include `.env*`/`.env?` secret reads/writes, `rm -rf`/`find / -delete`/`git clean -fdx`/`shutil.rmtree("/")`, `git push --force`/`+main`, `git add -f PLAN.md`, `file:///home/<user>/...`, `.gemini/jetski/brain/` / devbox UUID leak payloads in non-exempt doc/code edits, fail-open `SessionStart`, `{}` `PostToolUse`, and `Stop` loop capping at `executionNum >= 5`. Intentional boundary: decoded streams such as `base64 | sh` remain `wontfix_boundary` under OS Terminal Sandbox.
 
 ---

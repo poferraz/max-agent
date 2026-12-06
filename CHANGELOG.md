@@ -6,9 +6,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) (`1.
 
 ## [Unreleased]
 
-- GitHub visual identity (`docs/assets/logo.svg`, `hero-banner-{light,dark}.svg`, `1280x640` `social-preview.png`), harmonized ISOM benchmark figures, `DESIGN.md`, and `PRODUCT.md`.
-- Interactive Three.js Orienteering Map landing site (`site/`), GitHub Pages deployment workflow (`.github/workflows/pages.yml`), and tag-driven SemVer release workflow (`.github/workflows/release.yml`).
-- Automated `release_hygiene.py` verification check in Layer 1 (`evals/run_eval_loop.py`) and dry-run-first `evals/release_bump.py` SemVer helper.
+_No unreleased changes yet._
+
+## [3.2.0] - 2026-12-06
+
+PRs: [`#3`](https://github.com/poferraz/max-agent/pull/3), [`#9`](https://github.com/poferraz/max-agent/pull/9), [`#10`](https://github.com/poferraz/max-agent/pull/10), [`#11`](https://github.com/poferraz/max-agent/pull/11), [`#12`](https://github.com/poferraz/max-agent/pull/12), [`#13`](https://github.com/poferraz/max-agent/pull/13), [`#14`](https://github.com/poferraz/max-agent/pull/14)
+
+### Security
+
+- Hardened `PreToolUse` command and file firewalls (`evals/hooks_src/{pre_tool_cmd,pre_tool_file}.py`) to fail closed on empty stdin, missing/non-dict args, recursion depth `> 6`, dynamic `argv0`, shell grouping/keywords (`{ }`, `( )`, `!`, `if/then`, `while`), quote-unaware `$(...)`/`<(...)`, attached redirections, symlink escapes (`realpath`), globbed secret dotfiles (`.e?v`), `rm -r` dangerous targets, `find -exec`, extended wrappers/shells, `git add .gemini/`, and `git push -du` while allowing scoped `find . -name '*.pyc' -delete`.
+- Compiled `session_fence.py` directly inline into `SessionStart` via `hooks_sync.py` (eliminating untrusted-workspace code execution and fixing external plugin installs) and enforced a single shared `105s` monotonic deadline in `Stop`.
+- Upgraded `verify_hooks_behavior` to probe all 4 lifecycle events without `shell=True` on compiled Python hooks and un-gated it from the static keyword check.
+
+### Added
+
+- `agy_max_audit.py init [--dry-run] [--force]` workspace bootstrapper (`.agents/hooks.json` + starter `.agyauditignore`), `.agyauditignore` rule/glob suppressions (`--no-ignore`), `--since`/`--session`/`--limit` transcript filters, and strict single-file `--transcript` support.
+- Standards-compliant SARIF 2.1.0 output (`--sarif`), reusable composite GitHub Action (`action.yml`), and stdlib `tomllib` hook policy compiler (`hooks_sync.py --policy .agents/max-agent.toml`).
+- GitHub visual identity (`docs/assets/logo.svg`, `hero-banner-{light,dark}.svg`, `1280x640` `social-preview.png`), `DESIGN.md`, `PRODUCT.md`, interactive Three.js GitHub Pages showcase (`site/`) with orienteering motion pass, `fwidth()` contour AA, mobile nav drawer, and reduced-motion support.
+- Cross-platform CI matrix (`macos-latest` Python 3.12 + `ubuntu-latest` Python 3.13), `_tools/links.py --check-staleness`, `map/objects/docs/pages-showcase.md`, `evals/checks/release_hygiene.py`, and `evals/release_bump.py`.
+
+### Changed
+
+- Fixed `.github/workflows/deep-eval.yml` job-level `HAS_GEMINI` secret syntax, hardened least-privilege permissions/concurrency/timeouts across all 4 workflows, grouped GitHub Actions in `dependabot.yml`, and updated all Actions to `v7`.
+- Made `evals/run_eval_loop.py` ratchets fail closed on missing metrics, made `--verify` strictly read-only (`--write-report` opt-in), expanded the dev corpus (`25` cases), and ratcheted `unit_tests_min` to `129`.
+- Wired `compute_impact_estimate` to `evals/model_constants.json`, generalized `rules/provenance-and-hygiene-guardrails.md` and `agents/*.md` for external repositories, and scrubbed remaining `SRC-007` headline leaks.
 
 ## [3.1.0] - 2026-12-06
 
@@ -56,7 +77,8 @@ Commits: [`a8ad07f`](https://github.com/poferraz/max-agent/commit/a8ad07f), [`d1
 
 - Initial `max-agent` skill (`skills/max-agent/`), token-economics audit script (`agy_max_audit.py`), and initial repository visual baseline (`ca6da4a`).
 
-[Unreleased]: https://github.com/poferraz/max-agent/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/poferraz/max-agent/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/poferraz/max-agent/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/poferraz/max-agent/releases/tag/v3.1.0
 [3.0.0]: https://github.com/poferraz/max-agent/compare/e4cceae...8d11339
 [2.0.0]: https://github.com/poferraz/max-agent/compare/b92fee8...e4cceae
