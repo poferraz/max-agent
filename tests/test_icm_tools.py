@@ -133,7 +133,7 @@ class TestIcmTools(unittest.TestCase):
         import re
 
         # 1. Working folders all expose compliant L2 CONTEXT.md contracts
-        working_dirs = ("skills", "agents", "rules", "sources", "evals", "tests", "benchmarks", "docs")
+        working_dirs = ("skills", "agents", "rules", "sources", "evals", "tests", "benchmarks", "docs", "site")
         for folder in working_dirs:
             cpath = REPO_ROOT / folder / "CONTEXT.md"
             self.assertTrue(cpath.is_file(), f"Missing L2 contract: {folder}/CONTEXT.md")

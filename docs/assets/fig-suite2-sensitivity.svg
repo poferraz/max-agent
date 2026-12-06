@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 548" role="img" aria-label="Suite 2 E3-model sensitivity chart">
   <defs><style>
-    .bg { fill: #ffffff; }
-    .title { font: 700 18px system-ui, -apple-system, sans-serif; fill: #0f172a; }
-    .sub { font: 400 12px system-ui, -apple-system, sans-serif; fill: #475569; }
-    .lbl { font: 600 11.5px system-ui, -apple-system, sans-serif; fill: #1e293b; }
-    .val { font: 600 10.5px ui-monospace, SFMono-Regular, monospace; fill: #0f172a; }
-    .axis { font: 400 10.5px system-ui, -apple-system, sans-serif; fill: #64748b; }
-    .grid { stroke: #e2e8f0; stroke-width: 1; }
-    .ref { stroke: #0f766e; stroke-width: 1.5; stroke-dasharray: 4 3; }
-    .c005 { fill: #2563eb; }
-    .c010 { fill: #f59e0b; }
-    .foot { font: 400 11px system-ui, -apple-system, sans-serif; fill: #475569; }
+    .bg { fill: #F7F7F6; }
+    .title { font: 700 18px 'Barlow Condensed', 'Public Sans', system-ui, sans-serif; fill: #151821; }
+    .sub { font: 400 12px 'Public Sans', system-ui, -apple-system, sans-serif; fill: #454D5E; }
+    .lbl { font: 600 11.5px 'Barlow Condensed', 'Public Sans', system-ui, sans-serif; fill: #151821; }
+    .val { font: 600 10.5px 'JetBrains Mono', ui-monospace, monospace; fill: #151821; }
+    .axis { font: 400 10.5px 'JetBrains Mono', ui-monospace, monospace; fill: #454D5E; }
+    .grid { stroke: #DDD7C7; stroke-width: 1; }
+    .ref { stroke: #1F6F50; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .c005 { fill: #6E24B3; }
+    .c010 { fill: #8C5A2B; }
+    .foot { font: 400 11px 'Public Sans', system-ui, -apple-system, sans-serif; fill: #454D5E; }
   </style></defs>
-  <rect class="bg" width="920" height="548" rx="8"/>
+  <rect class="bg" width="920" height="548" rx="8" stroke="#DDD7C7"/>
   <text class="title" x="28" y="34">Normalized Modeled Cost Sensitivity vs. R6 Stack (E3-model)</text>
   <text class="sub" x="28" y="54">Source: evals/model_constants.json (ratio to R6 = 1.00x; R7 uses uniform out_tok=280; not measured billing)</text>
   <rect class="c005" x="28" y="66" width="12" height="12" rx="2"/>

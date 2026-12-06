@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T08:30:00Z",
+  "title": "Design System: max-agent Orienteering Survey",
+  "seededFrom": {
+    "world": "notation-diagram-systems-orienteering-map",
+    "seed": "9bb70c06423b2e9c"
+  },
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Survey Paper",
+        "canonical": "oklch(97.6% 0.002 90)",
+        "tonalRamp": ["#242422", "#43433F", "#676762", "#8D8D87", "#B6B6B0", "#D9D9D4", "#EEEEEC", "#F7F7F6"]
+      },
+      "paper-soft": {
+        "role": "neutral",
+        "displayName": "Field Note Ivory",
+        "canonical": "oklch(95.2% 0.013 92)",
+        "tonalRamp": ["#262319", "#464030", "#6B634B", "#91876A", "#B7AC8E", "#D6CEB6", "#EAE4D3", "#F2EFE6"]
+      },
+      "paper-elevated": {
+        "role": "neutral",
+        "displayName": "Elevated Sheet White",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": ["#1C1D22", "#3A3C44", "#5C5F6B", "#828694", "#A9ADB9", "#CFD2DC", "#ECEDF2", "#FFFFFF"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Survey Ink",
+        "canonical": "oklch(20.5% 0.022 264)",
+        "tonalRamp": ["#151821", "#262B3B", "#3A4259", "#525C7A", "#717B99", "#979FB8", "#C3C8D9", "#EBEDF5"]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Map Muted Slate",
+        "canonical": "oklch(41.8% 0.032 260)",
+        "tonalRamp": ["#1B1F28", "#2E3442", "#454D5E", "#616B82", "#818BA3", "#A4ACBF", "#C8CEDB", "#EAEDF2"]
+      },
+      "purple": {
+        "role": "primary",
+        "displayName": "Course Purple",
+        "canonical": "oklch(45.2% 0.218 298)",
+        "tonalRamp": ["#280B47", "#41146E", "#5A1B96", "#6E24B3", "#8843CC", "#A66EE0", "#C8A6EE", "#F2EBFA"]
+      },
+      "purple-deep": {
+        "role": "primary",
+        "displayName": "Course Deep",
+        "canonical": "oklch(35.4% 0.185 298)",
+        "tonalRamp": ["#1E0736", "#340D59", "#4C1581", "#6527A1", "#8249BC", "#A274D4", "#C7AAE8", "#EFE6FA"]
+      },
+      "purple-tint": {
+        "role": "primary",
+        "displayName": "Course Tint",
+        "canonical": "oklch(94.8% 0.024 300)",
+        "tonalRamp": ["#2D1B40", "#4A2F66", "#6B488E", "#8F6BB3", "#B292D1", "#CFB7E6", "#E3D4F3", "#F2EBFA"]
+      },
+      "contour": {
+        "role": "secondary",
+        "displayName": "Contour Ochre",
+        "canonical": "oklch(49.2% 0.088 58)",
+        "tonalRamp": ["#2E1C0B", "#4C3016", "#6B4421", "#8C5A2B", "#AA7748", "#C4976E", "#DCC0A3", "#F3E8DC"]
+      },
+      "thicket": {
+        "role": "tertiary",
+        "displayName": "Thicket Olive",
+        "canonical": "oklch(60.5% 0.095 118)",
+        "tonalRamp": ["#252B14", "#3F4923", "#5D6B35", "#7F914A", "#9CAE68", "#B9C78F", "#D7DFBE", "#F0F4E4"]
+      },
+      "open-land": {
+        "role": "tertiary",
+        "displayName": "Open Clearing Gold",
+        "canonical": "oklch(81.5% 0.135 86)",
+        "tonalRamp": ["#382B06", "#5E480C", "#8A6C17", "#B89024", "#E8BC3F", "#EFCF6E", "#F6E2A3", "#FCF5DE"]
+      },
+      "marsh": {
+        "role": "secondary",
+        "displayName": "Marsh Blue",
+        "canonical": "oklch(55.5% 0.096 238)",
+        "tonalRamp": ["#102536", "#1D405C", "#2B5C82", "#3A7CA8", "#5E9BC2", "#88B8D6", "#B6D6EA", "#E5F2FA"]
+      },
+      "pass": {
+        "role": "secondary",
+        "displayName": "Verification Pass Green",
+        "canonical": "oklch(47.8% 0.098 162)",
+        "tonalRamp": ["#0A261B", "#12422F", "#1A5B42", "#1F6F50", "#3D8F6F", "#6AB093", "#A4D1BE", "#EBF6F1"]
+      },
+      "pass-bg": {
+        "role": "secondary",
+        "displayName": "Pass Surface Tint",
+        "canonical": "oklch(96.0% 0.020 164)",
+        "tonalRamp": ["#152921", "#254539", "#386353", "#4E826F", "#72A391", "#9EC2B5", "#C9E0D7", "#EBF6F1"]
+      },
+      "deny": {
+        "role": "secondary",
+        "displayName": "Guardrail Deny Crimson",
+        "canonical": "oklch(45.5% 0.155 25)",
+        "tonalRamp": ["#330B0B", "#571414", "#7D1F1E", "#A32A29", "#C24E4D", "#D97C7B", "#EDB2B1", "#FCEEEF"]
+      },
+      "deny-bg": {
+        "role": "secondary",
+        "displayName": "Deny Surface Tint",
+        "canonical": "oklch(95.4% 0.018 14)",
+        "tonalRamp": ["#331A1D", "#542C30", "#784147", "#9E5C63", "#BF8288", "#D9ABB0", "#EED3D5", "#FCEEEF"]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Grid Hairline",
+        "canonical": "oklch(87.6% 0.021 90)",
+        "tonalRamp": ["#26241F", "#454239", "#696457", "#8F8978", "#B3AC98", "#CFC9B8", "#DDD7C7", "#F2EFE6"]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Datum Rule",
+        "canonical": "oklch(79.8% 0.028 89)",
+        "tonalRamp": ["#24211A", "#423E32", "#635E4D", "#87806B", "#A8A089", "#C6BFA9", "#DCD6C4", "#EFECE2"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Two-line uppercase hero statement on paper." },
+      "headline": { "displayName": "Headline", "purpose": "Section headings below the fold." },
+      "title": { "displayName": "Title", "purpose": "Subheads, uppercase nav chrome, buttons, and waypoint pins." },
+      "body": { "displayName": "Body", "purpose": "Documentation prose, benchmark tables, and control metadata." },
+      "label": { "displayName": "Label / Mono", "purpose": "CLI commands, tabular metrics, and live hook stdin/stdout payloads." }
+    },
+    "shadows": [
+      {
+        "name": "shadow-card",
+        "value": "0 12px 30px -12px rgba(21, 24, 33, 0.16), 0 2px 6px rgba(21, 24, 33, 0.06)",
+        "purpose": "Floating control inspection card layered above the Three.js terrain."
+      },
+      {
+        "name": "pin-drop",
+        "value": "0 4px 10px rgba(21, 24, 33, 0.24)",
+        "purpose": "Circular Course Purple control markers pinned over terrain vertices."
+      }
+    ],
+    "motion": [
+      { "name": "ease-control", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Waypoint pin hover and active scale animation (200ms)." },
+      { "name": "duration-ui", "value": "180ms ease", "purpose": "Button color shifts, scenario selection, and link underline reveals." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "720px" },
+      { "name": "tablet", "value": "1120px" },
+      { "name": "container-max", "value": "1380px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary verification and PDF actions filled in Course Purple.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">COPY AUDIT CMD</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-condensed, 'Barlow Condensed', sans-serif); font-size: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 12px 20px; border-radius: 6px; border: 1.5px solid #6E24B3; background: #6E24B3; color: #F7F7F6; cursor: pointer; transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease; } .ds-btn-primary:hover { background: #4C1581; border-color: #4C1581; transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 2.5px solid #6E24B3; outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary paper-elevated action bordered in Course Deep.",
+      "html": "<a href=\"#paper\" class=\"ds-btn-outline\">READ 12-PAGE PAPER</a>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-condensed, 'Barlow Condensed', sans-serif); font-size: 16px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 12px 20px; border-radius: 6px; border: 1.5px solid #4C1581; background: #FFFFFF; color: #151821; text-decoration: none; cursor: pointer; transition: background-color 180ms ease, color 180ms ease; } .ds-btn-outline:hover { background: #F2EBFA; color: #4C1581; } .ds-btn-outline:focus-visible { outline: 2.5px solid #6E24B3; outline-offset: 2px; }"
+    },
+    {
+      "name": "Control Inspection Card",
+      "kind": "card",
+      "refersTo": "stat-card",
+      "description": "Floating survey card displaying active waypoint title, tier badge, and summary.",
+      "html": "<div class=\"ds-stat-card\"><div class=\"ds-stat-head\"><strong>Control 2: 4-Event Hooks</strong><span class=\"ds-tier\">E1</span></div><p>157/157 live subprocess stdin payloads verified across PreToolUse and Stop.</p></div>",
+      "css": ".ds-stat-card { background: #FFFFFF; border: 1px solid #C6BFA9; border-radius: 6px; padding: 13px 15px; box-shadow: 0 12px 30px -12px rgba(21, 24, 33, 0.16), 0 2px 6px rgba(21, 24, 33, 0.06); max-width: 312px; } .ds-stat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14.5px; color: #151821; } .ds-tier { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #EBF6F1; color: #1F6F50; border: 1px solid rgba(31, 111, 80, 0.22); } .ds-stat-card p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.44; color: #454D5E; }"
+    },
+    {
+      "name": "Map Waypoint Pin",
+      "kind": "custom",
+      "refersTo": "control-pin",
+      "description": "Numbered purple circle and uppercase waypoint plate over 3D topography.",
+      "html": "<button type=\"button\" class=\"ds-control-pin\" aria-pressed=\"true\"><span class=\"ds-pin-circle\">2</span><span class=\"ds-pin-label\">2 Hooks</span></button>",
+      "css": ".ds-control-pin { display: inline-flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: 0; cursor: pointer; } .ds-pin-circle { width: 34px; height: 34px; border-radius: 999px; background: #6E24B3; color: #FFFFFF; border: 2.5px solid #FFFFFF; box-shadow: 0 4px 10px rgba(21, 24, 33, 0.24); display: grid; place-items: center; font-weight: 700; font-size: 16px; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease; } .ds-control-pin:hover .ds-pin-circle, .ds-control-pin[aria-pressed='true'] .ds-pin-circle { transform: scale(1.16); background: #4C1581; } .ds-pin-label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; background: rgba(255, 255, 255, 0.95); color: #4C1581; border: 1px solid #6E24B3; border-radius: 4px; padding: 2px 7px; } .ds-control-pin:focus-visible { outline: 2.5px solid #6E24B3; outline-offset: 2px; border-radius: 6px; }"
+    },
+    {
+      "name": "Hook Payload Workbench Row & Console",
+      "kind": "card",
+      "refersTo": "hook-workbench",
+      "description": "Selectable Hook Firewall scenario trigger and dark JSON inspection pane.",
+      "html": "<div class=\"ds-hook-workbench\"><button type=\"button\" class=\"ds-scenario-btn\" aria-selected=\"true\"><span>Nested subshell destructive command</span><span class=\"ds-deny\">DENY (exit 0)</span></button><pre class=\"ds-console\">{\"decision\": \"deny\"}</pre></div>",
+      "css": ".ds-hook-workbench { display: grid; gap: 12px; max-width: 480px; } .ds-scenario-btn { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #F2EBFA; border: 1px solid #6E24B3; border-radius: 6px; padding: 14px 18px; color: #151821; font-weight: 600; cursor: pointer; transition: border-color 180ms ease, background-color 180ms ease; } .ds-scenario-btn:hover { border-color: #4C1581; } .ds-scenario-btn:focus-visible { outline: 2.5px solid #6E24B3; outline-offset: 2px; } .ds-deny { font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 4px; background: #FCEEEF; color: #A32A29; } .ds-console { margin: 0; background: #171B24; color: #EEF1F6; border: 1px solid #2C3344; border-radius: 10px; padding: 14px 16px; font-family: ui-monospace, monospace; font-size: 12px; }"
+    },
+    {
+      "name": "Evidence Tier Badge",
+      "kind": "chip",
+      "refersTo": "evidence-badge",
+      "description": "Inline tier indicator separating E1 empirical checks from E3-model sensitivity projections.",
+      "html": "<span class=\"ds-evidence-badge\">E1 EXECUTABLE</span>",
+      "css": ".ds-evidence-badge { display: inline-block; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; background: #EBF6F1; color: #1F6F50; border: 1px solid rgba(31, 111, 80, 0.22); letter-spacing: 0.04em; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Competition Course Sheet",
+    "overview": "This visual system treats agentic context control and hook verification as an orienteering survey sheet rather than a dark terminal dashboard. Uncluttered archival map paper occupies the reading field so engineering metrics, shell firewall payloads, and architectural routes stand out with cartographic clarity on first glance.\n\nRather than scattering gradients across chrome, color is partitioned strictly between terrain encodings and course annotations. Course Purple ({colors.purple}) is held exclusively for primary actions, verification waypoints, active headings, and route splines, while contour browns, thicket olives, open clearings, and marsh blues encode elevation and evidence semantics across charts and 3D terrain.",
+    "keyCharacteristics": [
+      "Generous runnable-white daylight paper ground (#F7F7F6) etched with faint undulating cartographic contour lines.",
+      "Condensed monumental uppercase display typography (Big Shoulders Display) anchored against clean body grotesk (Public Sans) and tabular figures (JetBrains Mono).",
+      "Fluid twin-peak M gradient emblem bridged by a dark-ink diagonal offset survey line (docs/assets/logo.svg).",
+      "Clear separation between E1 executable pass greens and E3-model lavender-purple sensitivity tints."
+    ],
+    "rules": [
+      {
+        "name": "The Course-Overprint Rule",
+        "body": "Reserve Course Purple strictly for the verification route, hero statement, and primary interactive actions; never tint background terrain or neutral chrome purple.",
+        "section": "colors"
+      },
+      {
+        "name": "The Honest Tier Split",
+        "body": "Always pair E1 executable metrics with Pass Green tokens and E3-model analytical projections with Course Tint labels so measured tests and sensitivity models can never be visually conflated.",
+        "section": "colors"
+      },
+      {
+        "name": "The Unbroken Two-Line Stack",
+        "body": "Hero lines remain unwrapped above 1120px (white-space: nowrap) beside generous open paper on the right margin before wrapping cleanly on smaller viewports.",
+        "section": "typography"
+      },
+      {
+        "name": "The Open Clearings Rule",
+        "body": "Maintain wide uncrowded paper margins around the hero display statement and buttons so the typography breathes independently of the 3D terrain relief.",
+        "section": "layout"
+      },
+      {
+        "name": "The Zero-Glow Rule",
+        "body": "Never use colored box-shadows or dark neon bloom on buttons, cards, or chart SVGs; depth comes solely from subtle neutral ink shadows and hairline borders.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve wide uncluttered paper canvas around hero typography and buttons (no crowded sidebars or competing promo strips).",
+      "Do self-host every font (.woff2 under site/fonts/) and script (site/vendor/three.module.min.js) so the site and social card render identically offline and via GitHub Pages.",
+      "Do use Course Purple (#6E24B3) only for the primary route, H1, buttons, and active states, keeping body headings and tables in crisp Survey Ink (#151821).",
+      "Do accompany every SVG or PNG chart and raster card (social-preview.png) with deterministic provenance (evals/render_figures.py or impeccable embed-prompt)."
+    ],
+    "donts": [
+      "Don't regress into dark cyberpunk terminals, neon cyan glows, purple drop-shadows, or cliché AI gradient blobs.",
+      "Don't mix unverified E0 claims or E3-model ratios without visible Pass vs. Purple tier differentiation.",
+      "Don't draw border lines across every stacked section; rely on single hr.section-rule hairlines and generous vertical air."
+    ]
+  }
+}

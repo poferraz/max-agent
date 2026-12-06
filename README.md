@@ -1,100 +1,177 @@
-# `poferraz/max-agent` (`v3.1.0`)
+<div align="center">
 
-**Context budget control, bounded execution guardrails, verified provenance, and continuous evaluation for Google Antigravity (`agy`).**
+<a href="https://poferraz.github.io/max-agent/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-banner-light.svg">
+    <img alt="max-agent v3.1.0 — Bound the Context, Own the Route" src="docs/assets/hero-banner-light.svg" width="100%">
+  </picture>
+</a>
 
-`max-agent` unifies `max-agent` (prompt-cache discipline and static/session auditing), `burnrate` (model tier and effort routing), and `antigravity-optimizer` (permissions, reversibility hooks, and remote sandboxing) into a single Python 3.12 stdlib-only Antigravity plugin with zero external runtime dependencies.
+<br>
 
-- [Technical Report (`docs/paper/max_agent_report.pdf`)](docs/paper/max_agent_report.pdf)
-- [Benchmark Report (`docs/benchmark-report.md`)](docs/benchmark-report.md)
-- [Source & Evidence Registry (`SOURCES.md`)](SOURCES.md) · [`sources/registry.json`](sources/registry.json)
-- [5-Layer Evaluation Loop (`evals/CONTEXT.md`)](evals/CONTEXT.md)
-- [Repository Context Map (`CONTEXT.md`)](CONTEXT.md)
+[![CI](https://github.com/poferraz/max-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/poferraz/max-agent/actions/workflows/ci.yml)
+[![Release v3.1.0](https://img.shields.io/badge/release-v3.1.0-6E24B3?style=flat-square)](https://github.com/poferraz/max-agent/releases/tag/v3.1.0)
+[![GitHub Pages](https://img.shields.io/badge/site-GitHub_Pages-1F6F50?style=flat-square)](https://poferraz.github.io/max-agent/)
+[![Python 3.12 stdlib](https://img.shields.io/badge/python-3.12_stdlib-3A7CA8?style=flat-square)](skills/max-agent/scripts/agy_max_audit.py)
+[![License: MIT](https://img.shields.io/badge/license-MIT-8C5A2B?style=flat-square)](LICENSE)
+[![Provenance: 45 verified sources (zero E0)](https://img.shields.io/badge/provenance-45_sources_%C2%B7_zero_E0-151821?style=flat-square)](SOURCES.md)
+
+**Context budget control, compiled 4-event execution guardrails, zero-`E0` source provenance, and a 5-layer continuous evaluation loop for Google Antigravity (`agy`).**
+
+[Live Interactive Showcase](https://poferraz.github.io/max-agent/) ·
+[12-Page Report (PDF)](docs/paper/max_agent_report.pdf) ·
+[Benchmark Report](docs/benchmark-report.md) ·
+[Source Registry (45)](SOURCES.md) ·
+[Changelog](CHANGELOG.md)
+
+[Architecture](#architecture) ·
+[Benchmarks](#benchmarks) ·
+[Quickstart](#quickstart) ·
+[Verification](#verification) ·
+[Citation](#citation) ·
+[Repository Layout](#repository-layout)
+
+</div>
 
 ---
 
-## Core Design Principles
+## Core Principles
 
-1. **Minimize Always-On Context Bloat (`E1`):** Keep combined [`AGENTS.md`](AGENTS.md) + [`GEMINI.md`](GEMINI.md) at **`465` estimated tokens** (`30` + `1` lines; ceiling `480`t). Move task guidance into `3` on-demand `model_decision` rules (`1,608`t total, `< 600`t each) and `3` progressively disclosed skills (`231`t total metadata description).
-2. **Isolate Exploration with Read-Only Flash Subagents (`E1`, `E2-primary`):** Route bounded search, diff auditing, quota review, and provenance checking to `4` read-only `flash` subagents (`repo-scout`, `diff-reviewer`, `quota-auditor`, `provenance-reviewer`) containing zero write/edit tools (`commandExecutionPolicy: off` on exploration/provenance reviewers).
-3. **Compile Deterministic 4-Event Hooks (`E1`):** Maintain hook logic in readable Python (`evals/hooks_src/`) compiled by [`evals/checks/hooks_sync.py`](evals/checks/hooks_sync.py) into byte-identical [`hooks.json`](hooks.json), [`.agents/hooks.json`](.agents/hooks.json), and [`skills/max-agent/assets/hooks.json`](skills/max-agent/assets/hooks.json) (`33,149` bytes):
-   - `SessionStart`: advisory routing fences for `xhigh` overkill, short subagent prompts, and unorchestrated multi-file loops (never blocks, fails open `{}`).
-   - `PreToolUse`: fails closed on malformed JSON; blocks quoted/subshell destructive commands, `.env*` (exempting `.env.example`/`.sample`/`.template`), `~/.ssh/`, `.git/` mutations, `git add -f` on plan/personal files, and local `/home/` / `.gemini/jetski/brain/` path leaks in file edits. Allows `git commit --no-verify`.
-   - `PostToolUse`: emits minimal `{}` (avoiding documented `user_markdown` serialization panics).
-   - `Stop`: caps automated verification retries at `executionNum >= 5`, chaining `unittest`, `_tools/links.py`, and sub-400 ms `evals/checks/hygiene_audit.py --quick`.
-4. **Separate Evidence Tiers (`Zero E0`):** Every quantitative figure links cleanly to [`sources/registry.json`](sources/registry.json) (`45` entries) as executable repository measurements (`E1`), primary/secondary documentation and benchmarks (`E2-primary` / `E2-secondary`), or explicitly parameterized analytical sensitivity models (`E3-model`). Unreproduced community reports (`SRC-007`) are banned from product headlines and restricted to methodology Limitations.
+- **Bounded Always-On Prefix (`465t <= 480t`):** `AGENTS.md` and `GEMINI.md` hold strictly the routing index (`465t`), while specialized rules load dynamically under `rules/` (`model_decision`, each `< 600t`) and `skills/` (`3` skills, `231t` combined descriptions) to keep cold-start KV-cache prefixes compact.
+- **Deterministic 4-Event Hook Firewall (`157/157`):** All `SessionStart`, `PreToolUse`, `PostToolUse`, and `Stop` hooks compile with byte-identical parity (`33,149` B across root [hooks.json](hooks.json), [.agents/hooks.json](.agents/hooks.json), and [skills/max-agent/assets/hooks.json](skills/max-agent/assets/hooks.json)), parsing nested subshells with bounded recursive shell normalization and capping retry loops at `executionNum >= 5`.
+- **Risk-Tiered Model & Subagent Routing:** Four read-only `flash` subagents (`@repo-scout`, `@diff-reviewer`, `@quota-auditor`, `@provenance-reviewer`) isolate search and inspection noise without unsafe write permissions, preserving main-agent context (`< 120K` Orchestrator bands, avoiding cross-tier `> 150K` cache invalidations).
+- **ICM System Map (`CONTEXT.md` + `map/`):** Repository structure encodes loading discipline directly via layered `CONTEXT.md` contracts, domain specs under [map/](map/CONTEXT.md), and automated broken-link and citation-bounds verification ([`_tools/links.py`](_tools/links.py)).
+- **Zero-`E0` Provenance & Continuous Ratchets:** Every technical claim resolves to [sources/registry.json](sources/registry.json) (`45` verified entries: `2` `E1`, `32` `E2-primary`, `9` `E2-secondary`, `1` `E2-community-unreproduced`, `1` `E3-model`, zero ungrounded `E0`), audited continuously by a 5-layer eval pipeline with monotonic floor locks in [evals/baseline_floors.json](evals/baseline_floors.json).
 
 ---
 
-## Architecture Overview
+## Architecture
 
 ```mermaid
 flowchart LR
-    T["Always-On Prefix (465t: AGENTS.md + GEMINI.md)"] --> SK["3 Skills (231t meta) & 3 model_decision Rules"]
-    SK --> AG["4 Read-Only Flash Subagents"]
-    SK --> AU["agy_max_audit.py (_audit/* stdlib CLI)"]
-    T --> HK["Compiled 3-Way 4-Event hooks.json (33,149 B)"]
-    HK --> EV["5-Layer Eval Loop & Ratchet (evals/)"]
-    AU --> EV
-    EV --> PO["PaperOrchestra Technical Report & Autoraters"]
+  C["Prefix & ICM Graph (465t cap)"] --> H["Compiled 4-Event Hooks (hooks.json)"]
+  H --> A["Audit CLI & 4 Flash Subagents"]
+  A --> E["5-Layer Eval Loop & Floor Ratchets"]
+  E --> P["45 Zero-E0 Sources & 12p Report"]
 ```
 
+- **Plugin Surface ([`plugin.json`](plugin.json)):** Declares version `3.1.0`, `3` skills ([max-agent](skills/max-agent/SKILL.md), [burnrate](skills/burnrate/SKILL.md), [antigravity-optimizer](skills/antigravity-optimizer/SKILL.md)), `4` `flash` subagents under [agents/](agents/CONTEXT.md), `3` `model_decision` rules under [rules/](rules/CONTEXT.md), and the compiled 4-event [hooks.json](hooks.json) manifest.
+- **Zero External Runtime Dependencies:** Every audit CLI, hook handler, benchmark suite, eval layer, and ICM verifier runs exclusively on Python `3.12` stdlib (`0` third-party runtime packages).
+
 ---
 
-## Verified Benchmark & Evaluation Summary (`v3.1.0`)
+## Benchmarks
 
-Head-to-head comparison against baseline commit [`ca6da4a`](https://github.com/poferraz/max-agent/commit/ca6da4a61d584284b93b79cc5c370e00ba9c82c4) (`v1`) captured in [`benchmarks/results/latest.json`](benchmarks/results/latest.json) and rendered deterministically by [`evals/render_figures.py`](evals/render_figures.py):
+Head-to-head comparison between baseline commit [`ca6da4a`](https://github.com/poferraz/max-agent/commit/ca6da4a61d584284b93b79cc5c370e00ba9c82c4) (`v1`) and `v3.1.0` (`HEAD`) recorded in [`benchmarks/results/latest.json`](benchmarks/results/latest.json) and documented in [`docs/benchmark-report.md`](docs/benchmark-report.md).
 
-![Executable Suite 1 and Suite 3 Convergence](docs/assets/fig-suite1-3-convergence.svg)
+<div align="center">
 
-| Verification Suite / Layer | Tier | Baseline (`ca6da4a`) | Converged `v3.1.0` (`HEAD`) | Scope & Key Invariant |
+![Suite 1 and Suite 3 Convergence](docs/assets/fig-suite1-3-convergence.svg)
+
+</div>
+
+| Suite | Evidence Tier | `v1` (`ca6da4a`) | `v3.1.0` (`HEAD`) | Scope & Sample Size |
 |---|---|---|---|---|
-| **Suite 1 — Audit Detection** | `E1` | Rule F1 `0.5918` (`8` FP, `32` FN) | Rule F1 **`1.0000`** (`0` FP, `0` FN) | `50` workspaces (`37` traps, `13` clean), `33` rules (`1,650` checks) |
-| **Suite 3 — Live Hook Payloads** | `E1` | `35.0%` (`55/157`) | **`100.0%` (`157/157`)** | `25` SessionStart, `107` PreToolUse, `5` PostToolUse, `20` Stop (`58.66` ms p50, `101.29` ms p95) |
-| **Suite 4 — Plugin Contracts** | `E1` | N/A | `passed = true` (`0` fails) | `plugin.json` `3.1.0`, `3` skills, `4` Flash agents, `3` rules, `33,149`-B 3-way parity |
-| **Suite 5 — ICM Context Graph** | `E1` | N/A | `passed = true` (`0` broken) | `534` links checked, `5,972`t max cold walk across `34` routes (`< 8,000`t cap) |
-| **Suite 6 — Polyglot Fuzz** | `E1` | N/A | **`1.00` recall**, `0` FP, `0` crashes | `32` seeded multi-language repos across `7` mutation families |
-| **Suite 7 — Dogfood & Scale** | `E1` | `288.03` ms (`6,943.7` t/s) | `427.24` ms (**`4,681.2` t/s**) | `5` isolated dogfood audits (`0` warns); `100` skills, `2,000` turns, `25,908` KB RSS |
-| **Suite 2 — Cacheonomics** | `E3-model` | Unoptimized `R1` `8.27x` (`0.05x` read) | Managed `R6` **`1.00x`** reference | `11` parametric regimes using [`evals/model_constants.json`](evals/model_constants.json) |
-| **Eval Loop & Corpus** | `E1` | N/A | **`113` unit tests**, `100%` dev/holdout | `18` dev + `15` locked SHA-256 holdout cases + monotonic ratchet floors |
+| **Suite 1: Detection Audit** | `E1` | `0.5918` Rule F1 (`8` FP, `32` FN) | **`1.0000` Rule F1** (`0` FP, `0` FN) | `50` fixture repos (`37` traps, `13` clean), `33` audit rules, `1,650` decisions |
+| **Suite 2: Cacheonomics Sensitivity** | `E3-model` | `8.27x` unoptimized `R1` (`0.05x` read) | **`1.00x` `R6` stack** (`87.9%` modeled cut) | `11` deterministic regimes (`280` out-tok); ratio vs `R6`, not live billing |
+| **Suite 3: Live Hook Subprocesses** | `E1` | `35.0%` (`55/157`), `38.45` ms p50 | **`100.0%` (`157/157`)**, **`53.96` ms p50** | `157` live stdin JSON subprocess pipes across all `4` lifecycle events |
+| **Suite 4: Contracts & Hook Parity** | `E1` | N/A | **`passed = true`** (`0` errors) | `plugin.json` `3.1.0`, `3` skills, `4` agents, `3` rules, `33,149`-B 3-way parity |
+| **Suite 5: ICM Context Graph** | `E1` | N/A | **`passed = true`** (`0` broken) | `75` files, `592` link checks, `190` citation bounds, `35` cold walks (`<= 6,072`t) |
+| **Suite 6: Polyglot Fuzz Matrix** | `E1` | N/A | **`1.00` trap recall**, `0` FP, `0` crashes | `32` seeded multi-language workspaces across `7` mutation families |
+| **Suite 7: Dogfood & Scale Stress** | `E1` | `265.87` ms (`7,522.5` turns/s) | `397.40` ms (**`5,032.7` turns/s**) | `5` isolated self-audits (`0` warns); `100` skills, `2,000` turns, `26,176` KB RSS |
 
-![Suite 2 E3-model Parametric Cost Sensitivity](docs/assets/fig-suite2-sensitivity.svg)
+<div align="center">
+
+![Suite 2 E3-model Parametric Sensitivity](docs/assets/fig-suite2-sensitivity.svg)
+
+</div>
+
+> **Methodology Boundaries:** Executable suites (`E1`) validate offline fixture repositories, adversarial shell payloads, and deterministic ICM/parity invariants. Suite 2 (`E3-model`) reports normalized parametric cost multipliers under [`evals/model_constants.json`](evals/model_constants.json) (`0.05x` primary / `0.10x` conservative cache-read weights) rather than empirical provider billing.
 
 ---
 
-## Quickstart & Local Verification
+## Quickstart
 
-Install the plugin locally into `~/.gemini` using Python 3.12+ (only stdlib required for all audits, hooks, and CI gates):
+Clone once and run an isolated workspace audit with live hook behavior verification:
 
 ```bash
-git clone --depth 1 https://github.com/poferraz/max-agent
-python3 max-agent/skills/max-agent/scripts/agy_max_audit.py all --workspace . --isolated --verify-hooks-behavior --fail-on-warn
+git clone --depth 1 https://github.com/poferraz/max-agent.git
+python3 max-agent/skills/max-agent/scripts/agy_max_audit.py all \
+  --workspace /path/to/your/project \
+  --isolated \
+  --verify-hooks-behavior \
+  --fail-on-warn
 ```
 
-Run the full deterministic verification suite locally inside `poferraz/max-agent`:
+Audit a recorded `transcript.jsonl` session trace for context bloat and uncached model swaps:
+
+```bash
+python3 skills/max-agent/scripts/agy_max_audit.py session-autopsy \
+  --transcript path/to/transcript.jsonl
+```
+
+---
+
+## Verification
+
+Every check runs offline via Python `3.12` stdlib and fails closed on regressions:
 
 ```bash
 python3 evals/checks/hooks_sync.py --verify
 python3 -m unittest discover -s tests
-python3 benchmarks/run_max_agent_benchmark.py --verify
-python3 -I _tools/links.py
+python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --isolated --verify-hooks-behavior --fail-on-warn
+python3 benchmarks/run_max_agent_benchmark.py --baseline-ref ca6da4a --verify
+python3 _tools/links.py
+python3 evals/checks/release_hygiene.py --strict
 python3 evals/run_eval_loop.py run --mode ci --verify
-```
-
-For deep scholarly inspection using [`google-research/paper-orchestra`](https://github.com/google-research/paper-orchestra) (`Apache-2.0`, optional `GEMINI_API_KEY`):
-
-```bash
-python3 evals/run_eval_loop.py run --mode deep --check-urls --verify
 ```
 
 ---
 
-## Repository Structure
+## Citation
 
-- [`AGENTS.md`](AGENTS.md) & [`GEMINI.md`](GEMINI.md) — Compact always-on routing instructions (`465` est. tokens combined).
-- [`plugin.json`](plugin.json) & [`hooks.json`](hooks.json) — Plugin manifest (`v3.1.0`) and compiled 3-way `hooks.json`.
-- [`skills/`](skills/CONTEXT.md) — Three progressively disclosed skills (`max-agent`, `burnrate`, `antigravity-optimizer`) and stdlib audit CLI (`skills/max-agent/scripts/_audit/`).
-- [`agents/`](agents/CONTEXT.md) & [`rules/`](rules/CONTEXT.md) — `4` read-only `flash` subagents and `3` `model_decision` rule files.
-- [`sources/registry.json`](sources/registry.json) & [`SOURCES.md`](SOURCES.md) — Canonical source provenance registry (`45` entries) and BibTeX (`docs/references.bib`) / `CITATION.cff` outputs.
-- [`evals/`](evals/CONTEXT.md) — Modular hook compiler (`hooks_src/`, `hooks_sync.py`), Layer 1–4 checks, SHA-256 `dev`/`holdout` corpus, monotonic `baseline_floors.json`, append-only `ledger.jsonl`, and `adapters/paper_orchestra_bridge.py`.
-- [`benchmarks/`](benchmarks/CONTEXT.md) & [`tests/`](tests/CONTEXT.md) — 7-suite benchmark harness (`run_max_agent_benchmark.py`) and 113-test `unittest` suite.
-- [`docs/`](docs/CONTEXT.md) & [`map/`](map/AGENTS.md) — PaperOrchestra LaTeX report (`docs/paper/max_agent_report.{tex,pdf}`), deterministic SVGs (`docs/assets/`), benchmark analysis, and L0–L4 ICM System Map.
+Full methodology, bounded recursive command parsing proofs, all 33 audit rule taxonomies, and adversarial peer-review evaluations ([`google-research/paper-orchestra`](https://github.com/google-research/paper-orchestra)) are published in [docs/paper/max_agent_report.pdf](docs/paper/max_agent_report.pdf) (`CITATION.cff` and `docs/references.bib` stay synced via `provenance_audit.py`).
+
+<details>
+<summary>Cite poferraz/max-agent (v3.1.0) in BibTeX</summary>
+
+```bibtex
+@techreport{poferraz2026maxagent,
+  title   = {Max-Agent: Context Budget Control, Bounded Execution Guardrails, and Reproducible Evaluation for Agentic Coding},
+  author  = {poferraz},
+  year    = {2026},
+  month   = {December},
+  version = {3.1.0},
+  url     = {https://github.com/poferraz/max-agent}
+}
+```
+
+</details>
+
+---
+
+## Repository Layout
+
+| Path | Responsibility | Guide |
+|---|---|---|
+| [`skills/`](skills/CONTEXT.md) | 3 workflow skills & zero-dep Python `3.12` audit/telemetry CLI | [skills/CONTEXT.md](skills/CONTEXT.md) |
+| [`agents/`](agents/CONTEXT.md) | 4 read-only `flash` delegation personas | [agents/CONTEXT.md](agents/CONTEXT.md) |
+| [`rules/`](rules/CONTEXT.md) | 3 scoped `model_decision` rules (`< 600`t each) | [rules/CONTEXT.md](rules/CONTEXT.md) |
+| [`hooks.json`](hooks.json) | Compiled 4-event hook firewall (3-way byte parity) | [.agents/hooks.json](.agents/hooks.json) |
+| [`map/`](map/CONTEXT.md) | ICM System Map (architectures, objects, processes, effects) | [map/AGENTS.md](map/AGENTS.md) |
+| [`sources/`](sources/CONTEXT.md) | Zero-`E0` source registry (`45` sources) rendering `SOURCES.md`, `.bib`, `.cff` | [SOURCES.md](SOURCES.md) |
+| [`evals/`](evals/CONTEXT.md) | 5-layer CI eval loop, prose/metrics/release checks, monotonic floors | [evals/CONTEXT.md](evals/CONTEXT.md) |
+| [`benchmarks/`](benchmarks/CONTEXT.md) | 7-suite `v1` (`ca6da4a`) vs `v3.1.0` reproducible harness | [docs/benchmark-report.md](docs/benchmark-report.md) |
+| [`tests/`](tests/CONTEXT.md) | Stdlib `unittest` suite (`hooks`, `audit`, `ICM`, `evals`) | [tests/CONTEXT.md](tests/CONTEXT.md) |
+| [`docs/`](docs/CONTEXT.md) | Technical paper (LaTeX/PDF), harmonized SVGs, social card, citations | [docs/paper/max_agent_report.pdf](docs/paper/max_agent_report.pdf) |
+| [`site/`](site/CONTEXT.md) | GitHub Pages interactive showcase (Three.js 3D ISOM hero + workbench) | [site/CONTEXT.md](site/CONTEXT.md) |
+| [`_tools/`](_tools/links.py) | Context graph validator (`_index.md`, links, line citations) | [CONTEXT.md](CONTEXT.md) |
+
+---
+
+## Contributing, Security & License
+
+- **Design System:** [PRODUCT.md](PRODUCT.md) · [DESIGN.md](DESIGN.md)
+- **Governance & Community:** [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) · [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [CHANGELOG.md](CHANGELOG.md)
+- **License:** Released under the [MIT License](LICENSE).

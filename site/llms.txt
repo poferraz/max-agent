@@ -1,0 +1,22 @@
+# max-agent (v3.1.0)
+
+> Context budget control, bounded execution guardrails, verified provenance, and continuous evaluation for Google Antigravity (`agy`).
+
+`poferraz/max-agent` unifies `max-agent` (prompt-cache discipline, cold-start pruning, 33-rule static/session auditing), `burnrate` (model tier and effort routing), and `antigravity-optimizer` (Auto permissions, reversibility Deny rules, 4-event JSON-stdout hooks, sandboxing) in a zero-dependency Python 3.12 plugin.
+
+## Verified Invariants (`v3.1.0`, baseline `ca6da4a` -> `HEAD`)
+- Always-on startup budget: `465` estimated tokens (`AGENTS.md` 30L + `GEMINI.md` 1L; ceiling `480`t).
+- Suite 1 audit detection (`E1`): Case F1 `0.3774 -> 1.0000`, Rule F1 `0.5918 -> 1.0000` across `50` curated workspaces and `33` rules (`0` FP, `0` FN).
+- Suite 3 live hooks (`E1`): `35.0% (55/157) -> 100.0% (157/157)` subprocess pass (`53.96` ms p50, `80.01` ms p95) across `SessionStart`, `PreToolUse`, `PostToolUse`, and `Stop` (`executionNum >= 5`).
+- Suite 5 ICM Context Graph (`E1`): `75` files, `592` links checked (`0` broken), `35` cold-walk routes strictly under `8,000`t (max `6,072`t).
+- Suite 6 Polyglot Fuzz (`E1`): `32` seeded multi-language repositories, `1.00` trap recall, `0` FP, `0` crashes.
+- Suite 7 Dogfood & Scale (`E1`): `5` isolated self-audits (`241.02` ms median, `0` warnings) and `2,000`-turn scale benchmark (`397.40` ms / `5,032.7` turns/s, `26,176` KB max RSS).
+- Provenance (`sources/registry.json`): `45` tiered entries (`2` `E1`, `32` `E2-primary`, `9` `E2-secondary`, `1` `E2-community-unreproduced` [Limitations only], `1` `E3-model`, zero `E0`).
+- Unit & Continuous Evals: `115` stdlib unit tests, `18` dev + `15` SHA-256 holdout cases, monotonic ratchet floors (`evals/baseline_floors.json`).
+
+## Links
+- Landing Site: https://poferraz.github.io/max-agent/
+- Technical Report (12-page PDF): https://poferraz.github.io/max-agent/assets/max_agent_report.pdf
+- Source Repository: https://github.com/poferraz/max-agent
+- Benchmark Report: https://github.com/poferraz/max-agent/blob/main/docs/benchmark-report.md
+- Source Registry: https://github.com/poferraz/max-agent/blob/main/SOURCES.md

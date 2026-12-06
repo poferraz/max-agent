@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" width="180" height="120" role="img" aria-label="max-agent Orienteering Ribbon M Logo Dark">
+  <defs>
+    <linearGradient id="isom-ribbon-grad-dark" x1="6%" y1="68%" x2="96%" y2="40%">
+      <stop offset="0%" stop-color="#FFD966"/>
+      <stop offset="22%" stop-color="#E58B3C"/>
+      <stop offset="44%" stop-color="#A86B3B"/>
+      <stop offset="63%" stop-color="#9A5BFF"/>
+      <stop offset="84%" stop-color="#6EB5E8"/>
+      <stop offset="100%" stop-color="#9CC06B"/>
+    </linearGradient>
+  </defs>
+  <path
+    d="M 18,90
+       C 36,58 63,32 82,32
+       C 96,32 94,54 88,71
+       C 84,82 91,85 104,76
+       C 120,65 132,48 144,48
+       C 155,48 156,70 146,91
+       C 141,102 130,104 128,92
+       C 126,80 135,66 141,58
+       C 132,68 112,89 92,96
+       C 74,102 65,91 71,72
+       C 77,54 80,45 72,45
+       C 58,45 38,71 22,92
+       C 19,95 16,93 18,90 Z"
+    fill="url(#isom-ribbon-grad-dark)"
+  />
+  <path
+    d="M 24,84
+       C 46,52 72,22 93,22
+       C 108,22 103,56 95,75
+       C 90,87 100,88 115,76
+       C 130,63 144,39 156,40
+       C 167,41 165,67 154,88
+       C 147,99 136,96 137,81
+       C 138,63 147,40 142,35
+       C 134,29 119,48 104,67
+       C 89,86 73,90 64,84"
+    fill="none"
+    stroke="#F9F8F4"
+    stroke-width="3.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

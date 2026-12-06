@@ -1,0 +1,40 @@
+name: Bug Report
+description: Report a bug in agy_max_audit.py, hooks, skills, benchmarks, or eval checks
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please verify first against `python3 evals/run_eval_loop.py run --mode ci --verify` and ensure no credentials or host paths appear in outputs.
+  - type: input
+    id: component
+    attributes:
+      label: Affected Script or File
+      description: e.g., skills/max-agent/scripts/agy_max_audit.py, hooks.json, evals/checks/...
+      placeholder: skills/max-agent/scripts/agy_max_audit.py
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Minimal commands or fixture layout reproducing the issue.
+      placeholder: |
+        1. Run `python3 skills/max-agent/scripts/agy_max_audit.py ...`
+        2. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Observed Output
+    validations:
+      required: true
+  - type: input
+    id: python_version
+    attributes:
+      label: Python & Commit / Version
+      placeholder: Python 3.12.x · v3.1.0
+    validations:
+      required: true

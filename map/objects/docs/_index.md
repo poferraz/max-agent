@@ -2,5 +2,5 @@
 # Docs
 
 - [Evidence Vault](evidence-vault.md) - Benchmark report, HyperResearch adaptation report, and PaperOrchestra publication under docs/. (verified)
-- [Public README](public-readme.md) - Root README.md landing page with deterministic SVG benchmark charts, Mermaid diagram, and verified v3.1.0 metrics. (verified)
+- [Public README](public-readme.md) - Root README.md landing page with adaptive light/dark SVG hero banners, shields.io badges, deterministic SVG benchmark charts, Mermaid diagram, BibTeX citation, and verified v3.1.0 metrics. (verified)
 - [Source Registry](source-registry.md) - Canonical JSON provenance SSOT (sources/registry.json) rendering SOURCES.md, docs/references.bib, and CITATION.cff. (verified)

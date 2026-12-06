@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security & Hook Bypass Advisory Policy
+    url: https://github.com/poferraz/max-agent/security/policy
+    about: Read coordinated disclosure guidelines before reporting an exploitable hook bypass.
+  - name: Technical Report & Provenance Registry
+    url: https://github.com/poferraz/max-agent/blob/main/SOURCES.md
+    about: Browse all 45 zero-E0 verified primary and empirical references.
+  - name: Live Benchmark Showcase
+    url: https://poferraz.github.io/max-agent/
+    about: Inspect interactive hook tests, 7-suite benchmarks, and 5-layer CI evals.

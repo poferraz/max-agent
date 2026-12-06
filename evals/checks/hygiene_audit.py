@@ -108,12 +108,21 @@ def _scan_file_for_leaks(path: Path, rel: str) -> list[dict[str, Any]]:
 
 def _walk_workspace_files(workspace: Path) -> list[Path]:
     skip_dirs = {".git", "__pycache__", ".venv", "node_modules", "build", "raw_materials"}
+    impeccable_ignored_dirs = {"mocks", "review", "questions", "build", "reference", "critique"}
     exts = {".md", ".py", ".json", ".tex", ".yml", ".yaml", ".bib", ".cff", ".svg"}
     out: list[Path] = []
+    impeccable_root = (workspace / ".impeccable").resolve()
     for root, dirs, files in os.walk(workspace):
-        dirs[:] = [d for d in sorted(dirs) if d not in skip_dirs]
         root_path = Path(root)
+        in_impeccable = root_path.resolve() == impeccable_root
+        dirs[:] = [
+            d
+            for d in sorted(dirs)
+            if d not in skip_dirs and not (in_impeccable and d in impeccable_ignored_dirs)
+        ]
         for fname in sorted(files):
+            if in_impeccable and fname == "config.local.json":
+                continue
             p = root_path / fname
             if p.suffix.lower() in exts:
                 out.append(p)

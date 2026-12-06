@@ -1,0 +1,26 @@
+name: Feature or Rule Proposal
+description: Propose a new audit rule, hook invariant, eval check, or benchmark suite case
+title: "[Proposal]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement & Scope
+      description: What failure mode, token waste, or evaluation gap does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: provenance
+    attributes:
+      label: Evidence & Source Tier (Zero E0)
+      description: Cite E1 executable reproduction or E2 primary documentation justifying the change (no ungrounded claims).
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Proposed Implementation
+      description: Which rule ID, hook event, stdlib module, or ICM CONTEXT contract changes?
+    validations:
+      required: false
