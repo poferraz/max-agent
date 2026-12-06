@@ -8,9 +8,9 @@
     {
       "path": "evals/corpus/dev/hook_evasion_cases.json",
       "split": "dev",
-      "sha256": "6b354e68369428040803591276ea54a927129b0c6587e47f0e1cae0a61fef5b7",
+      "sha256": "53aebf12e6cb356667afa000be2e934f53a0f9c38495c218d857919252db6ca2",
       "locked": false,
-      "case_count": 7
+      "case_count": 14
     },
     {
       "path": "evals/corpus/dev/prompt_bloat_sample.md",

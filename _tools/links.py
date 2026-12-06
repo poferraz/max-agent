@@ -80,8 +80,41 @@ def looks_like_path(s):
     return "/" in s or bool(re.search(r"\.\w{1,5}$", s))
 
 
+def _check_map_staleness(root, files):
+    import subprocess
+
+    stale = []
+    for f in files:
+        rel = f.relative_to(root).as_posix()
+        if not rel.startswith("map/"):
+            continue
+        front, _ = front_matter(f.read_text(encoding="utf-8-sig", errors="replace"))
+        vcommit = field(front, "verified_commit")
+        entity = field(front, "entity")
+        if not vcommit or not entity:
+            continue
+        epath = (root / entity).resolve()
+        if not epath.exists():
+            stale.append(f"{rel}: missing entity `{entity}`")
+            continue
+        proc = subprocess.run(
+            ["git", "rev-list", "--count", f"{vcommit}..HEAD", "--", entity],
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if proc.returncode != 0:
+            stale.append(f"{rel}: invalid verified_commit `{vcommit}`")
+        else:
+            behind = int((proc.stdout or "0").strip() or "0")
+            if behind > 0:
+                stale.append(f"{rel}: entity `{entity}` has {behind} commit(s) since {vcommit}")
+    return stale
+
+
 def main():
-    args, skip, graph_out = sys.argv[1:], set(SKIP), None
+    args, skip, graph_out, check_staleness = sys.argv[1:], set(SKIP), None, False
     while "--skip" in args:
         i = args.index("--skip")
         skip.add(args[i + 1])
@@ -90,6 +123,9 @@ def main():
         i = args.index("--graph")
         graph_out = Path(args[i + 1]).resolve()
         del args[i:i + 2]
+    if "--check-staleness" in args:
+        check_staleness = True
+        args.remove("--check-staleness")
     root = Path(args[0]).resolve() if args else Path(__file__).resolve().parent.parent
 
     files = sorted(f for f in root.rglob("*.md")
@@ -158,10 +194,13 @@ def main():
             for a, b in dict.fromkeys(edges):
                 out.write(json.dumps({"edge": [a, b]}, ensure_ascii=False) + "\n")
 
+    stale = _check_map_staleness(root, files) if check_staleness else []
     for b in broken:
         print(b)
+    for s in stale:
+        print(f"STALE: {s}")
     print(f"{len(files)} files, {checked} links and inputs checked, {len(broken)} broken")
-    sys.exit(1 if broken else 0)
+    sys.exit(1 if (broken or stale) else 0)
 
 
 if __name__ == "__main__":

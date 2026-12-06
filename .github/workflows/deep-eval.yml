@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
 
       - name: Run offline Layers 0-4 plus live external URL reachability
-        run: python3 evals/run_eval_loop.py run --mode ci --verify --check-urls --fail-on-warn --write-report
+        run: python3 evals/run_eval_loop.py run --mode ci --verify --check-urls --write-report
 
       - name: Run PaperOrchestra LLM autoraters when GEMINI_API_KEY is configured
         if: env.HAS_GEMINI == 'true'

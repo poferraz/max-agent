@@ -2837,6 +2837,43 @@ class TestAgyMaxAudit(unittest.TestCase):
             data = json.loads(res_ok.stdout)
             self.assertEqual(data["session_autopsy"]["sessions_scanned"], 1)
 
+    def test_verify_hooks_behavior_probes_all_four_events_without_shell(self) -> None:
+        if str(SCRIPT_PATH.parent) not in sys.path:
+            sys.path.insert(0, str(SCRIPT_PATH.parent))
+        from _audit.safety_impact import _collect_hook_entries_by_event, _needs_shell, verify_hooks_behavior
+
+        hooks = json.loads(HOOKS_PATH.read_text(encoding="utf-8"))
+        entries = _collect_hook_entries_by_event(hooks)
+        for ev_entries in entries.values():
+            for item in ev_entries:
+                self.assertFalse(_needs_shell(item["command"]), f"Compiled hook should not require shell=True: {item['command'][:80]}")
+        res = verify_hooks_behavior(entries)
+        self.assertTrue(res["checked"])
+        self.assertTrue(res["passed"], res)
+        self.assertEqual(res["session_failures"], [])
+        self.assertEqual(res["pre_failures"], [])
+        self.assertEqual(res["post_failures"], [])
+        self.assertEqual(res["stop_failures"], [])
+
+    def test_compute_impact_estimate_reads_model_constants_and_counts_safety(self) -> None:
+        if str(SCRIPT_PATH.parent) not in sys.path:
+            sys.path.insert(0, str(SCRIPT_PATH.parent))
+        from _audit.safety_impact import _load_impact_constants, compute_impact_estimate
+
+        mc = json.loads((REPO_ROOT / "evals" / "model_constants.json").read_text(encoding="utf-8"))
+        loaded = _load_impact_constants()
+        for k, v in mc["impact_estimate_heuristics"].items():
+            self.assertEqual(loaded[k], float(v))
+        imp = compute_impact_estimate(
+            None,
+            {"noisy_commands_count": 1},
+            None,
+            None,
+            {"findings": [{"id": "HOOKS_PARITY_DRIFT"}]},
+        )
+        self.assertEqual(imp["noisy_runner_rebilled_tokens_per_25_turns"], int(mc["impact_estimate_heuristics"]["noisy_runner_tokens_per_25_turns"]))
+        self.assertEqual(imp["safety_findings_observed"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

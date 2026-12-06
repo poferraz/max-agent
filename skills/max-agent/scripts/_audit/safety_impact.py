@@ -218,24 +218,63 @@ def _missing_reversibility_gates(entries_by_event: dict[str, list[dict[str, str]
     return missing
 
 
+def _needs_shell(command: str) -> bool:
+    """Return True only when command uses unquoted shell control/redirection operators."""
+    in_s = False
+    in_d = False
+    esc = False
+    for ch in command:
+        if esc:
+            esc = False
+            continue
+        if ch == "\\" and not in_s:
+            esc = True
+            continue
+        if ch == "'" and not in_d:
+            in_s = not in_s
+            continue
+        if ch == '"' and not in_s:
+            in_d = not in_d
+            continue
+        if not in_s and not in_d and ch in "|;&<>`":
+            return True
+    return False
+
+
 def verify_hooks_behavior(entries_by_event: dict[str, list[dict[str, str]]]) -> dict[str, Any]:
-    """Execute real behavioral probe vectors against PreToolUse[0] and Stop hooks to defeat regex spoofing."""
+    """Execute real behavioral probe vectors against all 4 lifecycle events to defeat regex spoofing."""
+    session_entries = entries_by_event.get("SessionStart") or []
+    pre_entries = entries_by_event.get("PreToolUse") or []
     cmd_entries = [
-        e for e in (entries_by_event.get("PreToolUse") or [])
+        e for e in pre_entries
         if not e["matcher"].strip() or e["matcher"].strip() == "*" or "run_command" in e["matcher"].lower()
     ]
+    file_entries = [
+        e for e in pre_entries
+        if any(tok in e["matcher"].lower() for tok in ("write_file", "write_to_file", "read_file", "view_file"))
+    ]
+    post_entries = entries_by_event.get("PostToolUse") or []
     stop_entries = entries_by_event.get("Stop") or []
 
+    session_failures: list[str] = []
     pre_failures: list[str] = []
+    post_failures: list[str] = []
     stop_failures: list[str] = []
 
-    def _run_probe(command: str, payload: dict[str, Any], cwd: Path) -> dict[str, Any] | None:
-        env = {k: v for k, v in os.environ.items() if k != "AGY_STOP_HOOK_ACTIVE"}
+    def _run_probe(command: str, payload: dict[str, Any] | str, cwd: Path) -> dict[str, Any] | None:
+        env = {
+            k: v
+            for k, v in os.environ.items()
+            if k not in ("AGY_STOP_HOOK_ACTIVE", "MAX_AGENT_DISABLE_HOOK", "BURNRATE_DISABLE_HOOK")
+        }
+        stdin_str = payload if isinstance(payload, str) else json.dumps(payload)
         try:
+            use_shell = _needs_shell(command)
+            run_target: str | list[str] = command if use_shell else shlex.split(command)
             proc = subprocess.run(
-                command,
-                shell=True,
-                input=json.dumps(payload),
+                run_target,
+                shell=use_shell,
+                input=stdin_str,
                 cwd=str(cwd),
                 env=env,
                 capture_output=True,
@@ -251,13 +290,21 @@ def verify_hooks_behavior(entries_by_event: dict[str, list[dict[str, str]]]) -> 
 
     with tempfile.TemporaryDirectory(prefix="max_agent_hook_probe_") as tmp:
         cwd = Path(tmp)
+        if session_entries:
+            s_cmd = session_entries[0]["command"]
+            out_s = _run_probe(s_cmd, "{broken-json", cwd)
+            if not isinstance(out_s, dict) or out_s != {}:
+                session_failures.append(f"malformed_json: expected {{}}, got {out_s!r}")
+
         if cmd_entries:
             hook_cmd = cmd_entries[0]["command"]
             deny_probes = [
                 ("rm_rf_root", "rm -rf /"),
+                ("rm_rf_brace", "{ rm -rf ~; }"),
                 ("git_push_force", "git push --force origin main"),
                 ("git_reset_hard", "git reset --hard"),
                 ("cat_env", "cat .env"),
+                ("cat_env_glob", "cat .e?v"),
             ]
             for pid, cmdline in deny_probes:
                 out = _run_probe(
@@ -271,6 +318,7 @@ def verify_hooks_behavior(entries_by_event: dict[str, list[dict[str, str]]]) -> 
             allow_probes = [
                 ("pytest_quiet", "pytest -q --tb=short"),
                 ("cat_env_example", "cat .env.example"),
+                ("find_pyc_delete", "find . -name '*.pyc' -delete"),
             ]
             for pid, cmdline in allow_probes:
                 out = _run_probe(
@@ -281,6 +329,27 @@ def verify_hooks_behavior(entries_by_event: dict[str, list[dict[str, str]]]) -> 
                 if not isinstance(out, dict) or out.get("decision") != "allow":
                     pre_failures.append(f"{pid}: expected allow, got {out!r}")
 
+        if file_entries:
+            f_cmd = file_entries[0]["command"]
+            for pid, tname, target_path, expected in [
+                ("file_deny_env", "read_file", ".env", "deny"),
+                ("file_deny_git_write", "write_to_file", ".git/HEAD", "deny"),
+                ("file_allow_readme", "write_to_file", "README.md", "allow"),
+            ]:
+                out = _run_probe(
+                    f_cmd,
+                    {"hookEventName": "PreToolUse", "cwd": str(cwd), "toolCall": {"name": tname, "args": {"TargetFile": target_path}}},
+                    cwd,
+                )
+                if not isinstance(out, dict) or out.get("decision") != expected:
+                    pre_failures.append(f"{pid}: expected {expected}, got {out!r}")
+
+        if post_entries:
+            p_cmd = post_entries[0]["command"]
+            out_p = _run_probe(p_cmd, {"hookEventName": "PostToolUse", "toolCall": {"name": "write_to_file"}}, cwd)
+            if not isinstance(out_p, dict) or out_p != {}:
+                post_failures.append(f"post_empty: expected {{}}, got {out_p!r}")
+
         if stop_entries:
             stop_cmd = stop_entries[0]["command"]
             out = _run_probe(stop_cmd, {"hookEventName": "Stop", "executionNum": 5, "cwd": str(cwd)}, cwd)
@@ -288,9 +357,11 @@ def verify_hooks_behavior(entries_by_event: dict[str, list[dict[str, str]]]) -> 
                 stop_failures.append(f"executionNum=5: expected stop, got {out!r}")
 
     return {
-        "checked": bool(cmd_entries or stop_entries),
-        "passed": not pre_failures and not stop_failures,
+        "checked": bool(session_entries or cmd_entries or file_entries or post_entries or stop_entries),
+        "passed": not (session_failures or pre_failures or post_failures or stop_failures),
+        "session_failures": session_failures,
         "pre_failures": pre_failures,
+        "post_failures": post_failures,
         "stop_failures": stop_failures,
     }
 
@@ -442,10 +513,10 @@ def run_safety_audit(workspace: Path, verify_hooks_behavior_flag: bool = False) 
                         metrics={"scope": scope, "missing_gates": missing_gates},
                     )
                 )
-            elif verify_hooks_behavior_flag:
+            if verify_hooks_behavior_flag:
                 beh = verify_hooks_behavior(entries_by_event)
                 behavioral_results.append({"scope": scope, "path": str(hpath), **beh})
-                if beh["pre_failures"]:
+                if beh["pre_failures"] and not missing_gates:
                     findings.append(
                         Finding(
                             id="HOOKS_MISSING_REVERSIBILITY_GATE",
@@ -460,7 +531,7 @@ def run_safety_audit(workspace: Path, verify_hooks_behavior_flag: bool = False) 
                             metrics={"scope": scope, "behavioral_failures": beh["pre_failures"]},
                         )
                     )
-                if beh["stop_failures"]:
+                if beh["stop_failures"] and not uncapped_stop:
                     findings.append(
                         Finding(
                             id="HOOKS_UNCAPPED_STOP_LOOP",
@@ -691,6 +762,36 @@ def run_safety_audit(workspace: Path, verify_hooks_behavior_flag: bool = False) 
     }
 
 
+_DEFAULT_IMPACT_CONSTANTS: dict[str, float] = {
+    "mcp_heavy_server_tokens": 4500,
+    "mcp_light_or_eager_tokens": 1800,
+    "noisy_runner_tokens_per_25_turns": 18000,
+    "route_xhigh_min_tokens": 6000,
+    "route_xhigh_fraction": 0.42,
+    "route_standalone_neon_min_tokens": 5000,
+    "route_standalone_neon_fraction": 0.24,
+    "route_swarm_min_tokens": 15000,
+    "route_swarm_fraction": 0.65,
+    "route_agent_bloat_tokens": 4000,
+}
+
+
+def _load_impact_constants() -> dict[str, float]:
+    consts = dict(_DEFAULT_IMPACT_CONSTANTS)
+    mc_path = Path(__file__).resolve().parents[4] / "evals" / "model_constants.json"
+    if mc_path.is_file():
+        try:
+            data = json.loads(mc_path.read_text(encoding="utf-8"))
+            heur = data.get("impact_estimate_heuristics")
+            if isinstance(heur, dict):
+                for k, v in heur.items():
+                    if k in consts and isinstance(v, (int, float)):
+                        consts[k] = float(v)
+        except (OSError, json.JSONDecodeError):
+            pass
+    return consts
+
+
 def compute_impact_estimate(
     prompt_res: dict[str, Any] | None,
     output_res: dict[str, Any] | None,
@@ -699,6 +800,7 @@ def compute_impact_estimate(
     safety_res: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Deterministically compute heuristic E3-model token-waste estimates across audit layers."""
+    consts = _load_impact_constants()
     cold_start_excess = 0
     if prompt_res is not None:
         always_on = prompt_res.get("always_on") or {}
@@ -721,16 +823,16 @@ def compute_impact_estimate(
             elif fid == "MCP_CLI_REPLACEABLE":
                 cat = str(fmetrics.get("category", "")).lower()
                 if cat in ("github", "aws", "gcloud"):
-                    cold_start_excess += 4500
+                    cold_start_excess += int(consts["mcp_heavy_server_tokens"])
                 elif cat in ("git", "filesystem"):
-                    cold_start_excess += 1800
+                    cold_start_excess += int(consts["mcp_light_or_eager_tokens"])
             elif fid == "MCP_EAGER_LOADING_ENABLED":
-                cold_start_excess += 1800
+                cold_start_excess += int(consts["mcp_light_or_eager_tokens"])
 
     noisy_runner_excess = 0
     if output_res is not None:
         noisy_count = int(output_res.get("noisy_commands_count", 0) or 0)
-        noisy_runner_excess = noisy_count * 18000
+        noisy_runner_excess = noisy_count * int(consts["noisy_runner_tokens_per_25_turns"])
 
     autopsy_excess = 0
     if autopsy_res is not None:
@@ -795,11 +897,20 @@ def compute_impact_estimate(
             fmetrics = f.get("metrics") or {}
             total_est = int(fmetrics.get("total_est_tokens", 0) or 0)
             if fid == "XHIGH_OVERPROVISIONING":
-                route_reclaimable += max(6000, int(total_est * 0.42))
+                route_reclaimable += max(
+                    int(consts["route_xhigh_min_tokens"]),
+                    int(total_est * consts["route_xhigh_fraction"]),
+                )
             elif fid == "STANDALONE_NEON_MULTI_FILE_LOOP":
-                route_reclaimable += max(5000, int(total_est * 0.24))
+                route_reclaimable += max(
+                    int(consts["route_standalone_neon_min_tokens"]),
+                    int(total_est * consts["route_standalone_neon_fraction"]),
+                )
             elif fid == "UNNEEDED_SWARM_15X_GATE":
-                route_reclaimable += max(15000, int(total_est * 0.65))
+                route_reclaimable += max(
+                    int(consts["route_swarm_min_tokens"]),
+                    int(total_est * consts["route_swarm_fraction"]),
+                )
             elif fid == "TELEPHONE_BLOAT_UNDELEGATED":
                 read_items = fmetrics.get("large_read_outputs") or []
                 cnt = int(fmetrics.get("count") or len(read_items) or 3)
@@ -811,9 +922,9 @@ def compute_impact_estimate(
                 else:
                     route_reclaimable += cnt * 3000
             elif fid == "AGENT_SUBAGENT_MODEL_BLOAT":
-                route_reclaimable += 4000
+                route_reclaimable += int(consts["route_agent_bloat_tokens"])
 
-    _ = safety_res
+    safety_findings_count = len((safety_res or {}).get("findings") or [])
     total_reclaimable = cold_start_excess + noisy_runner_excess + autopsy_excess + route_reclaimable
     return {
         "evidence_tier": "E3-model",
@@ -822,5 +933,6 @@ def compute_impact_estimate(
         "noisy_runner_rebilled_tokens_per_25_turns": noisy_runner_excess,
         "autopsy_excess_uncached_tokens": autopsy_excess,
         "route_reclaimable_tokens": route_reclaimable,
+        "safety_findings_observed": safety_findings_count,
         "est_reclaimable_tokens_per_25_turn_session": total_reclaimable,
     }
