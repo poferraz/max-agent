@@ -71,6 +71,11 @@ from _audit.safety_impact import (  # noqa: E402, F401
     run_safety_audit,
     verify_hooks_behavior,
 )
+from _audit.autofix import (  # noqa: E402, F401
+    AUTOFIX_CATEGORIES,
+    format_autofix_report,
+    run_autofix,
+)
 from _audit.session_route import (  # noqa: E402, F401
     run_route_audit,
     run_session_autopsy,
@@ -171,6 +176,29 @@ def build_parser() -> argparse.ArgumentParser:
         description="Audit Google Antigravity (`agy`) cold-start context, noisy test output, routing, safety, and transcripts.",
     )
     _add_common_flags(parser, use_suppress=False)
+    parser.add_argument(
+        "--fix",
+        action="store_true",
+        default=False,
+        help="Run safe autofixer (dry-run by default; pass --apply to write changes)",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        default=False,
+        help="Preview autofix/init diffs without modifying files",
+    )
+    parser.add_argument(
+        "--apply",
+        action="store_true",
+        default=False,
+        help="Apply safe autofix changes to disk (default is dry-run preview)",
+    )
+    parser.add_argument(
+        "--only",
+        default=None,
+        help="Comma-separated autofix categories (quiet-runners,rules-trigger,hooks-parity)",
+    )
     subparsers = parser.add_subparsers(dest="command", required=False)
 
     for name, help_text in [
@@ -189,8 +217,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Bootstrap .agents/hooks.json and starter .agyauditignore in a target workspace.",
     )
     _add_common_flags(p_init, use_suppress=True)
-    p_init.add_argument("--dry-run", action="store_true", help="Preview files that would be created without writing")
+    p_init.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Preview files that would be created without writing")
     p_init.add_argument("--force", action="store_true", help="Overwrite existing .agents/hooks.json or .agyauditignore")
+
+    p_fix = subparsers.add_parser(
+        "fix",
+        help="Preview (dry-run default) or apply safe autofixes for quiet runners, bloated always_on rules, and hooks parity.",
+    )
+    _add_common_flags(p_fix, use_suppress=True)
+    p_fix.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Preview unified diffs without writing files (default)")
+    p_fix.add_argument("--apply", action="store_true", default=argparse.SUPPRESS, help="Write safe autofixes to disk")
+    p_fix.add_argument("--only", default=argparse.SUPPRESS, help="Comma-separated autofix categories (quiet-runners,rules-trigger,hooks-parity)")
 
     return parser
 
@@ -516,6 +553,27 @@ def main(argv: list[str] | None = None) -> int:
             print(f"agy_max_audit [init:{mode}] | workspace={workspace}")
             for act in init_res["actions"]:
                 print(f"  {act['action']}: {act['file']}")
+        return 0
+
+    if args.command == "fix" or bool(getattr(args, "fix", False)):
+        raw_only = getattr(args, "only", None)
+        categories: list[str] | None = None
+        if raw_only:
+            categories = [part.strip() for part in str(raw_only).split(",") if part.strip()]
+            invalid = [c for c in categories if c not in AUTOFIX_CATEGORIES]
+            if invalid:
+                print(
+                    f"ERROR: Unknown --only autofix category: {', '.join(invalid)} "
+                    f"(allowed: {', '.join(AUTOFIX_CATEGORIES)})",
+                    file=sys.stderr,
+                )
+                return 2
+        should_apply = bool(getattr(args, "apply", False)) and not bool(getattr(args, "dry_run", False))
+        fix_res = run_autofix(workspace, apply=should_apply, categories=categories)
+        if args.json:
+            print(json.dumps(fix_res, indent=2))
+        else:
+            print(format_autofix_report(fix_res))
         return 0
 
     if args.transcript:
