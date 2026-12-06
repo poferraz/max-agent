@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-import shlex
 import tomllib
 from dataclasses import asdict
 from pathlib import Path
@@ -32,11 +31,14 @@ from .common import (
     parse_frontmatter,
     safe_read_text,
 )
+from .shell_lex import split_shell_segments
 
 
-def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
-    findings: list[Finding] = []
-
+def _audit_always_on_files(
+    workspace: Path,
+    gemini_home: Path,
+    findings: list[Finding],
+) -> tuple[list[dict[str, Any]], dict[str, tuple[Path, str]], set[Path], int, dict[str, Any]]:
     always_on_specs = [
         ("workspace_agents_md", workspace / "AGENTS.md"),
         ("workspace_gemini_md", workspace / "GEMINI.md"),
@@ -170,6 +172,16 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
                 )
             )
 
+    return always_on_files, always_on_texts, always_on_sources, total_always_on_tokens, duplicate_global_info
+
+
+def _audit_rules_dirs(
+    workspace: Path,
+    gemini_home: Path,
+    always_on_sources: set[Path],
+    total_always_on_tokens: int,
+    findings: list[Finding],
+) -> tuple[list[dict[str, Any]], int, int, int]:
     scanned_rule_paths: set[Path] = set()
     rules_report: list[dict[str, Any]] = []
     total_rules_tokens = 0
@@ -177,6 +189,7 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
     rule_dirs = [workspace / ".agents" / "rules", gemini_home / "config" / "rules"]
     if (workspace / "plugin.json").is_file():
         rule_dirs.append(workspace / "rules")
+
     for rules_dir in rule_dirs:
         if not rules_dir.is_dir():
             continue
@@ -285,6 +298,13 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             )
         )
 
+    return rules_report, total_rules_tokens, always_on_rules_tokens, total_always_on_tokens
+
+
+def _audit_always_on_content(
+    always_on_texts: dict[str, tuple[Path, str]],
+    findings: list[Finding],
+) -> None:
     seen_always_on_paths: set[Path] = set()
     for _label, (path, text) in always_on_texts.items():
         resolved = path.resolve()
@@ -426,6 +446,12 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
                 )
             )
 
+
+def _audit_skills_catalog(
+    workspace: Path,
+    gemini_home: Path,
+    findings: list[Finding],
+) -> dict[str, Any]:
     skill_globs = [
         (workspace / ".agents" / "skills", True),
         (workspace / "skills", True),
@@ -571,6 +597,20 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             )
         )
 
+    return {
+        "count": len(skills_report),
+        "unique_count": unique_skill_count,
+        "shadowed_count": shadowed_skill_count,
+        "total_description_est_tokens": total_description_tokens,
+        "items": skills_report,
+    }
+
+
+def _audit_mcp_configs(
+    workspace: Path,
+    gemini_home: Path,
+    findings: list[Finding],
+) -> dict[str, Any]:
     mcp_candidate_files = [
         workspace / ".agents" / "settings.json",
         workspace / ".agents" / "mcp_config.json",
@@ -730,6 +770,29 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             )
         )
 
+    return {
+        "configs": mcp_configs_scanned,
+        "active_servers_count": total_active_mcps,
+        "cli_replaceable": cli_replaceable_hits,
+        "eager_non_cli": eager_non_cli_hits,
+    }
+
+
+def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
+    findings: list[Finding] = []
+    (
+        always_on_files,
+        always_on_texts,
+        always_on_sources,
+        total_always_on_tokens,
+        duplicate_global_info,
+    ) = _audit_always_on_files(workspace, gemini_home, findings)
+    rules_report, total_rules_tokens, always_on_rules_tokens, total_always_on_tokens = _audit_rules_dirs(
+        workspace, gemini_home, always_on_sources, total_always_on_tokens, findings
+    )
+    _audit_always_on_content(always_on_texts, findings)
+    skills_summary = _audit_skills_catalog(workspace, gemini_home, findings)
+    mcp_summary = _audit_mcp_configs(workspace, gemini_home, findings)
     agents_report = _discover_agents(workspace)
 
     return {
@@ -748,19 +811,8 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
             "count": len(agents_report),
             "items": agents_report,
         },
-        "skills": {
-            "count": len(skills_report),
-            "unique_count": unique_skill_count,
-            "shadowed_count": shadowed_skill_count,
-            "total_description_est_tokens": total_description_tokens,
-            "items": skills_report,
-        },
-        "mcp": {
-            "configs": mcp_configs_scanned,
-            "active_servers_count": total_active_mcps,
-            "cli_replaceable": cli_replaceable_hits,
-            "eager_non_cli": eager_non_cli_hits,
-        },
+        "skills": skills_summary,
+        "mcp": mcp_summary,
         "findings": [asdict(f) for f in findings],
     }
 
@@ -905,104 +957,8 @@ def _check_single_command_segment(text: str, raw_command: str | None = None) -> 
 
 
 def _split_shell_segments(text: str, depth: int = 0) -> list[str]:
-    """Split a shell command line on unquoted &&, ||, ;, |, &, and newlines (plus sh -c args)."""
-    segments: list[str] = []
-    buf: list[str] = []
-    in_single = False
-    in_double = False
-    escaped = False
-    i = 0
-    n = len(text)
-
-    while i < n:
-        ch = text[i]
-        if escaped:
-            buf.append(ch)
-            escaped = False
-            i += 1
-            continue
-        if ch == "\\" and not in_single:
-            buf.append(ch)
-            escaped = True
-            i += 1
-            continue
-        if ch == "'" and not in_double:
-            if in_single or i == 0 or not text[i - 1].isalnum():
-                in_single = not in_single
-            buf.append(ch)
-            i += 1
-            continue
-        if ch == '"' and not in_single:
-            in_double = not in_double
-            buf.append(ch)
-            i += 1
-            continue
-
-        if not in_single and not in_double:
-            if text[i : i + 2] in ("&&", "||"):
-                seg = "".join(buf).strip()
-                if seg:
-                    segments.append(seg)
-                buf = []
-                i += 2
-                continue
-            if ch in (";", "\n", "|"):
-                seg = "".join(buf).strip()
-                if seg:
-                    segments.append(seg)
-                buf = []
-                i += 1
-                continue
-            if ch == "&":
-                prev_ch = text[i - 1] if i > 0 else ""
-                next_ch = text[i + 1] if i + 1 < n else ""
-                if prev_ch not in (">", "<") and next_ch != ">":
-                    seg = "".join(buf).strip()
-                    if seg:
-                        segments.append(seg)
-                    buf = []
-                    i += 1
-                    continue
-
-        buf.append(ch)
-        i += 1
-
-    tail = "".join(buf).strip()
-    if tail:
-        segments.append(tail)
-
-    if depth < 4:
-        expanded: list[str] = []
-        for seg in segments:
-            try:
-                toks = shlex.split(seg)
-            except ValueError:
-                toks = []
-            unwrapped = False
-            if toks:
-                j = 0
-                while j < len(toks) and (toks[j].rsplit("/", 1)[-1] in ("env", "command", "nohup", "time", "sudo", "exec") or ("=" in toks[j] and not toks[j].startswith("-"))):
-                    j += 1
-                if j < len(toks) and toks[j].rsplit("/", 1)[-1] in ("sh", "bash", "zsh", "dash", "ksh"):
-                    k = j + 1
-                    while k < len(toks):
-                        tok = toks[k]
-                        if tok == "--":
-                            break
-                        if tok in ("-o", "+o") and k + 1 < len(toks):
-                            k += 2
-                            continue
-                        if tok.startswith("-") and not tok.startswith("--") and "c" in tok[1:] and k + 1 < len(toks):
-                            expanded.extend(_split_shell_segments(toks[k + 1], depth + 1))
-                            unwrapped = True
-                            break
-                        if not tok.startswith("-"):
-                            break
-                        k += 1
-            if not unwrapped:
-                expanded.append(seg)
-        return expanded
-    return segments
+    """Split a shell command line on unquoted &&, ||, ;, |, &, parens, newlines, substitutions, and sh -c args."""
+    return split_shell_segments(text, depth=depth)
 
 
 def _check_noisy_command_line(text: str) -> list[dict[str, str]]:

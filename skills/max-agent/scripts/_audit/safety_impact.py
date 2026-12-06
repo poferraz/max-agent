@@ -366,10 +366,12 @@ def verify_hooks_behavior(entries_by_event: dict[str, list[dict[str, str]]]) -> 
     }
 
 
-def run_safety_audit(workspace: Path, verify_hooks_behavior_flag: bool = False) -> dict[str, Any]:
-    findings: list[Finding] = []
-    files_checked: list[str] = []
-
+def _audit_hooks_files(
+    workspace: Path,
+    verify_hooks_behavior_flag: bool,
+    files_checked: list[str],
+    findings: list[Finding],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     hooks_candidates = [
         ("root", workspace / "hooks.json"),
         ("agents", workspace / ".agents" / "hooks.json"),
@@ -592,104 +594,123 @@ def run_safety_audit(workspace: Path, verify_hooks_behavior_flag: bool = False) 
             )
         )
 
+    return hooks_files_summary, behavioral_results
+
+
+def _audit_plugin_manifest(
+    workspace: Path,
+    files_checked: list[str],
+    findings: list[Finding],
+) -> dict[str, Any]:
     plugin_summary: dict[str, Any] = {"exists": False, "valid": True}
     plugin_path = workspace / "plugin.json"
-    if plugin_path.is_file():
-        files_checked.append(str(plugin_path))
-        plugin_summary["exists"] = True
-        try:
-            pdata = json.loads(safe_read_text(plugin_path))
-        except json.JSONDecodeError as exc:
-            plugin_summary["valid"] = False
-            findings.append(
-                Finding(
-                    id="PLUGIN_SCHEMA_INVALID",
-                    section="safety-audit",
-                    severity="error",
-                    file=str(plugin_path),
-                    message=f"`plugin.json` contains invalid JSON: {exc}.",
-                    recommendation="Fix `plugin.json` JSON syntax and verify required manifest fields.",
-                    metrics={"error": str(exc)},
-                )
+    if not plugin_path.is_file():
+        return plugin_summary
+
+    files_checked.append(str(plugin_path))
+    plugin_summary["exists"] = True
+    try:
+        pdata = json.loads(safe_read_text(plugin_path))
+    except json.JSONDecodeError as exc:
+        plugin_summary["valid"] = False
+        findings.append(
+            Finding(
+                id="PLUGIN_SCHEMA_INVALID",
+                section="safety-audit",
+                severity="error",
+                file=str(plugin_path),
+                message=f"`plugin.json` contains invalid JSON: {exc}.",
+                recommendation="Fix `plugin.json` JSON syntax and verify required manifest fields.",
+                metrics={"error": str(exc)},
             )
-        else:
-            if not isinstance(pdata, dict):
-                plugin_summary["valid"] = False
-                findings.append(
-                    Finding(
-                        id="PLUGIN_SCHEMA_INVALID",
-                        section="safety-audit",
-                        severity="error",
-                        file=str(plugin_path),
-                        message="`plugin.json` root must be a JSON object.",
-                        recommendation="Define `plugin.json` as a JSON object with `name`, `version`, and `description`.",
-                        metrics={},
-                    )
-                )
-            else:
-                missing_fields = [
-                    k
-                    for k in ("name", "version", "description")
-                    if not isinstance(pdata.get(k), str) or not str(pdata.get(k)).strip()
-                ]
-                broken_paths: list[str] = []
-                for path_key in ("agents", "rules", "skills", "hooks"):
-                    val = pdata.get(path_key)
-                    if val is None:
-                        continue
-                    rel_items = [val] if isinstance(val, str) else (val if isinstance(val, list) else None)
-                    if rel_items is None:
-                        broken_paths.append(f"{path_key}:<invalid-type>")
-                        continue
-                    for rel in rel_items:
-                        if not isinstance(rel, str) or not rel.strip():
-                            broken_paths.append(f"{path_key}:<empty>")
-                            continue
-                        rel_clean = rel.strip()
-                        resolved_target = _resolve_workspace_relpath(workspace, rel_clean)
-                        if resolved_target is None or not resolved_target.exists():
-                            broken_paths.append(f"{path_key}:{rel_clean}")
-                        elif path_key == "hooks" and not resolved_target.is_file():
-                            broken_paths.append(f"{path_key}:{rel_clean} (expected file)")
-                        elif path_key == "skills" and not (
-                            resolved_target.is_dir() or (isinstance(val, list) and resolved_target.name == "SKILL.md")
-                        ):
-                            broken_paths.append(f"{path_key}:{rel_clean} (expected directory)")
-                        elif path_key in ("agents", "rules") and not (
-                            resolved_target.is_dir() or (resolved_target.is_file() and resolved_target.suffix == ".md")
-                        ):
-                            broken_paths.append(f"{path_key}:{rel_clean} (expected directory or .md)")
+        )
+        return plugin_summary
 
-                plugin_summary.update(
-                    {
-                        "name": pdata.get("name"),
-                        "version": pdata.get("version"),
-                        "missing_fields": missing_fields,
-                        "broken_paths": broken_paths,
-                    }
-                )
-                if missing_fields or broken_paths:
-                    plugin_summary["valid"] = False
-                    parts: list[str] = []
-                    if missing_fields:
-                        parts.append(f"missing required field(s): {', '.join(missing_fields)}")
-                    if broken_paths:
-                        parts.append(f"broken path(s): {', '.join(broken_paths)}")
-                    findings.append(
-                        Finding(
-                            id="PLUGIN_SCHEMA_INVALID",
-                            section="safety-audit",
-                            severity="error",
-                            file=str(plugin_path),
-                            message=f"`plugin.json` schema/path validation failed ({'; '.join(parts)}).",
-                            recommendation=(
-                                "Ensure `plugin.json` defines non-empty `name`, `version`, `description`, "
-                                "and existing relative `agents`/`rules`/`skills`/`hooks` paths."
-                            ),
-                            metrics={"missing_fields": missing_fields, "broken_paths": broken_paths},
-                        )
-                    )
+    if not isinstance(pdata, dict):
+        plugin_summary["valid"] = False
+        findings.append(
+            Finding(
+                id="PLUGIN_SCHEMA_INVALID",
+                section="safety-audit",
+                severity="error",
+                file=str(plugin_path),
+                message="`plugin.json` root must be a JSON object.",
+                recommendation="Define `plugin.json` as a JSON object with `name`, `version`, and `description`.",
+                metrics={},
+            )
+        )
+        return plugin_summary
 
+    missing_fields = [
+        k
+        for k in ("name", "version", "description")
+        if not isinstance(pdata.get(k), str) or not str(pdata.get(k)).strip()
+    ]
+    broken_paths: list[str] = []
+    for path_key in ("agents", "rules", "skills", "hooks"):
+        val = pdata.get(path_key)
+        if val is None:
+            continue
+        rel_items = [val] if isinstance(val, str) else (val if isinstance(val, list) else None)
+        if rel_items is None:
+            broken_paths.append(f"{path_key}:<invalid-type>")
+            continue
+        for rel in rel_items:
+            if not isinstance(rel, str) or not rel.strip():
+                broken_paths.append(f"{path_key}:<empty>")
+                continue
+            rel_clean = rel.strip()
+            resolved_target = _resolve_workspace_relpath(workspace, rel_clean)
+            if resolved_target is None or not resolved_target.exists():
+                broken_paths.append(f"{path_key}:{rel_clean}")
+            elif path_key == "hooks" and not resolved_target.is_file():
+                broken_paths.append(f"{path_key}:{rel_clean} (expected file)")
+            elif path_key == "skills" and not (
+                resolved_target.is_dir() or (isinstance(val, list) and resolved_target.name == "SKILL.md")
+            ):
+                broken_paths.append(f"{path_key}:{rel_clean} (expected directory)")
+            elif path_key in ("agents", "rules") and not (
+                resolved_target.is_dir() or (resolved_target.is_file() and resolved_target.suffix == ".md")
+            ):
+                broken_paths.append(f"{path_key}:{rel_clean} (expected directory or .md)")
+
+    plugin_summary.update(
+        {
+            "name": pdata.get("name"),
+            "version": pdata.get("version"),
+            "missing_fields": missing_fields,
+            "broken_paths": broken_paths,
+        }
+    )
+    if missing_fields or broken_paths:
+        plugin_summary["valid"] = False
+        parts: list[str] = []
+        if missing_fields:
+            parts.append(f"missing required field(s): {', '.join(missing_fields)}")
+        if broken_paths:
+            parts.append(f"broken path(s): {', '.join(broken_paths)}")
+        findings.append(
+            Finding(
+                id="PLUGIN_SCHEMA_INVALID",
+                section="safety-audit",
+                severity="error",
+                file=str(plugin_path),
+                message=f"`plugin.json` schema/path validation failed ({'; '.join(parts)}).",
+                recommendation=(
+                    "Ensure `plugin.json` defines non-empty `name`, `version`, `description`, "
+                    "and existing relative `agents`/`rules`/`skills`/`hooks` paths."
+                ),
+                metrics={"missing_fields": missing_fields, "broken_paths": broken_paths},
+            )
+        )
+    return plugin_summary
+
+
+def _audit_settings_and_workflows(
+    workspace: Path,
+    files_checked: list[str],
+    findings: list[Finding],
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
     settings_summary: dict[str, Any] = {"exists": False}
     settings_path = workspace / ".agents" / "settings.json"
     if settings_path.is_file():
@@ -749,6 +770,18 @@ def run_safety_audit(workspace: Path, verify_hooks_behavior_flag: bool = False) 
             wf_raw = safe_read_text(wf_file)
             run_blocks = _extract_workflow_run_blocks(wf_raw)
             workflows_summary.append({"path": str(wf_file), "run_steps": len(run_blocks)})
+
+    return settings_summary, workflows_summary
+
+
+def run_safety_audit(workspace: Path, verify_hooks_behavior_flag: bool = False) -> dict[str, Any]:
+    findings: list[Finding] = []
+    files_checked: list[str] = []
+    hooks_files_summary, behavioral_results = _audit_hooks_files(
+        workspace, verify_hooks_behavior_flag, files_checked, findings
+    )
+    plugin_summary = _audit_plugin_manifest(workspace, files_checked, findings)
+    settings_summary, workflows_summary = _audit_settings_and_workflows(workspace, files_checked, findings)
 
     return {
         "workspace": str(workspace),

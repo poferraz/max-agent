@@ -9,6 +9,7 @@ file_names:
   - scripts/_audit/prompt_output.py
   - scripts/_audit/session_route.py
   - scripts/_audit/safety_impact.py
+  - scripts/_audit/shell_lex.py
   - assets/hooks.json
   - references/cacheonomics-and-prefix-mechanics.md
   - references/prompt-and-mcp-audit-playbook.md
