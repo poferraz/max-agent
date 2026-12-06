@@ -159,9 +159,9 @@ body {
 /* Progressive reveal — visible without JS, only hidden when .js is active */
 .js [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 20px, 0);
-  transition: opacity 0.42s var(--ease-entrance), transform 0.42s var(--ease-entrance);
-  transition-delay: calc(var(--i, 0) * 60ms);
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 0.48s var(--ease-entrance), transform 0.48s var(--ease-entrance);
+  transition-delay: calc(min(var(--i, 0), 4) * 70ms);
 }
 
 .js [data-reveal].is-in {
@@ -169,9 +169,24 @@ body {
   transform: none;
 }
 
+/* Survey hairlines rule themselves in, left to right, as each section arrives */
+.js .section-rule {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.9s var(--ease-entrance);
+}
+
+.js .section-rule.is-in {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .js [data-reveal] {
     opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .js .section-rule {
     transform: none;
     transition: none;
   }
@@ -334,7 +349,6 @@ code {
 
 .version-pill:hover {
   background: var(--purple-deep);
-  transform: translateY(-1px);
 }
 
 /* Stage 1: Pinned Scroll-Driven 3D Hero */
@@ -424,7 +438,23 @@ code {
 .btn-primary:hover {
   background: var(--purple-deep);
   border-color: var(--purple-deep);
-  transform: translateY(-1px);
+}
+
+/* Press acknowledgement instead of hover lift (hover never moves the target) */
+.btn:active {
+  transform: scale(0.98);
+  transition-duration: 90ms;
+}
+
+.btn.is-copied,
+.btn.is-copied:hover {
+  background: var(--pass);
+  border-color: var(--pass);
+  color: var(--paper);
+}
+
+.btn-label {
+  display: inline-block;
 }
 
 .btn-outline {
@@ -491,14 +521,27 @@ code {
 }
 
 .step-tick {
+  position: relative;
+  overflow: hidden;
   width: 18px;
   height: 3px;
   border-radius: 4px;
   background: var(--hairline-strong);
 }
 
-.step-tick.is-active {
+/* Each tick fills like a leg of the route being run */
+.step-tick::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: var(--purple);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 360ms var(--ease-entrance);
+}
+
+.step-tick.is-active::after {
+  transform: none;
 }
 
 .hud-readout {
@@ -549,6 +592,7 @@ code {
   height: 100%;
   cursor: grab;
   border-radius: var(--radius-md);
+  touch-action: pan-y; /* vertical swipes keep scrolling the page on touch */
 }
 
 .topo-canvas:active {
@@ -652,6 +696,33 @@ code {
 .map-pin.is-start[aria-pressed="true"] .map-pin-circle,
 .map-pin.is-start:hover .map-pin-circle {
   background: transparent;
+}
+
+/* Control flags are planted once the map first renders */
+.js .topo-pins.is-ready .map-pin-circle,
+.js .topo-pins.is-ready .map-pin-label {
+  animation: pin-plant 560ms var(--ease-entrance) backwards;
+  animation-delay: calc(220ms + var(--i, 0) * 80ms);
+}
+
+.js .topo-pins.is-ready .map-pin-label {
+  animation-delay: calc(280ms + var(--i, 0) * 80ms);
+}
+
+@keyframes pin-plant {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -12px, 0) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pin-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .map-pin-label {
@@ -852,6 +923,9 @@ code {
   min-width: 0;
   overflow: hidden;
   padding-block: 14px;
+  /* Cards ink in/out at the cut edges instead of being sliced; JS sets the fade widths */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, var(--ink) var(--fade-l, 0px), var(--ink) calc(100% - var(--fade-r, 0px)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, var(--ink) var(--fade-l, 0px), var(--ink) calc(100% - var(--fade-r, 0px)), transparent 100%);
 }
 
 .reel-desc {
@@ -1490,5 +1564,17 @@ code {
   }
   .hero-route-meter {
     display: none;
+  }
+  .js .topo-pins.is-ready .map-pin-circle,
+  .js .topo-pins.is-ready .map-pin-label {
+    animation-name: pin-fade;
+    animation-duration: 200ms;
+    animation-delay: 0ms;
+  }
+  .step-tick::after {
+    transition-duration: 120ms;
+  }
+  .btn:active {
+    transform: none;
   }
 }
