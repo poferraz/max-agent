@@ -98,23 +98,23 @@ def render_suite1_3_svg(bench: dict[str, Any], version_label: str = "v3.2") -> s
     lines: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="Suite 1 and Suite 3 convergence chart">',
         '  <defs><style>',
-        '    .bg { fill: #F7F7F6; }',
-        '    .title { font: 700 18px \'Barlow Condensed\', \'Public Sans\', system-ui, sans-serif; fill: #151821; }',
-        '    .sub { font: 400 12px \'Public Sans\', system-ui, -apple-system, sans-serif; fill: #454D5E; }',
-        '    .axis { font: 400 11px \'JetBrains Mono\', ui-monospace, monospace; fill: #454D5E; }',
-        '    .lbl { font: 600 11.5px \'Barlow Condensed\', \'Public Sans\', system-ui, sans-serif; fill: #151821; }',
-        '    .val { font: 600 10.5px \'JetBrains Mono\', ui-monospace, monospace; fill: #151821; }',
-        '    .grid { stroke: #DDD7C7; stroke-width: 1; }',
-        '    .v1 { fill: #A39D8F; }',
-        '    .v3 { fill: #6E24B3; }',
-        '    .foot { font: 400 11px \'Public Sans\', system-ui, -apple-system, sans-serif; fill: #454D5E; }',
+        '    .bg { fill: #F7F8F4; }',
+        '    .title { font: 600 18px \'Figtree\', system-ui, sans-serif; fill: #151515; }',
+        '    .sub { font: 400 12px \'Figtree\', system-ui, -apple-system, sans-serif; fill: #666A68; }',
+        '    .axis { font: 400 11px \'JetBrains Mono\', ui-monospace, monospace; fill: #666A68; }',
+        '    .lbl { font: 600 11.5px \'Space Grotesk\', system-ui, sans-serif; fill: #151515; }',
+        '    .val { font: 600 10.5px \'JetBrains Mono\', ui-monospace, monospace; fill: #151515; }',
+        '    .grid { stroke: #C8BFB5; stroke-width: 1; }',
+        '    .v1 { fill: #8B867F; }',
+        '    .v3 { fill: #0E352C; }',
+        '    .foot { font: 400 11px \'Figtree\', system-ui, -apple-system, sans-serif; fill: #666A68; }',
         '  </style></defs>',
-        f'  <rect class="bg" width="{w}" height="{h}" rx="8" stroke="#DDD7C7"/>',
+        f'  <rect class="bg" width="{w}" height="{h}" rx="2" stroke="#C8BFB5"/>',
         f'  <text class="title" x="32" y="34">Detection &amp; Hook Safety Convergence (v1 Baseline ca6da4a vs. {version_label} HEAD)</text>',
         f'  <text class="sub" x="32" y="54">E1 Executable Ground Truth: Suite 1 ({s1["corpus_size"]} workspaces, 33 rules) and Suite 3 ({v3_s3["total"]} live hook subprocess assertions)</text>',
-        '  <rect class="v1" x="32" y="66" width="12" height="12" rx="2"/>',
+        '  <rect class="v1" x="32" y="66" width="12" height="12" rx="0"/>',
         '  <text class="sub" x="50" y="76">v1 Baseline (ca6da4a)</text>',
-        '  <rect class="v3" x="210" y="66" width="12" height="12" rx="2"/>',
+        '  <rect class="v3" x="210" y="66" width="12" height="12" rx="0"/>',
         f'  <text class="sub" x="228" y="76">{version_label} Converged (HEAD)</text>',
     ]
 
@@ -123,7 +123,7 @@ def render_suite1_3_svg(bench: dict[str, Any], version_label: str = "v3.2") -> s
         lines.append(f'  <line class="grid" x1="{margin_l}" y1="{y:.1f}" x2="{w - margin_r}" y2="{y:.1f}"/>')
         lines.append(f'  <text class="axis" x="{margin_l - 10}" y="{y + 4:.1f}" text-anchor="end">{int(pct * 100)}%</text>')
 
-    lines.append(f'  <line stroke="#334155" stroke-width="1.2" x1="{margin_l}" y1="{base_y:.1f}" x2="{w - margin_r}" y2="{base_y:.1f}"/>')
+    lines.append(f'  <line stroke="#151515" stroke-width="1.2" x1="{margin_l}" y1="{base_y:.1f}" x2="{w - margin_r}" y2="{base_y:.1f}"/>')
 
     for idx, (label, v1_val, v3_val) in enumerate(metrics):
         cx = margin_l + (idx + 0.5) * group_w
@@ -133,9 +133,9 @@ def render_suite1_3_svg(bench: dict[str, Any], version_label: str = "v3.2") -> s
         h2 = max(0.0, min(1.0, float(v3_val))) * chart_h
         y1 = base_y - h1
         y2 = base_y - h2
-        lines.append(f'  <rect class="v1" x="{x1:.1f}" y="{y1:.1f}" width="{bar_w}" height="{h1:.1f}" rx="3"/>')
+        lines.append(f'  <rect class="v1" x="{x1:.1f}" y="{y1:.1f}" width="{bar_w}" height="{h1:.1f}" rx="0"/>')
         lines.append(f'  <text class="val" x="{x1 + bar_w / 2:.1f}" y="{y1 - 5:.1f}" text-anchor="middle">{v1_val * 100:.1f}%</text>')
-        lines.append(f'  <rect class="v3" x="{x2:.1f}" y="{y2:.1f}" width="{bar_w}" height="{h2:.1f}" rx="3"/>')
+        lines.append(f'  <rect class="v3" x="{x2:.1f}" y="{y2:.1f}" width="{bar_w}" height="{h2:.1f}" rx="0"/>')
         lines.append(f'  <text class="val" x="{x2 + bar_w / 2:.1f}" y="{y2 - 5:.1f}" text-anchor="middle">{v3_val * 100:.1f}%</text>')
         lines.append(f'  <text class="lbl" x="{cx:.1f}" y="{base_y + 22:.1f}" text-anchor="middle">{_esc(label)}</text>')
 
@@ -171,24 +171,24 @@ def render_suite2_svg(bench: dict[str, Any]) -> str:
     lines: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="Suite 2 E3-model sensitivity chart">',
         '  <defs><style>',
-        '    .bg { fill: #F7F7F6; }',
-        '    .title { font: 700 18px \'Barlow Condensed\', \'Public Sans\', system-ui, sans-serif; fill: #151821; }',
-        '    .sub { font: 400 12px \'Public Sans\', system-ui, -apple-system, sans-serif; fill: #454D5E; }',
-        '    .lbl { font: 600 11.5px \'Barlow Condensed\', \'Public Sans\', system-ui, sans-serif; fill: #151821; }',
-        '    .val { font: 600 10.5px \'JetBrains Mono\', ui-monospace, monospace; fill: #151821; }',
-        '    .axis { font: 400 10.5px \'JetBrains Mono\', ui-monospace, monospace; fill: #454D5E; }',
-        '    .grid { stroke: #DDD7C7; stroke-width: 1; }',
-        '    .ref { stroke: #1F6F50; stroke-width: 1.5; stroke-dasharray: 4 3; }',
-        '    .c005 { fill: #6E24B3; }',
-        '    .c010 { fill: #8C5A2B; }',
-        '    .foot { font: 400 11px \'Public Sans\', system-ui, -apple-system, sans-serif; fill: #454D5E; }',
+        '    .bg { fill: #F7F8F4; }',
+        '    .title { font: 600 18px \'Figtree\', system-ui, sans-serif; fill: #151515; }',
+        '    .sub { font: 400 12px \'Figtree\', system-ui, -apple-system, sans-serif; fill: #666A68; }',
+        '    .lbl { font: 600 11.5px \'Space Grotesk\', system-ui, sans-serif; fill: #151515; }',
+        '    .val { font: 600 10.5px \'JetBrains Mono\', ui-monospace, monospace; fill: #151515; }',
+        '    .axis { font: 400 10.5px \'JetBrains Mono\', ui-monospace, monospace; fill: #666A68; }',
+        '    .grid { stroke: #C8BFB5; stroke-width: 1; }',
+        '    .ref { stroke: #0E352C; stroke-width: 1.5; stroke-dasharray: 4 3; }',
+        '    .c005 { fill: #518DD2; }',
+        '    .c010 { fill: #8B867F; }',
+        '    .foot { font: 400 11px \'Figtree\', system-ui, -apple-system, sans-serif; fill: #666A68; }',
         '  </style></defs>',
-        f'  <rect class="bg" width="{w}" height="{h}" rx="8" stroke="#DDD7C7"/>',
+        f'  <rect class="bg" width="{w}" height="{h}" rx="2" stroke="#C8BFB5"/>',
         '  <text class="title" x="28" y="34">Normalized Modeled Cost Sensitivity vs. R6 Stack (E3-model)</text>',
         '  <text class="sub" x="28" y="54">Source: evals/model_constants.json (ratio to R6 = 1.00x; R7 uses uniform out_tok=280; not measured billing)</text>',
-        '  <rect class="c005" x="28" y="66" width="12" height="12" rx="2"/>',
+        '  <rect class="c005" x="28" y="66" width="12" height="12" rx="0"/>',
         '  <text class="sub" x="46" y="76">Primary Cache Read (0.05x)</text>',
-        '  <rect class="c010" x="240" y="66" width="12" height="12" rx="2"/>',
+        '  <rect class="c010" x="240" y="66" width="12" height="12" rx="0"/>',
         '  <text class="sub" x="258" y="76">Conservative Cache Read (0.10x)</text>',
         f'  <text class="sub" x="500" y="76">Scale: {"log1p" if use_log else "linear"} (R6 reference = 1.00x dashed)</text>',
     ]
@@ -209,9 +209,9 @@ def render_suite2_svg(bench: dict[str, Any]) -> str:
         w005 = max(2.0, _scale(r005, chart_w))
         w010 = max(2.0, _scale(r010, chart_w))
         lines.append(f'  <text class="lbl" x="{margin_l - 10}" y="{y0 + 18}" text-anchor="end">{_esc(_short_regime_label(r["regime_id"]))}</text>')
-        lines.append(f'  <rect class="c005" x="{margin_l}" y="{y0 + 4}" width="{w005:.1f}" height="11" rx="2"/>')
+        lines.append(f'  <rect class="c005" x="{margin_l}" y="{y0 + 4}" width="{w005:.1f}" height="11" rx="0"/>')
         lines.append(f'  <text class="val" x="{margin_l + w005 + 6:.1f}" y="{y0 + 13}">{r005:.2f}x</text>')
-        lines.append(f'  <rect class="c010" x="{margin_l}" y="{y0 + 18}" width="{w010:.1f}" height="11" rx="2"/>')
+        lines.append(f'  <rect class="c010" x="{margin_l}" y="{y0 + 18}" width="{w010:.1f}" height="11" rx="0"/>')
         lines.append(f'  <text class="val" x="{margin_l + w010 + 6:.1f}" y="{y0 + 27}">{r010:.2f}x</text>')
 
     lines.append(

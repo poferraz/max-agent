@@ -4,17 +4,17 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-banner-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-banner-light.svg">
-    <img alt="max-agent v3.2.0 — Bound the Context, Own the Route" src="docs/assets/hero-banner-light.svg" width="100%">
+    <img alt="max-agent v3.2.0 — Bounded Context, Verified Execution" src="docs/assets/hero-banner-light.svg" width="100%">
   </picture>
 </a>
 
 <br>
 
 [![CI](https://github.com/poferraz/max-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/poferraz/max-agent/actions/workflows/ci.yml)
-[![Release v3.2.0](https://img.shields.io/badge/release-v3.2.0-6E24B3?style=flat-square)](https://github.com/poferraz/max-agent/releases/tag/v3.2.0)
-[![GitHub Pages](https://img.shields.io/badge/site-GitHub_Pages-1F6F50?style=flat-square)](https://poferraz.github.io/max-agent/)
-[![Python 3.12 stdlib](https://img.shields.io/badge/python-3.12_stdlib-3A7CA8?style=flat-square)](skills/max-agent/scripts/agy_max_audit.py)
-[![License: MIT](https://img.shields.io/badge/license-MIT-8C5A2B?style=flat-square)](LICENSE)
+[![Release v3.2.0](https://img.shields.io/badge/release-v3.2.0-151515?style=flat-square)](https://github.com/poferraz/max-agent/releases/tag/v3.2.0)
+[![GitHub Pages](https://img.shields.io/badge/site-GitHub_Pages-0E352C?style=flat-square)](https://poferraz.github.io/max-agent/)
+[![Python 3.12 stdlib](https://img.shields.io/badge/python-3.12_stdlib-518DD2?style=flat-square)](skills/max-agent/scripts/agy_max_audit.py)
+[![License: MIT](https://img.shields.io/badge/license-MIT-3F3F3D?style=flat-square)](LICENSE)
 [![Provenance: 45 verified sources (zero E0)](https://img.shields.io/badge/provenance-45_sources_%C2%B7_zero_E0-151821?style=flat-square)](SOURCES.md)
 
 **Context budget control, compiled 4-event execution guardrails, zero-`E0` source provenance, and a 5-layer continuous evaluation loop for Google Antigravity (`agy`).**

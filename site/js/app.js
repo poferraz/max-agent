@@ -37,12 +37,12 @@ const QUICKSTART_COMMANDS = {
   hooks: {
     label: '2. Verify 3-way byte-identical 4-event execution hooks',
     cmd: 'python3 evals/checks/hooks_sync.py --verify',
-    note: 'Locks root hooks.json, .agents/hooks.json, and skills/max-agent/assets/hooks.json at 33,149 bytes.',
+    note: 'Locks root hooks.json, .agents/hooks.json, and skills/max-agent/assets/hooks.json at 64,223 bytes.',
   },
   ci: {
     label: '3. Run the 5-layer CI eval loop and 7-suite benchmark verification',
     cmd: 'python3 evals/run_eval_loop.py run --mode ci --verify && python3 benchmarks/run_max_agent_benchmark.py --baseline-ref ca6da4a --verify',
-    note: 'Verifies 115 stdlib unit tests, 33 SHA-256 immutable corpus cases, 157/157 hooks, and monotonic floors.',
+    note: 'Verifies 145 stdlib unit tests, 48 SHA-256 immutable corpus cases, 157/157 hooks, and monotonic floors.',
   },
 };
 
@@ -53,7 +53,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_cmd.py',
     badge: 'deny',
     decisionLabel: 'DENY (exit 0)',
-    latency: '53.42 ms p50',
+    latency: '60.22 ms p50',
     stdin: {
       agent_action_name: 'run_command',
       toolCall: {
@@ -73,7 +73,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_cmd.py',
     badge: 'deny',
     decisionLabel: 'DENY (exit 0)',
-    latency: '53.42 ms p50',
+    latency: '60.22 ms p50',
     stdin: {
       agent_action_name: 'run_command',
       toolCall: {
@@ -93,7 +93,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_file.py',
     badge: 'deny',
     decisionLabel: 'DENY (exit 0)',
-    latency: '53.42 ms p50',
+    latency: '60.22 ms p50',
     stdin: {
       agent_action_name: 'view_file',
       toolCall: {
@@ -113,7 +113,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_cmd.py',
     badge: 'allow',
     decisionLabel: 'ALLOW (exit 0)',
-    latency: '53.42 ms p50',
+    latency: '60.22 ms p50',
     stdin: {
       agent_action_name: 'run_command',
       toolCall: {
@@ -132,7 +132,7 @@ const HOOK_SCENARIOS = [
     event: 'SessionStart · session_fence.py',
     badge: 'advisory',
     decisionLabel: 'ADVISORY (exit 0)',
-    latency: '59.20 ms p50',
+    latency: '54.13 ms p50',
     stdin: {
       cwd: '.',
       modelName: 'gemini-4-neon-xhigh',
@@ -153,7 +153,7 @@ const HOOK_SCENARIOS = [
     event: 'Stop · stop_hook.py',
     badge: 'allow',
     decisionLabel: 'STOP CAP (exit 0)',
-    latency: '57.30 ms p50',
+    latency: '64.16 ms p50',
     stdin: {
       executionNum: 5,
       cwd: '.',
@@ -406,7 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
     drive(reelStage, renderReel);
   }
 
-  // Hero 3D Orienteering Map + Live HUD Readouts (dynamically loaded so Three.js never blocks UI controls)
+  // Hero 3D Contiguous Context-Budget Heap + Live HUD Readouts
   const cardTitle = document.getElementById('control-card-title');
   const cardTier = document.getElementById('control-card-tier');
   const cardMetric = document.getElementById('control-card-metric');
@@ -431,7 +431,7 @@ document.addEventListener('DOMContentLoaded', () => {
     stepTicks.forEach((tickEl, idx) => {
       tickEl.classList.toggle('is-active', idx < ctrl.id);
     });
-    // Forward along the course: content rises in; backward: drops in.
+    // Forward along the heap: content rises in; backward: drops in.
     if (cardReady && direction !== 0) {
       const dir = direction > 0 ? 1 : -1;
       swapIn(cardTitle, { dir });
@@ -464,7 +464,7 @@ document.addEventListener('DOMContentLoaded', () => {
           onTelemetry: ({ azDeg, elDeg, routePct }) => {
             if (hudAz) hudAz.textContent = `AZ ${String(azDeg).padStart(3, '0')}°`;
             if (hudEl) hudEl.textContent = `EL ${elDeg}°`;
-            if (hudPct) hudPct.textContent = `ROUTE ${String(routePct).padStart(3, '0')}%`;
+            if (hudPct) hudPct.textContent = `PACKED ${String(routePct).padStart(3, '0')}%`;
           },
         });
         if (routeStage && topoController) {
