@@ -175,6 +175,16 @@ class TestWave2DTrendAndPackaging(unittest.TestCase):
             self.assertTrue(init_data["ok"])
             self.assertEqual([a["file"] for a in init_data["actions"]], [".agents/hooks.json", ".agyauditignore"])
 
+    def test_cli_help_exits_zero(self) -> None:
+        res = subprocess.run(
+            [sys.executable, str(AUDIT_SCRIPT), "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+        self.assertIn("cost-trend", res.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

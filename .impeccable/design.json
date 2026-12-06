@@ -4,7 +4,7 @@
   "title": "Design System: max-agent Monolithic Instrument Workbench",
   "seededFrom": {
     "world": "monolithic-instrument-workbench",
-    "seed": "retool-option4-heap-chevron-v320"
+    "seed": "retool-option4-heap-chevron-v330"
   },
   "extensions": {
     "colorMeta": {

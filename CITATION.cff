@@ -3,7 +3,7 @@ cff-version: 1.2.0
 message: "If you use this software or benchmark suite, please cite it using these metadata."
 type: software
 title: "max-agent: Context Budget Control, Execution Guardrails, and Reproducible Evaluation for Agentic Coding"
-version: "3.2.0"
+version: "3.3.0"
 date-released: "2026-12-06"
 license: MIT
 repository-code: "https://github.com/poferraz/max-agent"

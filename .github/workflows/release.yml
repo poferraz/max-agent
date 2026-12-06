@@ -49,11 +49,12 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           mkdir -p dist
           git archive --format=tar.gz --prefix="max-agent-${TAG}/" -o "dist/max-agent-${TAG}.tar.gz" HEAD
+          python3 _tools/build_zipapp.py --output dist/agy-max-audit.pyz
           cp docs/paper/max_agent_report.pdf dist/max_agent_report.pdf
           cp hooks.json dist/hooks.json
           cp benchmarks/results/latest.json dist/latest.json
           cp docs/assets/social-preview.png dist/social-preview.png
-          (cd dist && sha256sum "max-agent-${TAG}.tar.gz" max_agent_report.pdf hooks.json latest.json social-preview.png > SHA256SUMS.txt)
+          (cd dist && sha256sum "max-agent-${TAG}.tar.gz" agy-max-audit.pyz max_agent_report.pdf hooks.json latest.json social-preview.png > SHA256SUMS.txt)
           cat dist/SHA256SUMS.txt
 
       - name: Publish GitHub Release

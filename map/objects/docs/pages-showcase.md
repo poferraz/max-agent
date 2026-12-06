@@ -6,7 +6,7 @@ cluster: docs
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: 35437ad
+verified_commit: d001591
 entity: site/index.html
 ---
 
@@ -20,7 +20,7 @@ Zero build steps and self-hosted SIL OFL fonts/vendor bundles (`site/vendor/`, `
 
 ## Shape
 
-- **Markup & SEO (`site/index.html`, `site/404.html`, `site/robots.txt`, `site/sitemap.xml`, `site/llms.txt`):** Canonical Open Graph/Twitter cards, JSON-LD `SoftwareSourceCode` synced to `plugin.json` version (`v3.2.0`, `47` sources, `149` unit tests, `13`-page paper), mobile nav drawer, skip-link target, and accessible `#live-announcer`.
+- **Markup & SEO (`site/index.html`, `site/404.html`, `site/robots.txt`, `site/sitemap.xml`, `site/llms.txt`):** Canonical Open Graph/Twitter cards, JSON-LD `SoftwareSourceCode` synced to `plugin.json` version (`v3.3.0`, `47` sources, `150` unit tests, `13`-page paper), mobile nav drawer, skip-link target, and accessible `#live-announcer`.
 - **Interactive Motion & WebGL (`site/js/scroll-math.js`, `site/js/scroll-engine.js`, `site/js/topo-hero.js`, `site/js/app.js`, `site/styles.css`):** Three.js `r170` 3D context-budget heap with `IntersectionObserver` off-screen pause, `manualLock` pin clicks, zero-error WebGL fallback probe, `prefers-reduced-motion: reduce` support with opt-in `RESUME 3D`, scrollspy + progress hairline, clickable `01`–`04` reel step jumps, 4-event Hook Firewall (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`), and 4-tab Quickstart (`fix --dry-run` / `cost-trend`).
 - **Synced Assets (`site/og-card.png`, `site/assets/`):** Byte-identical parity with `docs/assets/{social-preview.png,logo.svg,fig-suite1-3-convergence.svg,fig-suite2-sensitivity.svg}` and `docs/paper/max_agent_report.pdf`, verified by `evals/checks/release_hygiene.py --strict`.
 

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "project": "poferraz/max-agent",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "updated_date": "2026-12-06",
   "evidence_tiers": {
     "E1": "Reproducible in-repository executable measurement or test assertion verified from checked-in code and artifacts.",

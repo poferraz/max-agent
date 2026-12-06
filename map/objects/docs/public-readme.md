@@ -1,18 +1,18 @@
 ---
 type: object
 title: Public README
-description: Root README.md landing page with adaptive light/dark SVG hero banners, shields.io badges, deterministic SVG benchmark charts, Mermaid diagram, BibTeX citation, and verified v3.2.0 metrics.
+description: Root README.md landing page with adaptive light/dark SVG hero banners, shields.io badges, deterministic SVG benchmark charts, Mermaid diagram, BibTeX citation, and verified v3.3.0 metrics.
 cluster: docs
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: ba97618
+verified_commit: d001591
 entity: README.md
 ---
 
 # Public README (`README.md` and `docs/assets/`)
 
-`README.md` presents the unified v3.2.0 plugin overview with a `<picture>` light/dark Monolithic Instrument Workbench hero banner switcher (`hero-banner-light.svg` / `hero-banner-dark.svg`), shields.io release/CI/Pages/zero-`E0` badges, five core principles, Mermaid architecture flowchart, verified convergence table, deterministic vector SVG charts (`fig-suite1-3-convergence.svg`, `fig-suite2-sensitivity.svg`), CLI quickstart and verification gates, collapsible BibTeX citation, repository layout, and community/governance links.
+`README.md` presents the unified v3.3.0 plugin overview with a `<picture>` light/dark Monolithic Instrument Workbench hero banner switcher (`hero-banner-light.svg` / `hero-banner-dark.svg`), shields.io release/CI/Pages/zero-`E0` badges, five core principles, Mermaid architecture flowchart, verified convergence table, deterministic vector SVG charts (`fig-suite1-3-convergence.svg`, `fig-suite2-sensitivity.svg`), CLI quickstart and verification gates, collapsible BibTeX citation, repository layout, and community/governance links.
 
 ## Why this shape
 
@@ -21,7 +21,7 @@ Pairing deterministic Python-rendered vector SVG charts (`benchmarks/results/lat
 ## Shape
 
 - **Header, Badges & Core Principles (`README.md:1-46`):** Adaptive `<picture>` hero banner switcher, shields.io telemetry strip, quick-nav links to [`site/index.html`](../../../site/index.html), [`docs/paper/max_agent_report.pdf`](../../../docs/paper/max_agent_report.pdf), [`docs/benchmark-report.md`](../../../docs/benchmark-report.md), [`SOURCES.md`](../../../SOURCES.md), [`CHANGELOG.md`](../../../CHANGELOG.md), and Core Principles.
-- **Architecture & Vector Figures (`README.md:50-95`):** Mermaid flowchart, head-to-head `v1` (`ca6da4a`) vs `v3.2.0` (`HEAD`) results table (`E1` & `E3-model`), and harmonized vector SVGs [`fig-suite1-3-convergence.svg`](../../../docs/assets/fig-suite1-3-convergence.svg) and [`fig-suite2-sensitivity.svg`](../../../docs/assets/fig-suite2-sensitivity.svg).
+- **Architecture & Vector Figures (`README.md:50-95`):** Mermaid flowchart, head-to-head `v1` (`ca6da4a`) vs `v3.3.0` (`HEAD`) results table (`E1` & `E3-model`), and harmonized vector SVGs [`fig-suite1-3-convergence.svg`](../../../docs/assets/fig-suite1-3-convergence.svg) and [`fig-suite2-sensitivity.svg`](../../../docs/assets/fig-suite2-sensitivity.svg).
 - **Quickstart, Citation & Governance (`README.md:97-195`):** CLI quickstart, install/uninstall flows, and full 7-gate CI commands, collapsible BibTeX `@techreport{poferraz2026maxagent}`, repository layout table (`site/CONTEXT.md` included), and links to [`DESIGN.md`](../../../DESIGN.md), [`CONTRIBUTING.md`](../../../CONTRIBUTING.md), [`SECURITY.md`](../../../SECURITY.md), [`CODE_OF_CONDUCT.md`](../../../CODE_OF_CONDUCT.md), and [`CHANGELOG.md`](../../../CHANGELOG.md).
 
 Citations: `README.md:1-195`, `docs/assets/hero-banner-light.svg:1-30`, `docs/assets/fig-suite1-3-convergence.svg:1-30`, `docs/CONTEXT.md:1-23`

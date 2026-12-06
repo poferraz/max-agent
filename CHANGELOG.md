@@ -8,6 +8,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) (`1.
 
 _No unreleased changes yet._
 
+## [3.3.0] - 2026-12-06
+
+### Security
+- Unified POSIX/PowerShell command tokenization in `shell_lex.py` across runtime hooks, preflight rules, and audit checks (PR `#18`).
+- Added `PostToolUse` KV-cache prefix-wipe detection for instruction files and `.agents/rules/` reloads, expanding the trigger/holdout evaluation corpus to `48/48` (PR `#20`).
+
+### Added
+- Added deterministic `fix` autofix subcommand (`agy_max_audit.py fix`) for safe hygiene remediation (PR `#19`).
+- Added `cost-trend` telemetry reporting, `windows-latest` CI matrix coverage, PEP 621 `pyproject.toml`, and `_tools/build_zipapp.py` for `agy-max-audit.pyz` release packaging (PR `#21`).
+- Graduated `EV-011` with primary provenance entries (`SRC-046`, `SRC-047`) bringing `sources/registry.json` to `47` verified sources (zero `E0`), ratcheted `evals/baseline_floors.json` to `150` unit tests, and refreshed the `13`-page PaperOrchestra technical report (PR `#23`).
+
+### Changed
+- Executed Option 1 freshness and hygiene alignment across scripts, rules, evals, and ICM docs (PR `#16`).
+- Shipped Option 4 Monolithic Instrument Workbench brand overhaul (`site/index.html`, `P15` palette SSOT, Pipeline Chevron & Gate SVG mark, and Three.js context-budget heap & lock hero) with Wave 2E `latest.json` metric parity (`64,223`-B 3-way compiled `hooks.json`) (PR `#22`, PR `#24`).
+
+### Fixed
+- Escaped unescaped `%` (`"cache-hit %,"` -> `"cache-hit %%,"`) in `agy_max_audit.py` argparse epilog so `--help` exits `0`, with regression coverage in `tests/test_wave2d_trend_packaging.py`.
+
 ## [3.2.0] - 2026-12-06
 
 PRs: [`#3`](https://github.com/poferraz/max-agent/pull/3), [`#9`](https://github.com/poferraz/max-agent/pull/9), [`#10`](https://github.com/poferraz/max-agent/pull/10), [`#11`](https://github.com/poferraz/max-agent/pull/11), [`#12`](https://github.com/poferraz/max-agent/pull/12), [`#13`](https://github.com/poferraz/max-agent/pull/13), [`#14`](https://github.com/poferraz/max-agent/pull/14)
@@ -77,7 +95,8 @@ Commits: [`a8ad07f`](https://github.com/poferraz/max-agent/commit/a8ad07f), [`d1
 
 - Initial `max-agent` skill (`skills/max-agent/`), token-economics audit script (`agy_max_audit.py`), and initial repository visual baseline (`ca6da4a`).
 
-[Unreleased]: https://github.com/poferraz/max-agent/compare/v3.2.0...HEAD
+[Unreleased]: https://github.com/poferraz/max-agent/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/poferraz/max-agent/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/poferraz/max-agent/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/poferraz/max-agent/releases/tag/v3.1.0
 [3.0.0]: https://github.com/poferraz/max-agent/compare/e4cceae...8d11339
