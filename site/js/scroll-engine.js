@@ -39,6 +39,7 @@ export function scrollToTarget(hashOrY) {
 
 export function startScroll() {
   if (rafId) return () => {};
+  let running = true;
   lastNow = performance.now();
 
   const onDocClick = (e) => {
@@ -53,21 +54,47 @@ export function startScroll() {
     const header = document.querySelector('.site-header');
     const offset = header ? header.getBoundingClientRect().height : 0;
     scrollToTarget(Math.max(0, dest.getBoundingClientRect().top + window.scrollY - offset));
+    if (link.classList.contains('skip-link')) {
+      if (!dest.hasAttribute('tabindex')) dest.setAttribute('tabindex', '-1');
+      dest.focus({ preventScroll: true });
+    }
   };
   document.addEventListener('click', onDocClick);
 
   const loop = (now) => {
+    if (!running || document.hidden) {
+      rafId = 0;
+      return;
+    }
     const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
     lastNow = now;
     subscribers.forEach((fn) => fn(now, dt));
     rafId = requestAnimationFrame(loop);
   };
-  rafId = requestAnimationFrame(loop);
+
+  const onVisibility = () => {
+    if (document.hidden) {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    } else if (running && !rafId) {
+      lastNow = performance.now();
+      rafId = requestAnimationFrame(loop);
+    }
+  };
+  document.addEventListener('visibilitychange', onVisibility);
+
+  if (!document.hidden) {
+    rafId = requestAnimationFrame(loop);
+  }
 
   return () => {
+    running = false;
     cancelAnimationFrame(rafId);
     rafId = 0;
     document.removeEventListener('click', onDocClick);
+    document.removeEventListener('visibilitychange', onVisibility);
   };
 }
 
@@ -119,33 +146,28 @@ export function watchReveals(root = document) {
         io.unobserve(e.target);
       }
     },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.01 }
+    { rootMargin: '0px 0px 4% 0px', threshold: 0.01 }
   );
 
-  const observeNew = () => targets().forEach((el) => io.observe(el));
-  observeNew();
-
-  const mo = new MutationObserver(observeNew);
-  mo.observe(root === document ? document.body : root, { childList: true, subtree: true });
+  targets().forEach((el) => io.observe(el));
 
   // Safety sweep so scrolled/above-fold elements never stay invisible under fast jumps
   const onScrollSweep = () => {
     const vh = window.innerHeight || 900;
     targets().forEach((el) => {
       const r = el.getBoundingClientRect();
-      if (r.top < vh * 0.96) {
+      if (r.top < vh * 1.02) {
         el.classList.add('is-in');
         io.unobserve(el);
       }
     });
   };
   window.addEventListener('scroll', onScrollSweep, { passive: true });
-  const safetyTimer = setTimeout(onScrollSweep, 450);
+  const safetyTimer = setTimeout(onScrollSweep, 320);
 
   return () => {
     clearTimeout(safetyTimer);
     window.removeEventListener('scroll', onScrollSweep);
-    mo.disconnect();
     io.disconnect();
   };
 }

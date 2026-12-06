@@ -53,11 +53,11 @@ export const CONTROLS = [
 // One camera keyframe per control: the crane holds while the runner dwells on
 // a control and moves only while the route travels to the next one.
 const CAMERA_KEYFRAMES = [
-  { theta: 0.58, phi: 0.87, radius: 14.3, look: [0.05, 0.18, 0.10] },
-  { theta: 0.36, phi: 0.79, radius: 13.5, look: [-0.45, 0.24, -0.25] },
-  { theta: 0.10, phi: 0.72, radius: 12.7, look: [0.35, 0.36, -0.15] },
-  { theta: -0.08, phi: 0.77, radius: 13.1, look: [1.15, 0.42, 0.28] },
-  { theta: -0.20, phi: 0.84, radius: 13.7, look: [1.75, 0.28, 0.15] },
+  { theta: 0.56, phi: 0.85, radius: 15.6, look: [0.08, 0.24, 0.08] },
+  { theta: 0.35, phi: 0.78, radius: 14.7, look: [-0.35, 0.28, -0.22] },
+  { theta: 0.10, phi: 0.72, radius: 13.9, look: [0.35, 0.38, -0.12] },
+  { theta: -0.08, phi: 0.76, radius: 14.3, look: [1.05, 0.42, 0.24] },
+  { theta: -0.20, phi: 0.83, radius: 14.9, look: [1.55, 0.30, 0.12] },
 ];
 
 // Scroll story timing (fractions of the pinned hero's scroll span).
@@ -145,22 +145,46 @@ const TERRAIN_FRAG = `
     vec3 waterCol = mix(vec3(0.427, 0.698, 0.867), vec3(0.251, 0.525, 0.722), dashGrid * 0.34);
     baseCol = mix(baseCol, waterCol, waterMask * 0.92);
 
+    // Screen-space derivative anti-aliased ISOM contours (zero slope moire)
     float scaleMinor = e * 9.5;
-    float distMinor = abs(fract(scaleMinor) - 0.5);
-    float minorLine = (1.0 - smoothstep(0.0, 0.062, distMinor)) * (1.0 - waterMask);
+    float fwMinor = max(fwidth(scaleMinor), 0.002);
+    float distMinor = abs(fract(scaleMinor + 0.5) - 0.5);
+    float minorAA = clamp(1.0 - smoothstep(fwMinor * 0.35, fwMinor * 1.15, distMinor), 0.0, 1.0);
+    float minorLine = minorAA * (1.0 - smoothstep(0.32, 0.72, fwMinor)) * (1.0 - waterMask);
 
     float scaleMajor = e * (9.5 / 4.0);
-    float distMajor = abs(fract(scaleMajor) - 0.5);
-    float majorLine = (1.0 - smoothstep(0.0, 0.030, distMajor)) * (1.0 - waterMask);
+    float fwMajor = max(fwidth(scaleMajor), 0.0015);
+    float distMajor = abs(fract(scaleMajor + 0.5) - 0.5);
+    float majorAA = clamp(1.0 - smoothstep(fwMajor * 0.45, fwMajor * 1.35, distMajor), 0.0, 1.0);
+    float majorLine = majorAA * (1.0 - smoothstep(0.35, 0.78, fwMajor)) * (1.0 - waterMask);
 
-    baseCol = mix(baseCol, contourInk, minorLine * 0.44);
-    baseCol = mix(baseCol, contourInk * 0.72, majorLine * 0.74);
+    baseCol = mix(baseCol, contourInk, minorLine * 0.34);
+    baseCol = mix(baseCol, contourInk * 0.72, majorLine * 0.64);
 
     vec3 lightDir = normalize(vec3(-0.55, 0.85, 0.42));
     float diff = clamp(dot(normalize(vNormalW), lightDir), 0.0, 1.0);
     float shade = 0.74 + 0.34 * diff;
 
     gl_FragColor = vec4(baseCol * shade, 1.0);
+  }
+`;
+
+const SHADOW_VERT = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const SHADOW_FRAG = `
+  varying vec2 vUv;
+  void main() {
+    vec2 p = abs(vUv - 0.5) * 2.0;
+    vec2 q = max(p - vec2(0.58, 0.58), 0.0);
+    float d = length(q) / 0.42;
+    float alpha = (1.0 - smoothstep(0.0, 1.0, d)) * 0.13;
+    gl_FragColor = vec4(0.082, 0.094, 0.129, alpha);
   }
 `;
 
@@ -258,6 +282,20 @@ export function initTopoHero({
     };
   }
 
+  let contextLost = false;
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    contextLost = true;
+    if (fallbackEl) fallbackEl.hidden = false;
+    canvas.style.display = 'none';
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    contextLost = false;
+    if (fallbackEl) fallbackEl.hidden = true;
+    canvas.style.display = '';
+    dirty = true;
+  });
+
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x000000, 0);
 
@@ -278,12 +316,13 @@ export function initTopoHero({
   dirLight.position.set(-5, 9, 5);
   scene.add(dirLight);
 
-  const shadowGeo = new THREE.PlaneGeometry(8.6, 7.6);
+  const shadowGeo = new THREE.PlaneGeometry(9.6, 8.4);
   shadowGeo.rotateX(-Math.PI / 2);
-  const shadowMat = new THREE.MeshBasicMaterial({
-    color: '#151821',
+  const shadowMat = new THREE.ShaderMaterial({
+    vertexShader: SHADOW_VERT,
+    fragmentShader: SHADOW_FRAG,
     transparent: true,
-    opacity: 0.08,
+    depthWrite: false,
   });
   const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
   shadowPlane.position.y = -0.66;
@@ -306,6 +345,7 @@ export function initTopoHero({
   const terrainMat = new THREE.ShaderMaterial({
     vertexShader: TERRAIN_VERT,
     fragmentShader: TERRAIN_FRAG,
+    extensions: { derivatives: true },
   });
   rig.add(new THREE.Mesh(planeGeo, terrainMat));
 
@@ -468,6 +508,7 @@ export function initTopoHero({
   let lastPtrX = 0;
   let lastPtrY = 0;
   let paused = Boolean(reducedMotion);
+  let userUnpaused = false;
 
   canvas.addEventListener('pointerdown', (e) => {
     isDragging = true;
@@ -505,6 +546,7 @@ export function initTopoHero({
     syncMotionLabel();
     toggleMotionBtn.addEventListener('click', () => {
       paused = !paused;
+      userUnpaused = !paused;
       syncMotionLabel();
       dirty = true;
     });
@@ -525,11 +567,29 @@ export function initTopoHero({
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    // Prevent Pin 4 (EVALS) label from colliding with Pin 3 (AUDIT) on narrow viewports.
+    const narrow = w < 460;
+    if (pinButtons[3]) {
+      pinButtons[3].classList.toggle('is-label-below', narrow);
+    }
     dirty = true;
   }
 
   observeResize(canvas, resize);
   resize();
+
+  let lastHud = '';
+  function emitHud(headU) {
+    if (!onTelemetry) return;
+    const azDeg = Math.round(((currentSpherical.theta * 180) / Math.PI + 360) % 360);
+    const elDeg = (90 - (currentSpherical.phi * 180) / Math.PI).toFixed(1);
+    const routePct = Math.round(headU * 100);
+    const key = `${azDeg}|${elDeg}|${routePct}`;
+    if (key !== lastHud) {
+      lastHud = key;
+      onTelemetry({ azDeg, elDeg, routePct, selectedId });
+    }
+  }
 
   function syncStoryFromScroll() {
     storyPos = dwellSteps(range(scrollP, STORY_START, STORY_END), CONTROLS.length, LEG_DWELL);
@@ -559,6 +619,10 @@ export function initTopoHero({
       recentering = true;
     }
     syncStoryFromScroll();
+    // Keep HUD route percentage synchronized even if the hero scrolled offscreen during a fast jump.
+    if (scrollP >= STORY_END) {
+      emitHud(sampleStops(anchorU, storyPos));
+    }
   }
 
   function setPinned(next) {
@@ -571,7 +635,10 @@ export function initTopoHero({
 
   function setReducedMotion(next) {
     reducedMotion = Boolean(next);
-    if (reducedMotion) paused = true;
+    if (reducedMotion) {
+      paused = true;
+      userUnpaused = false;
+    }
     syncMotionLabel();
     dirty = true;
   }
@@ -582,17 +649,16 @@ export function initTopoHero({
   let introT = reducedMotion ? 1 : 0;
   let routeIntroT = reducedMotion ? 1 : 0;
   let hasInitialPaint = false;
-  let lastHud = '';
 
   function tick(nowMs, dt) {
-    if (!canvas.isConnected) return;
+    if (contextLost || !canvas.isConnected) return;
     const cRect = canvas.getBoundingClientRect();
     const vh = window.innerHeight || 900;
     if (hasInitialPaint && (cRect.height === 0 || cRect.bottom < -120 || cRect.top > vh + 120)) {
       return;
     }
 
-    const motionOn = !paused && !reducedMotion;
+    const motionOn = !paused && (!reducedMotion || userUnpaused);
     if (motionOn && !hoverStabilized) animTime += dt;
 
     // Intro: course overprint inks in and the rider appears once the map is on screen
@@ -650,7 +716,7 @@ export function initTopoHero({
       Math.abs(cam.ly - currentSpherical.look[1]) * 0.1,
       Math.abs(cam.lz - currentSpherical.look[2]) * 0.1
     );
-    const camBlend = reducedMotion || camErr < 5e-4 ? 1.0 : clamp(1 - Math.exp(-8 * dt)); // sub-pixel: settle
+    const camBlend = (reducedMotion && !userUnpaused) || camErr < 5e-4 ? 1.0 : clamp(1 - Math.exp(-8 * dt)); // sub-pixel: settle
 
     currentSpherical.theta += (desiredTheta - currentSpherical.theta) * camBlend;
     currentSpherical.phi += (desiredPhi - currentSpherical.phi) * camBlend;
@@ -686,7 +752,7 @@ export function initTopoHero({
 
     // Spring the active control ring (frame-rate independent)
     let markersMoving = false;
-    const mk = reducedMotion ? 1 : clamp(1 - Math.exp(-14 * dt));
+    const mk = reducedMotion && !userUnpaused ? 1 : clamp(1 - Math.exp(-14 * dt));
     markerMeshes.forEach((mesh, idx) => {
       const targetS = CONTROLS[idx].id === selectedId ? 1.32 : 1.0;
       const diff = targetS - markerScales[idx];
@@ -727,7 +793,8 @@ export function initTopoHero({
         const sy = (-tmpVec.y * 0.5 + 0.5) * h;
         const btn = pinButtons[idx];
         if (btn) {
-          const t = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+          const anchorY = btn.classList.contains('is-label-below') ? '-17px' : '-100%';
+          const t = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, ${anchorY})`;
           if (t !== pinLast[idx]) {
             pinLast[idx] = t;
             btn.style.transform = t;
@@ -736,16 +803,7 @@ export function initTopoHero({
       });
     }
 
-    if (onTelemetry) {
-      const azDeg = Math.round(((currentSpherical.theta * 180) / Math.PI + 360) % 360);
-      const elDeg = (90 - (currentSpherical.phi * 180) / Math.PI).toFixed(1);
-      const routePct = Math.round(headU * 100);
-      const key = `${azDeg}|${elDeg}|${routePct}`;
-      if (key !== lastHud) {
-        lastHud = key;
-        onTelemetry({ azDeg, elDeg, routePct, selectedId });
-      }
-    }
+    emitHud(headU);
   }
 
   tick(performance.now(), 0.016);
