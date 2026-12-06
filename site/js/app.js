@@ -42,7 +42,7 @@ const QUICKSTART_COMMANDS = {
   ci: {
     label: '3. Run the 5-layer CI eval loop and 7-suite benchmark verification',
     cmd: 'python3 evals/run_eval_loop.py run --mode ci --verify && python3 benchmarks/run_max_agent_benchmark.py --baseline-ref ca6da4a --verify',
-    note: 'Verifies 149 stdlib unit tests, 48 SHA-256 immutable corpus cases, 157/157 hooks, and monotonic floors.',
+    note: 'Verifies 150 stdlib unit tests, 48 SHA-256 immutable corpus cases, 157/157 hooks, and monotonic floors.',
   },
   fix: {
     label: '4. Install zero-dep CLI, preview safe autofixes & multi-session cost trends',
@@ -198,7 +198,7 @@ const BIBTEX_SNIPPET = `@techreport{poferraz2026maxagent,
   author = {poferraz},
   year   = {2026},
   month  = {December},
-  version = {3.2.0},
+  version = {3.3.0},
   url    = {https://github.com/poferraz/max-agent}
 }`;
 

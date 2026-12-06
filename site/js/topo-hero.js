@@ -34,7 +34,7 @@ export const CONTROLS = [
     id: 4,
     code: 'EVALS',
     title: '04 · Rotary Parity Lock & CI',
-    metric: '149 Tests · 48/48 Corpus · 4,642.6 t/s',
+    metric: '150 Tests · 48/48 Corpus · 4,642.6 t/s',
     tier: 'E1',
     detail: 'Reconciles desired vs observed parity across 3-way 64,223 B hooks, SHA-256 holdout traps, and monotonic floors.',
     pos: [1.32, 0.36],

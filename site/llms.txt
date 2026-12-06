@@ -1,4 +1,4 @@
-# poferraz/max-agent (v3.2.0)
+# poferraz/max-agent (v3.3.0)
 
 Zero-dependency Python 3.12 Antigravity plugin uniting KV-cache prefix budget control (`max-agent`), flash effort routing (`burnrate`), 4-event execution firewall hooks (`antigravity-optimizer`), zero-`E0` provenance across 47 sources, and a 5-layer continuous CI eval loop.
 
@@ -16,4 +16,4 @@ Zero-dependency Python 3.12 Antigravity plugin uniting KV-cache prefix budget co
 - Compiled 4-event hook payloads (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`): `157/157` passing (`100.0%`, `65.54` ms p50, `118.33` ms p95; 3-way `64,223` B parity)
 - Polyglot fuzzing (`32` repos across `7` families): `1.00` trap recall, `0` FP, `0` crashes
 - Scale benchmark (`100` skills, `2,000` transcript turns): `430.79` ms median (`4,642.6` turns/s)
-- Evaluation loop (`evals/run_eval_loop.py`): `149` stdlib unit tests, `48/48` SHA-256 immutable dev+holdout corpus, `607` verified ICM graph links (`0` broken) across `75` files
+- Evaluation loop (`evals/run_eval_loop.py`): `150` stdlib unit tests, `48/48` SHA-256 immutable dev+holdout corpus, `607` verified ICM graph links (`0` broken) across `75` files

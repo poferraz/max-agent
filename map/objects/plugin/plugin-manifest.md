@@ -1,7 +1,7 @@
 ---
 type: object
 title: Plugin Manifest
-description: Root v3.2.0 Antigravity plugin.json binding skills, Flash agents, rules, and hooks.
+description: Root v3.3.0 Antigravity plugin.json binding skills, Flash agents, rules, and hooks.
 cluster: plugin
 universe: live
 status: verified
@@ -12,7 +12,7 @@ entity: plugin.json
 
 # Plugin Manifest (`plugin.json`)
 
-`plugin.json` is the root Antigravity v3.2.0 plugin manifest registering `skills/`, `agents/`, `rules/`, and `hooks.json` across the unified `max-agent`, `burnrate`, and `antigravity-optimizer` pillars.
+`plugin.json` is the root Antigravity v3.3.0 plugin manifest registering `skills/`, `agents/`, `rules/`, and `hooks.json` across the unified `max-agent`, `burnrate`, and `antigravity-optimizer` pillars.
 
 ## Why this shape
 
@@ -20,7 +20,7 @@ Publishing one canonical manifest eliminates installing three separate repos or 
 
 ## Shape
 
-- **Identity & metadata (`1-6`, `17-37`):** Declares `"$schema": "https://antigravity.google/schemas/v1/plugin.json"`, `"name": "max-agent"`, `"displayName": "Max-Agent"`, `"version": "3.2.0"`, zero-emoji unified description, `"author"` `poferraz`, `"license": "MIT"`, `5` `suggestedPrompts`, and `10` `keywords`.
+- **Identity & metadata (`1-6`, `17-37`):** Declares `"$schema": "https://antigravity.google/schemas/v1/plugin.json"`, `"name": "max-agent"`, `"displayName": "Max-Agent"`, `"version": "3.3.0"`, zero-emoji unified description, `"author"` `poferraz`, `"license": "MIT"`, `5` `suggestedPrompts`, and `10` `keywords`.
 - **Mounted bundles (`7-10`):** Points `"skills": "skills/"`, `"agents": "agents/"`, `"rules": "rules/"`, and `"hooks": "hooks.json"`.
 - **Audit hooks (`prompt-audit`, `safety-audit`, Suite 4):** Presence of `plugin.json` activates `rules/*.md` and manifest `agents` discovery (`_audit/common.py`, `_audit/prompt_output.py`) and triggers `PLUGIN_SCHEMA_INVALID` validation (`name`, `version`, `description`, existing relative paths with exact dir/file/md type enforcement in `_audit/safety_impact.py`, mirrored in `run_suite_4_contracts`).
 

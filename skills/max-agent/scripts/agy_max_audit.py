@@ -213,7 +213,7 @@ def build_parser() -> argparse.ArgumentParser:
         ("prompt-audit", "Audit always-on GEMINI.md/AGENTS.md, duplicate global files, rules, agents, skills, and MCP weight."),
         ("output-audit", "Audit test/hook/manifest configs for sub-threshold noisy test commands."),
         ("session-autopsy", "Inspect transcript.jsonl sessions for >30-turn bloat, large outputs, and swaps."),
-        ("cost-trend", "Aggregate multi-session transcript cache-hit %, ping-pong swap rate, and E3-model units by UTC date."),
+        ("cost-trend", "Aggregate multi-session transcript cache-hit %%, ping-pong swap rate, and E3-model units by UTC date."),
         ("route-audit", "Audit pre-flight model/effort, agents/*.md tiers, and transcript routing/delegation leaks."),
         ("safety-audit", "Audit hooks.json parity, JSON-stdout contracts, Stop caps, reversibility gates, and plugin.json."),
         ("all", "Run prompt-audit, output-audit, session-autopsy, route-audit, and safety-audit (default)."),

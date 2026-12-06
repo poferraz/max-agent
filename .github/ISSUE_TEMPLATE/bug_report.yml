@@ -35,6 +35,6 @@ body:
     id: python_version
     attributes:
       label: Python & Commit / Version
-      placeholder: Python 3.12.x · v3.2.0
+      placeholder: Python 3.12.x · v3.3.0
     validations:
       required: true

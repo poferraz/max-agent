@@ -6,7 +6,7 @@ Unified Antigravity plugin (`max-agent`, `burnrate`, `antigravity-optimizer`) wi
 
 | Path | Holds |
 |---|---|
-| `plugin.json`, `hooks.json` | v3.2.0 manifest & compiled 4-event hooks |
+| `plugin.json`, `hooks.json` | v3.3.0 manifest & compiled 4-event hooks |
 | `skills/`, `agents/`, `rules/` | 3 skills, 4 `flash` agents, 3 `model_decision` rules |
 | `map/`, `sources/`, `evals/` | System Map, source registry, 5-layer eval loop |
 | `tests/`, `benchmarks/` | Stdlib `unittest` suite & 7-suite benchmark |
