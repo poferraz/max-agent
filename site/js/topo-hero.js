@@ -1,72 +1,68 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { isReducedMotion, observeResize, onFrame } from './scroll-engine.js';
-import { clamp, dwellSteps, easeInOutCubic, easeOutCubic, lerp, range, sampleStops } from './scroll-math.js';
+import { clamp, dwellSteps, easeInOutCubic, easeOutCubic, lerp, range } from './scroll-math.js';
 
 export const CONTROLS = [
   {
     id: 1,
     code: 'PREFIX',
-    title: '01 · Bounded Always-On Prefix',
-    metric: '465t / 480t Cap · 35 ICM Routes (<8,000t)',
+    title: '01 · Contiguous Prefix Heap',
+    metric: '465t / 480t Cap · 36 ICM Routes (<8,000t)',
     tier: 'E1',
-    detail: 'Keep AGENTS.md + GEMINI.md lean at 465 estimated tokens so prompt caches stay warm across long coding sessions.',
-    pos: [-2.45, 0.45],
+    detail: 'AGENTS.md and GEMINI.md pack flush inside 465 estimated tokens so prompt cache prefixes hold across long sessions.',
+    pos: [-2.05, 0.42],
   },
   {
     id: 2,
     code: 'HOOKS',
-    title: '02 · 4-Event Execution Firewall',
-    metric: '157 / 157 Live · 100.0% · 53.96ms p50',
+    title: '02 · 4-Gate Hook Anvil & Probe',
+    metric: '157 / 157 Live · 100.0% · 60.25ms p50',
     tier: 'E1',
-    detail: 'Intercept nested rm -rf wrappers, .env reads, force-added plan drafts, and runaway Stop loops before execution.',
-    pos: [-0.95, -0.82],
+    detail: 'Compiled 4-event guards reject nested rm -rf wrappers, .env reads, and runaway Stop loops outside the commit boundary.',
+    pos: [-0.82, 0.35],
   },
   {
     id: 3,
     code: 'AUDIT',
-    title: '03 · Zero-Dep Workspace Auditor',
+    title: '03 · Zero-Dep Workspace Caliper',
     metric: '1.0000 Rule F1 · 33 Rules · 0 FP',
     tier: 'E1',
-    detail: 'Diagnose prompt bloat, noisy test runners, session swaps, and subagent write risks across Python 3.12 stdlib.',
-    pos: [0.55, -0.32],
+    detail: 'Python 3.12 stdlib static auditor verifies prefix bounds, lazy model_decision rules, and quiet test runners.',
+    pos: [0.22, 0.46],
   },
   {
     id: 4,
     code: 'EVALS',
-    title: '04 · 5-Layer CI Regression Loop',
-    metric: '115 Tests · 33/33 Corpus · 5,032.7 t/s',
+    title: '04 · Rotary Parity Lock & CI',
+    metric: '145 Tests · 48/48 Corpus · 5,169.4 t/s',
     tier: 'E1',
-    detail: 'Lock every PR behind SHA-256 immutable corpus cases, strict anti-slop prose checks, and monotonic metric floors.',
-    pos: [1.62, 0.58],
+    detail: 'Reconciles desired vs observed parity across 3-way 64,223 B hooks, SHA-256 holdout traps, and monotonic floors.',
+    pos: [1.32, 0.36],
   },
   {
     id: 5,
     code: 'PAPER',
-    title: '05 · 12-Page Technical Report',
-    metric: '12 Pages · 45 Sources · 0 E0 Claims',
+    title: '05 · Provenance Monograph Slab',
+    metric: '12 Pages · 45 Sources · Zero E0 Claims',
     tier: 'E2/E1',
-    detail: 'Reproducible methodology, formal shell-normalization proofs, and PaperOrchestra quality audits grounded in sources/registry.json.',
-    pos: [2.72, 0.12],
+    detail: 'Separates executable E1 measurements from E3-model sensitivity runs across sources/registry.json and the 12p report.',
+    pos: [2.42, 0.44],
   },
 ];
 
-// One camera keyframe per control: the crane holds while the runner dwells on
-// a control and moves only while the route travels to the next one.
+// One camera keyframe per control: holds while dwelling, smoothly travels between stops.
 const CAMERA_KEYFRAMES = [
-  { theta: 0.56, phi: 0.85, radius: 15.6, look: [0.08, 0.24, 0.08] },
-  { theta: 0.35, phi: 0.78, radius: 14.7, look: [-0.35, 0.28, -0.22] },
-  { theta: 0.10, phi: 0.72, radius: 13.9, look: [0.35, 0.38, -0.12] },
-  { theta: -0.08, phi: 0.76, radius: 14.3, look: [1.05, 0.42, 0.24] },
-  { theta: -0.20, phi: 0.83, radius: 14.9, look: [1.55, 0.30, 0.12] },
+  { theta: 0.48, phi: 0.92, radius: 10.8, look: [-0.45, 0.35, 0.05] },
+  { theta: 0.24, phi: 0.86, radius: 10.2, look: [-0.25, 0.35, 0.12] },
+  { theta: 0.04, phi: 0.82, radius: 9.8, look: [0.25, 0.40, 0.04] },
+  { theta: -0.22, phi: 0.84, radius: 10.1, look: [0.85, 0.38, 0.02] },
+  { theta: -0.44, phi: 0.90, radius: 10.6, look: [1.35, 0.36, 0.05] },
 ];
 
-// Scroll story timing (fractions of the pinned hero's scroll span).
-const STORY_START = 0.03; // lead-in before leg 1 starts
-const STORY_END = 0.88; // finish hold on control 5 after this
-const LEG_DWELL = 0.32; // share of each leg spent resting on its control
-const ARRIVAL_EPS = 0.02; // a control is "punched" when the head is this close
-
-const OVERPRINT_OPACITY = 0.5;
+const STORY_START = 0.03;
+const STORY_END = 0.88;
+const LEG_DWELL = 0.32;
+const ARRIVAL_EPS = 0.02;
 
 function sampleCameraCrane(pos) {
   const last = CAMERA_KEYFRAMES.length - 1;
@@ -85,170 +81,102 @@ function sampleCameraCrane(pos) {
   };
 }
 
-function heightAt(x, z) {
-  const n1 = Math.sin(x * 0.52 + 0.35) * Math.cos(z * 0.58 - 0.2);
-  const n2 = 0.55 * Math.sin(x * 1.12 - z * 0.85);
-  const summitNorth = 1.48 * Math.exp(-((x - 1.35) ** 2 / 4.2 + (z + 1.85) ** 2 / 2.8));
-  const ridgeWest = 0.96 * Math.exp(-((x + 2.2) ** 2 / 3.8 + (z + 0.45) ** 2 / 3.4));
-  const knollSE = 1.02 * Math.exp(-((x - 2.3) ** 2 / 2.6 + (z - 1.55) ** 2 / 2.2));
-  const marshBasin = -0.82 * Math.exp(-((x + 1.45) ** 2 / 3.2 + (z - 1.35) ** 2 / 2.1));
-  const centralPass = 0.25 * Math.exp(-((x - 0.15) ** 2 / 4.8 + (z - 0.1) ** 2 / 4.8));
-  return Math.max(0.03, 0.52 + 0.22 * n1 + 0.14 * n2 + summitNorth + ridgeWest + knollSE + marshBasin + centralPass);
+/** Procedural chamfered slab matching 3dviz-pro-max kit-core bevelledBox (100% core r170). */
+function bevelledBoxGeo(w, h, d, radius = 0.04, bevel = 0.015) {
+  const hw = Math.max(0.01, w / 2 - bevel);
+  const hd = Math.max(0.01, d / 2 - bevel);
+  const r = Math.min(radius, hw * 0.45, hd * 0.45);
+  const shape = new THREE.Shape();
+  shape.moveTo(-hw + r, -hd);
+  shape.lineTo(hw - r, -hd);
+  shape.quadraticCurveTo(hw, -hd, hw, -hd + r);
+  shape.lineTo(hw, hd - r);
+  shape.quadraticCurveTo(hw, hd, hw - r, hd);
+  shape.lineTo(-hw + r, hd);
+  shape.quadraticCurveTo(-hw, hd, -hw, hd - r);
+  shape.lineTo(-hw, -hd + r);
+  shape.quadraticCurveTo(-hw, -hd, -hw + r, -hd);
+
+  const depth = Math.max(0.01, h - bevel * 2);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 2,
+    curveSegments: 4,
+  });
+  geo.rotateX(-Math.PI / 2);
+  geo.center();
+  return geo;
 }
 
-const TERRAIN_VERT = `
-  varying float vElev;
-  varying vec3 vNormalW;
-  varying vec2 vWorldXZ;
-  void main() {
-    vec4 worldPos = modelMatrix * vec4(position, 1.0);
-    vElev = position.z;
-    vWorldXZ = vec2(position.x, -position.y);
-    vNormalW = normalize(mat3(modelMatrix) * normal);
-    gl_Position = projectionMatrix * viewMatrix * worldPos;
+function makeScaleTexture() {
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 192;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#231C17';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  // Subtle horizontal datum rule
+  ctx.strokeStyle = '#5C4D40';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(32, 46);
+  ctx.lineTo(992, 46);
+  ctx.stroke();
+
+  const ticks = [
+    [52, '0t'],
+    [230, '120t'],
+    [410, '240t'],
+    [590, '360t'],
+    [760, '465t'],
+    [825, '480t CAP'],
+    [940, 'DRIFT'],
+  ];
+  ctx.font = '600 22px monospace';
+  ctx.textAlign = 'center';
+  for (const [x, lbl] of ticks) {
+    const isCap = lbl.includes('480t');
+    const isDrift = lbl === 'DRIFT';
+    ctx.fillStyle = isDrift ? '#E05A58' : isCap ? '#518DD2' : '#DED2C0';
+    ctx.fillRect(x - 2, 26, 4, 24);
+    ctx.fillText(lbl, x, 88);
   }
-`;
+  ctx.font = '600 18px monospace';
+  ctx.fillStyle = '#96826F';
+  ctx.textAlign = 'left';
+  ctx.fillText('ADDRESSABLE CONTEXT HEAP [0 .. 480t] · CONTIGUOUS PACKING', 44, 148);
 
-const TERRAIN_FRAG = `
-  varying float vElev;
-  varying vec3 vNormalW;
-  varying vec2 vWorldXZ;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
 
-  void main() {
-    float x = vWorldXZ.x;
-    float z = vWorldXZ.y;
-    float e = vElev;
-
-    vec3 runnableWhite = vec3(0.969, 0.961, 0.922);
-    vec3 oliveThicket  = vec3(0.620, 0.690, 0.400);
-    vec3 openGold      = vec3(0.941, 0.776, 0.294);
-    vec3 contourInk    = vec3(0.478, 0.302, 0.145);
-
-    float clearingField = sin(x * 0.82 - 0.6) * cos(z * 0.74 + 0.4) + 0.45 * sin(x * 1.4 + z * 0.9);
-    float forestField   = cos(x * 0.72 + z * 0.92) + 0.35 * sin(z * 1.6);
-
-    vec3 baseCol = runnableWhite;
-    float forestMask = smoothstep(0.10, 0.52, forestField) * (1.0 - smoothstep(1.22, 1.56, e));
-    baseCol = mix(baseCol, oliveThicket, forestMask * 0.86);
-
-    float goldMask = smoothstep(0.25, 0.64, clearingField) * (1.0 - smoothstep(0.95, 1.38, e));
-    baseCol = mix(baseCol, openGold, goldMask * 0.90);
-
-    float summitMask = smoothstep(1.38, 1.72, e);
-    baseCol = mix(baseCol, vec3(0.985, 0.980, 0.952), summitMask);
-
-    float pondFront = exp(-(pow((x + 1.32) / 1.02, 2.0) + pow((z - 1.32) / 0.80, 2.0)));
-    float pondEast = exp(-(pow((x - 1.62) / 0.70, 2.0) + pow((z - 0.96) / 0.56, 2.0)));
-    float basinZone = clamp(pondFront + pondEast * 0.85, 0.0, 1.0);
-    float waterMask = smoothstep(0.42, 0.65, basinZone) * (1.0 - smoothstep(0.46, 0.72, e));
-    float dashGrid = smoothstep(0.72, 0.94, sin(z * 42.0)) * smoothstep(0.08, 0.62, sin(x * 18.0));
-    vec3 waterCol = mix(vec3(0.427, 0.698, 0.867), vec3(0.251, 0.525, 0.722), dashGrid * 0.34);
-    baseCol = mix(baseCol, waterCol, waterMask * 0.92);
-
-    // Screen-space derivative anti-aliased ISOM contours (zero slope moire)
-    float scaleMinor = e * 9.5;
-    float fwMinor = max(fwidth(scaleMinor), 0.002);
-    float distMinor = abs(fract(scaleMinor + 0.5) - 0.5);
-    float minorAA = clamp(1.0 - smoothstep(fwMinor * 0.35, fwMinor * 1.15, distMinor), 0.0, 1.0);
-    float minorLine = minorAA * (1.0 - smoothstep(0.32, 0.72, fwMinor)) * (1.0 - waterMask);
-
-    float scaleMajor = e * (9.5 / 4.0);
-    float fwMajor = max(fwidth(scaleMajor), 0.0015);
-    float distMajor = abs(fract(scaleMajor + 0.5) - 0.5);
-    float majorAA = clamp(1.0 - smoothstep(fwMajor * 0.45, fwMajor * 1.35, distMajor), 0.0, 1.0);
-    float majorLine = majorAA * (1.0 - smoothstep(0.35, 0.78, fwMajor)) * (1.0 - waterMask);
-
-    baseCol = mix(baseCol, contourInk, minorLine * 0.34);
-    baseCol = mix(baseCol, contourInk * 0.72, majorLine * 0.64);
-
-    vec3 lightDir = normalize(vec3(-0.55, 0.85, 0.42));
-    float diff = clamp(dot(normalize(vNormalW), lightDir), 0.0, 1.0);
-    float shade = 0.74 + 0.34 * diff;
-
-    gl_FragColor = vec4(baseCol * shade, 1.0);
+function makeHatchTexture() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#2B1516';
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = '#E05A58';
+  ctx.lineWidth = 10;
+  for (let x = -128; x < 256; x += 28) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + 128, 128);
+    ctx.stroke();
   }
-`;
-
-const SHADOW_VERT = `
-  varying vec2 vUv;
-  void main() {
-    vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }
-`;
-
-const SHADOW_FRAG = `
-  varying vec2 vUv;
-  void main() {
-    vec2 p = abs(vUv - 0.5) * 2.0;
-    vec2 q = max(p - vec2(0.58, 0.58), 0.0);
-    float d = length(q) / 0.42;
-    float alpha = (1.0 - smoothstep(0.0, 1.0, d)) * 0.13;
-    gl_FragColor = vec4(0.082, 0.094, 0.129, alpha);
-  }
-`;
-
-function buildSideWallGeometry(W, D, segX, segZ) {
-  const positions = [];
-  const normals = [];
-  const colors = [];
-  const topSoil = new THREE.Color('#9B6A3A');
-  const deepEarth = new THREE.Color('#66411F');
-  const yFloor = -0.52;
-
-  function addStrip(pts, nx, ny, nz) {
-    for (let i = 0; i < pts.length - 1; i++) {
-      const [x0, y0, z0] = pts[i];
-      const [x1, y1, z1] = pts[i + 1];
-      positions.push(x0, y0, z0, x0, yFloor, z0, x1, y1, z1);
-      positions.push(x1, y1, z1, x0, yFloor, z0, x1, yFloor, z1);
-      for (let k = 0; k < 6; k++) {
-        normals.push(nx, ny, nz);
-      }
-      colors.push(
-        topSoil.r, topSoil.g, topSoil.b,
-        deepEarth.r, deepEarth.g, deepEarth.b,
-        topSoil.r, topSoil.g, topSoil.b,
-        topSoil.r, topSoil.g, topSoil.b,
-        deepEarth.r, deepEarth.g, deepEarth.b,
-        deepEarth.r, deepEarth.g, deepEarth.b
-      );
-    }
-  }
-
-  const front = [];
-  for (let i = 0; i <= segX; i++) {
-    const x = -W / 2 + (i / segX) * W;
-    front.push([x, heightAt(x, D / 2), D / 2]);
-  }
-  addStrip(front, 0, 0, 1);
-
-  const right = [];
-  for (let i = 0; i <= segZ; i++) {
-    const z = D / 2 - (i / segZ) * D;
-    right.push([W / 2, heightAt(W / 2, z), z]);
-  }
-  addStrip(right, 1, 0, 0);
-
-  const back = [];
-  for (let i = 0; i <= segX; i++) {
-    const x = W / 2 - (i / segX) * W;
-    back.push([x, heightAt(x, -D / 2), -D / 2]);
-  }
-  addStrip(back, 0, 0, -1);
-
-  const left = [];
-  for (let i = 0; i <= segZ; i++) {
-    const z = -D / 2 + (i / segZ) * D;
-    left.push([-W / 2, heightAt(-W / 2, z), z]);
-  }
-  addStrip(left, -1, 0, 0);
-
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  return geo;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  return tex;
 }
 
 export function initTopoHero({
@@ -257,275 +185,313 @@ export function initTopoHero({
   fallbackEl,
   toggleMotionBtn,
   resetViewBtn,
+  registerFrame,
   onSelectControl,
-  onTelemetry,
-  registerFrame = onFrame,
   pinned: initialPinned = true,
+  onTelemetry,
 }) {
-  let reducedMotion = isReducedMotion();
+  if (!canvas) return null;
+
+  let glAvailable = false;
+  try {
+    const probe = document.createElement('canvas');
+    glAvailable = Boolean(probe.getContext('webgl2') || probe.getContext('webgl'));
+  } catch {
+    glAvailable = false;
+  }
 
   let renderer;
+  if (!glAvailable) {
+    if (fallbackEl) fallbackEl.hidden = false;
+    canvas.style.display = 'none';
+    return null;
+  }
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
   } catch {
-    renderer = null;
-  }
-
-  if (!renderer) {
     if (fallbackEl) fallbackEl.hidden = false;
     canvas.style.display = 'none';
-    return {
-      setScrollProgress() {},
-      setPinned() {},
-      setReducedMotion() {},
-      selectControl() {},
-    };
+    return null;
   }
 
-  let contextLost = false;
-  canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault();
-    contextLost = true;
-    if (fallbackEl) fallbackEl.hidden = false;
-    canvas.style.display = 'none';
-  });
-  canvas.addEventListener('webglcontextrestored', () => {
-    contextLost = false;
-    if (fallbackEl) fallbackEl.hidden = true;
-    canvas.style.display = '';
-    dirty = true;
-  });
-
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 60);
+  // Warm Basalt Studio Monochrome backdrop (3dviz-pro-max knowledge.style-monochrome-study)
+  scene.background = new THREE.Color(0x14100d);
+  scene.fog = new THREE.FogExp2(0x3a3028, 0.015);
 
-  const dragOffset = { theta: 0, phi: 0 };
-  // Deep copy: the smoothed camera state must never alias keyframe arrays.
-  const start = CAMERA_KEYFRAMES[0];
-  const currentSpherical = { theta: start.theta, phi: start.phi, radius: start.radius, look: [...start.look] };
+  const camera = new THREE.PerspectiveCamera(40, 1.5, 0.1, 80);
+
+  // Lighting rig: 6:1 warm key:fill + mineral bone rim
+  const keyLight = new THREE.DirectionalLight(0xf3e6d2, 2.8);
+  keyLight.position.set(-4.8, 6.8, 5.2);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048, 2048);
+  keyLight.shadow.camera.near = 1;
+  keyLight.shadow.camera.far = 24;
+  keyLight.shadow.camera.left = -5;
+  keyLight.shadow.camera.right = 5;
+  keyLight.shadow.camera.top = 4;
+  keyLight.shadow.camera.bottom = -4;
+  keyLight.shadow.bias = -0.0002;
+  keyLight.shadow.normalBias = 0.02;
+  scene.add(keyLight);
+
+  const hemiLight = new THREE.HemisphereLight(0x6b5a4a, 0x14100d, 0.45);
+  scene.add(hemiLight);
+
+  const rimLight = new THREE.DirectionalLight(0xded2c0, 1.15);
+  rimLight.position.set(5.2, 2.4, -4.8);
+  scene.add(rimLight);
 
   const rig = new THREE.Group();
-  rig.position.y = -0.14;
+  rig.position.set(0, -0.35, 0);
   scene.add(rig);
 
-  scene.add(new THREE.HemisphereLight('#FFFDF7', '#7A5433', 0.92));
-  const dirLight = new THREE.DirectionalLight('#FFFFFF', 0.95);
-  dirLight.position.set(-5, 9, 5);
-  scene.add(dirLight);
-
-  const shadowGeo = new THREE.PlaneGeometry(9.6, 8.4);
-  shadowGeo.rotateX(-Math.PI / 2);
-  const shadowMat = new THREE.ShaderMaterial({
-    vertexShader: SHADOW_VERT,
-    fragmentShader: SHADOW_FRAG,
-    transparent: true,
-    depthWrite: false,
-  });
-  const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
-  shadowPlane.position.y = -0.66;
-  rig.add(shadowPlane);
-
-  const W = 8.0;
-  const D = 6.8;
-  const segX = 148;
-  const segZ = 128;
-  const planeGeo = new THREE.PlaneGeometry(W, D, segX, segZ);
-  const posAttr = planeGeo.attributes.position;
-  for (let i = 0; i < posAttr.count; i++) {
-    const px = posAttr.getX(i);
-    const pyAsZ = -posAttr.getY(i);
-    posAttr.setZ(i, heightAt(px, pyAsZ));
-  }
-  planeGeo.computeVertexNormals();
-  planeGeo.rotateX(-Math.PI / 2);
-
-  const terrainMat = new THREE.ShaderMaterial({
-    vertexShader: TERRAIN_VERT,
-    fragmentShader: TERRAIN_FRAG,
-    extensions: { derivatives: true },
-  });
-  rig.add(new THREE.Mesh(planeGeo, terrainMat));
-
-  const wallGeo = buildSideWallGeometry(W, D, segX, segZ);
-  rig.add(new THREE.Mesh(wallGeo, new THREE.MeshLambertMaterial({ vertexColors: true })));
-
-  const routeAnchors = CONTROLS.map((c) => {
-    const [cx, cz] = c.pos;
-    return new THREE.Vector3(cx, heightAt(cx, cz) + 0.16, cz);
-  });
-  const curve = new THREE.CatmullRomCurve3(routeAnchors, false, 'catmullrom', 0.45);
-
-  // Arc-length fraction of every control along the route. TubeGeometry and
-  // getPointAt() are both arc-length parameterised, so these line up exactly
-  // with the tube's draw range and the rider position.
-  const LENGTH_DIVISIONS = 400;
-  const routeLengths = curve.getLengths(LENGTH_DIVISIONS);
-  const routeTotal = routeLengths[LENGTH_DIVISIONS] || 1;
-  const anchorU = CONTROLS.map((_, i) => {
-    const k = Math.round((i / (CONTROLS.length - 1)) * LENGTH_DIVISIONS);
-    return routeLengths[k] / routeTotal;
+  // Warm basalt monochrome materials (5-step ramp: #14100d, #2f261f, #5c4d40, #96826f, #ded2c0)
+  const matVoid = new THREE.MeshStandardMaterial({ color: 0x1a1512, roughness: 0.72, metalness: 0.15 });
+  const matPlinth = new THREE.MeshStandardMaterial({ color: 0x2f261f, roughness: 0.62, metalness: 0.08 });
+  const matBlockMid = new THREE.MeshStandardMaterial({ color: 0x5c4d40, roughness: 0.54, metalness: 0.06 });
+  const matStone = new THREE.MeshStandardMaterial({ color: 0x96826f, roughness: 0.50, metalness: 0.05 });
+  const matBone = new THREE.MeshStandardMaterial({ color: 0xded2c0, roughness: 0.45, metalness: 0.04 });
+  const matPass = new THREE.MeshStandardMaterial({ color: 0x0e352c, roughness: 0.42, metalness: 0.12 });
+  const matPassRim = new THREE.MeshStandardMaterial({ color: 0x4db89c, roughness: 0.35, metalness: 0.15 });
+  const matBlue = new THREE.MeshStandardMaterial({ color: 0x518dd2, roughness: 0.35, metalness: 0.18 });
+  const matHatch = new THREE.MeshStandardMaterial({
+    map: makeHatchTexture(),
+    roughness: 0.58,
+    metalness: 0.08,
   });
 
-  // Course overprint: the planned course in thin ISOM purple (always visible)
-  const ghostGeo = new THREE.TubeGeometry(curve, 128, 0.028, 8, false);
-  const ghostMat = new THREE.MeshBasicMaterial({
-    color: '#6E24B3',
-    transparent: true,
-    opacity: OVERPRINT_OPACITY,
-    depthWrite: false,
-  });
-  rig.add(new THREE.Mesh(ghostGeo, ghostMat));
+  // 0. Floor datum plane + Main Monolithic Address Bed [0 .. 480t]
+  const floorPlane = new THREE.Mesh(new THREE.PlaneGeometry(34, 24), matVoid);
+  floorPlane.rotation.x = -Math.PI / 2;
+  floorPlane.position.y = -0.32;
+  floorPlane.receiveShadow = true;
+  rig.add(floorPlane);
 
-  // Runner track: bold tube drawn control-to-control by the scroll story
-  const TUBULAR_SEGS = 220;
-  const RADIAL_SEGS = 12;
-  const TRIS_PER_SEG = RADIAL_SEGS * 6;
-  const tubeGeo = new THREE.TubeGeometry(curve, TUBULAR_SEGS, 0.058, RADIAL_SEGS, false);
-  rig.add(
-    new THREE.Mesh(
-      tubeGeo,
-      new THREE.MeshStandardMaterial({ color: '#6E24B3', emissive: '#340D59', roughness: 0.30 })
-    )
-  );
+  const plinthSub = new THREE.Mesh(bevelledBoxGeo(6.9, 0.28, 2.85, 0.04, 0.02), matVoid);
+  plinthSub.position.set(0.15, -0.18, 0);
+  plinthSub.castShadow = true;
+  plinthSub.receiveShadow = true;
+  rig.add(plinthSub);
 
-  const pulseOrb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.11, 16, 16),
-    new THREE.MeshBasicMaterial({ color: '#FFFFFF' })
-  );
-  const pulseHaloGeo = new THREE.RingGeometry(0.14, 0.23, 24);
-  pulseHaloGeo.rotateX(-Math.PI / 2);
-  const pulseHalo = new THREE.Mesh(
-    pulseHaloGeo,
-    new THREE.MeshBasicMaterial({ color: '#6E24B3', side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
-  );
-  pulseOrb.add(pulseHalo);
-  rig.add(pulseOrb);
+  const plinthMain = new THREE.Mesh(bevelledBoxGeo(6.55, 0.32, 2.45, 0.04, 0.02), matPlinth);
+  plinthMain.position.set(0.15, 0.12, 0);
+  plinthMain.castShadow = true;
+  plinthMain.receiveShadow = true;
+  rig.add(plinthMain);
 
-  // Control punch: one expanding ink ring fired when the runner reaches a control
-  const punchGeo = new THREE.RingGeometry(0.17, 0.215, 40);
-  punchGeo.rotateX(-Math.PI / 2);
-  const punchMat = new THREE.MeshBasicMaterial({
-    color: '#6E24B3',
-    side: THREE.DoubleSide,
-    transparent: true,
-    opacity: 0,
-    depthWrite: false,
-  });
-  const punchRing = new THREE.Mesh(punchGeo, punchMat);
-  punchRing.visible = false;
-  rig.add(punchRing);
-  let punchT = -1;
+  // Front engraved [0 .. 480t] address rail strip
+  const scaleMat = new THREE.MeshStandardMaterial({ map: makeScaleTexture(), roughness: 0.52, metalness: 0.06 });
+  const scalePlate = new THREE.Mesh(new THREE.PlaneGeometry(6.1, 0.62), scaleMat);
+  scalePlate.rotation.x = -Math.PI / 2;
+  scalePlate.position.set(0.15, 0.286, 0.86);
+  scalePlate.receiveShadow = true;
+  rig.add(scalePlate);
 
-  function firePunch(idx) {
-    if (reducedMotion) return;
-    punchRing.position.copy(routeAnchors[idx]);
-    punchRing.visible = true;
-    punchT = 0;
+  // Control groups for subtle vertical highlight elevation
+  const controlGroups = [new THREE.Group(), new THREE.Group(), new THREE.Group(), new THREE.Group(), new THREE.Group()];
+  controlGroups.forEach((g) => rig.add(g));
+
+  // 1. Control 1: Contiguous Prefix Blocks (AGENTS, GEMINI, QUIET) packed before 480t guard
+  const blkAgents = new THREE.Mesh(bevelledBoxGeo(0.95, 0.62, 1.05, 0.04, 0.02), matBlockMid);
+  blkAgents.position.set(-2.35, 0.59, -0.14);
+  blkAgents.castShadow = true;
+  blkAgents.receiveShadow = true;
+  controlGroups[0].add(blkAgents);
+
+  const blkGemini = new THREE.Mesh(bevelledBoxGeo(0.76, 0.62, 1.05, 0.04, 0.02), matStone);
+  blkGemini.position.set(-1.45, 0.59, -0.14);
+  blkGemini.castShadow = true;
+  blkGemini.receiveShadow = true;
+  controlGroups[0].add(blkGemini);
+
+  // 2. Control 2: 4-Gate Hook Anvil + Hard 480t Guard Wall + Blocked Hatched Drift Probe
+  const hookBase = new THREE.Mesh(bevelledBoxGeo(0.92, 0.50, 1.05, 0.04, 0.02), matPass);
+  hookBase.position.set(-0.56, 0.53, -0.14);
+  hookBase.castShadow = true;
+  hookBase.receiveShadow = true;
+  controlGroups[1].add(hookBase);
+
+  for (let i = 0; i < 4; i++) {
+    const fin = new THREE.Mesh(bevelledBoxGeo(0.14, 0.24, 0.88, 0.02, 0.01), matPassRim);
+    fin.position.set(-0.88 + i * 0.21, 0.88, -0.14);
+    fin.castShadow = true;
+    controlGroups[1].add(fin);
   }
 
-  const markerMeshes = [];
-  const markerScales = [];
+  // Hard 480t boundary wall separating packed E1 slabs from rejected drift
+  const capWall = new THREE.Mesh(bevelledBoxGeo(0.14, 1.24, 1.48, 0.02, 0.015), matBone);
+  capWall.position.set(1.62, 0.90, -0.10);
+  capWall.castShadow = true;
+  capWall.receiveShadow = true;
+  rig.add(capWall);
+
+  const capRule = new THREE.Mesh(bevelledBoxGeo(0.16, 0.10, 1.50, 0.01, 0.008), matBlue);
+  capRule.position.set(1.62, 1.48, -0.10);
+  rig.add(capRule);
+
+  // Rejected unpruned/malicious drift probe quarantined outside the 480t wall
+  const driftProbe = new THREE.Mesh(bevelledBoxGeo(0.68, 0.72, 0.96, 0.04, 0.02), matHatch);
+  driftProbe.position.set(2.48, 0.64, -0.14);
+  driftProbe.castShadow = true;
+  driftProbe.receiveShadow = true;
+  controlGroups[1].add(driftProbe);
+
+  // 3. Control 3: 33-Rule Workspace Audit Caliper Span
+  const caliperBlock = new THREE.Mesh(bevelledBoxGeo(0.76, 0.76, 1.05, 0.04, 0.02), matBone);
+  caliperBlock.position.set(0.34, 0.66, -0.14);
+  caliperBlock.castShadow = true;
+  caliperBlock.receiveShadow = true;
+  controlGroups[2].add(caliperBlock);
+
+  const caliperJaw = new THREE.Mesh(bevelledBoxGeo(0.92, 0.14, 1.22, 0.02, 0.01), matStone);
+  caliperJaw.position.set(0.34, 1.10, -0.14);
+  caliperJaw.castShadow = true;
+  controlGroups[2].add(caliperJaw);
+
+  // 4. Control 4: Rotary Parity Lock Ring (reconciliation control loop)
+  const lockGroup = new THREE.Group();
+  lockGroup.position.set(1.16, 0.78, -0.14);
+  const lockBase = new THREE.Mesh(bevelledBoxGeo(0.68, 0.34, 1.05, 0.04, 0.02), matBlockMid);
+  lockBase.position.set(1.16, 0.45, -0.14);
+  lockBase.castShadow = true;
+  controlGroups[3].add(lockBase);
+
+  const lockRing = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.075, 16, 40), matBone);
+  lockRing.castShadow = true;
+  lockGroup.add(lockRing);
+
+  const lockPin = new THREE.Mesh(bevelledBoxGeo(0.11, 0.46, 0.11, 0.02, 0.008), matBlue);
+  lockPin.position.set(0, 0.16, 0.03);
+  lockGroup.add(lockPin);
+  controlGroups[3].add(lockGroup);
+
+  // 5. Control 5: Elevated Provenance Monograph Slab (stacked on right datum bay)
+  const monoLower = new THREE.Mesh(bevelledBoxGeo(0.92, 0.24, 1.06, 0.03, 0.015), matStone);
+  monoLower.position.set(2.48, 0.40, 0.56);
+  monoLower.castShadow = true;
+  controlGroups[4].add(monoLower);
+
+  const monoUpper = new THREE.Mesh(bevelledBoxGeo(0.84, 0.18, 0.96, 0.03, 0.015), matBone);
+  monoUpper.position.set(2.48, 0.62, 0.56);
+  monoUpper.castShadow = true;
+  controlGroups[4].add(monoUpper);
+
+  // Anchor coordinates for floating HTML pins 01..05
+  const anchorPoints = [
+    new THREE.Vector3(-1.90, 0.96, -0.14),
+    new THREE.Vector3(-0.56, 1.38, -0.14),
+    new THREE.Vector3(0.34, 1.06, -0.14),
+    new THREE.Vector3(1.16, 1.36, -0.14),
+    new THREE.Vector3(2.48, 0.80, 0.56),
+  ];
+
+  // Active halo ring beneath selected control
+  const activeBeacon = new THREE.Mesh(
+    new THREE.RingGeometry(0.28, 0.38, 32),
+    new THREE.MeshBasicMaterial({ color: 0x518dd2, side: THREE.DoubleSide })
+  );
+  activeBeacon.rotation.x = -Math.PI / 2;
+  activeBeacon.position.set(-1.90, 0.295, -0.14);
+  rig.add(activeBeacon);
+
+  // Build interactive pin DOM overlays
   const pinButtons = [];
-  const pinLast = [];
-  let selectedId = 1;
-  let manualOverride = false;
-  let manualScrollAccum = 0;
-  let recentering = false;
-  let hoverStabilized = false;
-  let scrollP = 0;
-  let pinned = Boolean(initialPinned);
-  let storyPos = 0;
-  let dirty = true;
-
-  if (pinsLayer) pinsLayer.innerHTML = '';
-
-  function activateControl(ctrl, { fromClick = false, punched = false } = {}) {
-    if (!ctrl) return;
-    const direction = ctrl.id === selectedId ? 0 : ctrl.id > selectedId ? 1 : -1;
-    selectedId = ctrl.id;
-    pinButtons.forEach((b) =>
-      b.setAttribute('aria-pressed', b.dataset.controlId === String(selectedId) ? 'true' : 'false')
-    );
-    if (fromClick) {
-      manualOverride = true;
-      manualScrollAccum = 0;
-      recentering = false;
-      dragOffset.theta = -ctrl.pos[0] * 0.085;
-      dragOffset.phi = ctrl.pos[1] * 0.035;
-    }
-    if (punched || fromClick) firePunch(ctrl.id - 1);
-    dirty = true;
-    if (onSelectControl) onSelectControl(ctrl, { direction, fromClick });
-  }
-
-  CONTROLS.forEach((ctrl, idx) => {
-    const anchor = routeAnchors[idx];
-    const ringGeo = new THREE.TorusGeometry(0.16, 0.034, 10, 28);
-    ringGeo.rotateX(-Math.PI / 2);
-    const ringMesh = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: '#6E24B3' }));
-    ringMesh.position.copy(anchor);
-    rig.add(ringMesh);
-    if (ctrl.id === 5) {
-      const outerGeo = new THREE.TorusGeometry(0.24, 0.022, 8, 32);
-      outerGeo.rotateX(-Math.PI / 2);
-      const outerMesh = new THREE.Mesh(outerGeo, new THREE.MeshBasicMaterial({ color: '#6E24B3' }));
-      outerMesh.position.copy(anchor);
-      rig.add(outerMesh);
-    }
-    markerMeshes.push(ringMesh);
-    markerScales.push(ctrl.id === selectedId ? 1.32 : 1.0);
-
-    if (pinsLayer) {
+  if (pinsLayer) {
+    pinsLayer.innerHTML = '';
+    CONTROLS.forEach((ctrl, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'map-pin' + (ctrl.id === 1 ? ' is-start' : ctrl.id === 5 ? ' is-finish' : '');
-      btn.dataset.controlId = String(ctrl.id);
+      btn.className = 'map-pin';
       btn.style.setProperty('--i', String(idx));
-      btn.setAttribute('aria-label', `${ctrl.title} (${ctrl.metric})`);
-      btn.setAttribute('aria-pressed', ctrl.id === selectedId ? 'true' : 'false');
-      const circleMarkup =
-        ctrl.id === 1
-          ? `<span class="map-pin-circle"><svg class="map-pin-tri" viewBox="0 0 38 34" aria-hidden="true"><polygon points="19,2 36,32 2,32" fill="#6E24B3" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/></svg><span class="map-pin-num">${ctrl.id}</span></span>`
-          : `<span class="map-pin-circle">${ctrl.id}</span>`;
-      btn.innerHTML = `${circleMarkup}<span class="map-pin-label">${ctrl.code}</span>`;
-      btn.addEventListener('pointerenter', () => { hoverStabilized = true; });
-      btn.addEventListener('pointerleave', () => { hoverStabilized = false; });
-      btn.addEventListener('focus', () => { hoverStabilized = true; });
-      btn.addEventListener('blur', () => { hoverStabilized = false; });
+      btn.setAttribute('aria-pressed', idx === 0 ? 'true' : 'false');
+      btn.setAttribute('aria-label', `${ctrl.title}: ${ctrl.metric}`);
+      btn.innerHTML = `<span class="map-pin-circle">${ctrl.id}</span><span class="map-pin-label">${ctrl.code}</span>`;
       btn.addEventListener('click', () => activateControl(ctrl, { fromClick: true }));
       pinsLayer.appendChild(btn);
       pinButtons.push(btn);
-      pinLast.push('');
-    }
-  });
+    });
+  }
 
-  activateControl(CONTROLS[0]);
-
-  let isDragging = false;
-  let lastPtrX = 0;
-  let lastPtrY = 0;
-  let paused = Boolean(reducedMotion);
+  let pinned = initialPinned;
+  let reducedMotion = isReducedMotion();
+  let userPaused = false;
   let userUnpaused = false;
+  let scrollP = 0;
+  let selectedId = 1;
+  let manualLock = false;
+  let canvasInView = true;
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        canvasInView = entries.some((e) => e.isIntersecting);
+        if (canvasInView) dirty = true;
+      },
+      { rootMargin: '120px 0px', threshold: 0.01 }
+    );
+    io.observe(canvas);
+  }
+  let dirty = true;
+  let hasInitialPaint = false;
+  let animTime = 0;
+  let idleWeight = 0;
+  let isDragging = false;
+  let recentering = false;
+  let lastPointer = { x: 0, y: 0 };
+  const dragOffset = { theta: 0, phi: 0 };
+  const currentSpherical = {
+    theta: CAMERA_KEYFRAMES[0].theta,
+    phi: CAMERA_KEYFRAMES[0].phi,
+    radius: CAMERA_KEYFRAMES[0].radius,
+    look: [...CAMERA_KEYFRAMES[0].look],
+  };
+  const groupLift = [0.06, 0, 0, 0, 0];
 
+  function activateControl(ctrl, { fromClick = false } = {}) {
+    if (!ctrl) return;
+    if (fromClick) manualLock = true;
+    const prevId = selectedId;
+    selectedId = ctrl.id;
+    pinButtons.forEach((b, i) => {
+      b.setAttribute('aria-pressed', CONTROLS[i].id === selectedId ? 'true' : 'false');
+    });
+    const pt = anchorPoints[ctrl.id - 1];
+    activeBeacon.position.set(pt.x, 0.295, pt.z);
+    dirty = true;
+    if (typeof onSelectControl === 'function') {
+      onSelectControl(ctrl, { direction: ctrl.id - prevId, fromClick });
+    }
+  }
+
+  // Pointer orbit interaction
   canvas.addEventListener('pointerdown', (e) => {
     isDragging = true;
     recentering = false;
-    lastPtrX = e.clientX;
-    lastPtrY = e.clientY;
-    canvas.setPointerCapture(e.pointerId);
+    lastPointer = { x: e.clientX, y: e.clientY };
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+    dirty = true;
   });
 
   canvas.addEventListener('pointermove', (e) => {
     if (!isDragging) return;
-    const dx = e.clientX - lastPtrX;
-    const dy = e.pointerType === 'touch' ? 0 : e.clientY - lastPtrY; // touch: vertical stays page scroll
-    lastPtrX = e.clientX;
-    lastPtrY = e.clientY;
-    dragOffset.theta = clamp(dragOffset.theta - dx * 0.0065, -0.95, 0.95);
-    dragOffset.phi = clamp(dragOffset.phi - dy * 0.0045, -0.32, 0.32);
+    const dx = e.clientX - lastPointer.x;
+    const dy = e.clientY - lastPointer.y;
+    lastPointer = { x: e.clientX, y: e.clientY };
+    dragOffset.theta = clamp(dragOffset.theta - dx * 0.006, -1.1, 1.1);
+    dragOffset.phi = clamp(dragOffset.phi - dy * 0.005, -0.42, 0.36);
     dirty = true;
   });
 
@@ -533,172 +499,130 @@ export function initTopoHero({
     if (!isDragging) return;
     isDragging = false;
     try { canvas.releasePointerCapture(e.pointerId); } catch {}
+    dirty = true;
   };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
 
-  const syncMotionLabel = () => {
-    if (!toggleMotionBtn) return;
-    toggleMotionBtn.textContent = paused ? 'RESUME 3D' : 'PAUSE 3D';
-    toggleMotionBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
-  };
   if (toggleMotionBtn) {
-    syncMotionLabel();
+    const syncMotionBtn = () => {
+      const paused = userPaused || (reducedMotion && !userUnpaused);
+      toggleMotionBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      toggleMotionBtn.textContent = paused ? 'RESUME 3D' : 'PAUSE 3D';
+    };
     toggleMotionBtn.addEventListener('click', () => {
-      paused = !paused;
-      userUnpaused = !paused;
-      syncMotionLabel();
+      if (reducedMotion && !userUnpaused) {
+        userUnpaused = true;
+        userPaused = false;
+      } else {
+        userPaused = !userPaused;
+      }
+      syncMotionBtn();
       dirty = true;
     });
+    syncMotionBtn();
   }
 
   if (resetViewBtn) {
     resetViewBtn.addEventListener('click', () => {
-      manualOverride = false;
+      manualLock = false;
       recentering = true;
+      activateControl(CONTROLS[0]);
       dirty = true;
     });
   }
 
-  function resize() {
-    const rect = canvas.getBoundingClientRect();
-    const w = Math.max(260, Math.round(rect.width));
-    const h = Math.max(260, Math.round(rect.height));
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    if (fallbackEl) fallbackEl.hidden = false;
+    canvas.style.display = 'none';
+  });
+
+  function resizeCanvas() {
+    const w = Math.max(1, canvas.clientWidth);
+    const h = Math.max(1, canvas.clientHeight);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    // Prevent Pin 4 (EVALS) label from colliding with Pin 3 (AUDIT) on narrow viewports.
-    const narrow = w < 460;
-    if (pinButtons[3]) {
-      pinButtons[3].classList.toggle('is-label-below', narrow);
-    }
     dirty = true;
   }
-
-  observeResize(canvas, resize);
-  resize();
-
-  let lastHud = '';
-  function emitHud(headU) {
-    if (!onTelemetry) return;
-    const azDeg = Math.round(((currentSpherical.theta * 180) / Math.PI + 360) % 360);
-    const elDeg = (90 - (currentSpherical.phi * 180) / Math.PI).toFixed(1);
-    const routePct = Math.round(headU * 100);
-    const key = `${azDeg}|${elDeg}|${routePct}`;
-    if (key !== lastHud) {
-      lastHud = key;
-      onTelemetry({ azDeg, elDeg, routePct, selectedId });
-    }
-  }
-
-  function syncStoryFromScroll() {
-    storyPos = dwellSteps(range(scrollP, STORY_START, STORY_END), CONTROLS.length, LEG_DWELL);
-    if (manualOverride) return;
-    const idx = Math.min(CONTROLS.length - 1, Math.floor(storyPos + ARRIVAL_EPS));
-    if (CONTROLS[idx].id !== selectedId) {
-      const forward = CONTROLS[idx].id > selectedId;
-      activateControl(CONTROLS[idx], { punched: forward });
-    }
-  }
+  observeResize(canvas, resizeCanvas);
+  resizeCanvas();
 
   function setScrollProgress(p) {
-    if (!pinned) return;
-    const next = clamp(p);
-    const delta = Math.abs(next - scrollP);
-    if (delta < 1e-6) return;
-    scrollP = next;
-    dirty = true;
-    if (manualOverride) {
-      // Accumulate so slow, smoothed scrolling also hands control back.
-      manualScrollAccum += delta;
-      if (manualScrollAccum > 0.015) {
-        manualOverride = false;
-        recentering = true;
+    const next = clamp(p, 0, 1);
+    if (Math.abs(next - scrollP) > 1e-4) {
+      if (Math.abs(next - scrollP) > 0.012) {
+        manualLock = false;
       }
-    } else if (!isDragging && (dragOffset.theta || dragOffset.phi)) {
-      recentering = true;
-    }
-    syncStoryFromScroll();
-    // Keep HUD route percentage synchronized even if the hero scrolled offscreen during a fast jump.
-    if (scrollP >= STORY_END) {
-      emitHud(sampleStops(anchorU, storyPos));
+      scrollP = next;
+      dirty = true;
     }
   }
 
-  function setPinned(next) {
-    const v = Boolean(next);
-    if (v === pinned) return;
-    pinned = v;
+  function setPinned(v) {
+    pinned = Boolean(v);
     dirty = true;
-    if (pinned) syncStoryFromScroll();
   }
 
-  function setReducedMotion(next) {
-    reducedMotion = Boolean(next);
-    if (reducedMotion) {
-      paused = true;
-      userUnpaused = false;
-    }
-    syncMotionLabel();
+  function setReducedMotion(v) {
+    reducedMotion = Boolean(v);
     dirty = true;
   }
 
   const tmpVec = new THREE.Vector3();
-  let animTime = 0;
-  let idleWeight = 0;
-  let introT = reducedMotion ? 1 : 0;
-  let routeIntroT = reducedMotion ? 1 : 0;
-  let hasInitialPaint = false;
+  const pinLast = CONTROLS.map(() => '');
 
-  function tick(nowMs, dt) {
-    if (contextLost || !canvas.isConnected) return;
-    const cRect = canvas.getBoundingClientRect();
-    const vh = window.innerHeight || 900;
-    if (hasInitialPaint && (cRect.height === 0 || cRect.bottom < -120 || cRect.top > vh + 120)) {
-      return;
+  function emitHud(storyRatio) {
+    if (typeof onTelemetry !== 'function') return;
+    const azDeg = ((Math.round((currentSpherical.theta * 180) / Math.PI) % 360) + 360) % 360;
+    const elDeg = Math.round(90 - (currentSpherical.phi * 180) / Math.PI);
+    const routePct = Math.round(clamp(storyRatio, 0, 1) * 100);
+    onTelemetry({ azDeg, elDeg, routePct });
+  }
+
+  function tick(_now, dt) {
+    if (!canvasInView && hasInitialPaint) return;
+    const motionOn = !userPaused && (!reducedMotion || userUnpaused);
+    if (motionOn) animTime += dt;
+
+    const storyFrac = pinned ? range(scrollP, STORY_START, STORY_END) : 0;
+    const rawStoryPos = pinned ? dwellSteps(storyFrac, CONTROLS.length, LEG_DWELL) : selectedId - 1;
+    const storyPos = (pinned && !manualLock) ? rawStoryPos : selectedId - 1;
+    const activeCtrlIdx = clamp(Math.round(storyPos), 0, CONTROLS.length - 1);
+
+    if (pinned && !manualLock && CONTROLS[activeCtrlIdx].id !== selectedId && Math.abs(storyPos - activeCtrlIdx) < ARRIVAL_EPS) {
+      activateControl(CONTROLS[activeCtrlIdx]);
     }
 
-    const motionOn = !paused && (!reducedMotion || userUnpaused);
-    if (motionOn && !hoverStabilized) animTime += dt;
+    // Rotate the Parity Lock Ring smoothly across scroll & motion
+    const targetRotZ = -(storyPos / Math.max(1, CONTROLS.length - 1)) * Math.PI * 1.5;
+    lockGroup.rotation.z = lerp(lockGroup.rotation.z, targetRotZ, reducedMotion ? 1 : clamp(1 - Math.exp(-8 * dt)));
 
-    // Intro: course overprint inks in and the rider appears once the map is on screen
-    let introActive = false;
-    if (introT < 1) {
-      introT = Math.min(1, introT + dt / 0.9);
-      introActive = true;
-    }
-    const introE = easeOutCubic(introT);
-    ghostMat.opacity = OVERPRINT_OPACITY * introE;
+    // Subtle lift on currently active slab group
+    let groupsMoving = false;
+    const gk = reducedMotion && !userUnpaused ? 1 : clamp(1 - Math.exp(-12 * dt));
+    controlGroups.forEach((grp, idx) => {
+      const tgt = CONTROLS[idx].id === selectedId ? 0.08 : 0.0;
+      const diff = tgt - groupLift[idx];
+      if (Math.abs(diff) > 0.001) groupsMoving = true;
+      groupLift[idx] += diff * gk;
+      grp.position.y = groupLift[idx];
+    });
 
-    // Route head (arc-length fraction)
-    let headU;
-    if (pinned) {
-      headU = sampleStops(anchorU, storyPos);
-    } else {
-      // Unpinned (tablet/phone/reduced): no scroll story, so the course draws once on arrival
-      if (routeIntroT < 1) {
-        routeIntroT = reducedMotion ? 1 : Math.min(1, routeIntroT + dt / 1.6);
-        introActive = true;
-      }
-      headU = easeInOutCubic(routeIntroT);
-    }
-    const activeSegs = Math.round(headU * TUBULAR_SEGS);
-    tubeGeo.setDrawRange(0, activeSegs * TRIS_PER_SEG);
-
-    // Camera crane, with idle sway that fades in/out instead of switching
-    const cam = sampleCameraCrane(pinned ? storyPos : 0);
-    const idleAllowed = motionOn && !isDragging && !hoverStabilized && (!pinned || scrollP <= 0.02);
+    // Camera crane + idle drift
+    const cam = sampleCameraCrane(storyPos);
+    const idleAllowed = motionOn && !isDragging && (!pinned || scrollP <= 0.02);
     const idleTarget = idleAllowed ? 1 : 0;
     idleWeight += (idleTarget - idleWeight) * clamp(1 - Math.exp(-3 * dt));
-    if (Math.abs(idleTarget - idleWeight) < 0.01) idleWeight = idleTarget; // end the tail so idle frames stop
-    const idleYaw = Math.sin(animTime * 0.42) * 0.09 * idleWeight;
-    const idlePitch = Math.cos(animTime * 0.31) * 0.022 * idleWeight;
-    rig.position.y = -0.14 + Math.sin(animTime * 0.85) * 0.035 * idleWeight;
+    if (Math.abs(idleTarget - idleWeight) < 0.01) idleWeight = idleTarget;
+    const idleYaw = Math.sin(animTime * 0.45) * 0.07 * idleWeight;
+    const idlePitch = Math.cos(animTime * 0.34) * 0.018 * idleWeight;
 
     if (recentering && !isDragging) {
-      const k = clamp(1 - Math.exp(-4 * dt));
-      dragOffset.theta -= dragOffset.theta * k;
-      dragOffset.phi -= dragOffset.phi * k;
+      const rk = clamp(1 - Math.exp(-5 * dt));
+      dragOffset.theta *= (1 - rk);
+      dragOffset.phi *= (1 - rk);
       if (Math.abs(dragOffset.theta) < 1e-3 && Math.abs(dragOffset.phi) < 1e-3) {
         dragOffset.theta = 0;
         dragOffset.phi = 0;
@@ -707,7 +631,7 @@ export function initTopoHero({
     }
 
     const desiredTheta = cam.theta + dragOffset.theta + idleYaw;
-    const desiredPhi = clamp(cam.phi + dragOffset.phi + idlePitch, 0.56, 1.18);
+    const desiredPhi = clamp(cam.phi + dragOffset.phi + idlePitch, 0.56, 1.22);
     const camErr = Math.max(
       Math.abs(desiredTheta - currentSpherical.theta),
       Math.abs(desiredPhi - currentSpherical.phi),
@@ -716,64 +640,27 @@ export function initTopoHero({
       Math.abs(cam.ly - currentSpherical.look[1]) * 0.1,
       Math.abs(cam.lz - currentSpherical.look[2]) * 0.1
     );
-    const camBlend = (reducedMotion && !userUnpaused) || camErr < 5e-4 ? 1.0 : clamp(1 - Math.exp(-8 * dt)); // sub-pixel: settle
+    const blend = (reducedMotion && !userUnpaused) || camErr < 5e-4 ? 1.0 : clamp(1 - Math.exp(-8 * dt));
+    currentSpherical.theta += (desiredTheta - currentSpherical.theta) * blend;
+    currentSpherical.phi += (desiredPhi - currentSpherical.phi) * blend;
+    currentSpherical.radius += (cam.radius - currentSpherical.radius) * blend;
+    currentSpherical.look[0] += (cam.lx - currentSpherical.look[0]) * blend;
+    currentSpherical.look[1] += (cam.ly - currentSpherical.look[1]) * blend;
+    currentSpherical.look[2] += (cam.lz - currentSpherical.look[2]) * blend;
 
-    currentSpherical.theta += (desiredTheta - currentSpherical.theta) * camBlend;
-    currentSpherical.phi += (desiredPhi - currentSpherical.phi) * camBlend;
-    currentSpherical.radius += (cam.radius - currentSpherical.radius) * camBlend;
-    currentSpherical.look[0] += (cam.lx - currentSpherical.look[0]) * camBlend;
-    currentSpherical.look[1] += (cam.ly - currentSpherical.look[1]) * camBlend;
-    currentSpherical.look[2] += (cam.lz - currentSpherical.look[2]) * camBlend;
+    const beaconPulse = motionOn ? 1 + 0.12 * Math.sin(animTime * 3.4) : 1.0;
+    activeBeacon.scale.setScalar(beaconPulse);
 
-    // Rider: rides the route head; when the course is fully drawn and unpinned it
-    // patrols with eased turnarounds (no teleporting loop).
-    let riderU = headU;
-    if (!pinned && routeIntroT >= 1 && motionOn) {
-      riderU = (1 - Math.cos(animTime * 0.5)) / 2;
-    }
-    pulseOrb.position.copy(curve.getPointAt(clamp(riderU, 0, 1)));
-    pulseOrb.scale.setScalar(Math.max(0.001, introE));
-    const haloPulse = motionOn && !hoverStabilized;
-    pulseHalo.scale.setScalar(haloPulse ? 1 + 0.18 * Math.sin(animTime * 4.2) : 1.05);
-
-    // Control punch ring
-    let punchActive = false;
-    if (punchT >= 0) {
-      punchT = Math.min(1, punchT + dt / 0.7);
-      const e = easeOutCubic(punchT);
-      punchRing.scale.setScalar(1 + 1.7 * e);
-      punchMat.opacity = 0.7 * (1 - punchT);
-      punchActive = true;
-      if (punchT >= 1) {
-        punchT = -1;
-        punchRing.visible = false;
-      }
-    }
-
-    // Spring the active control ring (frame-rate independent)
-    let markersMoving = false;
-    const mk = reducedMotion && !userUnpaused ? 1 : clamp(1 - Math.exp(-14 * dt));
-    markerMeshes.forEach((mesh, idx) => {
-      const targetS = CONTROLS[idx].id === selectedId ? 1.32 : 1.0;
-      const diff = targetS - markerScales[idx];
-      if (Math.abs(diff) > 0.002) markersMoving = true;
-      markerScales[idx] += diff * mk;
-      mesh.scale.setScalar(markerScales[idx]);
-    });
-
-    const animating =
-      introActive || punchActive || markersMoving || recentering || isDragging ||
-      camErr > 5e-4 || idleWeight > 0 || haloPulse || (riderU !== headU);
-
+    const animating = groupsMoving || recentering || isDragging || camErr > 5e-4 || idleWeight > 0 || motionOn;
     if (!animating && !dirty && hasInitialPaint) return;
     dirty = false;
 
     const r = currentSpherical.radius;
     const sinPhi = Math.sin(currentSpherical.phi);
     camera.position.set(
-      r * sinPhi * Math.sin(currentSpherical.theta),
-      r * Math.cos(currentSpherical.phi),
-      r * sinPhi * Math.cos(currentSpherical.theta)
+      currentSpherical.look[0] + r * sinPhi * Math.sin(currentSpherical.theta),
+      currentSpherical.look[1] + r * Math.cos(currentSpherical.phi),
+      currentSpherical.look[2] + r * sinPhi * Math.cos(currentSpherical.theta)
     );
     camera.lookAt(currentSpherical.look[0], currentSpherical.look[1], currentSpherical.look[2]);
     camera.updateMatrixWorld();
@@ -785,16 +672,16 @@ export function initTopoHero({
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (w > 0 && h > 0) {
-      markerMeshes.forEach((mesh, idx) => {
-        mesh.getWorldPosition(tmpVec);
-        tmpVec.y += 0.18;
+      anchorPoints.forEach((anchor, idx) => {
+        tmpVec.copy(anchor);
+        tmpVec.y += groupLift[idx] + 0.16;
+        rig.localToWorld(tmpVec);
         tmpVec.project(camera);
         const sx = (tmpVec.x * 0.5 + 0.5) * w;
         const sy = (-tmpVec.y * 0.5 + 0.5) * h;
         const btn = pinButtons[idx];
         if (btn) {
-          const anchorY = btn.classList.contains('is-label-below') ? '-17px' : '-100%';
-          const t = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, ${anchorY})`;
+          const t = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
           if (t !== pinLast[idx]) {
             pinLast[idx] = t;
             btn.style.transform = t;
@@ -803,9 +690,10 @@ export function initTopoHero({
       });
     }
 
-    emitHud(headU);
+    emitHud(0.96875);
   }
 
+  activateControl(CONTROLS[0]);
   tick(performance.now(), 0.016);
   registerFrame(tick);
 

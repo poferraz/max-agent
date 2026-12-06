@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 548" role="img" aria-label="Suite 2 E3-model sensitivity chart">
   <defs><style>
-    .bg { fill: #F7F7F6; }
-    .title { font: 700 18px 'Barlow Condensed', 'Public Sans', system-ui, sans-serif; fill: #151821; }
-    .sub { font: 400 12px 'Public Sans', system-ui, -apple-system, sans-serif; fill: #454D5E; }
-    .lbl { font: 600 11.5px 'Barlow Condensed', 'Public Sans', system-ui, sans-serif; fill: #151821; }
-    .val { font: 600 10.5px 'JetBrains Mono', ui-monospace, monospace; fill: #151821; }
-    .axis { font: 400 10.5px 'JetBrains Mono', ui-monospace, monospace; fill: #454D5E; }
-    .grid { stroke: #DDD7C7; stroke-width: 1; }
-    .ref { stroke: #1F6F50; stroke-width: 1.5; stroke-dasharray: 4 3; }
-    .c005 { fill: #6E24B3; }
-    .c010 { fill: #8C5A2B; }
-    .foot { font: 400 11px 'Public Sans', system-ui, -apple-system, sans-serif; fill: #454D5E; }
+    .bg { fill: #F7F8F4; }
+    .title { font: 600 18px 'Figtree', system-ui, sans-serif; fill: #151515; }
+    .sub { font: 400 12px 'Figtree', system-ui, -apple-system, sans-serif; fill: #666A68; }
+    .lbl { font: 600 11.5px 'Space Grotesk', system-ui, sans-serif; fill: #151515; }
+    .val { font: 600 10.5px 'JetBrains Mono', ui-monospace, monospace; fill: #151515; }
+    .axis { font: 400 10.5px 'JetBrains Mono', ui-monospace, monospace; fill: #666A68; }
+    .grid { stroke: #C8BFB5; stroke-width: 1; }
+    .ref { stroke: #0E352C; stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .c005 { fill: #518DD2; }
+    .c010 { fill: #8B867F; }
+    .foot { font: 400 11px 'Figtree', system-ui, -apple-system, sans-serif; fill: #666A68; }
   </style></defs>
-  <rect class="bg" width="920" height="548" rx="8" stroke="#DDD7C7"/>
+  <rect class="bg" width="920" height="548" rx="2" stroke="#C8BFB5"/>
   <text class="title" x="28" y="34">Normalized Modeled Cost Sensitivity vs. R6 Stack (E3-model)</text>
   <text class="sub" x="28" y="54">Source: evals/model_constants.json (ratio to R6 = 1.00x; R7 uses uniform out_tok=280; not measured billing)</text>
-  <rect class="c005" x="28" y="66" width="12" height="12" rx="2"/>
+  <rect class="c005" x="28" y="66" width="12" height="12" rx="0"/>
   <text class="sub" x="46" y="76">Primary Cache Read (0.05x)</text>
-  <rect class="c010" x="240" y="66" width="12" height="12" rx="2"/>
+  <rect class="c010" x="240" y="66" width="12" height="12" rx="0"/>
   <text class="sub" x="258" y="76">Conservative Cache Read (0.10x)</text>
   <text class="sub" x="500" y="76">Scale: log1p (R6 reference = 1.00x dashed)</text>
   <line class="grid" x1="188.0" y1="90" x2="188.0" y2="492"/>
@@ -33,59 +33,59 @@
   <line class="grid" x1="786.9" y1="90" x2="786.9" y2="492"/>
   <text class="axis" x="786.9" y="508" text-anchor="middle">20x</text>
   <text class="lbl" x="178" y="114" text-anchor="end">R1 Unoptimized</text>
-  <rect class="c005" x="188" y="100" width="438.1" height="11" rx="2"/>
+  <rect class="c005" x="188" y="100" width="438.1" height="11" rx="0"/>
   <text class="val" x="632.1" y="109">8.27x</text>
-  <rect class="c010" x="188" y="114" width="431.4" height="11" rx="2"/>
+  <rect class="c010" x="188" y="114" width="431.4" height="11" rx="0"/>
   <text class="val" x="625.4" y="123">7.96x</text>
   <text class="lbl" x="178" y="150" text-anchor="end">R2 Neon Unpruned</text>
-  <rect class="c005" x="188" y="136" width="243.6" height="11" rx="2"/>
+  <rect class="c005" x="188" y="136" width="243.6" height="11" rx="0"/>
   <text class="val" x="437.6" y="145">2.45x</text>
-  <rect class="c010" x="188" y="150" width="254.2" height="11" rx="2"/>
+  <rect class="c010" x="188" y="150" width="254.2" height="11" rx="0"/>
   <text class="val" x="448.2" y="159">2.64x</text>
   <text class="lbl" x="178" y="186" text-anchor="end">R3 &lt;120K Orch</text>
-  <rect class="c005" x="188" y="172" width="147.8" height="11" rx="2"/>
+  <rect class="c005" x="188" y="172" width="147.8" height="11" rx="0"/>
   <text class="val" x="341.8" y="181">1.12x</text>
-  <rect class="c010" x="188" y="186" width="144.1" height="11" rx="2"/>
+  <rect class="c010" x="188" y="186" width="144.1" height="11" rx="0"/>
   <text class="val" x="338.1" y="195">1.08x</text>
   <text class="lbl" x="178" y="222" text-anchor="end">R4 &gt;150K Ping-Pong</text>
-  <rect class="c005" x="188" y="208" width="607.0" height="11" rx="2"/>
+  <rect class="c005" x="188" y="208" width="607.0" height="11" rx="0"/>
   <text class="val" x="801.0" y="217">20.88x</text>
-  <rect class="c010" x="188" y="222" width="590.8" height="11" rx="2"/>
+  <rect class="c010" x="188" y="222" width="590.8" height="11" rx="0"/>
   <text class="val" x="784.8" y="231">19.15x</text>
   <text class="lbl" x="178" y="258" text-anchor="end">R5 Noisy Logs</text>
-  <rect class="c005" x="188" y="244" width="84.9" height="11" rx="2"/>
+  <rect class="c005" x="188" y="244" width="84.9" height="11" rx="0"/>
   <text class="val" x="278.9" y="253">0.54x</text>
-  <rect class="c010" x="188" y="258" width="90.0" height="11" rx="2"/>
+  <rect class="c010" x="188" y="258" width="90.0" height="11" rx="0"/>
   <text class="val" x="284.0" y="267">0.58x</text>
   <text class="lbl" x="178" y="294" text-anchor="end">R5 Quiet Runner</text>
-  <rect class="c005" x="188" y="280" width="73.1" height="11" rx="2"/>
+  <rect class="c005" x="188" y="280" width="73.1" height="11" rx="0"/>
   <text class="val" x="267.1" y="289">0.45x</text>
-  <rect class="c010" x="188" y="294" width="77.1" height="11" rx="2"/>
+  <rect class="c010" x="188" y="294" width="77.1" height="11" rx="0"/>
   <text class="val" x="271.1" y="303">0.48x</text>
   <text class="lbl" x="178" y="330" text-anchor="end">R6 max-agent (1.0x)</text>
-  <rect class="c005" x="188" y="316" width="136.4" height="11" rx="2"/>
+  <rect class="c005" x="188" y="316" width="136.4" height="11" rx="0"/>
   <text class="val" x="330.4" y="325">1.00x</text>
-  <rect class="c010" x="188" y="330" width="136.4" height="11" rx="2"/>
+  <rect class="c010" x="188" y="330" width="136.4" height="11" rx="0"/>
   <text class="val" x="330.4" y="339">1.00x</text>
   <text class="lbl" x="178" y="366" text-anchor="end">R7 xhigh Overkill</text>
-  <rect class="c005" x="188" y="352" width="216.8" height="11" rx="2"/>
+  <rect class="c005" x="188" y="352" width="216.8" height="11" rx="0"/>
   <text class="val" x="410.8" y="361">2.01x</text>
-  <rect class="c010" x="188" y="366" width="219.4" height="11" rx="2"/>
+  <rect class="c010" x="188" y="366" width="219.4" height="11" rx="0"/>
   <text class="val" x="413.4" y="375">2.05x</text>
   <text class="lbl" x="178" y="402" text-anchor="end">R7 high Ref</text>
-  <rect class="c005" x="188" y="388" width="152.4" height="11" rx="2"/>
+  <rect class="c005" x="188" y="388" width="152.4" height="11" rx="0"/>
   <text class="val" x="346.4" y="397">1.17x</text>
-  <rect class="c010" x="188" y="402" width="154.2" height="11" rx="2"/>
+  <rect class="c010" x="188" y="402" width="154.2" height="11" rx="0"/>
   <text class="val" x="348.2" y="411">1.19x</text>
   <text class="lbl" x="178" y="438" text-anchor="end">R8 Uncapped Swarm</text>
-  <rect class="c005" x="188" y="424" width="422.4" height="11" rx="2"/>
+  <rect class="c005" x="188" y="424" width="422.4" height="11" rx="0"/>
   <text class="val" x="616.4" y="433">7.56x</text>
-  <rect class="c010" x="188" y="438" width="434.0" height="11" rx="2"/>
+  <rect class="c010" x="188" y="438" width="434.0" height="11" rx="0"/>
   <text class="val" x="628.0" y="447">8.08x</text>
   <text class="lbl" x="178" y="474" text-anchor="end">R8 Capped Orch</text>
-  <rect class="c005" x="188" y="460" width="127.3" height="11" rx="2"/>
+  <rect class="c005" x="188" y="460" width="127.3" height="11" rx="0"/>
   <text class="val" x="321.3" y="469">0.91x</text>
-  <rect class="c010" x="188" y="474" width="124.2" height="11" rx="2"/>
+  <rect class="c010" x="188" y="474" width="124.2" height="11" rx="0"/>
   <text class="val" x="318.2" y="483">0.88x</text>
   <text class="foot" x="28" y="534">Parametric E3-model sensitivity only; R1/R6 ratio = 8.27x (0.05x) / 7.96x (0.10x).</text>
 </svg>

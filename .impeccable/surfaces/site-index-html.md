@@ -1,26 +1,27 @@
 ---
-version: 1
+version: 2
 slug: "site-index-html"
 primary_target: "site/index.html"
-related_targets: []
+related_targets:
+  - "site/styles.css"
+  - "site/js/topo-hero.js"
+  - "site/js/app.js"
 ---
 
 # Surface Brief — `site/index.html`
 
-- **Mode:** Persuade
-- **Audience & Job:** Engineers evaluating Google Antigravity (`agy`) plugins who need verifiable context bounds (`<=480t`), safe execution hooks (`157/157`), and reproducible evals within seconds.
-- **Action / Constraints:** Copy and run `agy_max_audit.py --isolated` or read the 12-page paper PDF (`docs/paper/max_agent_report.pdf`); zero hype slop, zero `E0` claims, zero `SRC-007` in headlines, zero external CDN/font dependencies at runtime.
+- **Mode:** Verify & Adopt
+- **Audience & Job:** Software engineers and platform leads evaluating Google Antigravity (`agy`) plugins who need verifiable always-on context bounds (`465t <= 480t`), safe fail-closed execution hooks (`157/157`), and reproducible evals within seconds.
+- **Action / Constraints:** Copy and run `agy_max_audit.py --isolated` or inspect the 12-page paper PDF (`./assets/max_agent_report.pdf`); zero hype slop, zero `E0` claims, zero `SRC-007` in headlines, zero external CDN/font dependencies at runtime.
 
 ## Direction contract
 
-THESIS: Every invariant in an agentic coding harness is cartographic terrain to be surveyed rather than guessed—refusing dark neon terminal clichés in favor of calm daylight ISOM survey paper threaded by one bold Course Purple verification route.
+THESIS: Context budgeting and execution safety behave like a precision hardware instrument rather than outdoor cartography—warm nocturnal charcoal (`#151515`), Mineral Bone (`#E9EBDF`) typography and capsule actions, zero-radius crosshair grid cells (`#242424`), and a warm basalt 3D Contiguous Context-Budget Heap encoding the `480t` boundary directly in space.
 
-OWN-WORLD: Archival runnable-white ground (`#F9F8F4`), deep Survey Ink (`#151821`), Course Purple (`#6E24B3`) reserved strictly for verification routes, headlines, and primary actions, paired with ISOM elevation browns (`#8C5A2B`), olive thickets (`#96AC5E`), marsh blues (`#5FA7D6`), and open gold clearings (`#E8BC3F`) plus fluid ISOM-gradient ribbon `M` mark (`logo.svg`). Condensed Barlow Condensed display paired with Public Sans prose and tabular JetBrains Mono readouts.
+OWN-WORLD: Monolithic Instrument Workbench (`#151515` canvas, `#242424` raised cells, `#0E0E0E` inset JSON consoles, `#E9EBDF` Mineral Bone display ink and full-capsule pills, `#0E352C` / `#4DB89C` strictly for `E1` measured ground truth, `#518DD2` / `#D8E6F3` strictly for `E3-model` sensitivity and lock triggers, `#E05A58` for `PreToolUse` deny rejections, and `#666A68` muted dashes for absent `v1` rows) paired with the sharp `2px` Pipeline Chevron & Gate mark (`logo.svg`). Light `300`-weight `Figtree` (`>=16px` body floor) paired with `Space Grotesk` UI labels and `JetBrains Mono` telemetry.
 
-STORY: The visitor reads BOUND THE CONTEXT, OWN THE ROUTE across airy uncluttered paper, explores the interactive 3D Three.js topographic course across controls 1 PREFIX through 5 PAPER, tests live `PreToolUse`/`Stop` hook JSON payloads, compares baseline `ca6da4a` vs `v3.1.0` benchmarks, copies the one-command audit, and opens the 12-page report.
+STORY: Minimal Hero opens uncluttered with `Bounded context. Verified execution.`, clean primary `COPY AUDIT CMD` + `30-SECOND QUICKSTART` capsule CTAs, `465t Prefix · 157/157 Hooks · 145 Tests · Zero Runtime Deps`, and the interactive 100% core `r170` 3D **Contiguous Context-Budget Heap & Invariant Lock** across Controls `01`–`05`. Below the fold, engineers explore the 3 core pillars, 4-engine sideways stack reel, dedicated Section 4 interactive 4-Event Hook Firewall workbench, 30-second Quickstart strip, 12-page technical paper + separated `E1` vs `E3-model` charts + 7-suite verification table, and closing Mineral Bone wordmark.
 
-FIRST VIEWPORT: Top navbar with fluid ISOM `M` logo beside `MAX-AGENT v3.1.0`, clean section links, and `v3.1.0 · MIT` badge. Left 44% on expansive empty paper holds large condensed purple `H1` `BOUND THE CONTEXT, OWN THE ROUTE`, 2-line factual summary, primary `COPY AUDIT CMD` button + `READ 12-PAGE PAPER` link, and inline `E1` telemetry line. Right 56% hosts the orbiting/floating 3D Three.js topographic block with interactive waypoints `1–5` and clean Control 2 inspection card.
+FIRST VIEWPORT: Frosted `#151515` sticky bar with Pipeline Chevron & Gate mark beside `MAX-AGENT v3.2.0`, section links, and `v3.2.0 · MIT` capsule pill. Left 44% holds clean weight-`300` Mineral Bone `H1` `Bounded context.` / `Verified execution.`, concise factual lead, `COPY AUDIT CMD` + `30-SECOND QUICKSTART` pills, `Read 12-Page Paper ->`, telemetry strip, and `01 / 05` step meter. Right 56% hosts the warm basalt 3D Context-Budget Heap stage with controls `01`–`05` and dark inspection card.
 
-FORM: Spatially faithful translation of Comp 2 (Spacious Editorial + 3D Oblique Topo Relief, position 2 in approved comp round under `notation-diagram-systems-orienteering-map`), `seed:9bb70c06423b2e9c`.
-
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FINISH: Checked end-to-end via Playwright (`1440x900`, `1120x800`, `390x844`, `prefers-reduced-motion: reduce`, WebGL fallback, zero console errors, zero external requests) alongside `render_figures.py --verify`, `release_hygiene.py --strict`, `prose_audit.py --strict`, `metrics_sync.py --strict`, `provenance_audit.py --strict-headlines`, `unittest`, and `_tools/links.py`.
