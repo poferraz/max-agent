@@ -82,9 +82,10 @@ class EvalLoopTests(unittest.TestCase):
         self.assertEqual(t_hits, [])
 
     def test_metrics_sync_live_facts_match_repo(self) -> None:
+        expected_ver = json.loads((REPO_ROOT / "plugin.json").read_text(encoding="utf-8"))["version"]
         facts = metrics_sync.gather_live_facts(REPO_ROOT)
-        self.assertEqual(facts["plugin_version"], "3.1.0")
-        self.assertEqual(facts["registry_version"], "3.1.0")
+        self.assertEqual(facts["plugin_version"], expected_ver)
+        self.assertEqual(facts["registry_version"], expected_ver)
         self.assertEqual(facts["agents_count"], 4)
         self.assertEqual(facts["rules_count"], 3)
         self.assertLessEqual(facts["always_on_tokens"], 480)
@@ -215,25 +216,28 @@ class EvalLoopTests(unittest.TestCase):
                 self.assertIn(target, joined, joined)
 
     def test_release_bump_dry_run_does_not_mutate_workspace(self) -> None:
+        cur_ver = json.loads((REPO_ROOT / "plugin.json").read_text(encoding="utf-8"))["version"]
+        maj, minor, _patch = (int(x) for x in cur_ver.split("."))
+        next_ver = f"{maj}.{minor + 1}.0"
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp)
             self._build_temp_release_workspace(ws)
-            dry = release_bump.plan_bump(ws, "3.2.0", "2026-12-07", apply=False)
+            dry = release_bump.plan_bump(ws, next_ver, "2026-12-07", apply=False)
             self.assertTrue(dry["ok"])
             self.assertFalse(dry["applied"])
             self.assertTrue(len(dry["files_changed"]) > 0)
             after_dry = json.loads((ws / "plugin.json").read_text(encoding="utf-8"))["version"]
-            self.assertEqual(after_dry, "3.1.0")
+            self.assertEqual(after_dry, cur_ver)
 
-            applied = release_bump.plan_bump(ws, "3.2.0", "2026-12-07", apply=True)
+            applied = release_bump.plan_bump(ws, next_ver, "2026-12-07", apply=True)
             self.assertTrue(applied["applied"])
             recheck = release_hygiene.audit_release_hygiene(ws, strict=True)
             self.assertTrue(recheck["ok"], recheck)
 
             with self.assertRaises(ValueError):
-                release_bump.plan_bump(ws, "3.1.0", "2026-12-07", apply=False)
+                release_bump.plan_bump(ws, next_ver, "2026-12-07", apply=False)
             with self.assertRaises(ValueError):
-                release_bump.plan_bump(ws, "3.0.0", "2026-12-07", apply=False)
+                release_bump.plan_bump(ws, cur_ver, "2026-12-07", apply=False)
 
     def test_monotonic_ratchet_fails_closed_on_missing_metrics(self) -> None:
         floors = json.loads((REPO_ROOT / "evals" / "baseline_floors.json").read_text(encoding="utf-8"))

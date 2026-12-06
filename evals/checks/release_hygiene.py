@@ -257,7 +257,7 @@ def audit_release_hygiene(workspace: Path, *, strict: bool = False) -> dict[str,
         ("docs/assets/social-preview.png", "site/og-card.png"),
         ("docs/assets/logo.svg", "site/assets/logo.svg"),
         ("docs/assets/fig-suite1-3-convergence.svg", "site/assets/fig-suite1-3-convergence.svg"),
-        ("docs/assets/fig-suite2-cacheonomics.svg", "site/assets/fig-suite2-cacheonomics.svg"),
+        ("docs/assets/fig-suite2-sensitivity.svg", "site/assets/fig-suite2-sensitivity.svg"),
         ("docs/paper/max_agent_report.pdf", "site/assets/max_agent_report.pdf"),
     )
     for src_rel, dst_rel in asset_pairs:

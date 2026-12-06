@@ -4,14 +4,14 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-banner-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-banner-light.svg">
-    <img alt="max-agent v3.1.0 — Bound the Context, Own the Route" src="docs/assets/hero-banner-light.svg" width="100%">
+    <img alt="max-agent v3.2.0 — Bound the Context, Own the Route" src="docs/assets/hero-banner-light.svg" width="100%">
   </picture>
 </a>
 
 <br>
 
 [![CI](https://github.com/poferraz/max-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/poferraz/max-agent/actions/workflows/ci.yml)
-[![Release v3.1.0](https://img.shields.io/badge/release-v3.1.0-6E24B3?style=flat-square)](https://github.com/poferraz/max-agent/releases/tag/v3.1.0)
+[![Release v3.2.0](https://img.shields.io/badge/release-v3.2.0-6E24B3?style=flat-square)](https://github.com/poferraz/max-agent/releases/tag/v3.2.0)
 [![GitHub Pages](https://img.shields.io/badge/site-GitHub_Pages-1F6F50?style=flat-square)](https://poferraz.github.io/max-agent/)
 [![Python 3.12 stdlib](https://img.shields.io/badge/python-3.12_stdlib-3A7CA8?style=flat-square)](skills/max-agent/scripts/agy_max_audit.py)
 [![License: MIT](https://img.shields.io/badge/license-MIT-8C5A2B?style=flat-square)](LICENSE)
@@ -63,7 +63,7 @@ flowchart LR
 
 ## Benchmarks
 
-Head-to-head comparison between baseline commit [`ca6da4a`](https://github.com/poferraz/max-agent/commit/ca6da4a61d584284b93b79cc5c370e00ba9c82c4) (`v1`) and `v3.1.0` (`HEAD`) recorded in [`benchmarks/results/latest.json`](benchmarks/results/latest.json) and documented in [`docs/benchmark-report.md`](docs/benchmark-report.md).
+Head-to-head comparison between baseline commit [`ca6da4a`](https://github.com/poferraz/max-agent/commit/ca6da4a61d584284b93b79cc5c370e00ba9c82c4) (`v1`) and `v3.2.0` (`HEAD`) recorded in [`benchmarks/results/latest.json`](benchmarks/results/latest.json) and documented in [`docs/benchmark-report.md`](docs/benchmark-report.md).
 
 <div align="center">
 
@@ -71,7 +71,7 @@ Head-to-head comparison between baseline commit [`ca6da4a`](https://github.com/p
 
 </div>
 
-| Suite | Evidence Tier | `v1` (`ca6da4a`) | `v3.1.0` (`HEAD`) | Scope & Sample Size |
+| Suite | Evidence Tier | `v1` (`ca6da4a`) | `v3.2.0` (`HEAD`) | Scope & Sample Size |
 |---|---|---|---|---|
 | **Suite 1: Detection Audit** | `E1` | `0.5918` Rule F1 (`8` FP, `32` FN) | **`1.0000` Rule F1** (`0` FP, `0` FN) | `50` in-repo synthetic fixture repos (`37` traps, `13` clean), `33` audit rules, `1,650` decisions |
 | **Suite 2: Cacheonomics Sensitivity** | `E3-model` | `8.27x` unoptimized `R1` (`0.05x` read) | **`1.00x` `R6` stack** (`87.9%` modeled cut) | `11` deterministic regimes (`280` out-tok); ratio vs `R6`, not live billing |
@@ -120,7 +120,7 @@ python3 skills/max-agent/scripts/agy_max_audit.py session-autopsy \
   ```
 - **Reusable GitHub Action with SARIF 2.1.0 ([`action.yml`](action.yml)):**
   ```yaml
-  - uses: poferraz/max-agent@v3.1.0
+  - uses: poferraz/max-agent@v3.2.0
     with:
       workspace: "."
       verify-hooks-behavior: "true"
@@ -152,7 +152,7 @@ python3 evals/run_eval_loop.py run --mode ci --verify
 Full methodology, bounded recursive command parsing proofs, all 33 audit rule taxonomies, and adversarial peer-review evaluations ([`google-research/paper-orchestra`](https://github.com/google-research/paper-orchestra)) are published in [docs/paper/max_agent_report.pdf](docs/paper/max_agent_report.pdf) (`CITATION.cff` and `docs/references.bib` stay synced via `provenance_audit.py`).
 
 <details>
-<summary>Cite poferraz/max-agent (v3.1.0) in BibTeX</summary>
+<summary>Cite poferraz/max-agent (v3.2.0) in BibTeX</summary>
 
 ```bibtex
 @techreport{poferraz2026maxagent,
@@ -160,7 +160,7 @@ Full methodology, bounded recursive command parsing proofs, all 33 audit rule ta
   author  = {poferraz},
   year    = {2026},
   month   = {December},
-  version = {3.1.0},
+  version = {3.2.0},
   url     = {https://github.com/poferraz/max-agent}
 }
 ```
@@ -180,7 +180,7 @@ Full methodology, bounded recursive command parsing proofs, all 33 audit rule ta
 | [`map/`](map/CONTEXT.md) | ICM System Map (architectures, objects, processes, effects) | [map/AGENTS.md](map/AGENTS.md) |
 | [`sources/`](sources/CONTEXT.md) | Zero-`E0` source registry (`45` sources) rendering `SOURCES.md`, `.bib`, `.cff` | [SOURCES.md](SOURCES.md) |
 | [`evals/`](evals/CONTEXT.md) | 5-layer CI eval loop, prose/metrics/release checks, monotonic floors | [evals/CONTEXT.md](evals/CONTEXT.md) |
-| [`benchmarks/`](benchmarks/CONTEXT.md) | 7-suite `v1` (`ca6da4a`) vs `v3.1.0` reproducible harness | [docs/benchmark-report.md](docs/benchmark-report.md) |
+| [`benchmarks/`](benchmarks/CONTEXT.md) | 7-suite `v1` (`ca6da4a`) vs `v3.2.0` reproducible harness | [docs/benchmark-report.md](docs/benchmark-report.md) |
 | [`tests/`](tests/CONTEXT.md) | Stdlib `unittest` suite (`hooks`, `audit`, `ICM`, `evals`) | [tests/CONTEXT.md](tests/CONTEXT.md) |
 | [`docs/`](docs/CONTEXT.md) | Technical paper (LaTeX/PDF), harmonized SVGs, social card, citations | [docs/paper/max_agent_report.pdf](docs/paper/max_agent_report.pdf) |
 | [`site/`](site/CONTEXT.md) | GitHub Pages interactive showcase (Three.js 3D ISOM hero + workbench) | [site/CONTEXT.md](site/CONTEXT.md) |

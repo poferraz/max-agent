@@ -33,7 +33,21 @@ def _short_regime_label(regime_id: str) -> str:
     return mapping.get(regime_id, regime_id)
 
 
-def render_suite1_3_svg(bench: dict[str, Any]) -> str:
+def _plugin_minor_label(workspace: Path | None) -> str:
+    if workspace is not None:
+        p = workspace / "plugin.json"
+        if p.is_file():
+            try:
+                ver = str(json.loads(p.read_text(encoding="utf-8")).get("version", "")).strip()
+                parts = ver.split(".")
+                if len(parts) >= 2:
+                    return f"v{parts[0]}.{parts[1]}"
+            except Exception:
+                pass
+    return "v3.2"
+
+
+def render_suite1_3_svg(bench: dict[str, Any], version_label: str = "v3.2") -> str:
     s1 = bench["suite1_detection"]
     s3 = bench["suite3_hooks"]
     v1_s1 = s1.get("v1")
@@ -96,12 +110,12 @@ def render_suite1_3_svg(bench: dict[str, Any]) -> str:
         '    .foot { font: 400 11px \'Public Sans\', system-ui, -apple-system, sans-serif; fill: #454D5E; }',
         '  </style></defs>',
         f'  <rect class="bg" width="{w}" height="{h}" rx="8" stroke="#DDD7C7"/>',
-        '  <text class="title" x="32" y="34">Detection &amp; Hook Safety Convergence (v1 Baseline ca6da4a vs. v3.1 HEAD)</text>',
+        f'  <text class="title" x="32" y="34">Detection &amp; Hook Safety Convergence (v1 Baseline ca6da4a vs. {version_label} HEAD)</text>',
         f'  <text class="sub" x="32" y="54">E1 Executable Ground Truth: Suite 1 ({s1["corpus_size"]} workspaces, 33 rules) and Suite 3 ({v3_s3["total"]} live hook subprocess assertions)</text>',
         '  <rect class="v1" x="32" y="66" width="12" height="12" rx="2"/>',
         '  <text class="sub" x="50" y="76">v1 Baseline (ca6da4a)</text>',
         '  <rect class="v3" x="210" y="66" width="12" height="12" rx="2"/>',
-        '  <text class="sub" x="228" y="76">v3.1 Converged (HEAD)</text>',
+        f'  <text class="sub" x="228" y="76">{version_label} Converged (HEAD)</text>',
     ]
 
     for pct in (0.0, 0.25, 0.50, 0.75, 1.0):
@@ -210,7 +224,7 @@ def render_suite2_svg(bench: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def render_suite1_3_tikz(bench: dict[str, Any]) -> str:
+def render_suite1_3_tikz(bench: dict[str, Any], version_label: str = "v3.2") -> str:
     s1 = bench["suite1_detection"]
     s3 = bench["suite3_hooks"]
     v1_s1 = s1.get("v1")
@@ -249,7 +263,7 @@ def render_suite1_3_tikz(bench: dict[str, Any]) -> str:
             "  \\fill[gray!55] (1.2,113) rectangle (1.6,120);",
             "  \\node[right,font=\\scriptsize] at (1.7,116.5) {v1 Baseline (ca6da4a)};",
             "  \\fill[teal!70!black] (6.2,113) rectangle (6.6,120);",
-            "  \\node[right,font=\\scriptsize] at (6.7,116.5) {v3.1 Converged (HEAD)};",
+            f"  \\node[right,font=\\scriptsize] at (6.7,116.5) {{{version_label} Converged (HEAD)}};",
             "\\end{tikzpicture}",
         ]
     )
@@ -307,10 +321,11 @@ def render_suite2_tikz(bench: dict[str, Any]) -> str:
 def render_all(workspace: Path) -> dict[Path, str]:
     bench_path = workspace / "benchmarks" / "results" / "latest.json"
     bench = json.loads(bench_path.read_text(encoding="utf-8"))
+    vlabel = _plugin_minor_label(workspace)
     return {
-        workspace / "docs" / "assets" / "fig-suite1-3-convergence.svg": render_suite1_3_svg(bench),
+        workspace / "docs" / "assets" / "fig-suite1-3-convergence.svg": render_suite1_3_svg(bench, vlabel),
         workspace / "docs" / "assets" / "fig-suite2-sensitivity.svg": render_suite2_svg(bench),
-        workspace / "docs" / "paper" / "figures" / "fig_suite1_3.tex": render_suite1_3_tikz(bench),
+        workspace / "docs" / "paper" / "figures" / "fig_suite1_3.tex": render_suite1_3_tikz(bench, vlabel),
         workspace / "docs" / "paper" / "figures" / "fig_suite2.tex": render_suite2_tikz(bench),
     }
 
