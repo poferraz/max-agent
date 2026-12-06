@@ -92,6 +92,12 @@ def _replace_version_tokens(text: str, old_ver: str, new_ver: str) -> str:
         rf"\g<1>{new_ver}\g<2>",
         updated,
     )
+    updated = re.sub(
+        rf'(^version\s*=\s*")({re.escape(old_ver)})(")',
+        rf"\g<1>{new_ver}\g<3>",
+        updated,
+        flags=re.MULTILINE,
+    )
     updated = updated.replace(f"release-v{old_ver}", f"release-v{new_ver}")
     return updated
 
@@ -163,12 +169,13 @@ def plan_bump(
             release_date,
         )
 
-    # 4. Version references in docs, README, SVGs, issue templates, map cards, and site
+    # 4. Version references in docs, README, SVGs, packaging, issue templates, map cards, and site
     text_targets = (
         "README.md",
         "AGENTS.md",
         "PRODUCT.md",
         "DESIGN.md",
+        "pyproject.toml",
         "docs/benchmark-report.md",
         "docs/assets/hero-banner-light.svg",
         "docs/assets/hero-banner-dark.svg",

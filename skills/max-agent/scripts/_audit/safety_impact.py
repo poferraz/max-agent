@@ -7,6 +7,7 @@ import os
 import re
 import shlex
 import subprocess
+import sys
 import tempfile
 from dataclasses import asdict
 from pathlib import Path
@@ -270,7 +271,13 @@ def verify_hooks_behavior(entries_by_event: dict[str, list[dict[str, str]]]) -> 
         stdin_str = payload if isinstance(payload, str) else json.dumps(payload)
         try:
             use_shell = _needs_shell(command)
-            run_target: str | list[str] = command if use_shell else shlex.split(command)
+            if use_shell:
+                run_target: str | list[str] = command
+            else:
+                argv = shlex.split(command)
+                if argv and argv[0] in ("python3", "python"):
+                    argv[0] = sys.executable
+                run_target = argv
             proc = subprocess.run(
                 run_target,
                 shell=use_shell,

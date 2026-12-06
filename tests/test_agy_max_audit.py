@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import os
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -26,18 +27,29 @@ def run_cli(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[
     )
 
 
-def run_hook_command(command: str, payload: dict[str, object], cwd: Path) -> subprocess.CompletedProcess[str]:
-    env = {k: v for k, v in os.environ.items() if k != "AGY_STOP_HOOK_ACTIVE"}
+def run_hook_raw(
+    command: str,
+    raw_stdin: str,
+    cwd: Path,
+    env: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
+    run_env = env if env is not None else {k: v for k, v in os.environ.items() if k != "AGY_STOP_HOOK_ACTIVE"}
+    argv = shlex.split(command)
+    if argv and argv[0] in ("python3", "python"):
+        argv[0] = sys.executable
     return subprocess.run(
-        command,
-        shell=True,
-        input=json.dumps(payload),
+        argv,
+        input=raw_stdin,
         cwd=str(cwd),
-        env=env,
+        env=run_env,
         capture_output=True,
         text=True,
         check=False,
     )
+
+
+def run_hook_command(command: str, payload: dict[str, object], cwd: Path) -> subprocess.CompletedProcess[str]:
+    return run_hook_raw(command, json.dumps(payload), cwd)
 
 
 class TestAgyMaxAudit(unittest.TestCase):
@@ -2184,15 +2196,15 @@ class TestAgyMaxAudit(unittest.TestCase):
             # Malformed JSON & non-dict fail-closed on PreToolUse, safe {} on PostToolUse, safe stop on Stop
             for bad_raw in ("{broken-json", "[1, 2, 3]", '"str"'):
                 for cmd_h in (pre_cmd, pre_file_cmd):
-                    res_pre = subprocess.run(cmd_h, shell=True, input=bad_raw, cwd=str(cwd), capture_output=True, text=True, check=False)
+                    res_pre = run_hook_raw(cmd_h, bad_raw, cwd)
                     self.assertEqual(res_pre.returncode, 0, res_pre.stderr)
                     self.assertEqual(json.loads(res_pre.stdout).get("decision"), "deny")
 
-                res_post = subprocess.run(post_cmd, shell=True, input=bad_raw, cwd=str(cwd), capture_output=True, text=True, check=False)
+                res_post = run_hook_raw(post_cmd, bad_raw, cwd)
                 self.assertEqual(res_post.returncode, 0, res_post.stderr)
                 self.assertEqual(json.loads(res_post.stdout), {})
 
-                res_stop = subprocess.run(stop_cmd, shell=True, input=bad_raw, cwd=str(cwd), capture_output=True, text=True, check=False)
+                res_stop = run_hook_raw(stop_cmd, bad_raw, cwd)
                 self.assertEqual(res_stop.returncode, 0, res_stop.stderr)
                 self.assertEqual(json.loads(res_stop.stdout), {"decision": "stop"})
 
@@ -2498,7 +2510,10 @@ class TestAgyMaxAudit(unittest.TestCase):
             target = gem / "config" / "GEMINI.md"
             target.write_text("# Global Prefs\n- Keep diffs minimal and verified.\n", encoding="utf-8")
             link = gem / "GEMINI.md"
-            os.symlink(target, link)
+            try:
+                os.symlink(target, link)
+            except OSError as exc:
+                self.skipTest(f"symlink creation unavailable on this platform: {exc}")
 
             res = run_cli("prompt-audit", "--workspace", str(ws), "--gemini-home", str(gem), "--json")
             self.assertEqual(res.returncode, 0)
@@ -2718,7 +2733,7 @@ class TestAgyMaxAudit(unittest.TestCase):
             # Empty stdin and missing args fail closed on both PreToolUse entries
             for bad_in in ("", "   \n", "{}", '{"toolCall": {"name": "run_command", "args": {}}}'):
                 for hcmd in (pre_cmd, pre_file):
-                    res = subprocess.run(hcmd, shell=True, input=bad_in, cwd=str(cwd), capture_output=True, text=True, check=False)
+                    res = run_hook_raw(hcmd, bad_in, cwd)
                     self.assertEqual(res.returncode, 0, res.stderr)
                     self.assertEqual(json.loads(res.stdout).get("decision"), "deny", f"Expected deny for {bad_in!r}")
 
@@ -2975,7 +2990,7 @@ class TestAgyMaxAudit(unittest.TestCase):
                 if env_override:
                     env.update(env_override)
                 payload = json.dumps({"cwd": str(ws), "toolCall": {"name": "replace_file_content", "args": {"TargetFile": target}}})
-                res = subprocess.run(post_cmd, shell=True, input=payload, capture_output=True, text=True, check=False, env=env)
+                res = run_hook_raw(post_cmd, payload, ws, env=env)
                 self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
                 self.assertNotIn("user_markdown", res.stdout)
                 return json.loads(res.stdout), res.stdout

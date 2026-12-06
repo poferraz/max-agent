@@ -34,6 +34,8 @@ python3 <skill_dir>/scripts/agy_max_audit.py prompt-audit --workspace . --gemini
 python3 <skill_dir>/scripts/agy_max_audit.py output-audit --workspace . --fail-on-warn
 python3 <skill_dir>/scripts/agy_max_audit.py route-audit --workspace . --model "gemini-4-neon-xhigh" --prompt "Rename foo"
 python3 <skill_dir>/scripts/agy_max_audit.py safety-audit --workspace . --fail-on-warn
+python3 <skill_dir>/scripts/agy_max_audit.py cost-trend --transcripts ~/.gemini/jetski/brain
+python3 <skill_dir>/scripts/agy_max_audit.py fix --workspace . --dry-run
 ```
 
 1. **Prune `AGENTS.md` / `GEMINI.md` (`<500` est. tokens each, `<1,000` combined):** Delete repo maps, stack lists, and shouting directives (`IMPORTANT!`, `CRITICAL!`); keep only invisible invariants (e.g., exact quiet test command, legacy env quirks). Short pointer lines to `.agents/rules/` or `.agents/skills/` stay exempt from `SITUATIONAL_RULE_BLOAT`. Editing `AGENTS.md`/`GEMINI.md` mid-session without compacting wipes the next turn's KV cache (`MID_SESSION_ALWAYS_ON_EDIT`); warm-`/compact` first.
@@ -56,7 +58,7 @@ Verbose outputs under the spill-to-disk threshold stay inline and re-bill on eve
 3. **Deploy 4-event JSON-stdout hooks (`assets/hooks.json`):** Keep root `hooks.json`, `.agents/hooks.json`, and `assets/hooks.json` 3-way identical via `hooks_sync.py` (no exit-code `2` or `metadata.user_markdown`):
    - `SessionStart` (`scripts/session_fence.py`): Pre-flight routing fence emitting one plain-string `ephemeralMessage` on leaks (`xhigh` routine work, standalone frontier sweeps/trivial/`<120K` loops); silence via `MAX_AGENT_DISABLE_HOOK=1` / `BURNRATE_DISABLE_HOOK=1`.
    - `PreToolUse`: Entry `[0]` (`run_command`) denies destructive `rm` (`/`/`/*`/`~`/`$HOME`, split `-r -f`, wrappers), force push (`--force`, `-f`, `+refspec`), `git reset --hard`, `sudo`, `.env*` reads, and `PLAN.md` staging (allowing `.env.{example,sample,template}`, `git commit --no-verify`); Entry `[1]` denies `.git/` mutations, secret reads, and local `/home/`/UUID leaks; else `{"decision": "allow"}`.
-   - `PostToolUse`: Fast stub printing `{}`.
+   - `PostToolUse`: Emits an `ephemeralMessage` advising warm `/compact <next-step>` when editing root always-on prefix files (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `trigger: always_on` rules); prints `{}` on ordinary edits or `MAX_AGENT_DISABLE_HOOK=1`.
    - `Stop`: Runs quiet tests, `_tools/links.py`, `hygiene_audit.py --quick`; returns `{"decision": "continue"}` capped at `executionNum >= 5` or `AGY_STOP_HOOK_ACTIVE=1` -> `{"decision": "stop"}`.
 4. **Firewall noisy digs & side lookups:** Delegate broad reads/reviews to Flash subagents (`@repo-scout`, `@diff-reviewer`, `@quota-auditor`, `@provenance-reviewer`) or `browser` (`flash`). Use `/btw <question>` for zero-history side lookups (un-cached parent fork; unavailable in `-p` / `--remote-agent`).
 

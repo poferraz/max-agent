@@ -311,36 +311,36 @@ class EvalLoopTests(unittest.TestCase):
             pre_cmd = built["max-agent-safety-gate"]["PreToolUse"][0]["hooks"][0]["command"]
             stop_cmd = built["max-agent-stop-verify"]["Stop"][0]["command"]
 
-            res_deny = subprocess.run(
+            def _exec_hook(cmd: str, payload: dict[str, object]) -> subprocess.CompletedProcess[str]:
+                import shlex
+                import sys
+
+                argv = shlex.split(cmd)
+                if argv and argv[0] in ("python3", "python"):
+                    argv[0] = sys.executable
+                return subprocess.run(
+                    argv,
+                    input=json.dumps(payload),
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+
+            res_deny = _exec_hook(
                 pre_cmd,
-                shell=True,
-                input=json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "kubectl-delete pod/a"}}}),
-                capture_output=True,
-                text=True,
-                check=False,
+                {"toolCall": {"name": "run_command", "args": {"CommandLine": "kubectl-delete pod/a"}}},
             )
             self.assertEqual(res_deny.returncode, 0, res_deny.stderr)
             self.assertEqual(json.loads(res_deny.stdout)["decision"], "deny")
 
-            res_allow = subprocess.run(
+            res_allow = _exec_hook(
                 pre_cmd,
-                shell=True,
-                input=json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "cat .env.ci"}}}),
-                capture_output=True,
-                text=True,
-                check=False,
+                {"toolCall": {"name": "run_command", "args": {"CommandLine": "cat .env.ci"}}},
             )
             self.assertEqual(res_allow.returncode, 0, res_allow.stderr)
             self.assertEqual(json.loads(res_allow.stdout)["decision"], "allow")
 
-            res_stop = subprocess.run(
-                stop_cmd,
-                shell=True,
-                input=json.dumps({"executionNum": 3, "cwd": tmp}),
-                capture_output=True,
-                text=True,
-                check=False,
-            )
+            res_stop = _exec_hook(stop_cmd, {"executionNum": 3, "cwd": tmp})
             self.assertEqual(res_stop.returncode, 0, res_stop.stderr)
             self.assertEqual(json.loads(res_stop.stdout), {"decision": "stop"})
 

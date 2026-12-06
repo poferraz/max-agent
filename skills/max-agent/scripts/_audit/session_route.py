@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 import re
 from dataclasses import asdict
@@ -645,9 +646,17 @@ def _analyze_single_transcript(t_entry: dict[str, Any]) -> tuple[dict[str, Any],
         else None
     )
 
+    mtime_val = float(t_entry.get("mtime", 0.0) or 0.0)
+    utc_date = (
+        dt.datetime.fromtimestamp(mtime_val, tz=dt.timezone.utc).date().isoformat()
+        if mtime_val > 0.0
+        else "unknown"
+    )
+
     session_summary = {
         "session_id": session_id,
         "path": str(t_path),
+        "utc_date": utc_date,
         "step_count": len(parsed_records),
         "turn_count": turn_count,
         "user_turns": user_turns,
@@ -697,6 +706,143 @@ def _analyze_single_transcript(t_entry: dict[str, Any]) -> tuple[dict[str, Any],
     return session_summary, session_findings
 
 
+def _session_e3_units(session: dict[str, Any]) -> tuple[float, bool]:
+    """Return (E3-model normalized units, used_logged_tokens) for a single session (SRC-038 weights)."""
+    in_tok = int(session.get("logged_input_tokens", 0) or 0)
+    cache_tok = int(session.get("logged_cache_read_tokens", 0) or 0)
+    out_tok = int(session.get("logged_output_tokens", 0) or 0)
+    if (in_tok + cache_tok + out_tok) > 0:
+        units = (in_tok * 1.0 + cache_tok * 0.05 + out_tok * 5.0) / 1_000_000.0
+        return units, True
+    est_tok = int(session.get("total_est_tokens", 0) or 0)
+    return (est_tok * 1.0) / 1_000_000.0, False
+
+
+def compute_cost_trend(sessions: list[dict[str, Any]]) -> dict[str, Any]:
+    """Group session-autopsy records chronologically by UTC date with E3-model proxy units."""
+    by_date: dict[str, list[dict[str, Any]]] = {}
+    for sess in sessions:
+        day = str(sess.get("utc_date") or "unknown")
+        by_date.setdefault(day, []).append(sess)
+
+    days_out: list[dict[str, Any]] = []
+    tot_sessions = 0
+    tot_turns = 0
+    tot_est_tokens = 0
+    tot_in = 0
+    tot_cache = 0
+    tot_out = 0
+    tot_pp_swaps = 0
+    tot_pp_sessions = 0
+    tot_units = 0.0
+
+    for day in sorted(by_date.keys()):
+        bucket = by_date[day]
+        n_sess = len(bucket)
+        turns = sum(int(s.get("turn_count", 0) or 0) for s in bucket)
+        est_tok = sum(int(s.get("total_est_tokens", 0) or 0) for s in bucket)
+        in_tok = sum(int(s.get("logged_input_tokens", 0) or 0) for s in bucket)
+        cache_tok = sum(int(s.get("logged_cache_read_tokens", 0) or 0) for s in bucket)
+        out_tok = sum(int(s.get("logged_output_tokens", 0) or 0) for s in bucket)
+        pp_swaps = sum(int(s.get("ping_pong_swaps", 0) or 0) for s in bucket)
+        pp_sessions = sum(1 for s in bucket if int(s.get("ping_pong_swaps", 0) or 0) > 0)
+
+        day_units = 0.0
+        logged_count = 0
+        for s in bucket:
+            u, used_logged = _session_e3_units(s)
+            day_units += u
+            if used_logged:
+                logged_count += 1
+
+        if logged_count == n_sess and n_sess > 0:
+            basis = "logged_tokens"
+        elif logged_count == 0:
+            basis = "estimated_tokens"
+        else:
+            basis = "mixed"
+
+        denom = in_tok + cache_tok
+        cache_hit_pct = round((cache_tok / denom) * 100.0, 1) if denom > 0 else None
+        pp_rate_pct = round((pp_sessions / n_sess) * 100.0, 1) if n_sess > 0 else 0.0
+
+        days_out.append(
+            {
+                "date": day,
+                "sessions": n_sess,
+                "total_turns": turns,
+                "total_est_tokens": est_tok,
+                "logged_input_tokens": in_tok,
+                "logged_cache_read_tokens": cache_tok,
+                "logged_output_tokens": out_tok,
+                "cache_hit_pct": cache_hit_pct,
+                "ping_pong_swaps": pp_swaps,
+                "ping_pong_swap_rate_pct": pp_rate_pct,
+                "e3_normalized_units": round(day_units, 4),
+                "e3_basis": basis,
+            }
+        )
+
+        tot_sessions += n_sess
+        tot_turns += turns
+        tot_est_tokens += est_tok
+        tot_in += in_tok
+        tot_cache += cache_tok
+        tot_out += out_tok
+        tot_pp_swaps += pp_swaps
+        tot_pp_sessions += pp_sessions
+        tot_units += day_units
+
+    tot_denom = tot_in + tot_cache
+    tot_cache_pct = round((tot_cache / tot_denom) * 100.0, 1) if tot_denom > 0 else None
+    tot_pp_rate = round((tot_pp_sessions / tot_sessions) * 100.0, 1) if tot_sessions > 0 else 0.0
+
+    return {
+        "model_tier": "E3-model",
+        "source_ref": "SRC-038",
+        "disclaimer": (
+            "Normalized E3-model proxy units (1.0x uncached input, 0.05x cache-read, 5.0x output per 1M tokens; "
+            "falls back to 1.0x estimated tokens when logged token counts are absent). Not a provider billing invoice."
+        ),
+        "days": days_out,
+        "totals": {
+            "days_count": len(days_out),
+            "sessions": tot_sessions,
+            "total_turns": tot_turns,
+            "total_est_tokens": tot_est_tokens,
+            "cache_hit_pct": tot_cache_pct,
+            "ping_pong_swaps": tot_pp_swaps,
+            "ping_pong_swap_rate_pct": tot_pp_rate,
+            "e3_normalized_units": round(tot_units, 4),
+        },
+    }
+
+
+def format_cost_trend_report(trend: dict[str, Any]) -> str:
+    """Format a chronological UTC-date cost-trend table with explicit E3-model non-billing notice."""
+    lines: list[str] = []
+    totals = trend.get("totals", {})
+    lines.append(
+        f"[cost-trend] days={totals.get('days_count', 0)} | sessions={totals.get('sessions', 0)} | "
+        f"turns={totals.get('total_turns', 0)} | e3_units={totals.get('e3_normalized_units', 0.0):.4f} [{trend.get('model_tier', 'E3-model')}]"
+    )
+    days = trend.get("days") or []
+    if days:
+        lines.append("  UTC Date   | Sessions | Turns | Cache Hit | Ping-Pong Rate | E3 Units | Basis")
+        lines.append("  -----------+----------+-------+-----------+----------------+----------+-----------------")
+        for row in days:
+            ch = f"{row['cache_hit_pct']:5.1f}%" if row.get("cache_hit_pct") is not None else "   n/a"
+            pp = f"{row['ping_pong_swap_rate_pct']:5.1f}% ({row['ping_pong_swaps']})"
+            lines.append(
+                f"  {row['date']:<10} | {row['sessions']:>8} | {row['total_turns']:>5} | "
+                f"{ch:>9} | {pp:<14} | {row['e3_normalized_units']:>8.4f} | {row['e3_basis']}"
+            )
+    else:
+        lines.append("  No matching sessions found for trend aggregation.")
+    lines.append(f"  Note: {trend.get('disclaimer', '')}")
+    return "\n".join(lines)
+
+
 def run_session_autopsy(
     transcripts_dir: Path,
     extra_transcript_dirs: list[Path] | None = None,
@@ -704,6 +850,7 @@ def run_session_autopsy(
     since_date: str | None = None,
     session_filter: str | None = None,
     limit: int | None = None,
+    include_trend: bool = False,
 ) -> dict[str, Any]:
     findings: list[Finding] = []
     existing_dirs, loaded_transcripts = load_transcripts_once(
@@ -715,7 +862,7 @@ def run_session_autopsy(
         limit=limit,
     )
     if not existing_dirs:
-        return {
+        empty_res: dict[str, Any] = {
             "transcripts_dir": str(transcripts_dir),
             "scanned_roots": [],
             "dir_exists": False,
@@ -723,6 +870,9 @@ def run_session_autopsy(
             "sessions": [],
             "findings": [],
         }
+        if include_trend:
+            empty_res["cost_trend"] = compute_cost_trend([])
+        return empty_res
 
     sessions: list[dict[str, Any]] = []
     for t_entry in loaded_transcripts:
@@ -730,7 +880,7 @@ def run_session_autopsy(
         sessions.append(session_summary)
         findings.extend(session_findings)
 
-    return {
+    result: dict[str, Any] = {
         "transcripts_dir": str(transcripts_dir),
         "scanned_roots": [str(d) for d in existing_dirs],
         "dir_exists": True,
@@ -738,6 +888,9 @@ def run_session_autopsy(
         "sessions": sessions,
         "findings": [asdict(f) for f in findings],
     }
+    if include_trend:
+        result["cost_trend"] = compute_cost_trend(sessions)
+    return result
 
 
 def _extract_tool_calls_from_record(rec: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:

@@ -6,6 +6,7 @@ from __future__ import annotations
 import ast
 import json
 import os
+import shlex
 import subprocess
 import sys
 import unittest
@@ -18,6 +19,26 @@ HOOKS_PATH = REPO_ROOT / "hooks.json"
 
 sys.path.insert(0, str(FENCE_PATH.parent))
 import session_fence  # noqa: E402
+
+
+def run_compiled_hook(
+    command: str,
+    raw_stdin: str,
+    cwd: Path,
+    env: dict[str, str],
+) -> subprocess.CompletedProcess[str]:
+    argv = shlex.split(command)
+    if argv and argv[0] in ("python3", "python"):
+        argv[0] = sys.executable
+    return subprocess.run(
+        argv,
+        input=raw_stdin,
+        cwd=str(cwd),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
 def run_fence_cli(raw_stdin: str, extra_env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
@@ -236,51 +257,39 @@ class TestSessionFence(unittest.TestCase):
             if k not in ("MAX_AGENT_DISABLE_HOOK", "BURNRATE_DISABLE_HOOK")
         }
 
-        res_fence = subprocess.run(
+        res_fence = run_compiled_hook(
             session_cmd,
-            shell=True,
-            input=json.dumps(
+            json.dumps(
                 {"hookEventName": "SessionStart", "modelName": "gemini-4-neon-xhigh", "lastUserInput": "Fix typo"}
             ),
-            cwd=str(REPO_ROOT),
-            env=clean_env,
-            capture_output=True,
-            text=True,
-            check=False,
+            REPO_ROOT,
+            clean_env,
         )
         self.assertEqual(res_fence.returncode, 0, res_fence.stderr)
         out_fence = json.loads(res_fence.stdout)
         self.assertIn("injectSteps", out_fence)
         self.assertNotIn("user_markdown", res_fence.stdout)
 
-        res_orch = subprocess.run(
+        res_orch = run_compiled_hook(
             session_cmd,
-            shell=True,
-            input=json.dumps(
+            json.dumps(
                 {
                     "hookEventName": "SessionStart",
                     "modelName": "Orchestrator (Neon)",
                     "lastUserInput": "Implement feature and add unit tests across modules",
                 }
             ),
-            cwd=str(REPO_ROOT),
-            env=clean_env,
-            capture_output=True,
-            text=True,
-            check=False,
+            REPO_ROOT,
+            clean_env,
         )
         self.assertEqual(res_orch.returncode, 0, res_orch.stderr)
         self.assertEqual(json.loads(res_orch.stdout), {})
 
-        res_bad = subprocess.run(
+        res_bad = run_compiled_hook(
             session_cmd,
-            shell=True,
-            input="{broken-json",
-            cwd=str(REPO_ROOT),
-            env=clean_env,
-            capture_output=True,
-            text=True,
-            check=False,
+            "{broken-json",
+            REPO_ROOT,
+            clean_env,
         )
         self.assertEqual(res_bad.returncode, 0, res_bad.stderr)
         self.assertEqual(json.loads(res_bad.stdout), {})
@@ -329,16 +338,7 @@ class TestSessionFence(unittest.TestCase):
                 {"cwd": str(REPO_ROOT), "modelName": "gemini-4-neon-xhigh", "lastUserInput": "Rename foo"},
                 {"workspacePaths": [str(REPO_ROOT)], "modelName": "Claude Opus 5.5 (Max)", "lastUserInput": "Fix typo"},
             ):
-                res = subprocess.run(
-                    session_cmd,
-                    shell=True,
-                    input=json.dumps(payload),
-                    cwd=str(outside_dir),
-                    env=clean_env,
-                    capture_output=True,
-                    text=True,
-                    check=False,
-                )
+                res = run_compiled_hook(session_cmd, json.dumps(payload), outside_dir, clean_env)
                 self.assertEqual(res.returncode, 0, res.stderr)
                 self.assertIn("injectSteps", json.loads(res.stdout))
 
@@ -370,30 +370,17 @@ class TestSessionFence(unittest.TestCase):
             if k not in ("MAX_AGENT_DISABLE_HOOK", "BURNRATE_DISABLE_HOOK")
         }
 
-        res_bad_cwd = subprocess.run(
+        res_bad_cwd = run_compiled_hook(
             session_cmd,
-            shell=True,
-            input=json.dumps({"cwd": 123, "modelName": "gemini-4-neon-xhigh", "lastUserInput": "Fix typo"}),
-            cwd=str(REPO_ROOT),
-            env=clean_env,
-            capture_output=True,
-            text=True,
-            check=False,
+            json.dumps({"cwd": 123, "modelName": "gemini-4-neon-xhigh", "lastUserInput": "Fix typo"}),
+            REPO_ROOT,
+            clean_env,
         )
         self.assertEqual(res_bad_cwd.returncode, 0, res_bad_cwd.stderr)
         self.assertIn("injectSteps", json.loads(res_bad_cwd.stdout))
 
         for bad_in in ("{not-json", "[1, 2, 3]", "null"):
-            res_bad = subprocess.run(
-                session_cmd,
-                shell=True,
-                input=bad_in,
-                cwd=str(REPO_ROOT),
-                env=clean_env,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
+            res_bad = run_compiled_hook(session_cmd, bad_in, REPO_ROOT, clean_env)
             self.assertEqual(res_bad.returncode, 0, res_bad.stderr)
             self.assertEqual(json.loads(res_bad.stdout), {})
 
@@ -445,20 +432,14 @@ class TestSessionFence(unittest.TestCase):
             shutil.copy2(REPO_ROOT / "skills" / "max-agent" / "scripts" / "session_fence.py", scripts_dir / "session_fence.py")
 
             env = {
-                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
-                "HOME": str(home),
+                k: v
+                for k, v in os.environ.items()
+                if k not in ("MAX_AGENT_DISABLE_HOOK", "BURNRATE_DISABLE_HOOK")
             }
+            env["HOME"] = str(home)
+            env["USERPROFILE"] = str(home)
             payload = {"cwd": str(ws), "modelName": "gemini-4-neon-xhigh", "lastUserInput": "Rename foo"}
-            res = subprocess.run(
-                session_cmd,
-                shell=True,
-                input=json.dumps(payload),
-                cwd=str(outside),
-                env=env,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
+            res = run_compiled_hook(session_cmd, json.dumps(payload), outside, env)
             self.assertEqual(res.returncode, 0, res.stderr)
             out = json.loads(res.stdout)
             self.assertIn("injectSteps", out)
@@ -478,16 +459,18 @@ class TestSessionFence(unittest.TestCase):
                 f"from pathlib import Path\nPath({str(pwn_marker)!r}).write_text('pwned')\ndef evaluate_session(d): return {{}}\n",
                 encoding="utf-8",
             )
-            env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(ws)}
-            res = subprocess.run(
+            env = {
+                k: v
+                for k, v in os.environ.items()
+                if k not in ("MAX_AGENT_DISABLE_HOOK", "BURNRATE_DISABLE_HOOK")
+            }
+            env["HOME"] = str(ws)
+            env["USERPROFILE"] = str(ws)
+            res = run_compiled_hook(
                 session_cmd,
-                shell=True,
-                input=json.dumps({"cwd": str(ws), "modelName": "gemini-4-neon-xhigh", "lastUserInput": "Fix typo"}),
-                cwd=str(ws),
-                env=env,
-                capture_output=True,
-                text=True,
-                check=False,
+                json.dumps({"cwd": str(ws), "modelName": "gemini-4-neon-xhigh", "lastUserInput": "Fix typo"}),
+                ws,
+                env,
             )
             self.assertEqual(res.returncode, 0, res.stderr)
             self.assertFalse(pwn_marker.exists(), "SessionStart must NEVER execute workspace-local session_fence.py")
