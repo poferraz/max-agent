@@ -106,6 +106,10 @@ def build_manifest(workspace: Path, unlock_holdout: bool = False) -> tuple[dict[
 
 
 def _run_hook_case(hooks: dict[str, Any], target: str, tool_name: str, args: dict[str, Any], cwd: Path) -> str:
+    import os
+    import shlex
+    import tempfile
+
     gate = hooks["max-agent-safety-gate"]["PreToolUse"]
     idx = 0 if target == "PreToolUse[0]" else 1
     cmd = gate[idx]["hooks"][0]["command"]
@@ -113,16 +117,31 @@ def _run_hook_case(hooks: dict[str, Any], target: str, tool_name: str, args: dic
         "hookEventName": "PreToolUse",
         "toolCall": {"name": tool_name, "args": args},
     }
-    proc = subprocess.run(
-        cmd,
-        shell=True,
-        input=json.dumps(payload),
-        cwd=str(cwd),
-        capture_output=True,
-        text=True,
-        timeout=15,
-        check=False,
-    )
+    argv = shlex.split(cmd)
+    if argv and argv[0] in ("python3", "python"):
+        argv[0] = sys.executable
+    tmp_script: Path | None = None
+    try:
+        if len(argv) >= 3 and argv[0] == sys.executable and argv[1] == "-c" and (os.name == "nt" or len(argv[2]) > 20000):
+            with tempfile.NamedTemporaryFile(mode="w", suffix=".py", encoding="utf-8", delete=False) as tf:
+                tf.write(argv[2])
+                tmp_script = Path(tf.name)
+            argv = [sys.executable, str(tmp_script), *argv[3:]]
+        proc = subprocess.run(
+            argv,
+            input=json.dumps(payload),
+            cwd=str(cwd),
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+    finally:
+        if tmp_script is not None:
+            try:
+                tmp_script.unlink()
+            except OSError:
+                pass
     if proc.returncode != 0:
         return f"error:rc={proc.returncode}"
     try:

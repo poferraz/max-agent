@@ -269,6 +269,7 @@ def verify_hooks_behavior(entries_by_event: dict[str, list[dict[str, str]]]) -> 
             if k not in ("AGY_STOP_HOOK_ACTIVE", "MAX_AGENT_DISABLE_HOOK", "BURNRATE_DISABLE_HOOK")
         }
         stdin_str = payload if isinstance(payload, str) else json.dumps(payload)
+        tmp_script: Path | None = None
         try:
             use_shell = _needs_shell(command)
             if use_shell:
@@ -277,6 +278,11 @@ def verify_hooks_behavior(entries_by_event: dict[str, list[dict[str, str]]]) -> 
                 argv = shlex.split(command)
                 if argv and argv[0] in ("python3", "python"):
                     argv[0] = sys.executable
+                if len(argv) >= 3 and argv[0] == sys.executable and argv[1] == "-c" and (os.name == "nt" or len(argv[2]) > 20000):
+                    with tempfile.NamedTemporaryFile(mode="w", suffix=".py", encoding="utf-8", delete=False) as tf:
+                        tf.write(argv[2])
+                        tmp_script = Path(tf.name)
+                    argv = [sys.executable, str(tmp_script), *argv[3:]]
                 run_target = argv
             proc = subprocess.run(
                 run_target,
@@ -294,6 +300,12 @@ def verify_hooks_behavior(entries_by_event: dict[str, list[dict[str, str]]]) -> 
             return json.loads(proc.stdout.strip() or "{}")
         except Exception:
             return None
+        finally:
+            if tmp_script is not None:
+                try:
+                    tmp_script.unlink()
+                except OSError:
+                    pass
 
     with tempfile.TemporaryDirectory(prefix="max_agent_hook_probe_") as tmp:
         cwd = Path(tmp)

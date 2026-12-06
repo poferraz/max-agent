@@ -84,9 +84,13 @@ def main():
             nid = (f"{prefix}/" if many else "") + n["node"][:-3]
             ids[(root / n["node"]).resolve()] = nid
             tags = [t.strip() for t in (n.get("tags") or "").strip("[]").split(",") if t.strip()]
+            try:
+                res_rel = Path(os.path.relpath(root / n["node"], out.parent)).as_posix()
+            except ValueError:
+                res_rel = (root / n["node"]).resolve().as_posix()
             nodes.append({"data": {"id": nid, "label": n["title"], "type": n["type"] or "untyped",
                                    "description": n["description"], "tags": tags, "size": 30,
-                                   "resource": Path(os.path.relpath(root / n["node"], out.parent)).as_posix()}})
+                                   "resource": res_rel}})
 
     edges = set()
     for root, _, items in graphs:

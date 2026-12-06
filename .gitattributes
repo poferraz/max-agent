@@ -1,0 +1,5 @@
+# Enforce LF line endings across platforms so SHA-256 corpus hashes and 3-way hooks.json parity stay byte-identical on Windows.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.pyz binary

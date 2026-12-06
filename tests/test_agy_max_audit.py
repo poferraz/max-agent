@@ -37,15 +37,28 @@ def run_hook_raw(
     argv = shlex.split(command)
     if argv and argv[0] in ("python3", "python"):
         argv[0] = sys.executable
-    return subprocess.run(
-        argv,
-        input=raw_stdin,
-        cwd=str(cwd),
-        env=run_env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    tmp_script: Path | None = None
+    try:
+        if len(argv) >= 3 and argv[0] == sys.executable and argv[1] == "-c" and (os.name == "nt" or len(argv[2]) > 20000):
+            with tempfile.NamedTemporaryFile(mode="w", suffix=".py", encoding="utf-8", delete=False) as tf:
+                tf.write(argv[2])
+                tmp_script = Path(tf.name)
+            argv = [sys.executable, str(tmp_script), *argv[3:]]
+        return subprocess.run(
+            argv,
+            input=raw_stdin,
+            cwd=str(cwd),
+            env=run_env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    finally:
+        if tmp_script is not None:
+            try:
+                tmp_script.unlink()
+            except OSError:
+                pass
 
 
 def run_hook_command(command: str, payload: dict[str, object], cwd: Path) -> subprocess.CompletedProcess[str]:
