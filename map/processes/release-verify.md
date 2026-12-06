@@ -5,43 +5,44 @@ description: Run full pre-commit and CI verification gates across parity, tests,
 status: verified
 verified_date: 2026-12-05
 verified_commit: 9de2d34
-consumes: [../objects/skill/workspace-invariants.md, ../objects/engine/audit-cli.md, ../objects/engine/hooks-contract.md, ../objects/engine/benchmark-harness.md, ../objects/plugin/plugin-manifest.md, ../objects/plugin/session-fence.md, ../objects/docs/public-readme.md]
+consumes: [../objects/skill/workspace-invariants.md, ../objects/engine/audit-cli.md, ../objects/engine/hooks-contract.md, ../objects/engine/benchmark-harness.md, ../objects/engine/eval-loop.md, ../objects/docs/source-registry.md, ../objects/plugin/plugin-manifest.md, ../objects/plugin/session-fence.md, ../objects/docs/public-readme.md]
 produces: []
 ---
 
 # release-verify
 
-Executes the deterministic pre-commit and CI verification gates across 3-way hooks parity (`28,819` B), `94` unit/hook tests, v3 self-audit (`0` warnings), `7`-suite benchmark invariants, and ICM link resolution.
+Executes the deterministic pre-commit and CI verification gates across 3-way compiled hooks parity (`hooks_sync.py --verify`), `113` unit/hook/ICM/eval tests, v3.1 self-audit (`0` warnings), `7`-suite benchmark invariants, ICM link/schema resolution, 5-layer strict eval loop + ratchet, and `.gitignore` tracking cleanliness.
 
 ## Input → Movement → Output
 
-Inputs are the working repository tree, regenerated `map/**/_index.md` files, and optionally `~/.gemini` for local dogfood verification. Five stdlib-only checks validate behavior, token ceilings, 3-way hook byte parity, 7-suite benchmark accuracy, and markdown/frontmatter graph edges. Output is exit code `0` across every gate and a clean working tree free of `__pycache__` artifacts.
+Inputs are the working repository tree, regenerated `map/**/_index.md` files, `sources/registry.json`, `evals/`, and optionally `~/.gemini` for local dogfood verification. Stdlib-only checks validate behavior, token ceilings, 3-way hook byte parity, 7-suite benchmark accuracy, provenance/prose/sync strict gates, SHA-256 dev/holdout corpus, monotonic floors, and markdown/frontmatter graph edges. Output is exit code `0` across every verification gate (plus exit `1` from `git check-ignore`) and a clean working tree free of `__pycache__` artifacts.
 
 ## Why this shape
 
-Combining 3-way parity checks, fast unit/subprocess tests (`94` cases across `test_agy_max_audit.py` and `test_session_fence.py`), live `agy_max_audit.py` v3 self-auditing, empirical `--verify` invariants, and `_tools/links.py` graph verification catches drift between `AGENTS.md`, `plugin.json`, `hooks.json`, `agents/`, `rules/`, `skills/`, `README.md`, and `map/` before commits land.
+Combining 3-way parity checks (`hooks_sync.py --verify`), fast unit/subprocess tests (`test_agy_max_audit.py`, `test_session_fence.py`, `test_icm_tools.py`, `test_eval_loop.py`), live `agy_max_audit.py` v3.1 self-auditing, empirical `--verify` invariants, `_tools/links.py`, strict `evals/run_eval_loop.py` checks, and `git check-ignore` guards prevents drift or leaks across code, provenance, paper, and `map/` before commits land.
 
 ## Steps
 
-1. Confirm 3-way byte parity `cmp -s hooks.json .agents/hooks.json && cmp -s hooks.json skills/max-agent/assets/hooks.json` (`28,819` bytes) exits `0` (`AGENTS.md:31`, `skills/CONTEXT.md:22`, `tests/test_agy_max_audit.py:1079-1093`, `.github/workflows/ci.yml:15-16`).
-2. Run `python3 -m unittest discover -s tests` (`94/94` passing: `69` in `test_agy_max_audit.py` + `25` in `test_session_fence.py`, `AGENTS.md:32`, `.github/workflows/ci.yml:17-18`).
-3. Run `python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --fail-on-warn` (add `--gemini-home ~/.gemini` locally; `AGENTS.md:32`, `.github/workflows/ci.yml:19-20`).
-4. Run `python3 benchmarks/run_max_agent_benchmark.py --verify` (`7/7` suites, `AGENTS.md:32`, `.github/workflows/ci.yml:21-22`).
-5. Rebuild `_index.md` via `_tools/index.py` if map cards changed, run `python3 -I _tools/links.py` (`0 broken`), and remove `__pycache__` directories before committing (`AGENTS.md:32`, `.github/workflows/ci.yml:23-24`, `tests/CONTEXT.md:15`, `map/CONTEXT.md:14-17`).
+1. Confirm 3-way compiled hooks parity `python3 evals/checks/hooks_sync.py --verify && cmp -s hooks.json .agents/hooks.json && cmp -s hooks.json skills/max-agent/assets/hooks.json` exits `0` (`AGENTS.md:28`, `skills/CONTEXT.md:16`, `tests/test_agy_max_audit.py:1079-1093`, `.github/workflows/ci.yml:20-24`).
+2. Run `python3 -m unittest discover -s tests` (`AGENTS.md:30`, `.github/workflows/ci.yml:26-27`).
+3. Run `python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --isolated --verify-hooks-behavior --fail-on-warn` (plus `--gemini-home ~/.gemini` locally; `AGENTS.md:30`, `.github/workflows/ci.yml:29-30`).
+4. Run `python3 benchmarks/run_max_agent_benchmark.py --verify` (`7/7` suites, `AGENTS.md:30`, `.github/workflows/ci.yml:32-33`).
+5. Rebuild `_index.md` via `_tools/index.py` if map cards changed, run `python3 -I _tools/links.py` (`0 broken`), and run `python3 evals/run_eval_loop.py run --mode ci --verify` (`AGENTS.md:30`, `.github/workflows/ci.yml:35-39`, `map/CONTEXT.md:14-17`).
+6. Remove `__pycache__` directories and confirm `git ls-files | git check-ignore --stdin` exits `1` (zero tracked ignored files; `AGENTS.md:29`, `tests/CONTEXT.md:15`).
 
 ## If you change this
 
-- **Hits:** `AGENTS.md:30-32` invariants, `.github/workflows/ci.yml`, and the `## Check` blocks in `skills/`, `agents/`, `rules/`, `tests/`, `benchmarks/`, and `docs/CONTEXT.md`.
-- **Does not hit:** Historical `benchmarks/results/latest.json` numbers or `docs/improved-prompt.md`.
+- **Hits:** `AGENTS.md:27-30` invariants, `.github/workflows/ci.yml`, `evals/baseline_floors.json`, and the `## Check` blocks in `skills/`, `agents/`, `rules/`, `sources/`, `evals/`, `tests/`, `benchmarks/`, and `docs/CONTEXT.md`.
+- **Does not hit:** Historical `benchmarks/results/latest.json` snapshots until regenerated.
 
 ## Surfaces
 
 | Surface | Role |
 |---|---|
-| Developer / swarm verifier | Runs all parity, test, audit, benchmark, and link checks before committing |
-| `.github/workflows/ci.yml` | Runs CI checks on push to `main` and pull requests |
+| Maintainer pre-commit / release workflow | Runs all parity, test, audit, benchmark, links, eval loop, and gitignore gates before committing |
+| `.github/workflows/ci.yml` | Runs offline verification gates on push to `main` and pull requests |
 
 ## See
 
-- Objects: [Workspace Invariants](../objects/skill/workspace-invariants.md), [Audit CLI](../objects/engine/audit-cli.md), [Hooks Contract](../objects/engine/hooks-contract.md), [Benchmark Harness](../objects/engine/benchmark-harness.md), [Plugin Manifest](../objects/plugin/plugin-manifest.md), [Session Fence](../objects/plugin/session-fence.md), [Public README](../objects/docs/public-readme.md)
-- Source: [AGENTS.md](../../AGENTS.md), [ci.yml](../../.github/workflows/ci.yml)
+- Objects: [Workspace Invariants](../objects/skill/workspace-invariants.md), [Audit CLI](../objects/engine/audit-cli.md), [Hooks Contract](../objects/engine/hooks-contract.md), [Benchmark Harness](../objects/engine/benchmark-harness.md), [Eval Loop](../objects/engine/eval-loop.md), [Source Registry](../objects/docs/source-registry.md), [Plugin Manifest](../objects/plugin/plugin-manifest.md), [Session Fence](../objects/plugin/session-fence.md), [Public README](../objects/docs/public-readme.md)
+- Source: [AGENTS.md](../../AGENTS.md), [ci.yml](../../.github/workflows/ci.yml), [run_eval_loop.py](../../evals/run_eval_loop.py)

@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "policy": "monotonic_ratchet_no_regression",
+  "floors": {
+    "unit_tests_min": 113,
+    "suite1_rule_precision_min": 1.0,
+    "suite1_rule_recall_min": 1.0,
+    "suite3_hook_accuracy_min": 1.0,
+    "suite3_hook_cases_min": 157,
+    "suite6_fuzz_recall_min": 1.0,
+    "suite6_fuzz_fp_max": 0,
+    "suite7_throughput_min_turns_per_sec": 4000.0,
+    "always_on_tokens_max": 480,
+    "icm_broken_links_max": 0,
+    "corpus_dev_pass_rate_min": 1.0,
+    "corpus_holdout_pass_rate_min": 1.0,
+    "paper_citation_f1_min": 0.9
+  }
+}

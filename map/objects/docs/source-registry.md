@@ -1,0 +1,52 @@
+---
+type: object
+title: Source Registry
+description: Canonical JSON provenance SSOT (sources/registry.json) rendering SOURCES.md, docs/references.bib, and CITATION.cff.
+cluster: docs
+universe: live
+status: verified
+verified_date: 2026-12-05
+verified_commit: 8d11339
+entity: sources/registry.json
+---
+
+# Source Registry (`sources/registry.json`)
+
+Tracks every primary, secondary, modeled, and excluded external citation in [registry.json](../../../sources/registry.json) (`45` entries) and verifies strict provenance across documentation and PaperOrchestra outputs via [provenance_audit.py](../../../evals/checks/provenance_audit.py).
+
+## Why this shape
+
+Single-source JSON prevents hand-edited bibliography drift, bans unverified (`E0`) claims statically, braces institutional BibTeX authors cleanly for `plainnat`, and enforces `banned_from_headlines: true` on unreproduced community posts (`SRC-007`) across `README.md`, `SKILL.md`, and paper sections outside Limitations.
+
+## Shape
+
+- **Registry SSOT (`sources/registry.json:1-994`):** Stores `SRC-001`–`SRC-045` with valid `evidence_tier` (`E1`, `E2-primary`, `E2-secondary`, `E2-community-unreproduced`, `E3-model`), `priority` (`P0`/`P1`), `scoped_claims`, and explicit `limitations`.
+- **Renderer & Verifier (`evals/checks/provenance_audit.py:143-310`, `evals/checks/provenance_audit.py:438-480`):** Deterministically generates [`SOURCES.md`](../../../SOURCES.md) (`1-252`), [`docs/references.bib`](../../../docs/references.bib) (`1-406`), and [`CITATION.cff`](../../../CITATION.cff) (`1-50`); checks byte parity, zero dangling `\cite{}`/`SRC-*` references, headline bans (`--strict-headlines`), and deterministic Citation F1.
+
+Citations: `sources/registry.json:1-994`, `evals/checks/provenance_audit.py:1-628`, `SOURCES.md:1-252`, `docs/references.bib:1-406`, `CITATION.cff:1-50`
+
+## Connected to
+
+- **owns:** `SOURCES.md`, `docs/references.bib`, `CITATION.cff`
+- **owned-by:** `sources/` provenance contract (`sources/CONTEXT.md`) and `evals/checks/provenance_audit.py`
+- **joins:** [Eval Loop](../engine/eval-loop.md), [Evidence Vault](evidence-vault.md), [Public README](public-readme.md), [Guardrail Rules](../plugin/guardrail-rules.md) (`provenance-and-hygiene-guardrails.md`), [Run Eval Loop](../../processes/run-eval-loop.md)
+- **looks-like-but-is-not:** `evals/model_constants.json` (parameterizes synthetic Suite 2 constants (`SRC-038`) rather than external literature provenance)
+
+## If you change this
+
+- **Hits:** `SOURCES.md`, `docs/references.bib`, `CITATION.cff`, `docs/paper/max_agent_report.{tex,pdf}` (`Citation F1`), headline checks across `README.md` and `SKILL.md`, and Layer 1 `provenance_audit.py --strict-headlines`.
+- **Does not hit:** `hooks.json` runtime firewall rules, `skills/max-agent/scripts/agy_max_audit.py`, or `tests/test_session_fence.py`.
+
+## Surfaces
+
+| Surface | Role |
+|---|---|
+| `provenance_audit.py --render` | Regenerates `SOURCES.md`, `docs/references.bib`, and `CITATION.cff` from `sources/registry.json` |
+| PaperOrchestra `Citation F1` & `run_eval_loop.py` | Verifies zero `E0`, zero dangling keys, and headline exclusion of `SRC-007` |
+| Maintainers & `@provenance-reviewer` | Audits new source entries and scoped claims before publication |
+
+## See
+
+- Source SSOT: [registry.json](../../../sources/registry.json)
+- Contract: [sources/CONTEXT.md](../../../sources/CONTEXT.md)
+- Rendered table: [SOURCES.md](../../../SOURCES.md)

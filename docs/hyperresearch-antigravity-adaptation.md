@@ -1,6 +1,6 @@
 # HyperResearch Dialectical Adaptation Report: Translating Lydia Hallie's *Maximizing Value from Claude Code* to Google Antigravity (`agy`)
 
-> **Vault Tag:** `agy-max-agent-139326` · **Source Corpus:** `31` primary & practitioner vault notes (`58,384+` words) + `5` locus interim analyses · **Target Skill:** `max-agent` (`/home/antigravity/poferraz/max-agent`)
+> **Vault Tag:** `agy-max-agent-139326` · **Source Corpus:** `31` primary & practitioner vault notes (`58,384+` words) + `5` locus interim analyses · **Target Skill:** `max-agent` (`poferraz/max-agent`)
 
 ---
 
@@ -10,13 +10,13 @@ The user prompt shared `https://youtu.be/6M8Tzag16ls`, uploaded under the clickb
 
 Adapting Hallie's framework to **Google Antigravity (`agy` CLI, Antigravity App, IDE extensions, Remote Agents, and Gemini Enterprise)** requires resolving five structural tensions where literal Claude Code translation fails:
 
-1. **Prefix Locking vs. `Orchestrator (Neon)` Swaps:** Hallie's single-model prefix rule collides with Antigravity's multi-model `Orchestrator` [1, 2]. Empirical `transcript.jsonl` analysis across `107` sessions (`4,023` turns) shows that while `Orchestrator` saves `~24%` quota on low-depth execution loops (`<120K`) [4, 30], mid-session swaps above `150K` context hit a `0.0%` median cache hit rate (`10.2x` uncached input spike) [7].
+1. **Prefix Locking vs. `Orchestrator (Neon)` Swaps:** Hallie's single-model prefix rule collides with Antigravity's multi-model `Orchestrator` [`SRC-001`, `SRC-002`]. Modeled `E3-model` simulation (`evals/model_constants.json`) shows `24.8%` lower cost on sub-`120K` Orchestrator execution bursts [`SRC-004`, `SRC-038`], whereas uncompacted swaps above `150K` degrade cache reuse (`59.0%` hit, `20.88x` modeled cost vs `R6`, `SRC-037`).
 2. **Dual Always-On Files, Duplicate Global Injection & Skill Truncation:** Antigravity reads both `AGENTS.md` and `GEMINI.md` without frontmatter, enforces a `24,000`-byte (`24 KB`) per-file ceiling and a shared `20,000`-token customization budget [8, 9], frequently suffers from legacy `~/.gemini/GEMINI.md` + migrated `~/.gemini/config/GEMINI.md` double injection [7], and briefly billed custom `agy --agent` calls at `4.00x` quota (v1.5.17, Nov 26–30, 2026) [12, 13].
 3. **Sub-Threshold Output Bloat vs. JSON-Stdout Hooks:** Antigravity hooks do **not** loop via Claude Code's exit code `2` [30]. `PostToolUse` must output `{}` [15]; verification loops require `Stop` returning `{"decision": "continue"}` capped by `executionNum >= 5` [15, 30], and `PreInvocation` `metadata.user_markdown` triggers a Go protobuf scrubber panic in v1.4.12–v1.5.24 / v2.35.2–v2.38.0 [16].
 4. **Warm Compaction, Checkpoint Buffers & `/btw`:** Antigravity's `/compact [message]` isolates checkpoints in a dedicated **Checkpoint buffer** outside the `/context` grid [17, 18], `/btw` avoids history pollution via a read-only fork that currently does **not** reuse the parent's KV cache [20, 21], and CLI `/rewind` reverts workspace files alongside conversation history [19].
 5. **Gemini Enterprise & Local `transcript.jsonl` Telemetry:** Instead of Anthropic `managed_settings` + OpenTelemetry [1], Antigravity teams govern models via **Gemini Enterprise Standard/Plus** (`Google Cloud Console > Gemini Enterprise > Settings > AI developer tools`) [25], `AI Credit Overages` (`Never` vs. `Always`) [27, 30], Remote Agents `Turbo` hardening via `.agents/hooks.json` [26, 30], and offline `transcript.jsonl` autopsies (`agy_max_audit.py session-autopsy`) [7, 11].
 
-`max-agent` is engineered to complement the already-installed [`burnrate`](file:///home/antigravity/.gemini/skills/burnrate/SKILL.md) (pre-task model/effort multipliers `1x / 2.5x / 5x / 8.6x` and 10-task heuristic audits) and [`antigravity-optimizer`](file:///home/antigravity/.gemini/skills/antigravity-optimizer/SKILL.md) (permission presets, Terminal sandbox, CI autofix) skills [30].
+`max-agent` is engineered to complement the bundled [`burnrate`](../skills/burnrate/SKILL.md) (pre-task model/effort multipliers `1x / 2.5x / 5x / 8.6x` and 10-task heuristic audits) and [`antigravity-optimizer`](../skills/antigravity-optimizer/SKILL.md) (permission presets, Terminal sandbox, CI autofix) skills [30].
 
 ---
 
@@ -49,7 +49,7 @@ Adapting Hallie's framework to **Google Antigravity (`agy` CLI, Antigravity App,
 
 - **Thesis (Hallie & Cacheonomics):** Prompt caches match an exact byte prefix starting at token `0`, bound to the internal KV state of one specific model and thinking configuration [1, 6]. Switching models or thinking levels mid-session forces the new model to re-prefill the entire accumulated history uncached at full input price (`1.0x` vs. `0.05x–0.1x` cached) [1, 6, 30].
 - **Antithesis (Google `Orchestrator` Benchmark):** On November 12 and 18, 2026, Google introduced `Orchestrator` (`Orchestrator (Neon)`, `Orchestrator (Carbon)`, `Orchestrator (Argon)`), pairing a frontier planner with `Gemini 4 Hydrogen` (`$1.50/$7.50` per 1M, `$1.87`/task vs. `$3.74` for Neon and `$4.90` for Carbon) inside a single conversation [2, 3, 4, 5]. Google reported near-Carbon Terminal-Bench success while using `24%` less quota and running `19%` faster [4, 5, 30].
-- **Empirical Evidence & Reconciliation:** Parsing `107` modern Antigravity sessions (`4,023` turns) revealed why both claims can be true in different regimes [7]. Same-model turns (`3,721`) achieved a `90.6%` cache hit rate (`18.9K` avg uncached input), whereas mid-session model-swap turns (`195`, just `4.8%` of turns) hit a `0.0%` median cache hit rate (`30.4%` mean, `192.9K` avg uncached — a `10.2x` uncached spike) and burned `33.8%` (`37.61M / 111.25M`) of all raw uncached tokens [7]. Crucially, `78.5%` of swaps occurred above `150K` context, `34.4%` ping-ponged back within `<=3` turns, and frontier-return swaps (`hydrogen -> neon`, `flash-worker -> orch-neon`) accounted for `~66.8%` of weighted swap impact [7]. A matched-length comparison showed single-model (`266` turns, `1` swap) burned `3.54M` uncached (`94.9%` cache hit) versus `10.55M` (`84.5%` cache hit, `~3x` more uncached) for `Neon <-> Hydrogen` (`257` turns, `19` swaps) [7]. Even same-family thinking swaps (`neon-medium -> neon-high`) produced a `10x` uncached penalty [7]. Moreover, Google's `24%`/`19%` figures came from the Carbon+Hydrogen benchmark (with Nov 12 blog ambiguity between Terminal-Bench 4.0 vs. 4.1) and no separate percentages were published for `Orchestrator (Neon)` [5].
+- **Unreproduced Community Hypothesis (`SRC-007`, `E2-community-unreproduced`, banned from headlines) & Modeled Sensitivity (`E3-model`):** An unreproduced community post (`SRC-007`) previously reported `107` sessions (`4,023` turns) with same-model cache hits around `90.6%` versus `0.0%` median cache hit on high-depth swaps; because raw logs are absent externally, those figures are retained solely as historical motivation. Reproducibly, Suite 2 (`evals/model_constants.json`, `SRC-038`) models sub-`120K` Orchestrator Hydrogen bursts at `0.752x` (`24.8%` reduction) vs locked Neon, whereas uncompacted `>150K` `Neon <-> Hydrogen` ping-pong (`59.0%` hit, `11.16x` swap spike) escalates normalized cost to `20.88x` relative to `R6`. Google's published `24%`/`19%` announcement figures reflect Carbon+Hydrogen benchmarks rather than standalone `Orchestrator (Neon)` [`SRC-004`, `SRC-005`].
 - **Falsifiable Position:** Use `Orchestrator (Neon)` only below **`<120K`** active context when `Hydrogen` can execute uninterrupted `10+`-turn build/edit/test stretches (`~24%` savings regime) [7, 30]. Once active context crosses **`120K–150K`**, either run warm `/compact <checkpoint>` before returning control to the frontier planner or switch to a **locked single model** (`Gemini 4 Neon` at `medium` or `high`, already `32%` cheaper per task than Carbon) [3, 7, 17].
 
 ### Locus 2: Always-On Context vs. Cold-Start Duplication, Skill Truncation & Custom-Agent `4x` Trap
@@ -90,44 +90,16 @@ Adapting Hallie's framework to **Google Antigravity (`agy` CLI, Antigravity App,
 
 ---
 
-## 4. Implementation Blueprint for `max-agent`
+## 4. Implementation Blueprint (`max-agent` v3.1.0)
 
-To operationalize all five dialectical positions inside `/home/antigravity/poferraz/max-agent`:
-- **`skills/max-agent/SKILL.md` (`<2,800` tokens):** Front-loaded 5-workflow decision guide referencing all 5 bundled resources (`scripts/agy_max_audit.py`, `assets/hooks.json`, and 3 `references/*.md` files), harmonized with `burnrate` (`1x / 2.5x / 5x / 8.6x`) and `antigravity-optimizer` (`Auto`, sandbox, Reversibility Test) [30].
-- **`skills/max-agent/scripts/agy_max_audit.py` (Python 3.12 stdlib only):** Executable `prompt-audit` (`<500`-token always-on threshold, duplicate `~/.gemini/GEMINI.md` + `~/.gemini/config/GEMINI.md` overlap detector, situational/shouting check, `<5,000`-token `SKILL.md` + `file_names` existence check, `/mcp` CLI-replaceable check), `output-audit` (sub-threshold noisy test flags), `session-autopsy` (`transcript.jsonl` monotonic `>30`-turn sessions, `>4,000`-char un-delegated outputs, `invoke_subagent`, swap flags), and `all` with `--json` and `--fail-on-warn`.
-- **`skills/max-agent/assets/hooks.json`:** Valid JSON template with `PreToolUse` (`{"decision": "deny"}`), `PostToolUse` (`{}`), and `Stop` (`{"decision": "continue"}` capped at `executionNum >= 5`) [15, 30].
+`poferraz/max-agent` operationalizes all five dialectical positions inside the repository:
+- **`skills/max-agent/SKILL.md` (`<2,400` tokens):** Front-loaded 5-workflow decision guide declaring modular `scripts/_audit/*.py` resources, `assets/hooks.json`, and 3 reference guides, aligned with `burnrate` and `antigravity-optimizer` [`SRC-036`].
+- **`skills/max-agent/scripts/agy_max_audit.py` (Python 3.12 stdlib only):** Executable `prompt-audit`, `output-audit`, `session-autopsy`, `route-audit`, `safety-audit`, and `all --isolated --verify-hooks-behavior --json --fail-on-warn`.
+- **`hooks.json` / `.agents/hooks.json` / `skills/max-agent/assets/hooks.json`:** Compiled 3-way byte-identical 4-event JSON-stdout hooks (`SessionStart`, `PreToolUse`, `PostToolUse {}`, and `Stop` capped at `executionNum >= 5`) [`SRC-014`].
 
 ---
 
-## Sources
+## Sources & Canonical Registry
 
-[1] Maximizing Value from Claude Code — https://anthropic.ondemand.goldcast.io/on-demand/5ca27c0b-2eab-45d5-bded-b18e6a2f0d7c
-[2] Choose a model | Google Antigravity Docs — https://antigravity.google/docs/models/
-[3] Gemini 4 Neon in Google Antigravity | Google Antigravity Blog — https://antigravity.google/blog/gemini-4-neon-in-google-antigravity/
-[4] Introducing Gemini 4 Hydrogen for Agentic Workflows — https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/
-[5] What Is Antigravity Orchestrator? Neon, Carbon and Hydrogen — https://ahmetbalaman.com/en/blog/what-is-antigravity-orchestrator-carbon-hydrogen-en/
-[6] Harnesses Part 2: Cacheonomics (Towards AI, Jordan Carson) — https://pub.towardsai.net/harnesses-part-2-cacheonomics-af9e6b92139e
-[7] Empirical Antigravity Session Telemetry & Token-Leak Audits — https://www.reddit.com/r/google_antigravity/comments/1yc13xj/i_parsed_107_antigravity_sessions_4023_turns_to/
-[8] Rules | Google Antigravity Docs — https://antigravity.google/docs/rules/
-[9] Agent skills | Google Antigravity Docs — https://antigravity.google/docs/skills/
-[10] Customization discovery | Google Antigravity Docs — https://antigravity.google/docs/customization-discovery/
-[11] Google Antigravity Token Saving & 429 Quota Guide — https://tokensavings.dev/antigravity-token-saving
-[12] Google Antigravity Custom Agents Burned 4x Quota: What Happened and How to Check Yours | Coderefer — https://coderefer.com/blog/antigravity-custom-agent-quota-4x
-[13] Antigravity Quota: Why ACP Custom Agents Burn 4x Per Token — https://apidog.com/blog/antigravity-acp-custom-agent-quota/
-[14] CLI best practices - Antigravity CLI | Google Antigravity Docs — https://antigravity.google/docs/cli/best-practices/
-[15] Hooks | Google Antigravity Docs — https://antigravity.google/docs/hooks/
-[16] [Bug] Hooks returning systemMessage.metadata.user_markdown panic in utils.ScrubInternalFields (proto_utils.go:33-34) and drop all injectSteps (v2.35.2–v2.38.0) - Google Antigravity - Google AI Developers Forum — https://discuss.ai.google.dev/t/bug-hooks-returning-systemmessage-metadata-user-markdown-panic-in-utils-scrubinternalfields-proto-utils-go-33-34-and-drop-all-injectsteps-v2-35-2-v2-38-0/209526
-[17] Compact command (/compact) | Google Antigravity Docs — https://antigravity.google/docs/commands/compact/
-[18] Context command (/context) - Antigravity CLI | Google Antigravity Docs — https://antigravity.google/docs/cli/commands/context/
-[19] Managing conversations - Antigravity CLI | Google Antigravity Docs — https://antigravity.google/docs/cli/conversations/
-[20] Side question command (/btw) | Google Antigravity Docs — https://antigravity.google/docs/commands/btw/
-[21] Let plugins run a cache-sharing fork of the current conversation, and give them a non-blocking notice area - Google Antigravity - Google AI Developers Forum — https://discuss.ai.google.dev/t/let-plugins-run-a-cache-sharing-fork-of-the-current-conversation-and-give-them-a-non-blocking-notice-area/209312
-[22] Custom subagents | Google Antigravity Docs — https://antigravity.google/docs/subagents/
-[23] Choose an execution mode - Antigravity CLI | Google Antigravity Docs — https://antigravity.google/docs/cli/modes/
-[24] Permissions | Google Antigravity Docs — https://antigravity.google/docs/permissions/
-[25] Enterprise | Google Antigravity Docs — https://antigravity.google/docs/enterprise/
-[26] Remote Agents | Google Antigravity Docs — https://antigravity.google/docs/remote-agents/
-[27] Settings | Google Antigravity Docs — https://antigravity.google/docs/settings/
-[28] Verification and guardrails | Google Antigravity Docs — https://antigravity.google/docs/learn/verification-and-guardrails/
-[29] Migrate from Claude Code | Google Antigravity Docs — https://antigravity.google/docs/migration/claude-code/
-[30] Local Antigravity Skills Ground Truth (burnrate and antigravity-optimizer)
+Every citation in this analysis is governed by the canonical single-source registry [`sources/registry.json`](../sources/registry.json) and rendered catalog [`SOURCES.md`](../SOURCES.md) (`SRC-001`–`SRC-025`, `SRC-036`–`SRC-038`; legacy `[1]`–`[27]` indices excluding uncited items align 1:1 with `legacy_ref` fields in `sources/registry.json`, with `SRC-007` formally classified `E2-community-unreproduced` and excluded from product headlines).
+

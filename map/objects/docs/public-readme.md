@@ -1,50 +1,50 @@
 ---
 type: object
 title: Public README
-description: Root README.md landing page and 6 Evolved Alien Noir CTA PNG banners.
+description: Root README.md landing page with deterministic SVG benchmark charts, Mermaid diagram, and verified v3.1.0 metrics.
 cluster: docs
 universe: live
 status: verified
 verified_date: 2026-12-05
-verified_commit: 9de2d34
+verified_commit: 8d11339
 entity: README.md
 ---
 
-# Public README (`README.md` and `docs/assets/01..06-*.png`)
+# Public README (`README.md` and `docs/assets/fig-*.svg`)
 
-`README.md` and the six `docs/assets/01..06-*.png` Evolved Alien Noir CTA banners present the v3.0.0 plugin onboarding UX, Three Pillars, 7-suite convergence proof, firewall architecture, install snippets, and repository layout.
+`README.md` presents the unified v3.1.0 plugin overview, four design principles, Mermaid architecture overview, verified convergence table, deterministic vector SVG charts (`fig-suite1-3-convergence.svg`, `fig-suite2-sensitivity.svg`), CLI quickstart, and repository layout.
 
 ## Why this shape
 
-Strict Evolved Alien Noir visual invariants replace noisy external badges and wordy diagrams with 6 sequential CTA image banners (`1376x768` PNGs) linked directly to the next `##` anchor, while grounding every reported token count and benchmark delta verbatim in `latest.json` and `loop-history.json`.
+Replacing large decorative raster banners with deterministic Python-rendered vector SVG charts computed directly from `benchmarks/results/latest.json` eliminates stale graphic drift, preserves repository lightness, and enforces zero-slop and `SRC-007` headline exclusion checks across `evals/`.
 
 ## Shape
 
-- **6 CTA `<img>` -> `##` pairs:** `01-audit-cta.png` -> `#run-the-10-second-full-stack-audit` (`README.md:3`, `:22`), `02-triad-cta.png` -> `#the-three-pillars-of-quota-and-autonomy` (`:60`, `:65`), `03-proof-cta.png` -> `#empirical-loop-benchmark-and-proof` (`:104`, `:109`), `04-firewall-cta.png` -> `#inside-the-context-routing-and-safety-firewall` (`:135`, `:140`), `05-deploy-cta.png` -> `#deploy-plugin-skills-and-ci-in-15-seconds` (`:182`, `:187`), `06-vault-cta.png` -> `#evidence-vault-and-icm-system-map` (`:266`, `:271`).
-- **Alien Noir invariants (`docs/CONTEXT.md:13-14`):** exactly `6` `##` headings, `<=20` words inside each CTA PNG (`02-killers-cta.png` retired), `0` `![]()` markdown images, `0` shields.io badges, `0` Roman numerals (`I.–VI.`), `0` decorative emojis/Unicode.
-- **Grounded content:** Three Pillars & Six Silent Leaks (`README.md:65-101`), 7-suite & 3-round convergence tables (`109-132`), Five Defense Layers & Mermaid diagram (`140-171`), Navigable ICM Workspace Architecture (`173-179`), `cp` install commands (`189-208`), CLI/unittest/benchmark reference (`212-225`), and `<details>` Repository Layout tree (`283-403`).
+- **Header & Core Principles (`README.md:1-27`):** Links directly to [`docs/paper/max_agent_report.pdf`](../../../docs/paper/max_agent_report.pdf), [`docs/benchmark-report.md`](../../../docs/benchmark-report.md), [`SOURCES.md`](../../../SOURCES.md), [`sources/registry.json`](../../../sources/registry.json), [`evals/CONTEXT.md`](../../../evals/CONTEXT.md), and [`CONTEXT.md`](../../../CONTEXT.md).
+- **Architecture & Vector Figures (`README.md:31-66`):** Mermaid flowchart, head-to-head `v1` (`ca6da4a`) vs `v3.1.0` (`HEAD`) results table (`E1` & `E3-model`), and embedded SVGs [`fig-suite1-3-convergence.svg`](../../../docs/assets/fig-suite1-3-convergence.svg) and [`fig-suite2-sensitivity.svg`](../../../docs/assets/fig-suite2-sensitivity.svg).
+- **Quickstart & Repo Map (`README.md:70-100`):** CLI verification invocations (`hooks_sync.py`, `unittest`, `run_max_agent_benchmark.py`, `_tools/links.py`, `run_eval_loop.py`) and annotated file directory links.
 
-Citations: `README.md:1-22`, `README.md:59-101`, `README.md:103-132`, `README.md:134-179`, `README.md:181-225`, `README.md:265-281`, `README.md:283-403`, `docs/CONTEXT.md:12-14`
+Citations: `README.md:1-100`, `docs/assets/fig-suite1-3-convergence.svg:1-30`, `docs/assets/fig-suite2-sensitivity.svg:1-30`, `docs/CONTEXT.md:1-20`
 
 ## Connected to
 
-- **owns:** `docs/assets/01-audit-cta.png` .. `06-vault-cta.png` references, `cp` install snippets, `<details>` layout tree
+- **owns:** embedded `docs/assets/fig-*.svg` links, quickstart CLI blocks, repository navigation links
 - **owned-by:** `docs/` publishing surface (`docs/CONTEXT.md`)
-- **joins:** [Evidence Vault](evidence-vault.md), [Benchmark Harness](../engine/benchmark-harness.md) (`latest.json`, `loop-history.json`), [Plugin Manifest](../plugin/plugin-manifest.md), [Skill Package](../skill/skill-package.md), [Workspace Invariants](../skill/workspace-invariants.md)
-- **looks-like-but-is-not:** `docs/benchmark-report.md` (full empirical report) or `skills/max-agent/SKILL.md` (agent workflow instructions)
+- **joins:** [Source Registry](source-registry.md), [Evidence Vault](evidence-vault.md), [Eval Loop](../engine/eval-loop.md), [Benchmark Harness](../engine/benchmark-harness.md), [Plugin Manifest](../plugin/plugin-manifest.md), [Workspace Invariants](../skill/workspace-invariants.md)
+- **looks-like-but-is-not:** `docs/benchmark-report.md` (detailed 7-suite empirical report) or `docs/paper/max_agent_report.tex` (PaperOrchestra publication)
 
 ## If you change this
 
-- **Hits:** `_tools/links.py` (checks every relative markdown link in `README.md`), Alien Noir 6-banner layout checks (`docs/CONTEXT.md:13-14`), and external `cp` install instructions if `skills/`, `agents/`, `rules/`, or `hooks.json` move.
-- **Does not hit:** `tests/test_agy_max_audit.py`, `.agents/hooks.json`, or `agy_max_audit.py` execution.
+- **Hits:** `_tools/links.py`, `evals/checks/prose_audit.py --strict`, `evals/checks/metrics_sync.py --strict`, and `evals/checks/provenance_audit.py --strict-headlines`.
+- **Does not hit:** `tests/test_agy_max_audit.py`, `.agents/hooks.json`, or runtime hooks execution.
 
 ## Surfaces
 
 | Surface | Role |
 |---|---|
-| GitHub repo landing page | Primary user onboarding & install guide |
-| `_tools/links.py` | Validates all relative links inside `README.md` |
-| `docs/CONTEXT.md` | Enforces 6-CTA Alien Noir & metric-grounding rules |
+| GitHub repository landing page | Technical overview, reproducibility quickstart & architecture map |
+| `evals/` Layer 1 checks | Verifies zero AI slop, zero stale metrics, and zero banned headlines |
+| `_tools/links.py` | Validates all relative links and image targets |
 
 ## See
 

@@ -1,0 +1,1228 @@
+"""Session-autopsy and route-audit logic for agy_max_audit (single-pass transcript cache)."""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import asdict
+from pathlib import Path
+from typing import Any
+
+from .common import (
+    ALWAYS_ON_EDIT_TOOLS,
+    BROAD_READ_TOOL_NAMES,
+    BROAD_READ_TOOL_TYPES,
+    COMPACTION_RESET_TYPES,
+    EDIT_ONLY_STEP_TYPES,
+    EDIT_ONLY_TOOLS,
+    EDIT_OR_CMD_STEP_TYPES,
+    EDIT_OR_CMD_TOOLS,
+    ENDLESS_SESSION_TURN_LIMIT,
+    HIGH_DEPTH_SWAP_CONTEXT_LIMIT,
+    LARGE_TOOL_OUTPUT_CHAR_LIMIT,
+    LARGE_TOOL_OUTPUT_TOKEN_LIMIT,
+    ORCHESTRATOR_MIN_BURST_TURNS,
+    PING_PONG_MAX_TURNS_BETWEEN_SWAPS,
+    ROUTE_MIN_EDIT_CMD_STEPS,
+    ROUTE_SWARM_MIN_WORKERS,
+    ROUTE_TELEPHONE_CHAR_LIMIT,
+    ROUTE_TELEPHONE_MIN_COUNT,
+    TOOL_RESULT_TYPES,
+    UNSAFE_AGENT_WRITE_TOOLS,
+    Finding,
+    _discover_agents,
+    _get_session_fence_patterns,
+    _is_heavy_reasoning_prompt,
+    _load_session_fence_module,
+    estimate_tokens,
+    load_transcripts_once,
+)
+
+
+def _extract_model_and_effort(record: dict[str, Any]) -> tuple[str | None, str | None]:
+    model = None
+    effort = None
+    for key in ("model", "modelName", "model_name"):
+        val = record.get(key)
+        if isinstance(val, str) and val.strip():
+            model = val.strip()
+            break
+    for key in ("effort", "thinking_effort", "thinkingEffort", "thinkingLevel"):
+        val = record.get(key)
+        if isinstance(val, str) and val.strip():
+            effort = val.strip()
+            break
+
+    rec_type = str(record.get("type", "")).upper()
+    content = record.get("content")
+    if isinstance(content, str) and (rec_type == "USER_SETTINGS_CHANGE" or "USER_SETTINGS_CHANGE" in content):
+        m_match = re.search(r"Model\s+Selection\s*[:=]\s*([^\n<]+)", content, re.IGNORECASE)
+        if m_match:
+            model = m_match.group(1).strip()
+        e_match = re.search(r"(?:Thinking\s+)?Effort\s*[:=]\s*([^\n<]+)", content, re.IGNORECASE)
+        if e_match:
+            effort = e_match.group(1).strip()
+    return model, effort
+
+
+def _count_subagent_calls(record: dict[str, Any]) -> int:
+    count = 0
+    for list_key in ("tool_calls", "toolCalls"):
+        tool_calls = record.get(list_key)
+        if isinstance(tool_calls, list):
+            for tc in tool_calls:
+                if isinstance(tc, dict) and (tc.get("name") == "invoke_subagent" or tc.get("tool") == "invoke_subagent"):
+                    count += 1
+    tc_single = record.get("toolCall")
+    if isinstance(tc_single, dict) and tc_single.get("name") == "invoke_subagent":
+        count += 1
+    if record.get("tool") == "invoke_subagent" or record.get("tool_name") == "invoke_subagent":
+        count += 1
+    if str(record.get("type", "")).upper() == "INVOKE_SUBAGENT":
+        count += 1
+    return count
+
+
+def _extract_tool_output_info(record: dict[str, Any]) -> tuple[bool, str, str]:
+    """Return (is_tool_output, tool_name, output_text)."""
+    rec_type = str(record.get("type", "")).upper()
+    role = str(record.get("role", "")).lower()
+    tool_name = str(
+        record.get("tool_name")
+        or record.get("tool")
+        or (record.get("toolCall") or {}).get("name")
+        or rec_type
+        or "tool"
+    )
+
+    if tool_name == "invoke_subagent" or rec_type == "INVOKE_SUBAGENT":
+        return False, tool_name, ""
+
+    for key in ("tool_output", "output", "result"):
+        val = record.get(key)
+        if isinstance(val, str) and val:
+            return True, tool_name, val
+
+    if rec_type in TOOL_RESULT_TYPES or role == "tool":
+        content = record.get("content")
+        if isinstance(content, str):
+            return True, tool_name, content
+
+    if isinstance(record.get("truncated_fields"), list) and record["truncated_fields"]:
+        if rec_type not in ("USER_INPUT", "PLANNER_RESPONSE"):
+            content = record.get("content")
+            return True, tool_name, content if isinstance(content, str) else ""
+
+    return False, tool_name, ""
+
+
+def _extract_always_on_edit_targets(record: dict[str, Any]) -> list[tuple[str, str]]:
+    """Return list of (tool_name, target_path) for any edit tool call/step targeting AGENTS.md or GEMINI.md."""
+    path_keys = (
+        "TargetFile",
+        "target_file",
+        "path",
+        "Path",
+        "file",
+        "file_path",
+        "filePath",
+        "AbsolutePath",
+        "absolute_path",
+    )
+
+    def _find_path(mapping: Any) -> str | None:
+        if not isinstance(mapping, dict):
+            return None
+        for key in path_keys:
+            val = mapping.get(key)
+            if isinstance(val, str) and val.strip():
+                return val.strip()
+        return None
+
+    def _is_always_on_md(target: str) -> bool:
+        basename = target.replace("\\", "/").rstrip("/").split("/")[-1]
+        return basename in ("AGENTS.md", "GEMINI.md")
+
+    def _parse_args(raw_args: Any) -> dict[str, Any] | None:
+        if isinstance(raw_args, dict):
+            return raw_args
+        if isinstance(raw_args, str):
+            try:
+                parsed = json.loads(raw_args)
+                if isinstance(parsed, dict):
+                    return parsed
+            except json.JSONDecodeError:
+                return None
+        return None
+
+    hits: list[tuple[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+
+    def _check_call(tname: str, container: dict[str, Any]) -> None:
+        if tname not in ALWAYS_ON_EDIT_TOOLS:
+            return
+        for candidate in (
+            _parse_args(container.get("args")),
+            _parse_args(container.get("arguments")),
+            _parse_args(container.get("input")),
+            container,
+        ):
+            target = _find_path(candidate)
+            if target and _is_always_on_md(target):
+                pair = (tname, target)
+                if pair not in seen:
+                    seen.add(pair)
+                    hits.append(pair)
+                break
+
+    for list_key in ("tool_calls", "toolCalls"):
+        tcalls = record.get(list_key)
+        if isinstance(tcalls, list):
+            for tc in tcalls:
+                if isinstance(tc, dict):
+                    tname = str(tc.get("name") or tc.get("tool") or "")
+                    _check_call(tname, tc)
+
+    tc_single = record.get("toolCall")
+    if isinstance(tc_single, dict):
+        tname = str(tc_single.get("name") or tc_single.get("tool") or "")
+        _check_call(tname, tc_single)
+
+    rec_type = str(record.get("type", "")).upper()
+    step_tool = str(record.get("tool_name") or record.get("tool") or rec_type)
+    if step_tool in ALWAYS_ON_EDIT_TOOLS or rec_type in ALWAYS_ON_EDIT_TOOLS:
+        effective_name = step_tool if step_tool in ALWAYS_ON_EDIT_TOOLS else rec_type
+        for candidate in (
+            record,
+            _parse_args(record.get("args")),
+            _parse_args(record.get("arguments")),
+            _parse_args(record.get("input")),
+            record.get("metadata"),
+        ):
+            target = _find_path(candidate)
+            if target and _is_always_on_md(target):
+                pair = (effective_name, target)
+                if pair not in seen:
+                    seen.add(pair)
+                    hits.append(pair)
+                break
+
+    return hits
+
+
+def run_session_autopsy(
+    transcripts_dir: Path,
+    extra_transcript_dirs: list[Path] | None = None,
+    transcript_cache: dict[Path, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    findings: list[Finding] = []
+    existing_dirs, loaded_transcripts = load_transcripts_once(
+        transcripts_dir,
+        extra_transcript_dirs=extra_transcript_dirs,
+        cache=transcript_cache,
+    )
+    if not existing_dirs:
+        return {
+            "transcripts_dir": str(transcripts_dir),
+            "scanned_roots": [],
+            "dir_exists": False,
+            "sessions_scanned": 0,
+            "sessions": [],
+            "findings": [],
+        }
+
+    sessions: list[dict[str, Any]] = []
+
+    for t_entry in loaded_transcripts:
+        t_path: Path = t_entry["path"]
+        parsed_records: list[tuple[int, dict[str, Any]]] = t_entry["parsed_records"]
+        malformed_lines: int = t_entry["malformed_lines"]
+        full_map: dict[int, str] = t_entry["full_map"]
+        session_id: str = t_entry["session_id"]
+
+        user_turns = 0
+        model_turns = 0
+        explicit_turns: set[int] = set()
+        compaction_resets = 0
+        subagent_calls = 0
+        cumulative_bytes = 0
+        cumulative_est_tokens = 0
+        peak_step_tokens = 0
+        trajectory_samples: list[dict[str, int]] = []
+        large_tool_outputs: list[dict[str, Any]] = []
+        models_observed: list[str] = []
+        efforts_observed: list[str] = []
+        model_or_effort_swaps = 0
+        effort_swaps = 0
+        last_effort: str | None = None
+        logged_input_tokens = 0
+        logged_output_tokens = 0
+        logged_cache_read_tokens = 0
+        last_logged_context: int | None = None
+
+        current_segment: dict[str, Any] | None = None
+        model_swaps: list[dict[str, Any]] = []
+        pending_swap_turn = False
+        pending_swap_for_tokens: dict[str, Any] | None = None
+        swap_turn_input_tokens: list[int] = []
+        steady_turn_input_tokens: list[int] = []
+
+        pending_always_on_edit: dict[str, Any] | None = None
+        mid_session_always_on_edits: list[dict[str, Any]] = []
+
+        for idx, (line_bytes, rec) in enumerate(parsed_records):
+            step_idx = rec.get("step_index", idx)
+            rec_type = str(rec.get("type", "")).upper()
+            role = str(rec.get("role", "")).lower()
+            source = str(rec.get("source", "")).upper()
+
+            is_user = rec_type == "USER_INPUT" or role == "user" or source == "USER_EXPLICIT"
+            is_model = rec_type == "PLANNER_RESPONSE" or role == "assistant" or source == "MODEL"
+            is_compaction = rec_type in COMPACTION_RESET_TYPES or str(rec.get("event", "")).lower() in ("compact", "clear")
+
+            if is_user:
+                user_turns += 1
+            if is_model:
+                model_turns += 1
+            if "turn" in rec:
+                try:
+                    explicit_turns.add(int(rec["turn"]))
+                except (TypeError, ValueError):
+                    pass
+            current_turn = max(1, len(explicit_turns), user_turns, model_turns)
+
+            in_tok_raw = rec.get("input_tokens")
+            out_tok_raw = rec.get("output_tokens")
+            cache_tok_raw = rec.get("cache_read_tokens")
+            has_in_tok = isinstance(in_tok_raw, int) and in_tok_raw >= 0
+            has_cache_tok = isinstance(cache_tok_raw, int) and cache_tok_raw >= 0
+            if has_in_tok:
+                logged_input_tokens += in_tok_raw
+            if isinstance(out_tok_raw, int) and out_tok_raw >= 0:
+                logged_output_tokens += out_tok_raw
+            if has_cache_tok:
+                logged_cache_read_tokens += cache_tok_raw
+
+            logged_turn_context: int | None = None
+            if has_in_tok or has_cache_tok:
+                logged_turn_context = (in_tok_raw if has_in_tok else 0) + (cache_tok_raw if has_cache_tok else 0)
+                last_logged_context = logged_turn_context
+
+            if is_compaction:
+                compaction_resets += 1
+                pending_always_on_edit = None
+            elif is_model and pending_always_on_edit is not None:
+                mid_session_always_on_edits.append(
+                    {
+                        **pending_always_on_edit,
+                        "subsequent_model_turn": current_turn,
+                        "subsequent_step_index": step_idx,
+                    }
+                )
+                pending_always_on_edit = None
+
+            if current_turn > 1:
+                edit_targets = _extract_always_on_edit_targets(rec)
+                if edit_targets and pending_always_on_edit is None:
+                    tname, target_path = edit_targets[0]
+                    pending_always_on_edit = {
+                        "step_index": step_idx,
+                        "turn": current_turn,
+                        "tool": tname,
+                        "path": target_path,
+                    }
+
+            subagent_calls += _count_subagent_calls(rec)
+
+            text_parts: list[str] = []
+            for key in ("content", "thinking", "output", "tool_output", "result", "text"):
+                val = rec.get(key)
+                if isinstance(val, str) and val:
+                    text_parts.append(val)
+            for list_key in ("tool_calls", "toolCalls"):
+                if isinstance(rec.get(list_key), list):
+                    text_parts.append(json.dumps(rec[list_key]))
+            step_text = "\n".join(text_parts)
+            step_est_tokens = estimate_tokens(step_text) if step_text else max(1, line_bytes // 4)
+
+            cumulative_bytes += line_bytes
+            cumulative_est_tokens += step_est_tokens
+            if step_est_tokens > peak_step_tokens:
+                peak_step_tokens = step_est_tokens
+
+            model, effort = _extract_model_and_effort(rec)
+            model_swapped_here = False
+            effort_swapped_here = False
+
+            if model:
+                if model not in models_observed:
+                    models_observed.append(model)
+                if current_segment is None:
+                    current_segment = {
+                        "model": model,
+                        "start_turn": current_turn,
+                        "end_turn": current_turn,
+                        "turns_set": {current_turn},
+                        "entry_swap": None,
+                    }
+                elif model != current_segment["model"]:
+                    model_swapped_here = True
+                    model_or_effort_swaps += 1
+                    prev_segment = current_segment
+                    if logged_turn_context is not None:
+                        swap_ctx = logged_turn_context
+                    elif last_logged_context is not None and rec_type == "USER_SETTINGS_CHANGE":
+                        swap_ctx = last_logged_context
+                    else:
+                        swap_ctx = cumulative_est_tokens
+
+                    turns_since_prev = (
+                        max(1, prev_segment["turn_count"])
+                        if prev_segment["entry_swap"] is not None
+                        else None
+                    )
+                    swap_event = {
+                        "from_model": prev_segment["model"],
+                        "to_model": model,
+                        "turn": current_turn,
+                        "step_index": step_idx,
+                        "context_tokens": swap_ctx,
+                        "has_logged_context": logged_turn_context is not None,
+                        "turns_since_prev_swap": turns_since_prev,
+                        "into_segment_turns": 1,
+                    }
+                    if prev_segment["entry_swap"] is not None:
+                        prev_segment["entry_swap"]["into_segment_turns"] = prev_segment["turn_count"]
+                    model_swaps.append(swap_event)
+                    current_segment = {
+                        "model": model,
+                        "start_turn": current_turn,
+                        "end_turn": current_turn,
+                        "turns_set": {current_turn},
+                        "entry_swap": swap_event,
+                    }
+                else:
+                    current_segment["end_turn"] = current_turn
+                    current_segment["turns_set"].add(current_turn)
+                current_segment["turn_count"] = len(current_segment["turns_set"])
+
+            if effort:
+                if effort not in efforts_observed:
+                    efforts_observed.append(effort)
+                if last_effort is not None and effort != last_effort:
+                    effort_swapped_here = True
+                    effort_swaps += 1
+                    model_or_effort_swaps += 1
+                last_effort = effort
+
+            if model_swapped_here or effort_swapped_here:
+                pending_swap_turn = True
+                if model_swapped_here:
+                    pending_swap_for_tokens = model_swaps[-1]
+
+            if has_in_tok and (is_model or model_swapped_here or effort_swapped_here):
+                if pending_swap_turn:
+                    swap_turn_input_tokens.append(in_tok_raw)
+                    if pending_swap_for_tokens is not None and not pending_swap_for_tokens["has_logged_context"]:
+                        pending_swap_for_tokens["context_tokens"] = logged_turn_context
+                        pending_swap_for_tokens["has_logged_context"] = True
+                    pending_swap_turn = False
+                    pending_swap_for_tokens = None
+                else:
+                    steady_turn_input_tokens.append(in_tok_raw)
+
+            if idx == 0 or idx == len(parsed_records) - 1 or (idx + 1) % 10 == 0:
+                trajectory_samples.append(
+                    {
+                        "step_index": int(step_idx) if isinstance(step_idx, int) else idx,
+                        "cumulative_bytes": cumulative_bytes,
+                        "cumulative_est_tokens": cumulative_est_tokens,
+                    }
+                )
+
+            is_tool_out, tool_name, out_text = _extract_tool_output_info(rec)
+            if is_tool_out:
+                if isinstance(step_idx, int) and step_idx in full_map and len(full_map[step_idx]) > len(out_text):
+                    out_text = full_map[step_idx]
+                out_chars = len(out_text)
+                out_tokens = estimate_tokens(out_text)
+                clipped = bool(rec.get("truncated_fields"))
+                if (
+                    out_chars > LARGE_TOOL_OUTPUT_CHAR_LIMIT
+                    or out_tokens > LARGE_TOOL_OUTPUT_TOKEN_LIMIT
+                    or clipped
+                ):
+                    large_tool_outputs.append(
+                        {
+                            "step_index": step_idx,
+                            "tool": tool_name,
+                            "chars": out_chars,
+                            "est_tokens": out_tokens,
+                            "truncated": clipped,
+                        }
+                    )
+
+        if current_segment is not None and current_segment["entry_swap"] is not None:
+            current_segment["entry_swap"]["into_segment_turns"] = current_segment["turn_count"]
+
+        ping_pong_events = [
+            s
+            for s in model_swaps
+            if s["context_tokens"] >= HIGH_DEPTH_SWAP_CONTEXT_LIMIT
+            and s["turns_since_prev_swap"] is not None
+            and s["turns_since_prev_swap"] <= PING_PONG_MAX_TURNS_BETWEEN_SWAPS
+        ]
+        ping_pong_swaps = len(ping_pong_events)
+        healthy_orchestrator_bursts = sum(
+            1
+            for s in model_swaps
+            if s["context_tokens"] < HIGH_DEPTH_SWAP_CONTEXT_LIMIT
+            and s["into_segment_turns"] >= ORCHESTRATOR_MIN_BURST_TURNS
+        )
+        peak_swap_context_tokens = max((int(s["context_tokens"]) for s in model_swaps), default=0)
+
+        uncached_spike_ratio: float | None = None
+        swap_excess_uncached_tokens = 0
+        if swap_turn_input_tokens and steady_turn_input_tokens:
+            steady_mean = sum(steady_turn_input_tokens) / len(steady_turn_input_tokens)
+            swap_mean = sum(swap_turn_input_tokens) / len(swap_turn_input_tokens)
+            if steady_mean > 0:
+                uncached_spike_ratio = round(swap_mean / steady_mean, 2)
+                swap_excess_uncached_tokens = int(sum(max(0.0, t - steady_mean) for t in swap_turn_input_tokens))
+
+        only_healthy_orchestrator_swaps = (
+            len(efforts_observed) <= 1
+            and effort_swaps == 0
+            and len(model_swaps) > 0
+            and healthy_orchestrator_bursts >= 1
+            and ping_pong_swaps == 0
+            and all(
+                s["context_tokens"] < HIGH_DEPTH_SWAP_CONTEXT_LIMIT
+                and s["into_segment_turns"] >= ORCHESTRATOR_MIN_BURST_TURNS
+                for s in model_swaps
+            )
+        )
+
+        turn_count = (
+            max(len(explicit_turns), user_turns, model_turns)
+            if (explicit_turns or user_turns or model_turns)
+            else len(parsed_records)
+        )
+        monotonic = turn_count > 1 and compaction_resets == 0
+        total_logged_input = logged_input_tokens + logged_cache_read_tokens
+        cache_hit_pct = (
+            round((logged_cache_read_tokens / total_logged_input) * 100.0, 1)
+            if total_logged_input > 0
+            else None
+        )
+
+        session_summary = {
+            "session_id": session_id,
+            "path": str(t_path),
+            "step_count": len(parsed_records),
+            "turn_count": turn_count,
+            "user_turns": user_turns,
+            "model_turns": model_turns,
+            "total_bytes": cumulative_bytes,
+            "total_est_tokens": cumulative_est_tokens,
+            "peak_step_est_tokens": peak_step_tokens,
+            "logged_input_tokens": logged_input_tokens,
+            "logged_output_tokens": logged_output_tokens,
+            "logged_cache_read_tokens": logged_cache_read_tokens,
+            "cache_hit_pct": cache_hit_pct,
+            "compaction_resets": compaction_resets,
+            "monotonic": monotonic,
+            "trajectory_samples": trajectory_samples,
+            "subagent_calls": subagent_calls,
+            "large_tool_outputs_count": len(large_tool_outputs),
+            "large_tool_outputs": large_tool_outputs[:10],
+            "models_observed": models_observed,
+            "efforts_observed": efforts_observed,
+            "model_or_effort_swaps": model_or_effort_swaps,
+            "ping_pong_swaps": ping_pong_swaps,
+            "healthy_orchestrator_bursts": healthy_orchestrator_bursts,
+            "peak_swap_context_tokens": peak_swap_context_tokens,
+            "uncached_spike_ratio": uncached_spike_ratio,
+            "swap_excess_uncached_tokens": swap_excess_uncached_tokens,
+            "mid_session_always_on_edits": len(mid_session_always_on_edits),
+            "malformed_lines": malformed_lines,
+        }
+        sessions.append(session_summary)
+
+        if turn_count > ENDLESS_SESSION_TURN_LIMIT and compaction_resets == 0:
+            findings.append(
+                Finding(
+                    id="ENDLESS_UNCOMPACTED_SESSION",
+                    section="session-autopsy",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` ran {turn_count} turns ({cumulative_est_tokens} cumulative "
+                        "est. tokens) monotonically with zero `/compact` or `/clear` resets."
+                    ),
+                    recommendation=(
+                        "Run `/clear` (`/new`) between unrelated tasks and `/compact <next-step>` after "
+                        "exploration milestones to avoid linear KV-cache prefix bloat."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "turn_count": turn_count,
+                        "total_est_tokens": cumulative_est_tokens,
+                        "total_bytes": cumulative_bytes,
+                    },
+                )
+            )
+
+        if large_tool_outputs:
+            max_chars = max(item["chars"] for item in large_tool_outputs)
+            max_tok = max(item["est_tokens"] for item in large_tool_outputs)
+            findings.append(
+                Finding(
+                    id="LARGE_UNDELEGATED_TOOL_OUTPUT",
+                    section="session-autopsy",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` ingested {len(large_tool_outputs)} large tool output(s) "
+                        f"(peak {max_chars} chars / {max_tok} est. tokens; `invoke_subagent` calls: "
+                        f"{subagent_calls})."
+                    ),
+                    recommendation=(
+                        "Delegate noisy exploratory searches/test runs to isolated subagents (`invoke_subagent`), "
+                        "scope reads with `@file`/`StartLine`/`EndLine`, and enforce quiet test flags."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "count": len(large_tool_outputs),
+                        "max_chars": max_chars,
+                        "max_est_tokens": max_tok,
+                        "subagent_calls": subagent_calls,
+                    },
+                )
+            )
+
+        if model_or_effort_swaps > 0 and not only_healthy_orchestrator_swaps:
+            findings.append(
+                Finding(
+                    id="MID_SESSION_MODEL_OR_EFFORT_SWAP",
+                    section="session-autopsy",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` detected {model_or_effort_swaps} mid-session model/effort "
+                        f"swap(s) (models: {models_observed or ['unknown']}, efforts: {efforts_observed or ['default']}). "
+                        "Changing model or `/effort` mid-session invalidates the KV prompt cache prefix (0% cache hit)."
+                    ),
+                    recommendation=(
+                        "Lock model and `/effort` at Turn 1, or run `/compact <next-step>` before switching "
+                        "to a frontier model (`Gemini 4 Neon`), especially above 120K-150K context."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "swaps": model_or_effort_swaps,
+                        "models_observed": models_observed,
+                        "efforts_observed": efforts_observed,
+                        "peak_swap_context_tokens": peak_swap_context_tokens,
+                        "uncached_spike_ratio": uncached_spike_ratio,
+                    },
+                )
+            )
+
+        if ping_pong_swaps > 0:
+            findings.append(
+                Finding(
+                    id="HIGH_DEPTH_PING_PONG_SWAP",
+                    section="session-autopsy",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` hit {ping_pong_swaps} high-depth (`>=120K` context, `<=3`-turn) "
+                        f"ping-pong model swap(s) (peak swap context: {peak_swap_context_tokens:,} tokens; "
+                        f"uncached spike ratio: {uncached_spike_ratio}x)."
+                    ),
+                    recommendation=(
+                        "Run warm `/compact <next-step>` before frontier hand-backs above `120K-150K`, "
+                        "or lock standalone `Gemini 4 Neon` for deep multi-file debugging."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "ping_pong_swaps": ping_pong_swaps,
+                        "peak_swap_context_tokens": peak_swap_context_tokens,
+                        "uncached_spike_ratio": uncached_spike_ratio,
+                    },
+                )
+            )
+
+        if mid_session_always_on_edits:
+            edited_paths = sorted({e["path"] for e in mid_session_always_on_edits})
+            findings.append(
+                Finding(
+                    id="MID_SESSION_ALWAYS_ON_EDIT",
+                    section="session-autopsy",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` edited always-on instruction file(s) mid-session "
+                        f"({', '.join(edited_paths)}) across {len(mid_session_always_on_edits)} uncompacted "
+                        "continuation(s), wiping the downstream Turn N+1 KV-cache prefix."
+                    ),
+                    recommendation=(
+                        "Run warm `/compact <next-step>` immediately after editing `AGENTS.md` or `GEMINI.md` "
+                        "mid-session, or stage rule updates inside `.agents/rules/*.md` / `SKILL.md` bodies."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "edits": len(mid_session_always_on_edits),
+                        "paths": edited_paths,
+                        "events": mid_session_always_on_edits[:10],
+                    },
+                )
+            )
+
+    return {
+        "transcripts_dir": str(transcripts_dir),
+        "scanned_roots": [str(d) for d in existing_dirs],
+        "dir_exists": True,
+        "sessions_scanned": len(sessions),
+        "sessions": sessions,
+        "findings": [asdict(f) for f in findings],
+    }
+
+
+def _extract_tool_calls_from_record(rec: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Extract normalized (tool_name_lower, args_dict) pairs from a transcript record."""
+    calls: list[tuple[str, dict[str, Any]]] = []
+
+    def _parse_args(raw_args: Any) -> dict[str, Any]:
+        if isinstance(raw_args, dict):
+            return raw_args
+        if isinstance(raw_args, str):
+            try:
+                parsed = json.loads(raw_args)
+                if isinstance(parsed, dict):
+                    return parsed
+            except json.JSONDecodeError:
+                return {}
+        return {}
+
+    def _add_call(obj: Any) -> None:
+        if not isinstance(obj, dict):
+            return
+        name = str(obj.get("name") or obj.get("tool") or obj.get("tool_name") or "").strip().lower()
+        if not name:
+            return
+        args = _parse_args(obj.get("args") or obj.get("arguments") or obj.get("input"))
+        calls.append((name, args))
+
+    for list_key in ("tool_calls", "toolCalls"):
+        raw_list = rec.get(list_key)
+        if isinstance(raw_list, list):
+            for tc in raw_list:
+                _add_call(tc)
+
+    if isinstance(rec.get("toolCall"), dict):
+        _add_call(rec["toolCall"])
+
+    return calls
+
+
+def _extract_target_path_from_mapping(mapping: Any) -> str | None:
+    if not isinstance(mapping, dict):
+        return None
+    for key in (
+        "TargetFile",
+        "target_file",
+        "AbsolutePath",
+        "absolute_path",
+        "FilePath",
+        "file_path",
+        "Path",
+        "path",
+        "file",
+    ):
+        val = mapping.get(key)
+        if isinstance(val, str) and val.strip():
+            return val.strip()
+    return None
+
+
+def _norm_edit_target(path: str) -> str:
+    norm = path.replace("\\", "/").strip()
+    if norm.startswith("./"):
+        norm = norm[2:]
+    return norm
+
+
+def _evaluate_preflight_route(
+    prompt_text: str | None,
+    model_name: str | None,
+) -> dict[str, Any] | None:
+    if prompt_text is None and model_name is None:
+        return None
+
+    prompt = (prompt_text or "").strip()
+    model = (model_name or "").strip()
+    _heavy_reasoning_re, light_model_re, xhigh_re, heavy_standalone_re = _get_session_fence_patterns()
+
+    fence_result: dict[str, Any] = {}
+    fence_mod = _load_session_fence_module()
+    if fence_mod is not None and hasattr(fence_mod, "evaluate_session"):
+        try:
+            res = fence_mod.evaluate_session({"modelName": model, "lastUserInput": prompt}, env={})
+            if isinstance(res, dict):
+                fence_result = res
+        except Exception:
+            fence_result = {}
+
+    ephemeral_msg = ""
+    steps = fence_result.get("injectSteps")
+    if isinstance(steps, list) and steps and isinstance(steps[0], dict):
+        msg = steps[0].get("ephemeralMessage")
+        if isinstance(msg, str):
+            ephemeral_msg = msg
+
+    is_heavy_reasoning = _is_heavy_reasoning_prompt(prompt)
+    has_xhigh_model = bool(model and xhigh_re.search(model))
+    has_xhigh_prompt = bool(re.search(r"(?:^|\s)(?:/effort\s+xhigh|--effort(?:=|\s+)xhigh)\b", prompt, re.IGNORECASE))
+    is_light_or_orch = bool(model and light_model_re.search(model) and not has_xhigh_model)
+    is_frontier = bool(model and heavy_standalone_re.search(model) and not is_light_or_orch)
+
+    return {
+        "model": model,
+        "prompt_provided": bool(prompt),
+        "is_heavy_reasoning": is_heavy_reasoning,
+        "is_light_or_orchestrated": is_light_or_orch,
+        "is_frontier_standalone": is_frontier,
+        "xhigh_overprovisioning": bool((has_xhigh_model or has_xhigh_prompt) and not is_heavy_reasoning),
+        "fence_triggered": bool(ephemeral_msg),
+        "ephemeral_message": ephemeral_msg,
+    }
+
+
+def run_route_audit(
+    workspace: Path,
+    transcripts_dir: Path | None = None,
+    extra_transcript_dirs: list[Path] | None = None,
+    prompt_text: str | None = None,
+    model_name: str | None = None,
+    transcript_cache: dict[Path, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    findings: list[Finding] = []
+    _heavy_reasoning_re, light_model_re, xhigh_re, heavy_standalone_re = _get_session_fence_patterns()
+
+    preflight_info = _evaluate_preflight_route(prompt_text, model_name)
+    if preflight_info and preflight_info["xhigh_overprovisioning"]:
+        findings.append(
+            Finding(
+                id="XHIGH_OVERPROVISIONING",
+                section="route-audit",
+                severity="warn",
+                file=str(workspace),
+                message=(
+                    f"Pre-flight model/effort `{preflight_info['model'] or 'xhigh'}` uses `xhigh`/`max` "
+                    "on a routine or non-architecture prompt (+72% quota burn vs `high`)."
+                ),
+                recommendation=(
+                    "Switch to `/effort high` (`~42%` savings) for coding/debugging or `Hydrogen`/`--effort low` "
+                    "for trivial edits; offload broad reads to `@repo-scout` (`flash`)."
+                ),
+                metrics={
+                    "source": "preflight",
+                    "model": preflight_info["model"],
+                    "quota_burn_delta": "+72%",
+                },
+            )
+        )
+
+    agents_report = _discover_agents(workspace)
+    for agent in agents_report:
+        role_blob = f"{agent['stem']} {agent['name']} {agent['description']}"
+        is_read_only_role = bool(
+            re.search(r"\b(?:scout|reviewer|review|auditor|audit|read[- ]?only|readonly)\b", role_blob, re.IGNORECASE)
+            or agent["command_execution_policy"].lower() == "off"
+        )
+        if not is_read_only_role:
+            continue
+
+        model_val = agent["model"]
+        has_frontier_model = bool(
+            model_val
+            and (heavy_standalone_re.search(model_val) or xhigh_re.search(model_val))
+            and not light_model_re.search(model_val)
+        )
+        unsafe_write_tools = [t for t in agent["tools"] if t.lower() in UNSAFE_AGENT_WRITE_TOOLS]
+
+        if has_frontier_model or unsafe_write_tools:
+            reasons: list[str] = []
+            if has_frontier_model:
+                reasons.append(f"uses frontier model `{model_val}` instead of `flash`")
+            if unsafe_write_tools:
+                reasons.append(f"grants file-write tool(s): {', '.join(unsafe_write_tools)}")
+            findings.append(
+                Finding(
+                    id="AGENT_SUBAGENT_MODEL_BLOAT",
+                    section="route-audit",
+                    severity="warn",
+                    file=agent["path"],
+                    message=(
+                        f"Read-only scout/reviewer/auditor agent `{agent['name']}` "
+                        f"{' and '.join(reasons)}."
+                    ),
+                    recommendation=(
+                        "Pin scout/reviewer/auditor agents to `model: flash` with `inheritMcp: false` "
+                        "and remove file-write tools (`write_file`, `edit_file`, `replace_file_content`)."
+                    ),
+                    metrics={
+                        "agent": agent["name"],
+                        "model": model_val,
+                        "frontier_model": has_frontier_model,
+                        "unsafe_write_tools": unsafe_write_tools,
+                    },
+                )
+            )
+
+    _existing_dirs, loaded_transcripts = load_transcripts_once(
+        transcripts_dir,
+        extra_transcript_dirs=extra_transcript_dirs,
+        cache=transcript_cache,
+    )
+
+    sessions_route: list[dict[str, Any]] = []
+    for t_entry in loaded_transcripts:
+        t_path: Path = t_entry["path"]
+        parsed_records: list[tuple[int, dict[str, Any]]] = t_entry["parsed_records"]
+        full_map: dict[int, str] = t_entry["full_map"]
+        session_id: str = t_entry["session_id"]
+
+        models_observed: list[str] = []
+        efforts_observed: list[str] = []
+        user_texts: list[str] = []
+        subagent_calls = 0
+        orchestrator_detected = False
+        sub120k_edit_cmd_steps = 0
+        pending_edit_cmd_calls: dict[str, int] = {}
+        large_read_outputs: list[dict[str, Any]] = []
+        is_swarm_session = False
+        swarm_workers_added: list[str] = []
+        swarm_worker_set: set[str] = set()
+        file_editors: dict[str, set[str]] = {}
+        cumulative_est_tokens = 0
+        last_logged_context: int | None = None
+
+        for idx, (line_bytes, rec) in enumerate(parsed_records):
+            step_idx = rec.get("step_index", idx)
+            rec_type = str(rec.get("type", "")).upper()
+            role = str(rec.get("role", "")).lower()
+            source = str(rec.get("source", "")).upper()
+
+            in_tok_raw = rec.get("input_tokens")
+            cache_tok_raw = rec.get("cache_read_tokens")
+            has_in_tok = isinstance(in_tok_raw, int) and in_tok_raw >= 0
+            has_cache_tok = isinstance(cache_tok_raw, int) and cache_tok_raw >= 0
+            if has_in_tok or has_cache_tok:
+                last_logged_context = (in_tok_raw if has_in_tok else 0) + (cache_tok_raw if has_cache_tok else 0)
+            current_ctx = last_logged_context if last_logged_context is not None else cumulative_est_tokens
+
+            text_parts: list[str] = []
+            for key in ("content", "thinking", "output", "tool_output", "result", "text"):
+                val = rec.get(key)
+                if isinstance(val, str) and val:
+                    text_parts.append(val)
+            for list_key in ("tool_calls", "toolCalls"):
+                if isinstance(rec.get(list_key), list):
+                    text_parts.append(json.dumps(rec[list_key]))
+            step_text = "\n".join(text_parts)
+            step_est_tokens = estimate_tokens(step_text) if step_text else max(1, line_bytes // 4)
+            cumulative_est_tokens += step_est_tokens
+
+            is_user = rec_type == "USER_INPUT" or role == "user" or source == "USER_EXPLICIT"
+            if is_user:
+                raw_u = rec.get("content") or rec.get("text") or ""
+                if isinstance(raw_u, str) and raw_u.strip():
+                    cleaned_u = re.sub(r"</?USER_REQUEST>", "", raw_u).strip()
+                    if cleaned_u:
+                        user_texts.append(cleaned_u)
+                        if re.match(r"^/swarm\b", cleaned_u, re.IGNORECASE):
+                            is_swarm_session = True
+
+            model, effort = _extract_model_and_effort(rec)
+            if model:
+                if model not in models_observed:
+                    models_observed.append(model)
+                if re.search(r"orchestrator|hydrogen", model, re.IGNORECASE):
+                    orchestrator_detected = True
+            if effort and effort not in efforts_observed:
+                efforts_observed.append(effort)
+            if str(rec.get("mode", "")).strip().lower() == "orchestrator":
+                orchestrator_detected = True
+            if str(rec.get("mode", "")).strip().lower() == "swarm":
+                is_swarm_session = True
+            if isinstance(rec.get("swarm_workers"), list):
+                is_swarm_session = True
+                for w in rec["swarm_workers"]:
+                    w_str = str(w).strip()
+                    if w_str and w_str not in swarm_worker_set:
+                        swarm_worker_set.add(w_str)
+                        swarm_workers_added.append(w_str)
+
+            subagent_calls += _count_subagent_calls(rec)
+
+            actor = str(
+                rec.get("agent")
+                or rec.get("worker")
+                or rec.get("sender")
+                or rec.get("subagent")
+                or rec.get("author")
+                or ""
+            ).strip()
+
+            def _register_swarm_add(mapping: dict[str, Any]) -> None:
+                action = str(mapping.get("action") or "").strip().lower()
+                if action != "add":
+                    return
+                w_base = str(mapping.get("name") or "").strip() or f"worker-{len(swarm_workers_added) + 1}"
+                tasks_arg = mapping.get("tasks")
+                n_arg = mapping.get("n")
+                if isinstance(tasks_arg, list) and tasks_arg:
+                    for k in range(len(tasks_arg)):
+                        w_id = f"{w_base}-{k + 1}"
+                        if w_id not in swarm_worker_set:
+                            swarm_worker_set.add(w_id)
+                            swarm_workers_added.append(w_id)
+                elif isinstance(n_arg, int) and not isinstance(n_arg, bool) and n_arg > 1:
+                    for k in range(n_arg):
+                        w_id = f"{w_base}-{k + 1}"
+                        if w_id not in swarm_worker_set:
+                            swarm_worker_set.add(w_id)
+                            swarm_workers_added.append(w_id)
+                else:
+                    if w_base not in swarm_worker_set:
+                        swarm_worker_set.add(w_base)
+                        swarm_workers_added.append(w_base)
+
+            tcalls = _extract_tool_calls_from_record(rec)
+            for tname, targs in tcalls:
+                call_actor = str(targs.get("agent") or targs.get("worker") or actor or "").strip()
+                if tname == "swarm":
+                    is_swarm_session = True
+                    _register_swarm_add(targs)
+                if tname in EDIT_OR_CMD_TOOLS:
+                    pending_edit_cmd_calls[tname] = pending_edit_cmd_calls.get(tname, 0) + 1
+                    if current_ctx < HIGH_DEPTH_SWAP_CONTEXT_LIMIT:
+                        sub120k_edit_cmd_steps += 1
+                if tname in EDIT_ONLY_TOOLS and call_actor:
+                    target = _extract_target_path_from_mapping(targs)
+                    if target:
+                        file_editors.setdefault(_norm_edit_target(target), set()).add(call_actor)
+
+            step_tool_lower = str(rec.get("tool_name") or rec.get("tool") or "").strip().lower()
+            is_direct_swarm = rec_type == "SWARM" or (step_tool_lower == "swarm" and rec_type != "PLANNER_RESPONSE")
+            if is_direct_swarm:
+                is_swarm_session = True
+                step_args: dict[str, Any] = {}
+                for akey in ("args", "arguments", "input"):
+                    raw_a = rec.get(akey)
+                    if isinstance(raw_a, dict):
+                        step_args = raw_a
+                        break
+                    if isinstance(raw_a, str):
+                        try:
+                            parsed_a = json.loads(raw_a)
+                            if isinstance(parsed_a, dict):
+                                step_args = parsed_a
+                                break
+                        except json.JSONDecodeError:
+                            pass
+                merged_swarm = {**rec, **step_args} if step_args else rec
+                _register_swarm_add(merged_swarm)
+
+            if rec_type != "PLANNER_RESPONSE" and (rec_type in EDIT_OR_CMD_STEP_TYPES or step_tool_lower in EDIT_OR_CMD_TOOLS):
+                norm_step_tool = step_tool_lower if step_tool_lower in EDIT_OR_CMD_TOOLS else rec_type.lower()
+                consumed = False
+                if pending_edit_cmd_calls.get(norm_step_tool, 0) > 0:
+                    pending_edit_cmd_calls[norm_step_tool] -= 1
+                    consumed = True
+                elif rec_type in EDIT_ONLY_STEP_TYPES:
+                    for edit_key in EDIT_ONLY_TOOLS:
+                        if pending_edit_cmd_calls.get(edit_key, 0) > 0:
+                            pending_edit_cmd_calls[edit_key] -= 1
+                            consumed = True
+                            break
+                if not consumed and current_ctx < HIGH_DEPTH_SWAP_CONTEXT_LIMIT:
+                    sub120k_edit_cmd_steps += 1
+
+                if (rec_type in EDIT_ONLY_STEP_TYPES or step_tool_lower in EDIT_ONLY_TOOLS) and actor:
+                    raw_step_args = rec.get("args") or rec.get("arguments") or rec.get("input")
+                    if isinstance(raw_step_args, str):
+                        try:
+                            raw_step_args = json.loads(raw_step_args)
+                        except json.JSONDecodeError:
+                            raw_step_args = None
+                    target = (
+                        _extract_target_path_from_mapping(rec)
+                        or _extract_target_path_from_mapping(rec.get("metadata"))
+                        or _extract_target_path_from_mapping(raw_step_args)
+                    )
+                    if target:
+                        file_editors.setdefault(_norm_edit_target(target), set()).add(actor)
+
+            is_tool_out, tool_name, out_text = _extract_tool_output_info(rec)
+            if is_tool_out and (
+                rec_type in BROAD_READ_TOOL_TYPES or tool_name.strip().lower() in BROAD_READ_TOOL_NAMES
+            ):
+                if isinstance(step_idx, int) and step_idx in full_map and len(full_map[step_idx]) > len(out_text):
+                    out_text = full_map[step_idx]
+                out_chars = len(out_text)
+                clipped = bool(rec.get("truncated_fields"))
+                if out_chars > ROUTE_TELEPHONE_CHAR_LIMIT or clipped:
+                    large_read_outputs.append(
+                        {
+                            "step_index": step_idx,
+                            "tool": tool_name,
+                            "chars": out_chars,
+                            "est_tokens": estimate_tokens(out_text),
+                        }
+                    )
+
+        has_xhigh = any(xhigh_re.search(e) for e in efforts_observed) or any(xhigh_re.search(m) for m in models_observed)
+        is_heavy_reasoning = any(_is_heavy_reasoning_prompt(u) for u in user_texts)
+        has_frontier_standalone = any(
+            heavy_standalone_re.search(m) and not light_model_re.search(m) for m in models_observed
+        )
+        has_frontier_any = any(heavy_standalone_re.search(m) for m in models_observed)
+        overlapping_files = sorted(path for path, editors in file_editors.items() if len(editors) >= 2)
+        swarm_workers_count = max(len(swarm_worker_set), subagent_calls) if (is_swarm_session and not swarm_worker_set) else len(swarm_worker_set)
+
+        sessions_route.append(
+            {
+                "session_id": session_id,
+                "path": str(t_path),
+                "models_observed": models_observed,
+                "efforts_observed": efforts_observed,
+                "orchestrator_detected": orchestrator_detected,
+                "subagent_calls": subagent_calls,
+                "sub120k_edit_cmd_steps": sub120k_edit_cmd_steps,
+                "large_read_outputs_count": len(large_read_outputs),
+                "is_swarm_session": is_swarm_session,
+                "swarm_workers_count": swarm_workers_count,
+                "overlapping_files": overlapping_files,
+                "total_est_tokens": cumulative_est_tokens,
+            }
+        )
+
+        if has_xhigh and not is_heavy_reasoning:
+            findings.append(
+                Finding(
+                    id="XHIGH_OVERPROVISIONING",
+                    section="route-audit",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` used `xhigh`/`max` effort on routine/non-architecture work "
+                        f"(+72% quota burn vs `high`; models={models_observed or ['unknown']}, efforts={efforts_observed or ['xhigh']})."
+                    ),
+                    recommendation=(
+                        "Switch default effort to `/effort high` (`~42%` savings) and reserve `xhigh` for "
+                        "architecture, formal proofs, or hard root-cause evals."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "models_observed": models_observed,
+                        "efforts_observed": efforts_observed,
+                        "total_est_tokens": cumulative_est_tokens,
+                        "quota_burn_delta": "+72%",
+                    },
+                )
+            )
+
+        if (
+            has_frontier_standalone
+            and not orchestrator_detected
+            and subagent_calls == 0
+            and sub120k_edit_cmd_steps >= ROUTE_MIN_EDIT_CMD_STEPS
+        ):
+            findings.append(
+                Finding(
+                    id="STANDALONE_NEON_MULTI_FILE_LOOP",
+                    section="route-audit",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` ran standalone frontier model ({', '.join(models_observed)}) across "
+                        f"{sub120k_edit_cmd_steps} edit/command steps <120K context without `Orchestrator` or `invoke_subagent`."
+                    ),
+                    recommendation=(
+                        "Use `Orchestrator (Neon)` for `<120K` multi-file edit-test loops (`~24%` quota savings) "
+                        "and delegate discovery/reviews to `@repo-scout` / `@diff-reviewer` (`flash`)."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "sub120k_edit_cmd_steps": sub120k_edit_cmd_steps,
+                        "models_observed": models_observed,
+                        "total_est_tokens": cumulative_est_tokens,
+                    },
+                )
+            )
+
+        if (is_swarm_session and swarm_workers_count < ROUTE_SWARM_MIN_WORKERS) or overlapping_files:
+            detail = (
+                f"spawned only {swarm_workers_count} worker(s) (<{ROUTE_SWARM_MIN_WORKERS})"
+                if (is_swarm_session and swarm_workers_count < ROUTE_SWARM_MIN_WORKERS)
+                else f"hit overlapping worker edits on {', '.join(overlapping_files)}"
+            )
+            findings.append(
+                Finding(
+                    id="UNNEEDED_SWARM_15X_GATE",
+                    section="route-audit",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` triggered `/swarm` (`~15x` multi-agent burn) but {detail}."
+                    ),
+                    recommendation=(
+                        "Apply the 15x Gate: reserve `/swarm` for `3+` genuinely independent non-overlapping slices; "
+                        "use `/run-workflow` (`flash`) for read sweeps or `Orchestrator (Neon)` for coupled edits."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "swarm_workers_count": swarm_workers_count,
+                        "overlapping_files": overlapping_files,
+                        "total_est_tokens": cumulative_est_tokens,
+                    },
+                )
+            )
+
+        if has_frontier_any and subagent_calls == 0 and len(large_read_outputs) >= ROUTE_TELEPHONE_MIN_COUNT:
+            findings.append(
+                Finding(
+                    id="TELEPHONE_BLOAT_UNDELEGATED",
+                    section="route-audit",
+                    severity="warn",
+                    file=str(t_path),
+                    message=(
+                        f"Session `{session_id}` ingested {len(large_read_outputs)} large broad search/list/read "
+                        f"outputs (>{ROUTE_TELEPHONE_CHAR_LIMIT} chars each) directly in frontier parent context with 0 `invoke_subagent` calls."
+                    ),
+                    recommendation=(
+                        "Offload broad codebase scans to `@repo-scout` (`flash`) or `/run-workflow` and enforce "
+                        "`Files, not telephone` (write dumps to disk, return file path + compact summary)."
+                    ),
+                    metrics={
+                        "session_id": session_id,
+                        "count": len(large_read_outputs),
+                        "large_read_outputs": large_read_outputs[:10],
+                        "total_est_tokens": cumulative_est_tokens,
+                    },
+                )
+            )
+
+    return {
+        "workspace": str(workspace),
+        "transcripts_dir": str(transcripts_dir) if transcripts_dir is not None else None,
+        "agents_scanned": len(agents_report),
+        "agents": agents_report,
+        "sessions_scanned": len(sessions_route),
+        "sessions": sessions_route,
+        "preflight": preflight_info,
+        "findings": [asdict(f) for f in findings],
+    }

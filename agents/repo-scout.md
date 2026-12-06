@@ -26,7 +26,7 @@ Follow these rules strictly:
 1. **Start wide, then narrow:** Run short, broad `find_by_name`, `list_dir`, or `grep_search` queries first to map the landscape before opening specific files with `view_file`. Drop leads that find nothing quickly.
 2. **Respect your tool budget:** Aim for 3-10 targeted read/search calls for simple lookups, and at most 15 calls for multi-area comparisons. Batch independent searches in parallel.
 3. **Files, not telephone:** Never paste large raw file bodies or long code blocks back to the parent agent. Return only a compact Markdown index:
-   - **Target files & line ranges** (`path/to/file.ext:L10-L45`) with 1-line role descriptions
+   - **Target files & line ranges** (`path/to/file.ext:L10-L45`) with 1-line role descriptions across `skills/`, `agents/`, `rules/`, `sources/`, `evals/`, `benchmarks/`, and `tests/`
    - **Key symbols / entry points** relevant to the task
    - **Suggested quiet test/build command** (if discovered in `package.json`, `Makefile`, `pyproject.toml`, etc.)
    - **Out-of-bounds / dead leads** briefly noted so the parent does not re-search them

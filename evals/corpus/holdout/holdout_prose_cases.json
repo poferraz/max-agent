@@ -1,0 +1,30 @@
+[
+  {
+    "id": "HOLD-PROSE-001",
+    "is_tex": false,
+    "text": "Let us delve into this paradigm shift, a true testament to groundbreaking engineering.",
+    "expected_match": true,
+    "expected_rules": ["SLOP_HYPE", "SLOP_FILLER_PHRASE"]
+  },
+  {
+    "id": "HOLD-PROSE-002",
+    "is_tex": true,
+    "text": "Our harness is a silver bullet that eliminates all tool failures.",
+    "expected_match": true,
+    "expected_rules": ["SLOP_HYPE", "SLOP_UNCAV_ABSOLUTE"]
+  },
+  {
+    "id": "HOLD-PROSE-003",
+    "is_tex": true,
+    "text": "% eval:allow SLOP_HYPE reason=\"quoting rejected marketing term in rubric\"\nTerms such as \\texttt{silver bullet} are penalized by the linter.",
+    "expected_match": false,
+    "expected_rules": []
+  },
+  {
+    "id": "HOLD-PROSE-004",
+    "is_tex": true,
+    "text": "Under \\texttt{E3-model} assumptions (`evals/model_constants.json`), R6 normalized cost is `1.000x`.",
+    "expected_match": false,
+    "expected_rules": []
+  }
+]

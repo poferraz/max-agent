@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0.0",
+  "mode": "ci",
+  "workspace": ".",
+  "generated_at": "2026-12-06T05:46:38+00:00",
+  "ok": true,
+  "strict_flags": {
+    "prose_strict": true,
+    "metrics_strict": true,
+    "headlines_strict": true
+  },
+  "observed_metrics": {
+    "unit_tests_run": 113,
+    "s1_rule_precision": 1.0,
+    "s1_rule_recall": 1.0,
+    "s3_hook_accuracy": 1.0,
+    "s3_hook_cases": 157,
+    "s6_fuzz_recall": 1.0,
+    "s6_fuzz_fp": 0,
+    "s7_throughput_turns_per_sec": 4772.5,
+    "always_on_tokens": 465,
+    "icm_broken_links": 0,
+    "corpus_dev_pass_rate": 1.0,
+    "corpus_holdout_pass_rate": 1.0,
+    "paper_present": true,
+    "paper_citation_f1": 1.0
+  },
+  "layers": {
+    "layer0": {
+      "hooks_sync_ok": true,
+      "unit_tests_run": 113
+    },
+    "layer1": {
+      "provenance_ok": true,
+      "source_count": 45,
+      "prose_ok": true,
+      "metrics_sync_ok": true,
+      "hygiene_ok": true,
+      "always_on_tokens": 465
+    },
+    "layer2_corpus": {
+      "ok": true,
+      "dev_pass_rate": 1.0,
+      "holdout_pass_rate": 1.0,
+      "dev_cases": 18,
+      "holdout_cases": 15
+    },
+    "layer3_behavioral": {
+      "audit_ok": true,
+      "links_ok": true,
+      "benchmark_ok": true,
+      "s1_rule_precision": 1.0,
+      "s1_rule_recall": 1.0,
+      "s3_hook_cases": 157,
+      "s3_hook_accuracy": 1.0,
+      "s6_fuzz_recall": 1.0,
+      "s6_fuzz_fp": 0,
+      "s7_throughput_turns_per_sec": 4772.5,
+      "icm_broken_links": 0
+    },
+    "layer4_ratchet": {
+      "ok": true,
+      "failures": []
+    },
+    "layer5_deep": {
+      "executed": false
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

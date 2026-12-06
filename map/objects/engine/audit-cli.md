@@ -20,13 +20,13 @@ Pure Python 3.12 stdlib execution lets developers, CI, and Remote Agents run det
 
 ## Shape
 
-- **Thresholds & frontmatter (`25-153`, `285-422`):** `500`/`1,000` always-on tokens (combined bloat gated on `>=2` sources); `24 KB` / `20,000`-token rules budget (scanning `rules/*.md` when `plugin.json` exists, skipping `CONTEXT.md`/`_index.md`, plus `agents/*.md`); `5,000` skill body / `4,000` deduped descriptions; `>5` MCPs; `>30` turns; `>4,000`-char outputs; `>=120K`/`<=3`-turn swaps vs `<120K` `10+`-turn Orchestrator bursts; inline YAML `#` stripping and `NEGATIVE_PROSE_HEADING_RE` (`What NOT to Run`, `Prohibited`, `Forbidden`, `Disallowed`, `Banned`).
-- **`prompt-audit` & `output-audit` (`618-1352`, `1355-2136`):** Deduplicates symlinked global `GEMINI.md`/`AGENTS.md` via `always_on_sources`, exempts negative-framed/backticked shouting references, detects `unittest -v`/`--verbose`, splits shell segments across `;`/`&&`/`||`/`|`/`&`/`\n` + unwraps `sh -c` (`_split_shell_segments`), audits root `hooks.json` when `.agents/hooks.json` is absent or differs, and guards broken `package.json`/`pyproject.toml`/hooks against raw fallthrough.
-- **`route-audit` (`2914-3407`):** Pre-flight `--prompt`/`--model` diagnosis via `_is_heavy_reasoning_prompt` (`520-531`) + `session_fence.py` (`488-517`) so mixed trivial prompts trigger `XHIGH_OVERPROVISIONING`; scans `transcript.jsonl` (incl. `SWARM` `args`/`tasks`/`n`) + `agents/*.md` for `STANDALONE_NEON_MULTI_FILE_LOOP` (`>=8` steps `<120K`), `UNNEEDED_SWARM_15X_GATE`, `TELEPHONE_BLOAT_UNDELEGATED`, and `AGENT_SUBAGENT_MODEL_BLOAT`.
-- **`safety-audit` (`3410-3946`):** Audits 3-way `hooks.json`, `plugin.json` (path-type checks at `3777-3874`), `.agents/settings.json`, and `.github/workflows/*.yml|*.yaml` for `HOOKS_EXIT_CODE_2_ANTIPATTERN` (incl. `raise SystemExit(2)` / `quit(2)`), `HOOKS_PREINVOCATION_USER_MARKDOWN_PANIC`, `PLUGIN_SCHEMA_INVALID`, `HOOKS_INVALID_JSON`, `HOOKS_UNCAPPED_STOP_LOOP` (`1..25` bounds), `HOOKS_MISSING_REVERSIBILITY_GATE` (comment-stripped `"deny"` check), and `HOOKS_PARITY_DRIFT`.
-- **CLI & impact (`3949-4310`):** `prompt-audit`, `output-audit`, `session-autopsy` (`2348-2847`), `route-audit`, `safety-audit`, and `all` (default) emit `--json` / human summary (`est_reclaimable_tokens_per_25_turn_session`, `0` clean) and exit `1` under `--fail-on-warn`.
+- **Thresholds & shared core (`skills/max-agent/scripts/_audit/common.py`):** Shared constants (`ALWAYS_ON_SINGLE_LIMIT=500`, `ALWAYS_ON_COMBINED_LIMIT=1000`, `24 KB` / `20,000`-token rules budget, `5,000` skill body / `4,000` deduped descriptions, `>5` MCPs, `>30` turns, `>4,000`-char outputs), YAML frontmatter parser (`parse_frontmatter`), cached `session_fence` loader (`_load_session_fence_module`), agent discovery (`_discover_agents`), and shared `load_transcripts_once`.
+- **`prompt-audit` & `output-audit` (`skills/max-agent/scripts/_audit/prompt_output.py`):** Deduplicates symlinked global `GEMINI.md`/`AGENTS.md`, audits `rules/*.md` (when `plugin.json` exists, skipping `CONTEXT.md`/`_index.md`), detects `unittest -v`/`--verbose`, splits shell segments across `;`/`&&`/`||`/`|`/`&`/`\n` + unwraps `sh -c`, audits root `hooks.json`, and guards broken TOML/JSON manifests.
+- **`session-autopsy` & `route-audit` (`skills/max-agent/scripts/_audit/session_route.py`):** Pre-flight `--prompt`/`--model` diagnosis (`_evaluate_preflight_route`); scans transcripts + `agents/*.md` for `HIGH_DEPTH_PING_PONG_SWAP`, `STANDALONE_NEON_MULTI_FILE_LOOP` (`>=8` steps `<120K`), `UNNEEDED_SWARM_15X_GATE`, `TELEPHONE_BLOAT_UNDELEGATED`, and `AGENT_SUBAGENT_MODEL_BLOAT`.
+- **`safety-audit` & impact (`skills/max-agent/scripts/_audit/safety_impact.py`):** Audits 3-way `hooks.json`, runs optional live subprocess probes (`verify_hooks_behavior` via `--verify-hooks-behavior`), checks `plugin.json` path types, `.agents/settings.json`, and workflows, and computes `E3-model` heuristic `compute_impact_estimate`.
+- **Thin CLI entrypoint (`skills/max-agent/scripts/agy_max_audit.py`):** Supports `--workspace`, `--gemini-home`, `--isolated`, `--transcripts`, `--prompt`, `--model`, `--verify-hooks-behavior`, `--json`, and `--fail-on-warn`, exiting `2` on missing `--workspace` and `1` whenever `errors > 0`.
 
-Citations: `skills/max-agent/scripts/agy_max_audit.py:25-153`, `skills/max-agent/scripts/agy_max_audit.py:285-422`, `skills/max-agent/scripts/agy_max_audit.py:488-615`, `skills/max-agent/scripts/agy_max_audit.py:618-1352`, `skills/max-agent/scripts/agy_max_audit.py:1355-2136`, `skills/max-agent/scripts/agy_max_audit.py:2348-2847`, `skills/max-agent/scripts/agy_max_audit.py:2914-3407`, `skills/max-agent/scripts/agy_max_audit.py:3410-3946`, `skills/max-agent/scripts/agy_max_audit.py:3949-4310`
+Citations: `skills/max-agent/scripts/agy_max_audit.py:1-346`, `skills/max-agent/scripts/_audit/common.py:1-698`, `skills/max-agent/scripts/_audit/prompt_output.py:37-1538`, `skills/max-agent/scripts/_audit/session_route.py:213-1228`, `skills/max-agent/scripts/_audit/safety_impact.py:221-826`
 
 ## Connected to
 
@@ -37,8 +37,8 @@ Citations: `skills/max-agent/scripts/agy_max_audit.py:25-153`, `skills/max-agent
 
 ## If you change this
 
-- **Hits:** `tests/test_agy_max_audit.py` (`69` tests) & `tests/test_session_fence.py` (`25` tests), [Benchmark Harness](benchmark-harness.md) Suites 1, 2, 6 & 7, `~/.gemini/skills/max-agent/scripts/agy_max_audit.py`, and [Evidence Vault](../docs/evidence-vault.md).
-- **Does not hit:** Runtime [Hooks Contract](hooks-contract.md) execution or [Public README](../docs/public-readme.md) CTA PNG banners.
+- **Hits:** `tests/test_agy_max_audit.py` (`74` tests) & `tests/test_session_fence.py` (`25` tests), [Benchmark Harness](benchmark-harness.md) Suites 1, 2, 6 & 7, `~/.gemini/skills/max-agent/scripts/agy_max_audit.py`, and [Evidence Vault](../docs/evidence-vault.md).
+- **Does not hit:** Runtime [Hooks Contract](hooks-contract.md) execution or [Public README](../docs/public-readme.md) SVG figures.
 
 ## Surfaces
 

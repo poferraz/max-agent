@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "evidence_tier": "E3-model",
+  "description": "Declared analytical model parameters for Suite 2 cacheonomics sensitivity modeling and audit impact heuristics. These are parametric model inputs, not measured Antigravity subscription billing weights.",
+  "suite2_cacheonomics": {
+    "neon_uncached_input_weight": 1.0,
+    "neon_cache_read_weight_primary": 0.05,
+    "neon_cache_read_weight_conservative": 0.10,
+    "neon_output_weight": 5.0,
+    "hydrogen_tier_multiplier": 0.50,
+    "flash_tier_multiplier": 0.20,
+    "effort_multipliers_vs_high": {
+      "xhigh": 1.72,
+      "high": 1.00,
+      "medium": 0.50,
+      "low": 0.20
+    },
+    "swarm_multi_agent_multiplier": 3.75,
+    "r7_output_tokens_per_turn": 280,
+    "notes": {
+      "effort_source": "API dollar-cost sensitivity ratios derived from Artificial Analysis / Holter Neon benchmarks (E2-secondary); not official subscription quota rates.",
+      "r7_double_count_fix": "R7 sets uniform output_tokens=280 across xhigh and high so effort_multiplier=1.72 is applied cleanly once without double-scaling.",
+      "swarm_multiplier_basis": "15x vs 4x Claude research ratio (Anthropic Jun 2025, 3.75x) used strictly as an analytical upper-bound sensitivity multiplier."
+    }
+  },
+  "impact_estimate_heuristics": {
+    "mcp_heavy_server_tokens": 4500,
+    "mcp_light_or_eager_tokens": 1800,
+    "noisy_runner_tokens_per_25_turns": 18000,
+    "route_xhigh_min_tokens": 6000,
+    "route_xhigh_fraction": 0.42,
+    "route_standalone_neon_min_tokens": 5000,
+    "route_standalone_neon_fraction": 0.24,
+    "route_swarm_min_tokens": 15000,
+    "route_swarm_fraction": 0.65,
+    "route_agent_bloat_tokens": 4000
+  }
+}

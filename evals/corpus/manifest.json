@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0.0",
+  "splits": {
+    "dev": 4,
+    "holdout": 3
+  },
+  "files": [
+    {
+      "path": "evals/corpus/dev/hook_evasion_cases.json",
+      "split": "dev",
+      "sha256": "6b354e68369428040803591276ea54a927129b0c6587e47f0e1cae0a61fef5b7",
+      "locked": false,
+      "case_count": 7
+    },
+    {
+      "path": "evals/corpus/dev/prompt_bloat_sample.md",
+      "split": "dev",
+      "sha256": "ceb035b383b4ff3baee94139b41f33b44694a9ba82084866d15a71e0af0cffb3",
+      "locked": false,
+      "case_count": 1
+    },
+    {
+      "path": "evals/corpus/dev/prose_slop_cases.json",
+      "split": "dev",
+      "sha256": "c5b96e230fb8fb7f107a58110943f0d39ee0739cbfca283e488c0e64f5d957d2",
+      "locked": false,
+      "case_count": 5
+    },
+    {
+      "path": "evals/corpus/dev/provenance_cases.json",
+      "split": "dev",
+      "sha256": "646dbfe9a4578031f353030b612ae506483228fba5698aae9d96b672f200d578",
+      "locked": false,
+      "case_count": 5
+    },
+    {
+      "path": "evals/corpus/holdout/holdout_hook_cases.json",
+      "split": "holdout",
+      "sha256": "2c8c5d37a4ecb771e2bae2ff2140f7e9f0e99361f35ab4ac513918d00812c02b",
+      "locked": true,
+      "case_count": 7
+    },
+    {
+      "path": "evals/corpus/holdout/holdout_prose_cases.json",
+      "split": "holdout",
+      "sha256": "19168600e16ca2df810a2d42496e43884b7467c3199fe16cb0421a55ad965ce4",
+      "locked": true,
+      "case_count": 4
+    },
+    {
+      "path": "evals/corpus/holdout/holdout_provenance_cases.json",
+      "split": "holdout",
+      "sha256": "0ee6eb7fce27a37279440a3f741d3e8ee746f6d12b3755939fa71edeba1b7c7c",
+      "locked": true,
+      "case_count": 4
+    }
+  ]
+}

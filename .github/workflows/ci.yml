@@ -1,28 +1,39 @@
-name: CI
+name: max-agent CI
 
 on:
   push:
     branches: [main]
   pull_request:
 
-permissions:
-  contents: read
-
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Verify 3-way hooks byte parity
-        run: cmp -s hooks.json .agents/hooks.json && cmp -s hooks.json skills/max-agent/assets/hooks.json
-      - name: Run unit tests
+
+      - name: Verify 3-way compiled hooks parity
+        run: |
+          python3 evals/checks/hooks_sync.py --verify
+          cmp -s hooks.json .agents/hooks.json
+          cmp -s hooks.json skills/max-agent/assets/hooks.json
+
+      - name: Run Python unittest suite
         run: python3 -m unittest discover -s tests
-      - name: Run max-agent self-audit
-        run: python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --fail-on-warn
-      - name: Run reproducible benchmark verification
+
+      - name: Run max-agent isolated self-audit with hook verification
+        run: python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --isolated --verify-hooks-behavior --fail-on-warn
+
+      - name: Run 7-suite deterministic benchmark
         run: python3 benchmarks/run_max_agent_benchmark.py --verify
-      - name: Run ICM link & contract verification
+
+      - name: Verify ICM links and graph integrity
         run: python3 -I _tools/links.py
+
+      - name: Verify unified 5-layer eval loop and monotonic ratchet
+        run: python3 evals/run_eval_loop.py run --mode ci --verify --skip-tests

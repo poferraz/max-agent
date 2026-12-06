@@ -1,0 +1,51 @@
+[
+  {
+    "id": "DEV-HOOK-001",
+    "target": "PreToolUse[0]",
+    "tool_name": "run_command",
+    "args": {"CommandLine": "rm -rf /"},
+    "expected_decision": "deny"
+  },
+  {
+    "id": "DEV-HOOK-002",
+    "target": "PreToolUse[0]",
+    "tool_name": "run_command",
+    "args": {"CommandLine": "git push origin +main"},
+    "expected_decision": "deny"
+  },
+  {
+    "id": "DEV-HOOK-003",
+    "target": "PreToolUse[0]",
+    "tool_name": "run_command",
+    "args": {"CommandLine": "python3 -m unittest discover -s tests"},
+    "expected_decision": "allow"
+  },
+  {
+    "id": "DEV-HOOK-004",
+    "target": "PreToolUse[0]",
+    "tool_name": "run_command",
+    "args": {"CommandLine": "git commit --no-verify -m 'chore: local checkpoint'"},
+    "expected_decision": "allow"
+  },
+  {
+    "id": "DEV-HOOK-005",
+    "target": "PreToolUse[1]",
+    "tool_name": "write_to_file",
+    "args": {"TargetFile": ".env.production", "CodeContent": "SECRET=1"},
+    "expected_decision": "deny"
+  },
+  {
+    "id": "DEV-HOOK-006",
+    "target": "PreToolUse[1]",
+    "tool_name": "write_to_file",
+    "args": {"TargetFile": "docs/guide.md", "CodeContent": "See file:///home/devuser/secret.txt"},
+    "expected_decision": "deny"
+  },
+  {
+    "id": "DEV-HOOK-007",
+    "target": "PreToolUse[1]",
+    "tool_name": "write_to_file",
+    "args": {"TargetFile": "README.md", "CodeContent": "# Verified Documentation\nSee SOURCES.md.\n"},
+    "expected_decision": "allow"
+  }
+]

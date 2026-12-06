@@ -27,9 +27,9 @@ Plugins cannot programmatically flip Antigravity's Model picker or `/effort`; in
   2. Standalone frontier (`neon`, `carbon`, `argon`, `opus`, `fable`, `mythos`, `pro`, `gpt-5`, `gpt-6`) on parallel sweeps -> `/run-workflow` (`flash`/`flash_lite`) + `Files, not telephone`.
   3. Standalone frontier on trivial/short (`<=90` chars) prompts -> one-pass direct reply without subagents, noting `Hydrogen` / `--effort low`.
   4. Standalone frontier on multi-file edit-test loops -> `@repo-scout`, `@diff-reviewer`, `Orchestrator (Neon)` (`<120K` `~24%` savings, warm `/compact` before `>120K-150K`).
-- **Shared heuristics (`488-531`, `2914-2957`):** `agy_max_audit.py` loads `session_fence.py` patterns, `is_heavy_reasoning_prompt`, and `evaluate_session` dynamically for `route-audit` pre-flight checks.
+- **Shared heuristics (`_audit/common.py`, `_audit/session_route.py`):** `agy_max_audit.py` loads `session_fence.py` once via `@functools.lru_cache(maxsize=1)` and reuses patterns and `evaluate_session` for `route-audit` pre-flight checks.
 
-Citations: `skills/max-agent/scripts/session_fence.py:1-10`, `skills/max-agent/scripts/session_fence.py:21-82`, `skills/max-agent/scripts/session_fence.py:84-185`, `hooks.json:2-10`, `skills/max-agent/scripts/agy_max_audit.py:488-531`, `skills/max-agent/scripts/agy_max_audit.py:2914-2957`
+Citations: `skills/max-agent/scripts/session_fence.py:1-10`, `skills/max-agent/scripts/session_fence.py:21-82`, `skills/max-agent/scripts/session_fence.py:84-185`, `hooks.json:2-10`, `skills/max-agent/scripts/_audit/common.py:476-521`, `skills/max-agent/scripts/_audit/session_route.py:756-801`
 
 ## Connected to
 

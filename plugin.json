@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "max-agent",
   "displayName": "Max-Agent",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "description": "Unified Antigravity optimizer covering KV-cache prefix reuse, cold-start pruning, quiet test runners, and transcript autopsies (max-agent); effort multipliers, Orchestrator <120K routing, Flash subagents, /run-workflow, and the /swarm 15x gate (burnrate); and Auto/Terminal sandbox permissions, Reversibility Test Deny rules, and 4-event JSON-stdout verification hooks (antigravity-optimizer).",
   "skills": "skills/",
   "agents": "agents/",
@@ -12,7 +12,8 @@
     "Audit this workspace's cold-start context, noisy test runners, routes, hooks, and transcripts with agy_max_audit.py",
     "Route this task to the optimal Antigravity model, effort tier, and execution mode without wasting quota",
     "Harden this repo with Auto permissions, Reversibility Test Deny rules, and the 4-event .agents/hooks.json gate",
-    "Scout target files with @repo-scout or review my git diff with @diff-reviewer without bloating Neon context"
+    "Scout target files with @repo-scout or review my git diff with @diff-reviewer without bloating Neon context",
+    "Run @provenance-reviewer and python3 evals/run_eval_loop.py run --mode ci --verify to check provenance, anti-slop prose, and repo hygiene"
   ],
   "author": {
     "name": "poferraz",

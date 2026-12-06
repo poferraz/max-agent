@@ -4,4 +4,5 @@
 - [Release Verify](release-verify.md) - Run full pre-commit and CI verification gates across parity, tests, audit, benchmark, and links. (verified)
 - [Run Audit](run-audit.md) - Audit cold-start bloat, noisy runners, transcripts, routing leaks, and hooks/plugin safety. (verified)
 - [Run Benchmark](run-benchmark.md) - Execute 7-suite empirical verification and maintain latest.json and loop-history.json. (verified)
+- [Run Eval Loop](run-eval-loop.md) - Execute the 5-layer evaluation pipeline, immutable corpus checks, monotonic ratchets, and PaperOrchestra integration. (verified)
 - [Sync Skill](sync-skill.md) - Synchronize 3-way hooks parity and install all 3 skill bundles into runtime homes. (verified)

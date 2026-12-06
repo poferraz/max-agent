@@ -1,0 +1,245 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{times}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{tikz}
+\usepackage{placeins}
+\usepackage[round]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\title{Max-Agent: Context Budget Control, Bounded Execution Guardrails, and Reproducible Evaluation for Agentic Coding}
+\author{\texttt{poferraz/max-agent} Technical Report (v3.1.0)\\\url{https://github.com/poferraz/max-agent}}
+\date{December 5, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Autonomous coding harnesses routinely accumulate startup instruction bloat, invalidate long-horizon prompt KV caches during mid-session model switching, and expose shared repositories to irreversible shell operations or documentation drift. We present \texttt{max-agent} v3.1.0, a zero-dependency Python~3.12 plugin for Google Antigravity (\texttt{agy}) that unifies hierarchical context governance, bounded execution hooks, formalized provenance tracking, and a five-layer continuous evaluation loop. Rather than replacing full-container agent environments, \texttt{max-agent} operates as a client-side harness discipline layer constraining always-on instructions to 465 estimated tokens (ceiling 480) across 34 on-demand Interpretable Context Methodology (ICM) routes (5,972 maximum cold-walk tokens). On checked-in deterministic regression suites comparing baseline commit \texttt{ca6da4a} against converged \texttt{v3.1}, workspace audit rule-level precision and recall rise from 0.7838/0.4754 to 1.0000/1.0000 across 50 curated workspaces (33 rules, 0 false positives), while subprocess-verified four-event hook compliance increases from 35.0\% (55/157) to 100.0\% (157/157, lowering p95 latency from 150.75\,ms to 101.29\,ms). Across 32 seeded polyglot mutation repositories, the audit engine achieves 1.00 trap recall, 0 false positives, and 0 crashes, while scanning 2,000 synthetic session turns at 4,681.2\,turns/s. Complementary exogenous sensitivity analysis quantifies relative normalized cost ratios across 11 trajectories under fixed model constants, paired with a SHA-256 immutable dev/holdout regression corpus and monotonic verification ratchets. All quantitative claims are separated into reproducible repository checks, primary or secondary external evidence, and analytical sensitivity models, omitting unverified claims and isolating unreproduced practitioner anecdotes to explicit limitations.
+\end{abstract}
+
+\section{Introduction}
+
+Autonomous software engineering agents execute iterative edit-test-debug loops across multi-turn trajectories where the input prefix expands monotonically with system instructions, tool schemas, repository rules, shell outputs, and conversational turns \citep{src_hallie_2025,src_gim_2024_prompt_cache}. As context expands, practitioners and researchers observe three compounding failure modes: (1)~startup prompt bloat and verbose passing command logs dilute attention across relevant code spans and erode model accuracy well before nominal context limits \citep{src_liu_2024_lost_in_middle,src_hong_2025_context_rot,src_carson_cacheonomics}; (2)~unbounded frontier reasoning budgets and uncoordinated parallel agent fan-out inflate compute burn and degrade performance on tightly sequential planning tasks \citep{src_kim_2025_scaling_agents,src_yan_2025_dont_build_multi,src_aa_2026_gdppdf}; and (3)~ad-hoc command checks miss quoted wrappers or inline interpreter calls while inadvertently exposing secrets or workspace artifacts \citep{src_ruan_2024_toolemu,src_agy_hooks,src_agy_remote_agents}.
+
+Prior systems address different layers of this stack with distinct architectural trade-offs. Containerized agent frameworks such as SWE-agent \citep{src_yang_2024_swe_agent} and OpenHands \citep{src_wang_2025_openhands} emphasize Agent-Computer Interface (ACI) abstractions and Docker-isolated sandboxes evaluated on end-to-end issue-resolution benchmarks such as SWE-bench \citep{src_jimenez_2024_swebench}. Security testbeds including ToolEmu \citep{src_ruan_2024_toolemu} and AgentDojo \citep{src_debenedetti_2024_agentdojo} formalize tool-risk taxonomies and dynamic prompt-injection defense benchmarks, while Interpretable Context Methodology (\texttt{icm-architect}) structures modular documentation hierarchies across folders \citep{src_icm_architect_repo}. However, heavy Docker runtimes do not audit local IDE startup bloat, detect cross-session prompt-cache swaps in harness transcripts, enforce deterministic client-side JSON hook parity, or synchronize documentation metrics with executable test suites.
+
+We present \texttt{max-agent} v3.1.0 as a systems engineering synthesis tailored to client-side IDE harnesses, built strictly within the Python~3.12 standard library. Our contributions are fourfold:
+\begin{enumerate}
+    \item \textbf{Tight Startup Governance via Verified ICM:} Partitioning workspace instructions into a compact always-on root prefix, relevance-gated rules, progressively disclosed skills, and strictly read-only \texttt{flash} subagents, bounded by automated cold-walk token verification \citep{src_icm_architect_repo,src_agy_rules}.
+    \item \textbf{Formalized Recursive Command Firewall:} Compiling readable rule modules into deterministic four-event JSON lifecycle hooks that normalize shell wrappers, pipeline continuations, subshells, and inline scripting literals within bounded recursion depth \citep{src_agy_hooks,src_agy_forum_hooks_bug_209526}.
+    \item \textbf{Explicit Evidence Separation and Exogenous Cost Modeling:} Enforcing machine-checked source provenance across executable repository telemetry, external literature, and parameterized ceteris paribus cost sensitivity equations without conflating synthetic multipliers with live provider billing.
+    \item \textbf{Continuous Five-Layer Evaluation and Critique Loop:} Integrating unit and fuzz suites, SHA-256 immutable dev/holdout regression checks, monotonic baseline ratchets, and multi-aspect automated scholarly critique adaptation grounded in PaperOrchestra \citep{src_song_2026_paper_orchestra}.
+\end{enumerate}
+
+\section{Related Work and Problem Synthesis}
+
+\subsection{Agent Harnesses, Long-Context Degradation, and Prompt-Cache Reuse}
+
+Autonomous software engineering architectures balance interface design, execution isolation, and context discipline. SWE-agent demonstrated that carefully engineered Agent-Computer Interfaces---such as compact file viewers and concise lint feedback---substantially govern issue resolution on SWE-bench \citep{src_yang_2024_swe_agent,src_jimenez_2024_swebench}. OpenHands extends this paradigm into an extensible event-stream architecture supporting sandboxed Docker execution, multi-agent coordination, and microagent knowledge loading \citep{src_wang_2025_openhands}. While containerized frameworks focus on isolated issue reproduction, daily developer workflows inside local IDE harnesses face persistent context accumulation from always-on instruction files and tool schemas.
+
+Two empirical phenomena make startup prompt hygiene critical. First, at the attention level, \citet{src_liu_2024_lost_in_middle} established that transformer retrieval follows a U-shaped serial-position curve where relevant spans buried within crowded middle contexts suffer pronounced accuracy drops. Evaluating 18 frontier models under controlled length scaling and distractor injection, \citet{src_hong_2025_context_rot} confirmed that reasoning reliability degrades progressively with input noise even far below nominal context limits. Second, at the systems inference level, \citet{src_gim_2024_prompt_cache} introduced modular KV attention-state reuse across prompt templates to cut time-to-first-token latency, while practitioner analyses of commercial prefix caches formalize why maintaining a byte-identical prefix from token zero outweighs opportunistic tail compression \citep{src_hallie_2025,src_carson_cacheonomics}. Structural methods like \texttt{icm-architect} organize workflow guidance into directory hierarchies \citep{src_icm_architect_repo}, yet generic directory trees lack static token-budget enforcement or transcript diagnostics to verify that always-on rules and mid-session edits obey cache constraints \citep{src_agy_rules}.
+
+\subsection{Selective Reasoning Effort and Multi-Agent Coordination Limits}
+
+Allocating maximal inference compute uniformly across coding turns yields non-monotonic returns. Evaluating Gemini~4 Neon on the \texttt{GDP.pdf} document benchmark, Artificial Analysis observed 33.4\% accuracy at \texttt{High} effort compared with 28.0\% at \texttt{Xhigh} ($-5.4$ percentage points) \citep{src_aa_2026_gdppdf}, whereas complex terminal evaluation suites such as Terminal-Bench Science motivate reserving elevated effort strictly for genuinely algorithmic or scientific tasks \citep{src_aa_2026_tbench_science,src_agy_models,src_aa_2026_neon}.
+
+Multi-agent delegation exhibits a parallel structural sensitivity. Investigating agent coordination taxonomies across 180 experimental configurations, \citet{src_kim_2025_scaling_agents} demonstrated that multi-agent architectures range from $+80.8\%$ performance improvement on decomposable parallel financial reasoning to $-70.0\%$ degradation on tightly sequential planning benchmarks due to communication overhead and state fragmentation. Complementing these controlled experiments, engineering case studies show that bounded orchestrator-worker topologies work cleanly on wide research searches only under explicit budget caps and compressed handoffs \citep{src_anthropic_2025_multi_agent}, whereas unconstrained multi-writer swarms degrade edit coherence unless delegated subagents are narrow, read-only, or sandbox-isolated \citep{src_yan_2025_dont_build_multi,src_yan_2026_multi_agents_working}. Antigravity operationalizes tiered routing across Gemini~4 Neon, Hydrogen (Flash tier), and Orchestrator patterns \citep{src_google_hydrogen,src_agy_models}; \texttt{max-agent} translates these boundaries into pre-flight advisory fences and static checks forbidding write tools on exploration agents.
+
+\subsection{Tool-Execution Guardrails, Sandbox Risks, and Self-Evaluation Loops}
+
+Evaluating tool-using LLM agents inside emulated environments, ToolEmu identified catastrophic execution failure modes---including destructive filesystem deletions, unintended privilege escalation, and secret exposure---highlighting the need for pre-execution safety inspection \citep{src_ruan_2024_toolemu}. Dynamic security benchmarks such as AgentDojo similarly measure the utility-versus-security trade-offs of tool-call defenses under indirect prompt injection \citep{src_debenedetti_2024_agentdojo}. Within Antigravity CLI and cloud workflows, lifecycle hooks inspect tool arguments deterministically prior to dispatch, complementing OS sandboxes and remote network boundaries \citep{src_agy_hooks,src_agy_remote_agents}. However, production integration requires navigating subtle runtime semantics: non-empty \texttt{user\_markdown} fields in hook payloads trigger protobuf scrubber panics on affected releases (requiring minimal \texttt{\{\}} outputs in \texttt{PostToolUse}) \citep{src_agy_forum_hooks_bug_209526}, while ephemeral \texttt{/btw} side questions isolate conversational clutter without sharing the parent trajectory's KV cache \citep{src_agy_forum_btw_209312}.
+
+Finally, automated scholarly evaluation pipelines such as PaperOrchestra demonstrate that pairing structured generation with ensemble \texttt{AgentReview}, skeptical \texttt{LitReviewQuality}, deterministic \texttt{Citation F1}, and position-debiased \texttt{SxS} autoraters systematically surfaces weak positioning and missing evidence \citep{src_song_2026_paper_orchestra}. Rather than leaving LLM reviews as one-off advisory text, \texttt{max-agent} closes the engineering feedback loop by ingesting critique reports into an append-only ledger coupled to SHA-256 locked regression corpora and deterministic CI ratchets.
+
+\section{System Architecture and Formal Mechanisms}
+
+The \texttt{max-agent} v3.1.0 plugin coordinates four coupled stdlib subsystems governed by \path{plugin.json} to control prefix overhead, constrain agent privileges, enforce shell safety, and audit workspace hygiene.
+
+\subsection{Progressive Context Hierarchy and Subagent Boundaries}
+
+To hold combined Turn-1 instructions (\path{AGENTS.md} plus \path{GEMINI.md}) at 465 estimated tokens (ceiling 480), operational guidance is deferred into an L0--L4 Interpretable Context Methodology hierarchy \citep{src_icm_architect_repo}: three relevance-gated \texttt{model\_decision} rules (\path{rules/}) totaling 1,608 estimated tokens and three progressively disclosed skills (231 metadata description tokens combined) \citep{src_agy_rules}. Broad repository scouting, diff review, quota analysis, and provenance checks are isolated to four strictly read-only \texttt{flash} subagents whose YAML frontmatter omits all file-creation and file-editing tools.
+
+\subsection{Bounded Recursive Shell Normalization and PreToolUse Firewall}
+
+Rather than matching fragile single-line regexes against raw command strings, the compiled \texttt{PreToolUse} gate (\path{evals/hooks_src/pre_tool_cmd.py}) parses tool arguments into a normalized decision predicate $\text{is\_bad}(s, d, r_{\text{pipe}}, p_{\text{xargs}})$ within Python~3.12 stdlib constraints. Given input payload $J$:
+\begin{enumerate}
+    \item \textbf{Fail-Closed Envelope:} Non-object JSON payloads or non-string command fields immediately emit \texttt{\{"decision": "deny"\}}. Valid strings enter at recursion depth $d = 0$ with $d_{\max} = 6$.
+    \item \textbf{Substitution Extraction ($\text{extract\_subst}$):} A single-pass finite state scanner tracks single quotes, double quotes, and backslash escapes outside single quotes, recursively extracting balanced command substitutions \texttt{\$(...)} and backtick blocks \texttt{`...`} and testing each extracted payload at $d+1$.
+    \item \textbf{Quote-Aware Sequence and Pipe Splitting:} A state machine splits unquoted sequence operators (\texttt{;}, \texttt{\&\&}, \texttt{||}, newlines, and non-redirection \texttt{\&}) into pipelines, and unquoted \texttt{|} into pipeline stages, carrying piped data indicators ($r_{\text{pipe}}$ from upstream arguments, plus \texttt{echo}/\texttt{printf}/\texttt{cat} stdin payloads) into downstream shells or \texttt{xargs}.
+    \item \textbf{Iterative Wrapper Unwrapping:} Each stage is tokenized via \texttt{shlex.split} (falling back to stripped whitespace splitting if quotes remain unmatched). A peeling loop terminates immediately on privilege-escalation wrappers (\texttt{sudo}, \texttt{doas}, \texttt{pkexec}) or secret variable assignments, and iteratively strips command prefixes including \texttt{env} (recursively inspecting \texttt{-S/--split-string}), \texttt{xargs} (tracking \texttt{-I/--replace} placeholder $p_{\text{xargs}}$), \texttt{command}, \texttt{nice}, \texttt{timeout}, and execution modifiers (\texttt{nohup}, \texttt{time}, \texttt{exec}, \texttt{busybox}).
+    \item \textbf{Sub-shell and Inline Interpreter Inspection:} For POSIX shells (\texttt{sh}, \texttt{bash}, \texttt{zsh}, \texttt{dash}, \texttt{ksh}), here-strings (\texttt{<<<}), \texttt{-c} payloads, and stdin streams (\texttt{-s} or bare shell piped from \texttt{echo}/\texttt{printf}) recurse at $d+1$. For \texttt{eval} and inline interpreters (\texttt{python*}, \texttt{node}, \texttt{ruby}, \texttt{perl}), \texttt{extract\_code\_cmds} folds adjacent string concatenations (\texttt{"a" + "b"}), parses string literals and bracketed argument lists, checks secret patterns and file-deletion calls, and recurses on reconstructed commands at $d+1$.
+    \item \textbf{Canonical Policy Matching:} Token paths are normalized via \texttt{posixpath.normpath} (preserving leading \texttt{\textasciitilde} and \texttt{\$}). Normalized arguments are rejected on root/home/parent recursive force deletion (\texttt{rm}, \texttt{find -delete}), \texttt{.git/} redirection or mutation (\texttt{tee}, \texttt{dd}, \texttt{cp}/\texttt{mv}/\texttt{ln}, \texttt{sed -i}, \texttt{chmod}/\texttt{truncate}), \texttt{.env*} or \texttt{.ssh/} access (explicitly exempting \path{.env.example}, \path{.env.sample}, and \path{.env.template}), \texttt{git add} of gitignored plan/draft patterns or \texttt{git add -f}, \texttt{git reset --hard}, unflagged \texttt{git clean -f}, and forced/main-branch \texttt{git push} operations.
+\end{enumerate}
+A sibling companion gate (\path{pre_tool_file.py}) guards file-editing tool calls against \texttt{.git/} mutations, credential reads, and accidental workspace serialization of local host paths (\path{/home/}, devbox UUIDs), while \texttt{hooks\_sync.py} compiles all four events deterministically into byte-identical copies across \path{hooks.json}, \path{.agents/hooks.json}, and skill templates (33,149\,B total).
+
+\subsection{Formal Specification of the 33 Workspace and Trajectory Audit Rules}
+
+Static workspace and transcript inspections run via \path{skills/max-agent/scripts/agy_max_audit.py}, partitioned across four stdlib modules. Table~\ref{tab:rules} enumerates all 33 formal audit rules verified in Suite~1 across five functional domains.
+
+\begin{table}[htbp]
+\centering
+\caption{Formal specification of the 33 audit rules implemented across \texttt{\_audit/} stdlib modules.}
+\label{tab:rules}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{@{}>{\raggedright\arraybackslash\footnotesize}p{3.4cm}>{\raggedright\arraybackslash\scriptsize}p{7.5cm}>{\raggedright\arraybackslash\footnotesize}p{6.8cm}@{}}
+\toprule
+\textbf{Domain (Count)} & \textbf{Rule Identifiers} & \textbf{Formal Trigger Predicate / Boundary} \\
+\midrule
+Cold-Start \& Context Budget (11) &
+\texttt{ALWAYS\_ON\_FILE\_BLOAT}, \texttt{ALWAYS\_ON\_COMBINED\_BLOAT}, \texttt{DUPLICATE\_GLOBAL\_AGENTS\_MD}, \texttt{DUPLICATE\_GLOBAL\_GEMINI\_MD}, \texttt{AGGRESSIVE\_LEGACY\_DIRECTIVES}, \texttt{SITUATIONAL\_RULE\_BLOAT}, \texttt{RULE\_FILE\_BYTE\_CAP\_EXCEEDED}, \texttt{RULES\_BUDGET\_EXCEEDED}, \texttt{SKILL\_TRUNCATION\_RISK}, \texttt{SKILL\_DESCRIPTIONS\_BUDGET\_EXCEEDED}, \texttt{SKILL\_MISSING\_RESOURCE} &
+Flags single always-on files $>500$\,t or combined $>1,000$\,t; dual non-empty global instruction files; imperative directives or inline situational prose without \path{.agents/} pointers; rule files $>24$\,KB or $\sum \hat{\tau} > 20,000$\,t; skill body $>5,000$\,t/$24$\,KB, description sum $>4,000$\,t, or missing declared \texttt{file\_names} assets. \\
+\midrule
+MCP \& Output Hygiene (5) &
+\texttt{MCP\_CONFIG\_INVALID\_JSON}, \texttt{MCP\_SERVER\_COUNT\_HIGH}, \texttt{MCP\_CLI\_REPLACEABLE}, \texttt{MCP\_EAGER\_LOADING\_ENABLED}, \texttt{NOISY\_COMMAND\_OUTPUT} &
+Flags malformed MCP JSON, $>5$ enabled servers, CLI-replaceable servers (\texttt{github}, \texttt{aws}, \texttt{gcloud}, \texttt{git}, \texttt{filesystem}), \texttt{"eager": true}, or unquiet test commands in manifests, Makefiles, CI YAML, hooks, and positive root instructions. \\
+\midrule
+Transcript Cache Mechanics (4) &
+\texttt{ENDLESS\_UNCOMPACTED\_SESSION}, \texttt{LARGE\_UNDELEGATED\_TOOL\_OUTPUT}, \texttt{MID\_SESSION\_ALWAYS\_ON\_EDIT}, \texttt{MID\_SESSION\_MODEL\_OR\_EFFORT\_SWAP} &
+Detects $>30$-turn trajectories without compaction/clear resets, single inline tool outputs $>4,000$\,chars or $>1,000$\,t, mid-session edits to always-on files followed by model turns, and mid-session model/effort changes breaking KV prefixes. \\
+\midrule
+Routing \& Delegation (6) &
+\texttt{HIGH\_DEPTH\_PING\_PONG\_SWAP}, \texttt{XHIGH\_OVERPROVISIONING}, \texttt{STANDALONE\_NEON\_MULTI\_FILE\_LOOP}, \texttt{TELEPHONE\_BLOAT\_UNDELEGATED}, \texttt{UNNEEDED\_SWARM\_15X\_GATE}, \texttt{AGENT\_SUBAGENT\_MODEL\_BLOAT} &
+Flags $\le 3$-turn swaps above 120K tokens, unmotivated \texttt{xhigh} requests on routine edits, $<120$K standalone frontier loops, $\ge 3$ large ($>3,000$\,ch) relayed tool outputs, \texttt{/swarm} calls with $<3$ slices, and frontier models or write tools attached to scout agents. \\
+\midrule
+Safety \& Hook Contracts (7) &
+\texttt{PLUGIN\_SCHEMA\_INVALID}, \texttt{HOOKS\_INVALID\_JSON}, \texttt{HOOKS\_PARITY\_DRIFT}, \texttt{HOOKS\_EXIT\_CODE\_2\_ANTIPATTERN}, \texttt{HOOKS\_PREINVOCATION\_USER\_MARKDOWN\_PANIC}, \texttt{HOOKS\_UNCAPPED\_STOP\_LOOP}, \texttt{HOOKS\_MISSING\_REVERSIBILITY\_GATE} &
+Verifies plugin manifest schema, valid JSON hooks, 3-way byte equality, absence of exit-code-2 loops or panic-inducing \texttt{user\_markdown} keys, bounded \texttt{Stop} loops (\texttt{executionNum}), and presence of destructive-command/secret reversibility gates. \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\FloatBarrier
+\section{Methodology and Evidence Taxonomy}
+
+Every numeric indicator reported in this repository carries an explicit provenance classification recorded in \path{sources/registry.json} (45 entries) and verified programmatically prior to publication:
+\begin{itemize}
+    \item \textbf{\texttt{E1} (Executable In-Repo Truth):} Measurements produced reproducibly from checked-in deterministic scripts, unit tests, compiled hooks, and benchmark fixtures.
+    \item \textbf{\texttt{E2-primary} / \texttt{E2-secondary}:} Primary vendor specifications, engineering announcements, peer-reviewed conference/journal articles, arXiv technical reports, and external benchmarks.
+    \item \textbf{\texttt{E3-model} (Parametric Sensitivity):} Analytical models with published parameter tables (\path{evals/model_constants.json}), plus heuristic token sizing $\hat{\tau}(x)$:
+    \begin{equation}
+        \hat{\tau}(x) = \max\!\left(\left\lfloor \frac{|x|}{4} \right\rfloor,\; \lfloor 1.3 \cdot w(x) \rfloor\right),
+    \end{equation}
+    where $|x|$ is character length and $w(x)$ is whitespace-delimited word count.
+    \item \textbf{\texttt{E2-community-unreproduced} and Banned \texttt{E0}:} Unverified assertions lacking primary artifacts (\texttt{E0}) are rejected in CI; unreproduced social-media metrics without raw logs are excluded from headline results and permitted solely inside Limitations.
+\end{itemize}
+
+For Suite~2 parametric cost sensitivity (\texttt{E3-model}), we formulate an \emph{exogenous ceteris paribus} sensitivity curve holding turn counts $T$ and output length $o_t$ fixed across paired comparisons so isolated cost sensitivity is transparent rather than compounded with speculative trajectory changes. Given uncached input weight $w_u = 1.0$, output weight $w_o = 5.0$, tier factor $m_{\text{tier}} \in \{1.0, 0.50, 0.20\}$, effort multiplier $m_{\text{eff}} \in \{0.20, 0.50, 1.00, 1.72\}$, swarm multiplier $m_{\text{sw}} \in \{1.0, 3.75\}$, and cache-read weight $w_c \in \{0.05, 0.10\}$, regime cost relative to reference regime \texttt{R6} is:
+\begin{equation}
+    C_{w_c}(R) = \sum_{t=1}^{T} m_{\text{tier},t}\, m_{\text{eff},t}\, m_{\text{sw},t} \left( w_u u_t + w_c c_t + w_o o_t \right),
+    \qquad
+    \rho_{w_c}(R) = \frac{C_{w_c}(R)}{C_{w_c}(\text{R6})}.
+\end{equation}
+In paired \texttt{R7} effort comparisons, output length is held uniform at $o_t = 280$ so the 1.72x multiplier isolates the explicit \texttt{xhigh}-versus-\texttt{high} parameter cleanly without double-counting against output verbosity.
+
+\section{Empirical Verification and Parametric Sensitivity}
+
+All executable runs compare converged \texttt{v3.1} (\texttt{HEAD}) against checked-out baseline commit \texttt{ca6da4a} (\texttt{v1}) under Python~3.12 (\path{benchmarks/results/latest.json}, \texttt{shallow\_clone\_safe=true}). Crucially, Suites~1, 3, and~6 evaluate curated regression workspaces, adversarial shell payloads, and seeded structural mutations built to test plugin contract completeness and prevent behavioral regressions rather than claiming statistical generalization across arbitrary wild repositories or live LLM completion benchmarks. Table~\ref{tab:e1-core} summarizes all reproducible \texttt{E1} outcomes, and Figure~\ref{fig:suite13} visualizes detection and live hook convergence.
+
+\begin{table}[htbp]
+\centering
+\caption{Executable (\texttt{E1}) verification summary comparing baseline \texttt{ca6da4a} (\texttt{v1}) against converged \texttt{v3.1} (\texttt{HEAD}).}
+\label{tab:e1-core}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Suite / Metric (\texttt{E1})} & \textbf{Baseline \texttt{v1} (\texttt{ca6da4a})} & \textbf{Converged \texttt{v3.1} (\texttt{HEAD})} & \textbf{Delta} & \textbf{Sample / Scope} \\
+\midrule
+Suite 1: Case P / R / F1 & 0.6250 / 0.2703 / 0.3774 & 1.0000 / 1.0000 / 1.0000 & +0.6226 F1 & 50 repos (37 trap, 13 clean) \\
+Suite 1: Rule P / R / F1 & 0.7838 / 0.4754 / 0.5918 & 1.0000 / 1.0000 / 1.0000 & +0.4082 F1 & 33 rules (1,650 checks) \\
+Suite 1: FP / FN & 8 / 32 & 0 / 0 & $-8$ FP / $-32$ FN & Multi-rule exact matching \\
+Suite 3: Live Hook Acc. & 35.0\% (55/157) & 100.0\% (157/157) & +65.0\,pp & 25 SS, 107 Pre, 5 Post, 20 Stop \\
+Suite 3: Hook p50 / p95 & 44.42 / 150.75\,ms & 58.66 / 101.29\,ms & $-32.8\%$ p95 & Isolated subprocess timing \\
+Suite 4: Plugin Contracts & --- & passed = true (0 fails) & Verified & 3 skills, 4 Flash, 3 rules, 33,149\,B \\
+Suite 5: ICM Graph Check & --- & passed = true (0 broken) & Verified & 68 files, 534 refs, max 5,972t ($<$8k) \\
+Suite 6: Polyglot Fuzz & --- & 1.00 rec., 0 FP, 0 crashes & Verified & 32 seeded repos, 7 families \\
+Suite 7: Dogfood & --- & 0 err, 0 warn (465t) & Verified & 5 \texttt{--isolated} runs (251.56\,ms med.) \\
+Suite 7: Scale Throughput & 6,943.7\,t/s (288.03\,ms) & 4,681.2\,t/s (427.24\,ms) & +139.21\,ms & 100 skills, 2,000 turns, 25,908\,KB \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\linewidth}{!}{\input{figures/fig_suite1_3.tex}}
+\caption{Executable (\texttt{E1}) workspace audit convergence (50 repos, 33 rules) and live subprocess hook compliance (157 payloads) from baseline \texttt{ca6da4a} (\texttt{v1}) to \texttt{v3.1} (\texttt{HEAD}).}
+\label{fig:suite13}
+\end{figure}
+
+Within our curated Suite~1 regression harness, \texttt{v3.1} resolves the 8 false positives (including negative-prose test runner instructions misflagged in \texttt{v1}) and 32 false negatives ($+0.4082$ rule F1 gain). In Suite~3 live subprocess hook testing across 157 adversarial and benign JSON payloads, \texttt{v3.1} removes 102 \texttt{v1} bypasses and parsing failures to reach 157/157 correctness while cutting p95 tail latency by 32.8\% (150.75\,ms to 101.29\,ms, driven by \texttt{Stop} hook p50 dropping from 116.40\,ms to 68.84\,ms); median overall latency increases modestly from 44.42\,ms to 58.66\,ms due to multi-pass wrapper normalization. Suite~6 handles all 32 seeded polyglot configurations (Python, Node, Rust, Go, Java, CI YAML, malformed TOML/JSON) with 0 crashes, 1.00 trap recall, and 0 false positives. Suite~7 reflects the expected analytical trade-off of deeper inspection: auditing 2,000 synthetic JSONL turns across 100 skills rises $+139.21$\,ms (288.03\,ms to 427.24\,ms, 4,681.2\,turns/s, 25,908\,KB peak RSS), preserving comfortable margin above the 4,000\,turns/s floor.
+
+\begin{table}[htbp]
+\centering
+\caption{Suite~2 exogenous parametric cost sensitivity (\texttt{E3-model}, fixed schedules normalized to \texttt{R6 = 1.00x}). Not measured billing telemetry.}
+\label{tab:suite2}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Regime (\texttt{E3-model})} & \textbf{Turns} & \textbf{Cache Hit (\%)} & \textbf{Rel. vs R6 (0.05x)} & \textbf{Rel. vs R6 (0.10x)} \\
+\midrule
+\texttt{R1\_unoptimized\_heavy} & 36 & 72.6\% & 8.27x & 7.96x \\
+\texttt{R2\_locked\_neon\_unpruned} & 36 & 90.4\% & 2.45x & 2.64x \\
+\texttt{R3\_sub120k\_orchestrator\_burst} & 36 & 83.9\% & 1.12x & 1.08x \\
+\texttt{R4\_over150k\_ping\_pong} & 36 & 59.0\% & 20.88x & 19.15x \\
+\texttt{R5\_noisy\_runner} & 25 & 94.4\% & 0.54x & 0.58x \\
+\texttt{R5\_quiet\_runner} & 25 & 95.1\% & 0.45x & 0.48x \\
+\texttt{R6\_max\_agent\_full\_stack} (Ref) & 36 & 87.9\% & 1.00x & 1.00x \\
+\texttt{R7\_xhigh\_routine\_overkill} & 36 & 89.2\% & 2.01x & 2.05x \\
+\texttt{R7\_ref\_high\_effort} & 36 & 89.2\% & 1.17x & 1.19x \\
+\texttt{R8\_swarm\_15x\_sequential\_waste} & 48 & 91.7\% & 7.56x & 8.08x \\
+\texttt{R8\_ref\_orchestrator\_capped} & 36 & 83.8\% & 0.91x & 0.88x \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.94\linewidth}{!}{\input{figures/fig_suite2.tex}}
+\caption{Suite~2 (\texttt{E3-model}) normalized parametric cost ratios relative to \texttt{R6 = 1.00x} under primary (0.05x) and conservative (0.10x) cache-read rates ($\log(1+x)$ horizontal scale).}
+\label{fig:suite2}
+\end{figure}
+
+Table~\ref{tab:suite2} and Figure~\ref{fig:suite2} illustrate the analytical consequences of our published parameters when trajectory lengths are held fixed. Under those assumptions, repeated prefix-invalidating model switches above 150K context (\texttt{R4}, 59.0\% cache hit, 11.16x uncached spike) dominate modeled expenditure at 20.88x/19.15x of the managed \texttt{R6} trajectory, while unoptimized \texttt{R1} sits at 8.27x/7.96x. Ceteris paribus replacement of routine \texttt{xhigh} with \texttt{high} (\texttt{R7}) recovers the exact 1.72x parameter factor ($+72.0\%$), and avoiding uncapped sequential multi-worker fan-out (\texttt{R8}, 48 turns vs 36) cuts modeled cost by 8.27x.
+
+\FloatBarrier
+\section{Ever-Learning Five-Layer Evaluation Loop}
+
+To prevent silent regressions across documentation, guardrails, and benchmarks, \path{evals/run_eval_loop.py} implements a five-layer verification and graduation loop:
+\begin{itemize}
+    \item \textbf{Layer 0 (Contract Parity and Unit Tests):} Verifies 3-way compiled hook byte equality and executes all 113 stdlib unit tests covering audits, session fences, ICM tools, and eval loop invariants.
+    \item \textbf{Layer 1 (Provenance, Anti-Slop, Metric Sync, and Hygiene):} Validates \path{sources/registry.json} byte parity against rendered bibliography outputs, checks zero dangling citation keys, bans hype/marketing terms (\path{evals/rules/slop_patterns.json}), detects stale metric drift relative to \path{latest.json} and \path{plugin.json}, and runs a sub-400\,ms repository hygiene scan wired directly into the \texttt{Stop} hook.
+    \item \textbf{Layer 2 (SHA-256 Immutable Dev/Holdout Corpus):} Evaluates 18 development cases and 15 locked holdout cases whose expected behaviors and SHA-256 checksums reside in \path{evals/corpus/manifest.json}, guarding against silent holdout tampering or metric overfitting.
+    \item \textbf{Layers 3--4 (Behavioral Audit and Monotonic Ratchets):} Executes isolated dogfood audits, ICM graph validation, 7-suite benchmark verification, and monotonic floor comparisons ($F^{(t+1)} \succeq F^{(t)}$ in \path{evals/baseline_floors.json}) locking unit test count ($\ge 113$), rule P/R ($1.0$), hook accuracy ($1.0$ across $\ge 157$ cases), and throughput ($\ge 4,000$\,turns/s).
+    \item \textbf{Layer 5 (Deep Mode and Critique Graduation):} Weekly CI combines live URL verification with PaperOrchestra autoraters \citep{src_song_2026_paper_orchestra}, converting identified weaknesses into append-only entries in \path{evals/ledger.jsonl} and distilling verified fixes into \path{evals/lessons.md}. During this report's own authoring cycle, PaperOrchestra Draft~1 critiques directly surfaced peer-reviewed literature gaps, missing algorithmic formalization, and bibliography self-citations, driving concrete schema and manuscript fixes prior to Draft~2.
+\end{itemize}
+
+\section{Threats to Validity and Limitations}
+
+Several explicit boundaries constrain how these findings should be interpreted:
+\begin{enumerate}
+    \item \textbf{Absence of Live End-to-End Agent Trajectory Benchmarks:} While \texttt{max-agent} verifies deterministic rules, hooks, and transcripts, we have not yet measured how deferring instructions into a 34-route ICM hierarchy impacts task resolution rate, navigation tool-call overhead, or real billing telemetry on live multi-turn coding suites such as SWE-bench \citep{src_jimenez_2024_swebench}. Evaluating downstream task success versus rule compliance on live trajectories remains primary future work.
+    \item \textbf{Curated Suites and Exogenous Cost Assumptions:} Suites~1, 3, and~6 test self-authored trap repositories, hook bypasses, and seeded polyglot mutations rather than external wild repositories, while Suite~2 models sensitivity with fixed turn counts and uniform output length $o_t=280$ rather than capturing endogenous LLM retry loops or confidential billing rates \citep{src_agy_models}.
+    \item \textbf{Unreproduced Community Telemetry (\texttt{SRC-007}):} An earlier Reddit practitioner post (\texttt{u/Yarail}, reporting 107 sessions and 4,023 turns) originally motivated attention to Turn-1 bloat and mid-session swap spikes \citep{src_yarail_reddit_unreproduced}. Because raw session logs and replication harnesses from that report are not publicly available, it is classified as \texttt{E2-community-unreproduced}, excluded from headline metrics, and treated solely as unverified historical context.
+    \item \textbf{Token Heuristic Approximation:} The audit engine estimates tokens via $\hat{\tau}(x)$ rather than calling proprietary backend BPE or SentencePiece tokenizers; exact token counts vary across code symbols and natural language.
+    \item \textbf{Static Shell Obfuscation Boundary:} Although bounded recursive normalization intercepts nested subshells, \texttt{xargs}, \texttt{env -S}, and folded inline literals, runtime-decoded pipelines such as arbitrary \texttt{base64 -d | sh} streams cannot be resolved statically without excessive false positives and remain an intentional boundary mitigated by OS Terminal sandboxing and remote proxy allowlists \citep{src_agy_remote_agents}.
+    \item \textbf{LLM Autorater Variance and Harness Coupling:} PaperOrchestra autoraters exhibit non-zero calibration variance relative to human reviewers \citep{src_song_2026_paper_orchestra}, so release gating relies strictly on deterministic Layers~0--4. Additionally, hook schemas and model tier names are coupled to Google Antigravity's JSON contract, though the modular stdlib design generalizes to comparable CLI harnesses.
+\end{enumerate}
+
+\section{Conclusion and Reproducibility Statement}
+
+\texttt{max-agent} v3.1.0 demonstrates that tight startup context budgets (465t always-on, 5,972t worst-case cold walk), bounded recursive shell normalization (157/157 live subprocess pass), and strict separation between deterministic checks and parametric models can be enforced cleanly using only the Python~3.12 standard library. All source registries (\path{sources/registry.json}), SHA-256 regression corpora (\path{evals/corpus/}), compiled hook builders (\path{evals/hooks_src/}), figure generators (\path{evals/render_figures.py}), and verification runners (\path{evals/run_eval_loop.py}) are checked into \path{poferraz/max-agent} under MIT license (keeping user-local PaperOrchestra tooling cleanly separated under its upstream Apache-2.0 notices) and reproduce offline via \texttt{python3} \path{evals/run_eval_loop.py} \texttt{run --mode ci --verify}.
+
+\FloatBarrier
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

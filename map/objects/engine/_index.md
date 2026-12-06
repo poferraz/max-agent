@@ -3,4 +3,5 @@
 
 - [Audit CLI](audit-cli.md) - Zero-dependency Python 3.12 v3 CLI auditing prompts, outputs, transcripts, routing, and safety across 33 rules. (verified)
 - [Benchmark Harness](benchmark-harness.md) - Reproducible 7-suite Python 3.12 benchmark runner, latest.json, and loop-history.json snapshots. (verified)
+- [Eval Loop](eval-loop.md) - Five-layer provenance, anti-slop, metrics-sync, SHA-256 corpus, ratchet, and PaperOrchestra eval orchestrator. (verified)
 - [Hooks Contract](hooks-contract.md) - 3-way byte-identical 4-event JSON stdin/stdout session, reversibility, post-edit, and Stop hooks. (verified)

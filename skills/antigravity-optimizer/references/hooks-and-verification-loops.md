@@ -19,7 +19,7 @@ Unlike Claude Code (which uses exit code `2` to loop back), **Antigravity ignore
 
 ## 2. Why `max-agent`'s Unified `hooks.json` Is Canonical
 
-Avoid hand-rolling fragile regexes or duplicate hook definitions. Copy `skills/max-agent/assets/hooks.json` directly to `.agents/hooks.json`—it provides three battle-tested hooks in a single stdlib-only file:
+Avoid hand-rolling fragile regexes or duplicate hook definitions. Copy `skills/max-agent/assets/hooks.json` directly to `.agents/hooks.json`—it compiles from modular `evals/hooks_src/` scripts into a deterministic stdlib-only hook set:
 
 1. **`max-agent-safety-gate` (`PreToolUse` on `run_command`, `timeout: 10`):**
    - Uses Python `shlex` parsing across shell segments (`&&`, `||`, `;`, `|`, `\n`), unwrapping `env`/`command`/`nohup`/`time`, `sudo` flags, and `sh -c`/`bash -c`/`zsh -c`.

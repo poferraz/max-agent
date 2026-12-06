@@ -1,0 +1,32 @@
+[
+  {
+    "id": "DEV-PROV-001",
+    "kind": "e0_text",
+    "text": "This claim relies on E0 anecdotal logs.",
+    "expected_violation": true
+  },
+  {
+    "id": "DEV-PROV-002",
+    "kind": "e0_text",
+    "text": "All claims require registered provenance with zero E0 speculation.",
+    "expected_violation": false
+  },
+  {
+    "id": "DEV-PROV-003",
+    "kind": "headline_line",
+    "text": "Auditing `107` real sessions (`4,023` turns) confirms a `10.2x` swap spike.",
+    "expected_violation": true
+  },
+  {
+    "id": "DEV-PROV-004",
+    "kind": "headline_line",
+    "text": "In Threats to Validity (E2-community-unreproduced), early heuristics drew from a `107`-session community post (`SRC-007`).",
+    "expected_violation": false
+  },
+  {
+    "id": "DEV-PROV-005",
+    "kind": "cite_key",
+    "text": "As shown by \\citep{src_hallie_2025,nonexistent_paper_9999}.",
+    "expected_violation": true
+  }
+]

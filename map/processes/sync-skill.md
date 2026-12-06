@@ -23,15 +23,15 @@ Inputs are edited files inside `skills/max-agent/`, `skills/burnrate/`, and `ski
 
 ## Steps
 
-1. Edit strictly inside each skill directory (keep `skills/CONTEXT.md` outside all 3 skill dirs), keep every `SKILL.md` under `2,500` est. tokens / `24,000` bytes with valid `file_names:`, and keep `session_fence.py` (`chmod +x`) + `agy_max_audit.py` Python 3.12 stdlib-only (`skills/CONTEXT.md:13-15`, `skills/max-agent/SKILL.md:1-11`, `skills/burnrate/SKILL.md:1-8`, `skills/antigravity-optimizer/SKILL.md:1-8`).
-2. If `skills/max-agent/assets/hooks.json` changed, copy it byte-for-byte to `hooks.json` and `.agents/hooks.json` and verify `cmp -s hooks.json .agents/hooks.json && cmp -s hooks.json skills/max-agent/assets/hooks.json` (`28,819` bytes; `skills/CONTEXT.md:16`, `tests/test_agy_max_audit.py:1079-1093`).
-3. Sync `skills/max-agent`, `skills/burnrate`, and `skills/antigravity-optimizer` to `~/.gemini/skills/` via `save_skill` or `cp -R` (and `.agents/skills/` when installing per-workspace).
-4. Run `python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --gemini-home ~/.gemini --fail-on-warn` to verify `0` errors and `0` warnings across deduplicated global + workspace catalogs and 3-way hooks parity (`skills/CONTEXT.md:22`).
+1. Edit strictly inside each skill directory (keep `skills/CONTEXT.md` outside all 3 skill dirs), keep `skills/max-agent/SKILL.md` under `2,400` est. tokens and all skills under `24,000` bytes with valid `file_names:`, and keep `session_fence.py` (`chmod +x`) + `agy_max_audit.py` Python 3.12 stdlib-only (`skills/CONTEXT.md:13-15`, `skills/max-agent/SKILL.md:1-16`, `skills/burnrate/SKILL.md:1-8`, `skills/antigravity-optimizer/SKILL.md:1-8`).
+2. Whenever `evals/hooks_src/*` or `skills/max-agent/assets/hooks.json` changes, recompile/sync all 3 destinations via `python3 evals/checks/hooks_sync.py --build --verify` and confirm `cmp -s hooks.json .agents/hooks.json && cmp -s hooks.json skills/max-agent/assets/hooks.json` exits `0` (`skills/CONTEXT.md:16`, `tests/test_agy_max_audit.py:1079-1093`).
+3. Sync `skills/max-agent`, `skills/burnrate`, and `skills/antigravity-optimizer` to `~/.gemini/skills/` cleanly without `__pycache__` artifacts.
+4. Run `python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --isolated --verify-hooks-behavior --fail-on-warn` (plus `--gemini-home ~/.gemini` locally) to verify `0` errors and `0` warnings across deduplicated global + workspace catalogs and 3-way hooks parity (`skills/CONTEXT.md:22`).
 
 ## If you change this
 
 - **Hits:** `hooks.json`, `.agents/hooks.json`, `~/.gemini/skills/{max-agent,burnrate,antigravity-optimizer}/`, `tests/test_agy_max_audit.py` parity checks, and `safety-audit` (`HOOKS_PARITY_DRIFT`).
-- **Does not hit:** `docs/hyperresearch-antigravity-adaptation.md`, `docs/improved-prompt.md`, or `map/_meta/schema.md`.
+- **Does not hit:** `docs/hyperresearch-antigravity-adaptation.md` or `map/_meta/schema.md`.
 
 ## Surfaces
 

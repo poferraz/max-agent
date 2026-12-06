@@ -1,0 +1,994 @@
+{
+  "schema_version": "1.0.0",
+  "project": "poferraz/max-agent",
+  "version": "3.1.0",
+  "updated_date": "2026-12-05",
+  "evidence_tiers": {
+    "E1": "Reproducible in-repository executable measurement or test assertion verified from checked-in code and artifacts.",
+    "E2-primary": "Primary vendor documentation, engineering report, peer-reviewed or arXiv preprint, or official engineering forum statement.",
+    "E2-secondary": "Independent third-party benchmark or reproducible technical analysis with documented methodology.",
+    "E2-community-unreproduced": "Unreproduced community or social-media dataset lacking raw public transcripts; banned from product headlines and valid only in explicit Limitations or methodological discussion.",
+    "E3-model": "Explicitly parameterized analytical sensitivity model or token heuristic (len//4) with documented assumptions; never presented as measured dollar or quota savings."
+  },
+  "sources": [
+    {
+      "id": "SRC-001",
+      "cite_key": "src_hallie_2025",
+      "legacy_ref": 1,
+      "title": "Maximizing Value from Claude Code",
+      "authors": ["Lydia Hallie"],
+      "year": 2025,
+      "date": "2025",
+      "venue": "Anthropic On-Demand Webinar (Goldcast)",
+      "url": "https://anthropic.ondemand.goldcast.io/on-demand/5ca27c0b-2eab-45d5-bded-b18e6a2f0d7c",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Every turn re-sends the growing prompt prefix covering system instructions, tool schemas, workspace metadata, always-on instructions, skill/MCP descriptors, tool outputs, and history.",
+        "Warm compaction preserves prompt-cache prefix warmth compared to cold re-prefill after idle expiry or destructive context wipes."
+      ],
+      "limitations": [
+        "Presented for Claude Code harness mechanics; Antigravity cache TTLs and internal proto fields differ and require platform-specific verification."
+      ],
+      "used_in": ["paper", "readme", "hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-002",
+      "cite_key": "src_agy_models",
+      "legacy_ref": 2,
+      "title": "Choose a model",
+      "authors": ["Google Antigravity Docs"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Documentation",
+      "url": "https://antigravity.google/docs/models/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Documents Antigravity model routing tiers across Gemini 4 Neon, Carbon, Hydrogen, and Enterprise Orchestrator options.",
+        "Establishes effort-level selection guidance and enterprise model-pairing constraints."
+      ],
+      "limitations": [
+        "Does not expose closed-source backend billing multipliers or per-organization rate-limit quotas."
+      ],
+      "used_in": ["paper", "hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-003",
+      "cite_key": "src_agy_neon",
+      "legacy_ref": 3,
+      "title": "Gemini 4 Neon in Google Antigravity",
+      "authors": ["Google Antigravity Blog"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Blog",
+      "url": "https://antigravity.google/blog/gemini-4-neon-in-google-antigravity/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Introduces Gemini 4 Neon inside Antigravity workflows and positions effort levels (low to xhigh) for coding and deep reasoning workloads."
+      ],
+      "limitations": [
+        "Vendor launch post; independent task-level accuracy tradeoffs across effort levels require external benchmarks such as Artificial Analysis."
+      ],
+      "used_in": ["hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-004",
+      "cite_key": "src_google_hydrogen",
+      "legacy_ref": 4,
+      "title": "Introducing Gemini 4 Hydrogen for Agentic Workflows",
+      "authors": ["Google DeepMind"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Keyword Blog",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Positions Gemini 4 Hydrogen (Flash tier) as a fast, low-cost agentic model suited to bounded exploration, verification, and subagent delegation."
+      ],
+      "limitations": [
+        "Vendor announcement; real-world savings depend on keeping subagent contexts concise and scoped."
+      ],
+      "used_in": ["paper", "hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-005",
+      "cite_key": "src_balaman_orchestrator",
+      "legacy_ref": 5,
+      "title": "What Is Antigravity Orchestrator? Neon, Carbon and Hydrogen",
+      "authors": ["Ahmet Balaman"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Technical Blog",
+      "url": "https://ahmetbalaman.com/en/blog/what-is-antigravity-orchestrator-carbon-hydrogen-en/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-secondary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Describes practitioner workflows coordinating Orchestrator, Neon, Carbon, and Hydrogen across specialized subtasks."
+      ],
+      "limitations": [
+        "Secondary architectural walkthrough; not an official Google telemetry study."
+      ],
+      "used_in": ["hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-006",
+      "cite_key": "src_carson_cacheonomics",
+      "legacy_ref": 6,
+      "title": "Harnesses Part 2: Cacheonomics",
+      "authors": ["Jordan Carson"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Towards AI",
+      "url": "https://pub.towardsai.net/harnesses-part-2-cacheonomics-af9e6b92139e",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-secondary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Formalizes why stable prefix bytes, avoiding mid-session prefix mutation, and deterministic ordering dominate amortized token cost in multi-turn coding harnesses."
+      ],
+      "limitations": [
+        "Exact cached-vs-uncached price multipliers vary by provider; repo Suite 2 isolates relative normalized cost under explicit model constants."
+      ],
+      "used_in": ["paper", "hyperresearch", "benchmark-report", "skills"]
+    },
+    {
+      "id": "SRC-007",
+      "cite_key": "src_yarail_reddit_unreproduced",
+      "legacy_ref": 7,
+      "title": "Empirical Antigravity Session Telemetry & Token-Leak Audits (r/google_antigravity community post)",
+      "authors": ["u/Yarail"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Reddit r/google_antigravity",
+      "url": "https://www.reddit.com/r/google_antigravity/comments/1yc13xj/i_parsed_107_antigravity_sessions_4023_turns_to/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-community-unreproduced",
+      "priority": "P1",
+      "banned_from_headlines": true,
+      "banned_headline_patterns": [
+        "`?107`?[\\s-]+(?:[\\w-]+\\s+){0,2}(?:sessions?|logs?)",
+        "`?4,?023`?[\\s-]+turns?",
+        "\\bu/Yarail\\b"
+      ],
+      "scoped_claims": [
+        "Historically motivated max-agent's failure taxonomy heuristics (always-on bloat, noisy logs, mid-session swaps) as a community hypothesis."
+      ],
+      "limitations": [
+        "Unreproduced community report lacking public JSONL transcripts or replication scripts; strictly banned from headline metrics and product claims."
+      ],
+      "used_in": ["paper", "hyperresearch"]
+    },
+    {
+      "id": "SRC-008",
+      "cite_key": "src_agy_rules",
+      "legacy_ref": 8,
+      "title": "Rules",
+      "authors": ["Google Antigravity Docs"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Documentation",
+      "url": "https://antigravity.google/docs/rules/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Defines Antigravity rule activation scopes (always_on, glob, model_decision, manual) under .agents/rules/ and workspace root instructions.",
+        "Confirms model_decision rules load on relevance rather than injecting tokens into every cold turn."
+      ],
+      "limitations": [
+        "Rule activation in model_decision mode relies on description matching precision."
+      ],
+      "used_in": ["paper", "readme", "hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-009",
+      "cite_key": "src_agy_skills",
+      "legacy_ref": 9,
+      "title": "Agent skills",
+      "authors": ["Google Antigravity Docs"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Documentation",
+      "url": "https://antigravity.google/docs/skills/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Specifies SKILL.md progressive disclosure: only name/description metadata is advertised initially while scripts/, references/, and assets/ load on demand."
+      ],
+      "limitations": [
+        "Poorly triggered or missing descriptions still degrade routing precision."
+      ],
+      "used_in": ["hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-010",
+      "cite_key": "src_tokensavings_guide",
+      "legacy_ref": 11,
+      "title": "Google Antigravity Token Saving & 429 Quota Guide",
+      "authors": ["TokenSavings.dev"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Technical Guide",
+      "url": "https://tokensavings.dev/antigravity-token-saving",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-secondary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Documents practical Antigravity quota exhaustion symptoms (HTTP 429 windows) and local session log inspection heuristics."
+      ],
+      "limitations": [
+        "Community engineering guide; quantitative savings vary by workload."
+      ],
+      "used_in": ["hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-011",
+      "cite_key": "src_coderefer_acp_4x",
+      "legacy_ref": 12,
+      "title": "Google Antigravity Custom Agents Burned 4x Quota: What Happened and How to Check Yours",
+      "authors": ["Coderefer"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Technical Blog",
+      "url": "https://coderefer.com/blog/antigravity-custom-agent-quota-4x",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-secondary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Reports elevated quota burn associated with heavy custom ACP subagent invocations when isolated prompts trigger fresh prefills."
+      ],
+      "limitations": [
+        "Secondary observation; exact quota accounting depends on workspace configuration and billing tier."
+      ],
+      "used_in": ["hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-012",
+      "cite_key": "src_apidog_acp_4x",
+      "legacy_ref": 13,
+      "title": "Antigravity Quota: Why ACP Custom Agents Burn 4x Per Token",
+      "authors": ["Apidog"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Technical Blog",
+      "url": "https://apidog.com/blog/antigravity-acp-custom-agent-quota/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-secondary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Explains how launching Frontier-tier ACP custom agents multiplies token burn compared to delegating bounded read-only scouting to Flash."
+      ],
+      "limitations": [
+        "Secondary explainer; exact per-model multipliers depend on Antigravity pricing schedules."
+      ],
+      "used_in": ["hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-013",
+      "cite_key": "src_agy_cli_best_practices",
+      "legacy_ref": 14,
+      "title": "CLI best practices",
+      "authors": ["Google Antigravity Docs"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Documentation",
+      "url": "https://antigravity.google/docs/cli/best-practices/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Recommends concise CLI test/build flags, targeted context loading, and clean session hygiene in Antigravity CLI workflows."
+      ],
+      "limitations": [
+        "Operational guidance rather than controlled experimental evaluation."
+      ],
+      "used_in": ["hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-014",
+      "cite_key": "src_agy_hooks",
+      "legacy_ref": 15,
+      "title": "Hooks",
+      "authors": ["Google Antigravity Docs"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Documentation",
+      "url": "https://antigravity.google/docs/hooks/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Specifies the 4 Antigravity hook lifecycle events (SessionStart, PreToolUse, PostToolUse, Stop) and their JSON stdout contracts including Stop executionNum."
+      ],
+      "limitations": [
+        "Does not guarantee OS-level syscall containment; command string gates remain bounded by Terminal Sandbox / OS isolation."
+      ],
+      "used_in": ["paper", "readme", "hyperresearch", "skills", "evals"]
+    },
+    {
+      "id": "SRC-015",
+      "cite_key": "src_agy_forum_hooks_bug_209526",
+      "legacy_ref": 16,
+      "title": "[Bug] Hooks returning systemMessage.metadata.user_markdown panic in utils.ScrubInternalFields (proto_utils.go:33-34) and drop all injectSteps (v2.35.2-v2.38.0)",
+      "authors": ["Google AI Developers Forum"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google AI Developers Forum",
+      "url": "https://discuss.ai.google.dev/t/bug-hooks-returning-systemmessage-metadata-user-markdown-panic-in-utils-scrubinternalfields-proto-utils-go-33-34-and-drop-all-injectsteps-v2-35-2-v2-38-0/209526",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Documents panic behavior when hooks emit non-empty user_markdown payloads in affected Antigravity versions, motivating PostToolUse {} and SessionStart minimal JSON stdout."
+      ],
+      "limitations": [
+        "Version-specific runtime defect report (v2.35.2-v2.38.0)."
+      ],
+      "used_in": ["paper", "hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-016",
+      "cite_key": "src_agy_compact",
+      "legacy_ref": 17,
+      "title": "Compact command (/compact)",
+      "authors": ["Google Antigravity Docs"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Documentation",
+      "url": "https://antigravity.google/docs/commands/compact/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Describes warm /compact checkpoint creation with focus guidance to shrink active context while retaining continuity."
+      ],
+      "limitations": [
+        "Summarization compression ratios depend on conversation structure."
+      ],
+      "used_in": ["hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-017",
+      "cite_key": "src_agy_context",
+      "legacy_ref": 18,
+      "title": "Context command (/context)",
+      "authors": ["Google Antigravity Docs"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Documentation",
+      "url": "https://antigravity.google/docs/cli/commands/context/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Documents /context breakdown reporting and isolated checkpoint buffer display outside the active usage percentage grid."
+      ],
+      "limitations": [
+        "Diagnostic UI breakdown rather than longitudinal log aggregation."
+      ],
+      "used_in": ["hyperresearch"]
+    },
+    {
+      "id": "SRC-018",
+      "cite_key": "src_agy_conversations",
+      "legacy_ref": 19,
+      "title": "Managing conversations",
+      "authors": ["Google Antigravity Docs"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Documentation",
+      "url": "https://antigravity.google/docs/cli/conversations/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Documents /clear, /fork, /resume, agy conversations clean|compact, and CLI /rewind workspace file reversion semantics."
+      ],
+      "limitations": [
+        "CLI /rewind file behavior differs from IDE GUI interactive rewind."
+      ],
+      "used_in": ["hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-019",
+      "cite_key": "src_agy_btw",
+      "legacy_ref": 20,
+      "title": "Side question command (/btw)",
+      "authors": ["Google Antigravity Docs"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Documentation",
+      "url": "https://antigravity.google/docs/commands/btw/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Documents /btw ephemeral side questions that avoid polluting main conversation history."
+      ],
+      "limitations": [
+        "Unsupported in -p headless and --remote-agent sessions and incurs fresh prefill per forum engineering notice."
+      ],
+      "used_in": ["hyperresearch"]
+    },
+    {
+      "id": "SRC-020",
+      "cite_key": "src_agy_forum_btw_209312",
+      "legacy_ref": 21,
+      "title": "Let plugins run a cache-sharing fork of the current conversation, and give them a non-blocking notice area",
+      "authors": ["Google AI Developers Forum"],
+      "year": 2026,
+      "date": "2026-12-04",
+      "venue": "Google AI Developers Forum",
+      "url": "https://discuss.ai.google.dev/t/let-plugins-run-a-cache-sharing-fork-of-the-current-conversation-and-give-them-a-non-blocking-notice-area/209312",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Confirms /btw and plugin side-forks do not currently share the parent trajectory's KV cache."
+      ],
+      "limitations": [
+        "Reflects platform architecture as of Dec 4, 2026; subject to future engine updates."
+      ],
+      "used_in": ["paper", "hyperresearch"]
+    },
+    {
+      "id": "SRC-021",
+      "cite_key": "src_agy_subagents",
+      "legacy_ref": 22,
+      "title": "Custom subagents",
+      "authors": ["Google Antigravity Docs"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Documentation",
+      "url": "https://antigravity.google/docs/subagents/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Specifies .agents/agents/*.md YAML frontmatter, model pinning (including flash), read-only tool boundaries, and commandExecutionPolicy controls."
+      ],
+      "limitations": [
+        "Subagent invocation incurs separate prompt initialization unless bounded concisely."
+      ],
+      "used_in": ["hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-022",
+      "cite_key": "src_agy_permissions",
+      "legacy_ref": 24,
+      "title": "Permissions",
+      "authors": ["Google Antigravity Docs"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Documentation",
+      "url": "https://antigravity.google/docs/permissions/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Defines Antigravity permission modes and deny/ask/allow rule evaluation order."
+      ],
+      "limitations": [
+        "Remote Agents default to always-proceed unless bounded by host/network controls and committed .agents/hooks.json."
+      ],
+      "used_in": ["hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-023",
+      "cite_key": "src_agy_enterprise",
+      "legacy_ref": 25,
+      "title": "Enterprise",
+      "authors": ["Google Antigravity Docs"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Documentation",
+      "url": "https://antigravity.google/docs/enterprise/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Documents Gemini Enterprise IAM roles, regional endpoints, VPC Service Controls, and Enterprise Orchestrator model pairing."
+      ],
+      "limitations": [
+        "Enterprise-tier controls do not apply directly to personal subscription quotas."
+      ],
+      "used_in": ["hyperresearch"]
+    },
+    {
+      "id": "SRC-024",
+      "cite_key": "src_agy_remote_agents",
+      "legacy_ref": 26,
+      "title": "Remote Agents",
+      "authors": ["Google Antigravity Docs"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Documentation",
+      "url": "https://antigravity.google/docs/remote-agents/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Documents cloud VM execution boundaries, proxy-swapped network secrets, and repository-committed .agents/hooks.json enforcement on remote agents."
+      ],
+      "limitations": [
+        "Personal Pro/Ultra cloud VMs run without Auto approval mode, placing heavier reliance on repo hooks and OS sandbox."
+      ],
+      "used_in": ["paper", "hyperresearch", "skills"]
+    },
+    {
+      "id": "SRC-025",
+      "cite_key": "src_agy_settings",
+      "legacy_ref": 27,
+      "title": "Settings",
+      "authors": ["Google Antigravity Docs"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Google Antigravity Documentation",
+      "url": "https://antigravity.google/docs/settings/",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Documents settings.json configuration keys including useG1Credits credit overage controls on personal accounts."
+      ],
+      "limitations": [
+        "Schema keys evolve across CLI releases."
+      ],
+      "used_in": ["hyperresearch"]
+    },
+    {
+      "id": "SRC-026",
+      "cite_key": "src_song_2026_paper_orchestra",
+      "title": "PaperOrchestra: A Multi-Agent Framework for Automated AI Research Paper Writing",
+      "authors": ["Yiwen Song", "Yale Song", "Tomas Pfister", "Jinsung Yoon"],
+      "year": 2026,
+      "date": "2026-04-06",
+      "venue": "arXiv:2604.05018 (Google Cloud AI Research)",
+      "url": "https://github.com/google-research/paper-orchestra",
+      "bibtex_type": "article",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Introduces structured multi-stage technical paper synthesis alongside AgentReview, LitReviewQuality, P0/P1 Citation F1, and dual-order SxS autoraters.",
+        "Establishes Apache-2.0 reference architecture adapted via local CLI wrapper for max-agent report authoring and automated peer critique."
+      ],
+      "limitations": [
+        "LLM-as-a-judge autoraters correlate imperfectly with human reviewers and must supplement deterministic verification gates rather than replace them."
+      ],
+      "used_in": ["paper", "evals", "readme"]
+    },
+    {
+      "id": "SRC-027",
+      "cite_key": "src_anthropic_2025_multi_agent",
+      "title": "How we built our multi-agent research system",
+      "authors": ["Anthropic Engineering"],
+      "year": 2025,
+      "date": "2025-06-13",
+      "venue": "Anthropic Research Blog",
+      "url": "https://www.anthropic.com/research/multi-agent-research-system",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Provides empirical motivation for bounded orchestrator-subagent architectures, explicit effort/search budgets, and condensed subagent handoffs rather than unbounded fan-out."
+      ],
+      "limitations": [
+        "Evaluated on open-ended web research tasks rather than tightly coupled local software edits."
+      ],
+      "used_in": ["paper", "readme"]
+    },
+    {
+      "id": "SRC-028",
+      "cite_key": "src_kim_2025_scaling_agents",
+      "title": "Towards a Science of Scaling Agent Systems",
+      "authors": ["Yubin Kim", "Ken Gu", "Chanwoo Park", "et al."],
+      "year": 2025,
+      "date": "2025-12",
+      "venue": "arXiv:2512.08296 (Google Research and MIT)",
+      "url": "https://arxiv.org/abs/2512.08296",
+      "bibtex_type": "article",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Demonstrates that multi-agent scaling effects are strongly task-dependent, spanning +80.8% gains on decomposable financial reasoning to -70.0% degradation on tightly sequential planning tasks."
+      ],
+      "limitations": [
+        "Task taxonomy effects require gating parallel delegation (e.g., /swarm) strictly to independent shards rather than sequential code modifications."
+      ],
+      "used_in": ["paper", "skills"]
+    },
+    {
+      "id": "SRC-029",
+      "cite_key": "src_hong_2025_context_rot",
+      "title": "Context Rot: How Increasing Input Tokens Impacts LLM Performance",
+      "authors": ["Kelly Hong", "Anton Troynikov", "Jeff Huber"],
+      "year": 2025,
+      "date": "2025-07-14",
+      "venue": "Chroma Technical Report",
+      "url": "https://www.trychroma.com/research/context-rot",
+      "bibtex_type": "techreport",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Evaluates 18 frontier models and shows retrieval/reasoning reliability degrades progressively as input length and distractor noise increase, well before hard context window limits."
+      ],
+      "limitations": [
+        "Evaluates benchmarked prompt/distractor regimes; complements rather than replaces workspace-specific runtime measurements."
+      ],
+      "used_in": ["paper", "readme", "skills"]
+    },
+    {
+      "id": "SRC-030",
+      "cite_key": "src_yan_2025_dont_build_multi",
+      "title": "Don't Build Multi-Agents",
+      "authors": ["Walden Yan"],
+      "year": 2025,
+      "date": "2025-06-12",
+      "venue": "Cognition Engineering Blog",
+      "url": "https://cognition.com/blog/dont-build-multi-agents",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Argues that naive parallel subagents cause context fragmentation and conflicting edits when shared intermediate state is poorly communicated."
+      ],
+      "limitations": [
+        "Engineering principles blog; paired with Yan (2026) on verified narrow subagent patterns."
+      ],
+      "used_in": ["paper", "skills"]
+    },
+    {
+      "id": "SRC-031",
+      "cite_key": "src_yan_2026_multi_agents_working",
+      "title": "Multi-Agents: What's Actually Working",
+      "authors": ["Walden Yan"],
+      "year": 2026,
+      "date": "2026-04-22",
+      "venue": "Cognition Engineering Blog",
+      "url": "https://cognition.com/blog/multi-agents-working",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Identifies narrow, read-only or isolated subagent delegation as effective in production when parent trajectories retain ownership of sequential state updates."
+      ],
+      "limitations": [
+        "Practitioner synthesis; reflects Cognition product workloads."
+      ],
+      "used_in": ["paper", "skills"]
+    },
+    {
+      "id": "SRC-032",
+      "cite_key": "src_aa_2026_neon",
+      "title": "Gemini 4 Neon Evaluation Profile",
+      "authors": ["Artificial Analysis"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Artificial Analysis",
+      "url": "https://artificialanalysis.ai/models/gemini-4-neon",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-secondary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Reports independent latency, throughput, and aggregate intelligence benchmarks for Gemini 4 Neon across reasoning settings."
+      ],
+      "limitations": [
+        "Standardized benchmark suite averages can diverge from specialized repo-editing workflows."
+      ],
+      "used_in": ["paper", "skills"]
+    },
+    {
+      "id": "SRC-033",
+      "cite_key": "src_aa_2026_gdppdf",
+      "title": "GDP.pdf Evaluation",
+      "authors": ["Artificial Analysis"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Artificial Analysis",
+      "url": "https://artificialanalysis.ai/evaluations/gdp-pdf",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-secondary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Shows Gemini 4 Neon (High) achieving 33.4% versus Xhigh at 28.0% (-5.4 percentage points), empirically demonstrating that maximum reasoning effort is non-monotonic on general document tasks."
+      ],
+      "limitations": [
+        "Observed specifically on GDP.pdf document-reasoning benchmark; high-complexity scientific or eval tasks still require task-specific effort selection."
+      ],
+      "used_in": ["paper", "skills", "hyperresearch"]
+    },
+    {
+      "id": "SRC-034",
+      "cite_key": "src_aa_2026_tbench_science",
+      "title": "Terminal-Bench Science Evaluation",
+      "authors": ["Artificial Analysis"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "Artificial Analysis",
+      "url": "https://artificialanalysis.ai/evaluations/terminal-bench-science",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-secondary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Evaluates high-effort agentic tool execution on scientific terminal tasks where deeper reasoning settings can recover value."
+      ],
+      "limitations": [
+        "Scientific domain benchmark; motivates escalating to xhigh selectively rather than by default."
+      ],
+      "used_in": ["paper", "skills"]
+    },
+    {
+      "id": "SRC-035",
+      "cite_key": "src_icm_architect_repo",
+      "title": "ICM Architect: Interpretable Context Methodology",
+      "authors": ["RinDig"],
+      "year": 2026,
+      "date": "2026",
+      "venue": "GitHub Repository",
+      "url": "https://github.com/RinDig/icm-architect",
+      "bibtex_type": "software",
+      "evidence_tier": "E2-secondary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Defines L0-L4 folder-as-architecture routing contracts, Factory/Product separation, and generated index hygiene keeping step cold-walks within <8,000 tokens."
+      ],
+      "limitations": [
+        "Designed for sequential human-reviewed workflows; multi-writer concurrency still requires explicit isolation."
+      ],
+      "used_in": ["paper", "readme"]
+    },
+    {
+      "id": "SRC-036",
+      "cite_key": "src_max_agent_audit_e1",
+      "title": "In-Repo Executable Audit CLI and Stdlib Unit Suite (agy_max_audit.py, tests/)",
+      "authors": ["poferraz"],
+      "year": 2026,
+      "date": "2026-12-05",
+      "venue": "poferraz/max-agent E1 Executable Artifact",
+      "url": "skills/max-agent/scripts/agy_max_audit.py",
+      "bibtex_type": "software",
+      "evidence_tier": "E1",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Measures always-on token counts (460t across AGENTS.md+GEMINI.md), model_decision rule budgets, Flash subagent tool boundaries, compiled 3-way hooks behavior, and workspace hygiene deterministically."
+      ],
+      "limitations": [
+        "Reports heuristic len//4 token counts flagged explicitly as [E3-model heuristic]; runtime provider billing telemetry is out of local offline scope."
+      ],
+      "used_in": ["readme", "benchmark-report", "evals"]
+    },
+    {
+      "id": "SRC-037",
+      "cite_key": "src_max_agent_benchmark_e1",
+      "title": "7-Suite Deterministic Benchmark Harness and ca6da4a Baseline Comparison",
+      "authors": ["poferraz"],
+      "year": 2026,
+      "date": "2026-12-05",
+      "venue": "poferraz/max-agent E1 Executable Artifact",
+      "url": "benchmarks/run_max_agent_benchmark.py",
+      "bibtex_type": "software",
+      "evidence_tier": "E1",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Reproducibly evaluates baseline ca6da4a vs converged HEAD across 7 suites: rule/context overhead & routing P/R, parameterized Cacheonomics, 157 hook assertions, 32-round adversarial fuzzing, 430+ ICM link checks, self-audit, and 2,000-turn throughput."
+      ],
+      "limitations": [
+        "Measures deterministic repository artifacts and synthetic workloads rather than live multi-user production traffic."
+      ],
+      "used_in": ["readme", "benchmark-report", "evals"]
+    },
+    {
+      "id": "SRC-038",
+      "cite_key": "src_max_agent_model_constants_e3",
+      "title": "Parameterized Cacheonomics and Impact Sensitivity Model (evals/model_constants.json)",
+      "authors": ["poferraz"],
+      "year": 2026,
+      "date": "2026-12-05",
+      "venue": "poferraz/max-agent E3-model Parameterization",
+      "url": "evals/model_constants.json",
+      "bibtex_type": "misc",
+      "evidence_tier": "E3-model",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Specifies uniform analytical pricing multipliers, warm TTL bounds, and R1-R7 sensitivity parameters yielding normalized relative_cost_vs_r6 ratios without unverified dollar or 5-hour quota claims."
+      ],
+      "limitations": [
+        "Analytical sensitivity model (E3-model); exact billing savings depend on provider cache discounts and real session turn distributions."
+      ],
+      "used_in": ["readme", "benchmark-report", "evals"]
+    },
+    {
+      "id": "SRC-039",
+      "cite_key": "src_yang_2024_swe_agent",
+      "title": "SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering",
+      "authors": ["John Yang", "Carlos E. Jimenez", "Alexander Wettig", "Kilian Lieret", "Shunyu Yao", "Karthik Narasimhan", "Ofir Press"],
+      "year": 2024,
+      "date": "2024-11-11",
+      "venue": "NeurIPS 2024 (arXiv:2405.15793)",
+      "url": "https://arxiv.org/abs/2405.15793",
+      "bibtex_type": "article",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Demonstrates that Agent-Computer Interface (ACI) design—concise file-viewing, linting, and command feedback—strongly governs autonomous repository issue resolution rates."
+      ],
+      "limitations": [
+        "Evaluates Docker-containerized single-agent bash/editor loops rather than IDE-level multi-file always-on instruction hierarchies or prompt-cache invalidation mechanics."
+      ],
+      "used_in": ["paper"]
+    },
+    {
+      "id": "SRC-040",
+      "cite_key": "src_wang_2025_openhands",
+      "title": "OpenHands: An Open Platform for AI Software Developers as Generalist Agents",
+      "authors": ["Xingyao Wang", "Boxuan Li", "Yufan Song", "Frank F. Xu", "Xiangru Tang", "et al."],
+      "year": 2025,
+      "date": "2025-04-18",
+      "venue": "ICLR 2025 (arXiv:2407.16741)",
+      "url": "https://arxiv.org/abs/2407.16741",
+      "bibtex_type": "article",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Establishes event-stream multi-agent orchestration over sandboxed Docker action execution servers and microagent knowledge extensions for generalist software tasks."
+      ],
+      "limitations": [
+        "Relies on full container orchestration runtime rather than lightweight zero-dependency client hooks, static workspace context auditing, or prefix-cache budget enforcement."
+      ],
+      "used_in": ["paper"]
+    },
+    {
+      "id": "SRC-041",
+      "cite_key": "src_jimenez_2024_swebench",
+      "title": "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+      "authors": ["Carlos E. Jimenez", "John Yang", "Alexander Wettig", "Shunyu Yao", "Kexin Pei", "Ofir Press", "Karthik R. Narasimhan"],
+      "year": 2024,
+      "date": "2024-01-16",
+      "venue": "ICLR 2024 (arXiv:2310.06770)",
+      "url": "https://arxiv.org/abs/2310.06770",
+      "bibtex_type": "article",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Defines execution-based repository patch evaluation across 2,294 real GitHub issues and documents agent trajectory failure modes across long contexts."
+      ],
+      "limitations": [
+        "Benchmarks end-to-end issue resolution in fixed container tasks; live SWE-bench evaluation of IDE-plugin routing rules remains outside max-agent offline CI suites."
+      ],
+      "used_in": ["paper"]
+    },
+    {
+      "id": "SRC-042",
+      "cite_key": "src_liu_2024_lost_in_middle",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "authors": ["Nelson F. Liu", "Kevin Lin", "John Hewitt", "Ashwin Paranjape", "Michele Bevilacqua", "Fabio Petroni", "Percy Liang"],
+      "year": 2024,
+      "date": "2024-02",
+      "venue": "Transactions of the Association for Computational Linguistics (TACL), 12:157-173 (arXiv:2307.03172)",
+      "url": "https://arxiv.org/abs/2307.03172",
+      "bibtex_type": "article",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Establishes the U-shaped serial-position retrieval curve showing sharp reasoning degradation when relevant information sits amid long unpruned middle contexts."
+      ],
+      "limitations": [
+        "Measured on multi-document QA and key-value retrieval rather than interactive coding IDE turn prefixes."
+      ],
+      "used_in": ["paper"]
+    },
+    {
+      "id": "SRC-043",
+      "cite_key": "src_gim_2024_prompt_cache",
+      "title": "Prompt Cache: Modular Attention Reuse for Low-Latency Inference",
+      "authors": ["In Gim", "Guojun Chen", "Seung-seob Lee", "Nikhil Sarda", "Anurag Khandelwal", "Lin Zhong"],
+      "year": 2024,
+      "date": "2024-04-25",
+      "venue": "MLSys 2024 (arXiv:2311.04934)",
+      "url": "https://arxiv.org/abs/2311.04934",
+      "bibtex_type": "article",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Demonstrates KV attention state reuse across structured prompt modules, explaining why positional stability from token zero dictates time-to-first-token and compute savings."
+      ],
+      "limitations": [
+        "Examines explicit Prompt Markup Language modular reuse whereas commercial API prefix caches require byte-identical prefix matching from offset zero."
+      ],
+      "used_in": ["paper"]
+    },
+    {
+      "id": "SRC-044",
+      "cite_key": "src_ruan_2024_toolemu",
+      "title": "Identifying the Risks of LM Agents with an LM-Emulated Sandbox",
+      "authors": ["Yangjun Ruan", "Honghua Dong", "Andrew Wang", "Silviu Pitis", "Yongchao Zhou", "et al."],
+      "year": 2024,
+      "date": "2024-01-16",
+      "venue": "ICLR 2024 (arXiv:2309.15817)",
+      "url": "https://arxiv.org/abs/2309.15817",
+      "bibtex_type": "article",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Taxonomizes catastrophic tool-use risks including irreversible filesystem deletions and credential exposure in autonomous LM tool execution."
+      ],
+      "limitations": [
+        "Uses LM-emulated execution to evaluate risk incidence rather than providing deterministic pre-execution AST/POSIX command normalization gates."
+      ],
+      "used_in": ["paper"]
+    },
+    {
+      "id": "SRC-045",
+      "cite_key": "src_debenedetti_2024_agentdojo",
+      "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+      "authors": ["Edoardo Debenedetti", "Jie Zhang", "Mislav Balunovic", "Luca Beurer-Kellner", "Marc Fischer", "Florian Tramer"],
+      "year": 2024,
+      "date": "2024-11-24",
+      "venue": "NeurIPS 2024 (arXiv:2406.13352)",
+      "url": "https://arxiv.org/abs/2406.13352",
+      "bibtex_type": "article",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Demonstrates the utility-versus-security trade-off of deterministic tool-call guardrails and motivates adversarial testing of policy enforcement."
+      ],
+      "limitations": [
+        "Focuses on prompt-injection defense across productivity suites rather than CLI wrapper obfuscation or repository hook parity."
+      ],
+      "used_in": ["paper"]
+    }
+  ]
+}

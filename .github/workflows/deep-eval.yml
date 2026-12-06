@@ -1,0 +1,37 @@
+name: max-agent Deep Eval
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+jobs:
+  deep-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run offline Layers 0-4 plus live external URL reachability
+        run: python3 evals/run_eval_loop.py run --mode ci --verify --check-urls
+
+      - name: Run PaperOrchestra LLM autoraters when GEMINI_API_KEY is configured
+        if: ${{ secrets.GEMINI_API_KEY != '' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 evals/run_eval_loop.py run --mode deep --verify --skip-tests
+
+      - name: Upload eval artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: max-agent-deep-eval
+          path: |
+            evals/results/eval_latest.json
+            evals/ledger.jsonl
+            evals/lessons.md
