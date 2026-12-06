@@ -1,6 +1,5 @@
-import { drive, fitText, isReducedMotion, observeResize, onFrame, startScroll, watchQuery, watchReveals } from './scroll-engine.js';
+import { drive, fitText, isReducedMotion, observeResize, onFrame, scrollToTarget, startScroll, watchQuery, watchReveals } from './scroll-engine.js';
 import { clamp, dwellSteps, range, sampleStops } from './scroll-math.js';
-import { initTopoHero } from './topo-hero.js';
 
 // Must mirror the CSS breakpoints that unpin each stage (styles.css).
 const HERO_PINNED_QUERY = '(min-width: 1121px) and (prefers-reduced-motion: no-preference)';
@@ -36,8 +35,8 @@ const QUICKSTART_COMMANDS = {
     note: 'Audits AGENTS.md/GEMINI.md token prefix overhead, 33 static rules, hook parity, and noisy commands.',
   },
   hooks: {
-    label: '2. Compile and verify 3-way byte-identical 4-event execution hooks',
-    cmd: 'python3 evals/checks/hooks_sync.py --verify && python3 evals/checks/hooks_sync.py --strict',
+    label: '2. Verify 3-way byte-identical 4-event execution hooks',
+    cmd: 'python3 evals/checks/hooks_sync.py --verify',
     note: 'Locks root hooks.json, .agents/hooks.json, and skills/max-agent/assets/hooks.json at 33,149 bytes.',
   },
   ci: {
@@ -196,6 +195,13 @@ function wireCopyButton(button, getText, originalLabel) {
     labelEl.textContent = 'COPIED TO CLIPBOARD';
     button.classList.add('is-copied');
     swapIn(labelEl, { distance: 4, duration: 180 });
+    const announcer = document.getElementById('live-announcer');
+    if (announcer) {
+      announcer.textContent = '';
+      requestAnimationFrame(() => {
+        announcer.textContent = 'Command copied to clipboard.';
+      });
+    }
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       labelEl.textContent = originalLabel;
@@ -214,7 +220,193 @@ document.addEventListener('DOMContentLoaded', () => {
     fitText(closingWordmark);
   }
 
-  // Hero 3D Orienteering Map + Live HUD Readouts
+  // Mobile navigation drawer (< 960px)
+  const navToggleBtn = document.getElementById('nav-toggle-btn');
+  const primaryNav = document.getElementById('primary-nav');
+  if (navToggleBtn && primaryNav) {
+    const closeNav = () => {
+      primaryNav.classList.remove('is-open');
+      navToggleBtn.setAttribute('aria-expanded', 'false');
+    };
+    navToggleBtn.addEventListener('click', () => {
+      const open = !primaryNav.classList.contains('is-open');
+      primaryNav.classList.toggle('is-open', open);
+      navToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    primaryNav.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeNav));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && primaryNav.classList.contains('is-open')) {
+        closeNav();
+        navToggleBtn.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (
+        primaryNav.classList.contains('is-open') &&
+        !primaryNav.contains(e.target) &&
+        !navToggleBtn.contains(e.target)
+      ) {
+        closeNav();
+      }
+    });
+  }
+
+  // Sticky header reading-progress hairline & active section scrollspy
+  const progressFill = document.getElementById('scroll-progress-fill');
+  const navLinks = Array.from(document.querySelectorAll('#primary-nav .nav-link[href^="#"]'));
+  const spySections = navLinks
+    .map((link) => ({ link, el: document.querySelector(link.getAttribute('href')) }))
+    .filter((entry) => entry.el);
+
+  let progressRaf = 0;
+  let activeSpyId = '';
+  const updateHeaderChrome = () => {
+    progressRaf = 0;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    if (progressFill) {
+      progressFill.style.transform = `scaleX(${clamp(window.scrollY / maxScroll).toFixed(4)})`;
+    }
+    const probeY = window.scrollY + 140;
+    let currentId = '';
+    for (const { el } of spySections) {
+      if (el.offsetTop <= probeY) {
+        currentId = el.id;
+      }
+    }
+    if (currentId !== activeSpyId) {
+      activeSpyId = currentId;
+      for (const { link, el } of spySections) {
+        if (el.id === currentId) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+    }
+  };
+  const scheduleHeaderChrome = () => {
+    if (!progressRaf) progressRaf = requestAnimationFrame(updateHeaderChrome);
+  };
+  window.addEventListener('scroll', scheduleHeaderChrome, { passive: true });
+  window.addEventListener('resize', scheduleHeaderChrome, { passive: true });
+  updateHeaderChrome();
+
+  // Stage 2: Sideways Architecture Stack Reel (dwell on each card, then travel)
+  const reelStage = document.getElementById('stack-reel');
+  const reelViewport = document.getElementById('reel-viewport');
+  const reelTrack = document.getElementById('reel-track');
+  const reelBar = document.getElementById('reel-bar-fill');
+  const reelNow = document.getElementById('reel-now');
+  const reelCards = Array.from(document.querySelectorAll('#reel-track .reel-card'));
+  const reelStepBtns = Array.from(document.querySelectorAll('#reel-steps .reel-step-btn'));
+
+  if (reelStage && reelViewport && reelTrack && reelCards.length) {
+    let currentCard = -1;
+    let reelPinned = true;
+    let reelStops = reelCards.map(() => 0);
+    let reelTravel = 0;
+    let lastP = 0;
+
+    // Layout is measured once per resize (transforms lifted), never per frame.
+    const measureReel = () => {
+      const prevTrack = reelTrack.style.transform;
+      const prevCards = reelCards.map((c) => c.style.transform);
+      reelTrack.style.transform = 'none';
+      reelCards.forEach((c) => { c.style.transform = 'none'; });
+      const vp = reelViewport.getBoundingClientRect();
+      const rects = reelCards.map((c) => c.getBoundingClientRect());
+      reelTravel = Math.max(0, rects[rects.length - 1].right - vp.right + 2);
+      const firstCenter = rects[0].left + rects[0].width / 2;
+      reelStops = rects.map((r) => clamp(r.left + r.width / 2 - firstCenter, 0, reelTravel));
+      reelTrack.style.transform = prevTrack;
+      reelCards.forEach((c, i) => { c.style.transform = prevCards[i]; });
+    };
+
+    const syncStepBtns = (activeIdx) => {
+      reelStepBtns.forEach((btn, idx) => {
+        btn.setAttribute('aria-pressed', idx === activeIdx ? 'true' : 'false');
+      });
+    };
+
+    const resetReel = () => {
+      reelTrack.style.transform = '';
+      reelViewport.style.removeProperty('--fade-l');
+      reelViewport.style.removeProperty('--fade-r');
+      reelCards.forEach((c) => {
+        c.style.opacity = '';
+        c.style.transform = '';
+      });
+      if (reelBar) reelBar.style.transform = 'scaleX(1)';
+      if (reelNow) reelNow.textContent = String(reelCards.length).padStart(2, '0');
+      syncStepBtns(reelCards.length - 1);
+      currentCard = -1;
+    };
+
+    const renderReel = (p) => {
+      lastP = p;
+      if (!reelPinned) return;
+      const n = reelCards.length;
+      const pos = dwellSteps(range(p, 0.06, 0.94), n, 0.35);
+      const x = sampleStops(reelStops, pos);
+      reelTrack.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
+      reelViewport.style.setProperty('--fade-l', `${Math.min(56, x).toFixed(0)}px`);
+      reelViewport.style.setProperty('--fade-r', `${Math.min(56, Math.max(0, reelTravel - x)).toFixed(0)}px`);
+      reelCards.forEach((card, idx) => {
+        const dist = Math.min(1, Math.abs(pos - idx));
+        card.style.opacity = (1 - dist * 0.36).toFixed(3);
+        card.style.transform = `scale(${(1 - dist * 0.045).toFixed(3)})`;
+      });
+      if (reelBar) reelBar.style.transform = `scaleX(${(pos / Math.max(1, n - 1)).toFixed(4)})`;
+      const nearest = Math.round(pos);
+      if (nearest !== currentCard) {
+        currentCard = nearest;
+        syncStepBtns(nearest);
+        if (reelNow) {
+          reelNow.textContent = String(nearest + 1).padStart(2, '0');
+          swapIn(reelNow, { distance: 4, duration: 180 });
+        }
+      }
+    };
+
+    reelStepBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.reelStep || 0);
+        if (!reelPinned) {
+          reelCards[idx]?.scrollIntoView({ behavior: isReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+          return;
+        }
+        const n = reelCards.length;
+        const targetFrac = n <= 1 ? 0 : idx / (n - 1);
+        const pTarget = 0.06 + targetFrac * (0.94 - 0.06);
+        const stageTop = reelStage.getBoundingClientRect().top + window.scrollY;
+        const span = Math.max(1, reelStage.offsetHeight - window.innerHeight);
+        scrollToTarget(stageTop + pTarget * span);
+      });
+    });
+
+    observeResize(reelViewport, () => {
+      measureReel();
+      renderReel(lastP);
+    });
+    document.fonts?.ready.then(() => {
+      measureReel();
+      renderReel(lastP);
+    });
+
+    watchQuery(REEL_PINNED_QUERY, (isPinned) => {
+      reelPinned = isPinned;
+      if (isPinned) {
+        measureReel();
+        renderReel(lastP);
+      } else {
+        resetReel();
+      }
+    });
+
+    drive(reelStage, renderReel);
+  }
+
+  // Hero 3D Orienteering Map + Live HUD Readouts (dynamically loaded so Three.js never blocks UI controls)
   const cardTitle = document.getElementById('control-card-title');
   const cardTier = document.getElementById('control-card-tier');
   const cardMetric = document.getElementById('control-card-metric');
@@ -255,124 +447,38 @@ document.addEventListener('DOMContentLoaded', () => {
   const fallbackEl = document.getElementById('topo-fallback');
   const toggleMotionBtn = document.getElementById('toggle-motion-btn');
   const resetViewBtn = document.getElementById('reset-view-btn');
-
-  let topoController = null;
-  if (canvas) {
-    topoController = initTopoHero({
-      canvas,
-      pinsLayer,
-      fallbackEl,
-      toggleMotionBtn,
-      resetViewBtn,
-      registerFrame: onFrame,
-      onSelectControl: updateControlCard,
-      pinned: window.matchMedia ? window.matchMedia(HERO_PINNED_QUERY).matches : true,
-      onTelemetry: ({ azDeg, elDeg, routePct }) => {
-        if (hudAz) hudAz.textContent = `AZ ${String(azDeg).padStart(3, '0')}°`;
-        if (hudEl) hudEl.textContent = `EL ${elDeg}°`;
-        if (hudPct) hudPct.textContent = `ROUTE ${String(routePct).padStart(3, '0')}%`;
-      },
-    });
-  }
-
-  // Stage 1: Scroll-driven 3D Map Crane + Drawn Route
   const routeStage = document.getElementById('route-stage');
-  if (routeStage && topoController) {
-    watchQuery(HERO_PINNED_QUERY, (isPinned) => topoController.setPinned(isPinned));
-    watchQuery('(prefers-reduced-motion: reduce)', (reduce) => topoController.setReducedMotion(reduce));
-    drive(routeStage, (p) => {
-      topoController.setScrollProgress(p);
-    });
-  }
 
-  // Stage 2: Sideways Architecture Stack Reel (dwell on each card, then travel)
-  const reelStage = document.getElementById('stack-reel');
-  const reelViewport = document.getElementById('reel-viewport');
-  const reelTrack = document.getElementById('reel-track');
-  const reelBar = document.getElementById('reel-bar-fill');
-  const reelNow = document.getElementById('reel-now');
-  const reelCards = Array.from(document.querySelectorAll('#reel-track .reel-card'));
-
-  if (reelStage && reelViewport && reelTrack && reelCards.length) {
-    let currentCard = -1;
-    let reelPinned = true;
-    let reelStops = reelCards.map(() => 0);
-    let reelTravel = 0;
-    let lastP = 0;
-
-    // Layout is measured once per resize (transforms lifted), never per frame.
-    const measureReel = () => {
-      const prevTrack = reelTrack.style.transform;
-      const prevCards = reelCards.map((c) => c.style.transform);
-      reelTrack.style.transform = 'none';
-      reelCards.forEach((c) => { c.style.transform = 'none'; });
-      const vp = reelViewport.getBoundingClientRect();
-      const rects = reelCards.map((c) => c.getBoundingClientRect());
-      reelTravel = Math.max(0, rects[rects.length - 1].right - vp.right + 2);
-      const firstCenter = rects[0].left + rects[0].width / 2;
-      reelStops = rects.map((r) => clamp(r.left + r.width / 2 - firstCenter, 0, reelTravel));
-      reelTrack.style.transform = prevTrack;
-      reelCards.forEach((c, i) => { c.style.transform = prevCards[i]; });
-    };
-
-    const resetReel = () => {
-      reelTrack.style.transform = '';
-      reelViewport.style.removeProperty('--fade-l');
-      reelViewport.style.removeProperty('--fade-r');
-      reelCards.forEach((c) => {
-        c.style.opacity = '';
-        c.style.transform = '';
-      });
-      if (reelBar) reelBar.style.transform = 'scaleX(1)';
-      if (reelNow) reelNow.textContent = String(reelCards.length).padStart(2, '0');
-      currentCard = -1;
-    };
-
-    const renderReel = (p) => {
-      lastP = p;
-      if (!reelPinned) return;
-      const n = reelCards.length;
-      const pos = dwellSteps(range(p, 0.06, 0.94), n, 0.35);
-      const x = sampleStops(reelStops, pos);
-      reelTrack.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
-      reelViewport.style.setProperty('--fade-l', `${Math.min(56, x).toFixed(0)}px`);
-      reelViewport.style.setProperty('--fade-r', `${Math.min(56, Math.max(0, reelTravel - x)).toFixed(0)}px`);
-      reelCards.forEach((card, idx) => {
-        const dist = Math.min(1, Math.abs(pos - idx));
-        card.style.opacity = (1 - dist * 0.36).toFixed(3);
-        card.style.transform = `scale(${(1 - dist * 0.045).toFixed(3)})`;
-      });
-      if (reelBar) reelBar.style.transform = `scaleX(${(pos / Math.max(1, n - 1)).toFixed(4)})`;
-      const nearest = Math.round(pos);
-      if (nearest !== currentCard) {
-        currentCard = nearest;
-        if (reelNow) {
-          reelNow.textContent = String(nearest + 1).padStart(2, '0');
-          swapIn(reelNow, { distance: 4, duration: 180 });
+  if (canvas) {
+    import('./topo-hero.js')
+      .then(({ initTopoHero }) => {
+        const topoController = initTopoHero({
+          canvas,
+          pinsLayer,
+          fallbackEl,
+          toggleMotionBtn,
+          resetViewBtn,
+          registerFrame: onFrame,
+          onSelectControl: updateControlCard,
+          pinned: window.matchMedia ? window.matchMedia(HERO_PINNED_QUERY).matches : true,
+          onTelemetry: ({ azDeg, elDeg, routePct }) => {
+            if (hudAz) hudAz.textContent = `AZ ${String(azDeg).padStart(3, '0')}°`;
+            if (hudEl) hudEl.textContent = `EL ${elDeg}°`;
+            if (hudPct) hudPct.textContent = `ROUTE ${String(routePct).padStart(3, '0')}%`;
+          },
+        });
+        if (routeStage && topoController) {
+          watchQuery(HERO_PINNED_QUERY, (isPinned) => topoController.setPinned(isPinned));
+          watchQuery('(prefers-reduced-motion: reduce)', (reduce) => topoController.setReducedMotion(reduce));
+          drive(routeStage, (p) => {
+            topoController.setScrollProgress(p);
+          });
         }
-      }
-    };
-
-    observeResize(reelViewport, () => {
-      measureReel();
-      renderReel(lastP);
-    });
-    document.fonts?.ready.then(() => {
-      measureReel();
-      renderReel(lastP);
-    });
-
-    watchQuery(REEL_PINNED_QUERY, (isPinned) => {
-      reelPinned = isPinned;
-      if (isPinned) {
-        measureReel();
-        renderReel(lastP);
-      } else {
-        resetReel();
-      }
-    });
-
-    drive(reelStage, renderReel);
+      })
+      .catch(() => {
+        if (fallbackEl) fallbackEl.hidden = false;
+        canvas.style.display = 'none';
+      });
   }
 
   // Hero Primary Copy & BibTeX Copy Buttons

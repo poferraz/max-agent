@@ -50,6 +50,8 @@
   }
   </script>
 
+  <link rel="preload" as="font" type="font/woff2" href="./fonts/big-shoulders-display-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="./fonts/barlow-condensed-600-latin.woff2" crossorigin>
   <script>document.documentElement.classList.add('js');</script>
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -57,6 +59,7 @@
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header">
+    <div class="scroll-progress" aria-hidden="true"><span id="scroll-progress-fill" class="scroll-progress-fill"></span></div>
     <div class="container header-inner">
       <a class="brand" href="./" aria-label="max-agent home">
         <img class="brand-mark" src="./assets/logo.svg" alt="max-agent orbital route logo" width="38" height="38">
@@ -64,7 +67,7 @@
         <span class="brand-ver">v3.1.0</span>
       </a>
 
-      <nav class="header-nav" aria-label="Primary navigation">
+      <nav id="primary-nav" class="header-nav" aria-label="Primary navigation">
         <a class="nav-link" href="#why">Why max-agent</a>
         <a class="nav-link" href="#stack-reel">Stack</a>
         <a class="nav-link" href="#hooks">Firewall</a>
@@ -73,28 +76,40 @@
         <a class="nav-link" href="https://github.com/poferraz/max-agent" rel="noopener">GitHub</a>
       </nav>
 
-      <a class="version-pill tabular" href="https://github.com/poferraz/max-agent/releases/tag/v3.1.0" rel="noopener">v3.1.0 · MIT</a>
+      <div class="header-actions">
+        <a class="version-pill tabular" href="https://github.com/poferraz/max-agent/releases/tag/v3.1.0" rel="noopener">v3.1.0 · MIT</a>
+        <button id="nav-toggle-btn" type="button" class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main id="main-content">
+  <main id="main-content" tabindex="-1">
     <!-- Stage 1: Scroll-driven 3D Orienteering Route Hero -->
     <section id="route-stage" class="hero-stage" aria-labelledby="hero-heading">
       <div class="hero-stage__pin">
         <div class="container hero-grid">
           <div class="hero-copy">
             <h1 id="hero-heading" class="display-title">
-              <span class="hero-line">BOUND THE CONTEXT,</span><br>
-              <span class="hero-line">OWN THE ROUTE</span>
+              <span class="hero-line-wrap"><span class="hero-line">BOUND THE CONTEXT,</span></span>
+              <span class="hero-line-wrap"><span class="hero-line">OWN THE ROUTE</span></span>
             </h1>
 
             <p class="hero-subtitle">Cut wasted AI context tokens, block destructive shell wrappers before they run, and ship verified Antigravity workflows with zero external packages.</p>
 
             <div class="cta-row">
               <button id="copy-audit-btn" type="button" class="btn btn-primary">
-                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <svg class="btn-icon btn-icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <rect x="9" y="9" width="13" height="13" rx="2"/>
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <svg class="btn-icon btn-icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"/>
                 </svg>
                 <span class="btn-label">COPY AUDIT CMD</span>
               </button>
@@ -104,12 +119,12 @@
               <a id="read-paper-link" class="text-cta" href="#paper">Read 12-Page Paper &rarr;</a>
             </div>
 
-            <p class="telemetry-line tabular">
-              <span>465t Prefix</span><span class="sep">·</span>
-              <span>157/157 Hooks</span><span class="sep">·</span>
-              <span>115 Tests</span><span class="sep">·</span>
-              <span>Zero Runtime Deps</span>
-            </p>
+            <ul class="telemetry-line tabular" aria-label="Core verified metrics">
+              <li>465t Prefix</li>
+              <li>157/157 Hooks</li>
+              <li>115 Tests</li>
+              <li>Zero Runtime Deps</li>
+            </ul>
 
             <div class="hero-route-meter">
               <div id="hero-step-ticks" class="step-ticks" aria-hidden="true">
@@ -217,6 +232,12 @@
               <span id="reel-now">01</span> / 04
               <span class="reel-bar"><span id="reel-bar-fill"></span></span>
             </p>
+            <div id="reel-steps" class="reel-steps" role="group" aria-label="Jump to engine card">
+              <button type="button" class="reel-step-btn" data-reel-step="0" aria-pressed="true">01</button>
+              <button type="button" class="reel-step-btn" data-reel-step="1" aria-pressed="false">02</button>
+              <button type="button" class="reel-step-btn" data-reel-step="2" aria-pressed="false">03</button>
+              <button type="button" class="reel-step-btn" data-reel-step="3" aria-pressed="false">04</button>
+            </div>
           </div>
 
           <div id="reel-viewport" class="reel-viewport">
@@ -237,7 +258,7 @@
                 <span class="tier-chip" data-tier="E1">4 FLASH AGENTS</span>
               </div>
               <h3>burnrate Effort Discipline</h3>
-              <p>Keeps <code>@repo-scout</code>, <code>@diff-reviewer</code>, and <code>@quota-auditor</code> read-only on Flash while flagging mismatched <code>xhigh</code> typo runs (<code>+72%</code> modeled overkill in <code>R7</code>).</p>
+              <p>Keeps <code>@repo-scout</code>, <code>@diff-reviewer</code>, <code>@quota-auditor</code>, and <code>@provenance-reviewer</code> on Flash while flagging mismatched <code>xhigh</code> typo runs (<code>+72%</code> modeled overkill in <code>R7</code>).</p>
               <code class="reel-path">agents/ · skills/max-agent/scripts/session_fence.py</code>
             </li>
 
@@ -257,8 +278,8 @@
                 <span class="tier-chip" data-tier="E1">115 TESTS</span>
               </div>
               <h3>5-Layer Eval &amp; Provenance Loop</h3>
-              <p>Enforces zero-<code>E0</code> provenance across <code>45</code> sources, <code>592</code> verified ICM graph links, anti-slop prose checks, and monotonic benchmark floor ratchets on every PR.</p>
-              <code class="reel-path">evals/run_eval_loop.py --mode ci --verify</code>
+              <p>Enforces zero-<code>E0</code> provenance across <code>45</code> sources, <code>594</code> verified ICM graph links, anti-slop prose checks, and monotonic benchmark floor ratchets on every PR.</p>
+              <code class="reel-path">evals/run_eval_loop.py run --mode ci --verify</code>
             </li>
           </ol>
           </div>
@@ -344,12 +365,12 @@
           <div class="survey-panel">
             <h3>12-Page Technical Report (Draft 2)</h3>
             <p>Full publication covering bounded recursive shell normalization (Section 3.2), all <code>33</code> workspace audit rules, <code>5-layer</code> CI evaluation, and threats to validity. Peer-review progression: <code>AgentReview Overall 3 &rarr; 4</code>, <code>LitReviewQuality 46 &rarr; 53</code>, <code>Citation F1 = 1.0000</code>, dual-order debiased <code>SxS = +2</code>.</p>
-            <div class="cta-row" style="margin-top: 20px;">
+            <div class="cta-row mt-20">
               <a class="btn btn-primary" href="./assets/max_agent_report.pdf">OPEN PDF REPORT (12p)</a>
               <a class="btn btn-outline" href="https://github.com/poferraz/max-agent/blob/main/docs/benchmark-report.md" rel="noopener">BENCHMARK REPORT</a>
               <a class="text-cta" href="https://github.com/poferraz/max-agent/blob/main/SOURCES.md" rel="noopener">Browse 45 Sources &rarr;</a>
             </div>
-            <div class="bibtex-row" style="margin-top: 20px;">
+            <div class="bibtex-row mt-20">
               <div class="bibtex-box">
                 <code>@techreport{poferraz2026maxagent, title={Max-Agent...}, version={3.1.0}}</code>
                 <button id="copy-bibtex-btn" type="button" class="chip-btn">COPY BIBTEX</button>
@@ -372,18 +393,18 @@
           </div>
         </div>
 
-        <div class="bench-tabs" role="tablist" aria-label="Benchmark chart view" style="margin-top: 28px;">
+        <div class="bench-tabs mt-28" role="tablist" aria-label="Benchmark chart view">
           <button type="button" class="chip-btn" role="tab" aria-selected="true" data-bench-tab="e1">E1 Executable Convergence</button>
           <button type="button" class="chip-btn" role="tab" aria-selected="false" data-bench-tab="e3">E3-Model Sensitivity Regimes</button>
         </div>
 
         <div class="chart-card" data-bench-panel="e1">
-          <img src="./assets/fig-suite1-3-convergence.svg" alt="Detection and Hook Safety Convergence comparing v1 Baseline ca6da4a against v3.1.0 HEAD: Case Precision 100%, Case Recall 100%, Rule F1 1.0000, Hook Accuracy 100% (157/157)" width="960" height="440">
+          <img src="./assets/fig-suite1-3-convergence.svg" alt="Detection and Hook Safety Convergence comparing v1 Baseline ca6da4a against v3.1.0 HEAD: Case Precision 100%, Case Recall 100%, Rule F1 1.0000, Hook Accuracy 100% (157/157)" width="880" height="420">
           <p class="chart-caption">Deterministic SVG rendered directly from <code>benchmarks/results/latest.json</code> via <code>evals/render_figures.py</code>.</p>
         </div>
 
         <div class="chart-card" data-bench-panel="e3" hidden>
-          <img src="./assets/fig-suite2-sensitivity.svg" alt="Exogenous Model Cost Regimes R1 through R8 compared to R6 Anchored Flash Reference under fixed turn and output assumptions" width="960" height="440">
+          <img src="./assets/fig-suite2-sensitivity.svg" alt="Exogenous Model Cost Regimes R1 through R8 compared to R6 Anchored Flash Reference under fixed turn and output assumptions" width="920" height="548">
           <p class="chart-caption">Exogenous model-sensitivity regimes (<code>E3-model</code>) rendered from <code>evals/model_constants.json</code> and <code>benchmarks/results/latest.json</code>.</p>
         </div>
 
@@ -425,7 +446,7 @@
                 <td><code>E1</code></td>
                 <td>N/A</td>
                 <td><strong>passed = true</strong> (0 broken)</td>
-                <td>75 files, 592 links checked, 190 citation bounds, 35 routes (max 6,072t &lt; 8,000t)</td>
+                <td>74 files, 594 links checked, 190 citation bounds, 35 routes (max 6,072t &lt; 8,000t)</td>
               </tr>
               <tr>
                 <td><strong>Suite 6: Polyglot Fuzz</strong></td>
@@ -464,7 +485,7 @@
             <h2 class="section-title">Ship Bounded Antigravity Plugins</h2>
             <p class="section-lead">Everything ships MIT-licensed, Python 3.12 stdlib-only, and continuously verified.</p>
           </div>
-          <div class="cta-row" style="margin-top: 0;">
+          <div class="cta-row mt-0">
             <a class="btn btn-primary" href="https://github.com/poferraz/max-agent" rel="noopener">VIEW GITHUB REPOSITORY</a>
             <a class="btn btn-outline" href="https://github.com/poferraz/max-agent/releases/tag/v3.1.0" rel="noopener">V3.1.0 RELEASE</a>
           </div>
@@ -473,6 +494,8 @@
       </div>
     </section>
   </main>
+
+  <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <footer class="site-footer">
     <div class="container footer-inner">
