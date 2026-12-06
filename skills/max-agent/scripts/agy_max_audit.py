@@ -53,6 +53,8 @@ from _audit.common import (  # noqa: E402, F401
     _strip_yaml_inline_comment,
     _strip_yaml_quotes,
     estimate_tokens,
+    filter_suppressed_findings,
+    load_audit_ignore,
     parse_frontmatter,
     safe_read_text,
 )
@@ -106,6 +108,22 @@ def _add_common_flags(parser: argparse.ArgumentParser, use_suppress: bool) -> No
         help="Single transcript.jsonl file to audit (errors if the file does not exist)",
     )
     parser.add_argument(
+        "--since",
+        default=_d(None),
+        help="Filter transcripts modified on or after YYYY-MM-DD (UTC)",
+    )
+    parser.add_argument(
+        "--session",
+        default=_d(None),
+        help="Filter transcripts whose session ID or path contains this substring",
+    )
+    parser.add_argument(
+        "--limit",
+        type=int,
+        default=_d(None),
+        help="Limit transcript scans to the N most recently modified matching sessions",
+    )
+    parser.add_argument(
         "--prompt",
         default=_d(None),
         help="Optional prompt text for pre-flight route-audit diagnosis",
@@ -122,10 +140,22 @@ def _add_common_flags(parser: argparse.ArgumentParser, use_suppress: bool) -> No
         help="Execute live subprocess allow/deny probes against active PreToolUse and Stop hooks",
     )
     parser.add_argument(
+        "--no-ignore",
+        action="store_true",
+        default=_d(False),
+        help="Ignore workspace .agyauditignore suppression rules",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         default=_d(False),
         help="Emit machine-readable JSON output",
+    )
+    parser.add_argument(
+        "--sarif",
+        action="store_true",
+        default=_d(False),
+        help="Emit SARIF 2.1.0 JSON for GitHub Code Scanning",
     )
     parser.add_argument(
         "--fail-on-warn",
@@ -153,6 +183,14 @@ def build_parser() -> argparse.ArgumentParser:
     ]:
         sub = subparsers.add_parser(name, help=help_text)
         _add_common_flags(sub, use_suppress=True)
+
+    p_init = subparsers.add_parser(
+        "init",
+        help="Bootstrap .agents/hooks.json and starter .agyauditignore in a target workspace.",
+    )
+    _add_common_flags(p_init, use_suppress=True)
+    p_init.add_argument("--dry-run", action="store_true", help="Preview files that would be created without writing")
+    p_init.add_argument("--force", action="store_true", help="Overwrite existing .agents/hooks.json or .agyauditignore")
 
     return parser
 
@@ -234,6 +272,125 @@ def format_human_report(report: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def format_sarif_report(report: dict[str, Any], workspace: Path) -> dict[str, Any]:
+    """Convert an agy_max_audit report dict into SARIF 2.1.0 JSON."""
+    plugin_ver = "3.1.0"
+    plugin_path = _SCRIPT_DIR.parent.parent.parent / "plugin.json"
+    if plugin_path.is_file():
+        try:
+            plugin_ver = str(json.loads(plugin_path.read_text(encoding="utf-8")).get("version", plugin_ver))
+        except Exception:
+            pass
+
+    ws_resolved = workspace.resolve()
+    rules_by_id: dict[str, dict[str, Any]] = {}
+    results: list[dict[str, Any]] = []
+    sev_to_level = {"error": "error", "warn": "warning", "info": "note"}
+
+    for f in report.get("findings") or []:
+        rid = str(f.get("id", "MAX_AGENT_FINDING"))
+        sev = str(f.get("severity", "warn")).lower()
+        level = sev_to_level.get(sev, "warning")
+        msg = str(f.get("message", ""))
+        rec = str(f.get("recommendation", ""))
+        if rid not in rules_by_id:
+            rules_by_id[rid] = {
+                "id": rid,
+                "name": rid,
+                "shortDescription": {"text": f"{rid} ({f.get('section', 'audit')})"},
+                "fullDescription": {"text": rec or msg},
+                "defaultConfiguration": {"level": level},
+            }
+
+        raw_file = str(f.get("file", "."))
+        uri = raw_file.replace("\\", "/")
+        try:
+            p_obj = Path(raw_file)
+            if p_obj.is_absolute():
+                uri = p_obj.resolve().relative_to(ws_resolved).as_posix()
+        except Exception:
+            pass
+        if not uri:
+            uri = "."
+
+        results.append(
+            {
+                "ruleId": rid,
+                "level": level,
+                "message": {"text": f"{msg} Fix: {rec}".strip()},
+                "locations": [
+                    {
+                        "physicalLocation": {
+                            "artifactLocation": {"uri": uri},
+                        }
+                    }
+                ],
+            }
+        )
+
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "max-agent",
+                        "version": plugin_ver,
+                        "informationUri": "https://poferraz.github.io/max-agent/",
+                        "rules": [rules_by_id[k] for k in sorted(rules_by_id)],
+                    }
+                },
+                "results": results,
+            }
+        ],
+    }
+
+
+_STARTER_IGNORE = """# max-agent audit suppressions (.agyauditignore)
+# Supported formats:
+#   RULE_ID              (suppress a rule workspace-wide)
+#   RULE_ID:path/glob    (suppress a rule on matching paths)
+#   path/glob            (suppress all rules on matching paths)
+"""
+
+
+def run_init_workspace(workspace: Path, *, dry_run: bool = False, force: bool = False) -> dict[str, Any]:
+    """Bootstrap .agents/hooks.json and starter .agyauditignore in target workspace."""
+    hooks_src = _SCRIPT_DIR.parent / "assets" / "hooks.json"
+    if not hooks_src.is_file():
+        hooks_src = _SCRIPT_DIR.parent.parent.parent / "hooks.json"
+    if not hooks_src.is_file():
+        raise FileNotFoundError(f"Bundled hooks.json template not found near {_SCRIPT_DIR}")
+
+    targets = [
+        (workspace / ".agents" / "hooks.json", hooks_src.read_text(encoding="utf-8")),
+        (workspace / ".agyauditignore", _STARTER_IGNORE),
+    ]
+    actions: list[dict[str, str]] = []
+    for dst, content in targets:
+        rel = dst.relative_to(workspace).as_posix()
+        exists = dst.is_file()
+        if exists and not force:
+            actions.append({"file": rel, "action": "skipped_exists"})
+            continue
+        act = "would_overwrite" if (dry_run and exists) else ("would_create" if dry_run else ("overwritten" if exists else "created"))
+        if not dry_run:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_text(content, encoding="utf-8", newline="\n")
+        actions.append({"file": rel, "action": act})
+
+    return {
+        "tool": "agy_max_audit",
+        "command": "init",
+        "workspace": str(workspace),
+        "dry_run": dry_run,
+        "force": force,
+        "actions": actions,
+        "ok": True,
+    }
+
+
 def _run_audits(args: argparse.Namespace, workspace: Path, gemini_home: Path) -> dict[str, Any]:
     command = args.command or "all"
     explicit_transcript_arg = args.transcript or args.transcripts
@@ -267,6 +424,9 @@ def _run_audits(args: argparse.Namespace, workspace: Path, gemini_home: Path) ->
             transcripts_dir,
             extra_transcript_dirs=extra_transcript_dirs,
             transcript_cache=transcript_cache,
+            since_date=getattr(args, "since", None),
+            session_filter=getattr(args, "session", None),
+            limit=getattr(args, "limit", None),
         )
         all_findings.extend(autopsy_res["findings"])
     if command in ("route-audit", "all"):
@@ -277,6 +437,9 @@ def _run_audits(args: argparse.Namespace, workspace: Path, gemini_home: Path) ->
             prompt_text=args.prompt,
             model_name=args.model,
             transcript_cache=transcript_cache,
+            since_date=getattr(args, "since", None),
+            session_filter=getattr(args, "session", None),
+            limit=getattr(args, "limit", None),
         )
         all_findings.extend(route_res["findings"])
     if command in ("safety-audit", "all"):
@@ -285,6 +448,12 @@ def _run_audits(args: argparse.Namespace, workspace: Path, gemini_home: Path) ->
             verify_hooks_behavior_flag=bool(args.verify_hooks_behavior),
         )
         all_findings.extend(safety_res["findings"])
+
+    suppressed_count = 0
+    if not getattr(args, "no_ignore", False):
+        ignore_rules = load_audit_ignore(workspace)
+        if ignore_rules:
+            all_findings, suppressed_count = filter_suppressed_findings(all_findings, ignore_rules, workspace)
 
     errors = sum(1 for f in all_findings if f["severity"] == "error")
     warnings = sum(1 for f in all_findings if f["severity"] == "warn")
@@ -300,6 +469,7 @@ def _run_audits(args: argparse.Namespace, workspace: Path, gemini_home: Path) ->
             "errors": errors,
             "warnings": warnings,
             "info": info,
+            "suppressed": suppressed_count,
             "passed": (errors + warnings) == 0,
         },
         "findings": all_findings,
@@ -333,6 +503,21 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: Workspace directory does not exist: {workspace}", file=sys.stderr)
         return 2
 
+    if args.command == "init":
+        init_res = run_init_workspace(
+            workspace,
+            dry_run=bool(getattr(args, "dry_run", False)),
+            force=bool(getattr(args, "force", False)),
+        )
+        if args.json:
+            print(json.dumps(init_res, indent=2))
+        else:
+            mode = "DRY-RUN" if init_res["dry_run"] else "APPLIED"
+            print(f"agy_max_audit [init:{mode}] | workspace={workspace}")
+            for act in init_res["actions"]:
+                print(f"  {act['action']}: {act['file']}")
+        return 0
+
     if args.transcript:
         explicit_file = Path(args.transcript).expanduser().resolve()
         if not explicit_file.is_file():
@@ -351,7 +536,9 @@ def main(argv: list[str] | None = None) -> int:
         gemini_home = Path(args.gemini_home).expanduser().resolve()
         report = _run_audits(args, workspace, gemini_home)
 
-    if args.json:
+    if getattr(args, "sarif", False):
+        print(json.dumps(format_sarif_report(report, workspace), indent=2))
+    elif args.json:
         print(json.dumps(report, indent=2))
     else:
         print(format_human_report(report))

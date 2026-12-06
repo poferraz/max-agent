@@ -259,6 +259,55 @@ class EvalLoopTests(unittest.TestCase):
         self.assertIsNone(provenance_audit.E0_SAFE_CONTEXT_RE.search("Claim backed by `E0` intuition."))
         self.assertIsNotNone(provenance_audit.E0_SAFE_CONTEXT_RE.search("Enforces zero `E0` claims."))
 
+    def test_hooks_sync_toml_policy_overrides_compile_and_execute(self) -> None:
+        import subprocess
+
+        hooks_sync = _load("hooks_sync", "evals/checks/hooks_sync.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            pol_path = Path(tmp) / "max-agent.toml"
+            pol_path.write_text(
+                '[hooks.pre_tool_cmd]\nextra_priv_cmds = ["kubectl-delete"]\nextra_env_exempt = [".env.ci"]\n'
+                '[hooks.stop]\nmax_retries = 3\ntimeout_seconds = 60\n',
+                encoding="utf-8",
+            )
+            pol = hooks_sync.load_hook_policy(pol_path)
+            built = hooks_sync.build_hooks_dict(REPO_ROOT / "evals" / "hooks_src", policy=pol)
+            pre_cmd = built["max-agent-safety-gate"]["PreToolUse"][0]["hooks"][0]["command"]
+            stop_cmd = built["max-agent-stop-verify"]["Stop"][0]["command"]
+
+            res_deny = subprocess.run(
+                pre_cmd,
+                shell=True,
+                input=json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "kubectl-delete pod/a"}}}),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res_deny.returncode, 0, res_deny.stderr)
+            self.assertEqual(json.loads(res_deny.stdout)["decision"], "deny")
+
+            res_allow = subprocess.run(
+                pre_cmd,
+                shell=True,
+                input=json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": "cat .env.ci"}}}),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res_allow.returncode, 0, res_allow.stderr)
+            self.assertEqual(json.loads(res_allow.stdout)["decision"], "allow")
+
+            res_stop = subprocess.run(
+                stop_cmd,
+                shell=True,
+                input=json.dumps({"executionNum": 3, "cwd": tmp}),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res_stop.returncode, 0, res_stop.stderr)
+            self.assertEqual(json.loads(res_stop.stdout), {"decision": "stop"})
+
 
 if __name__ == "__main__":
     unittest.main()

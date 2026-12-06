@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "policy": "monotonic_ratchet_no_regression",
   "floors": {
-    "unit_tests_min": 124,
+    "unit_tests_min": 129,
     "suite1_rule_precision_min": 1.0,
     "suite1_rule_recall_min": 1.0,
     "suite3_hook_accuracy_min": 1.0,
