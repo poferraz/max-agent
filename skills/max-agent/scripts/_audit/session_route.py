@@ -87,10 +87,11 @@ def _extract_tool_output_info(record: dict[str, Any]) -> tuple[bool, str, str]:
     """Return (is_tool_output, tool_name, output_text)."""
     rec_type = str(record.get("type", "")).upper()
     role = str(record.get("role", "")).lower()
+    tc_val = record.get("toolCall")
     tool_name = str(
         record.get("tool_name")
         or record.get("tool")
-        or (record.get("toolCall") or {}).get("name")
+        or (tc_val.get("name") if isinstance(tc_val, dict) else None)
         or rec_type
         or "tool"
     )
@@ -1164,7 +1165,7 @@ def run_route_audit(
                 )
             )
 
-        if (is_swarm_session and swarm_workers_count < ROUTE_SWARM_MIN_WORKERS) or overlapping_files:
+        if is_swarm_session and (swarm_workers_count < ROUTE_SWARM_MIN_WORKERS or overlapping_files):
             detail = (
                 f"spawned only {swarm_workers_count} worker(s) (<{ROUTE_SWARM_MIN_WORKERS})"
                 if (is_swarm_session and swarm_workers_count < ROUTE_SWARM_MIN_WORKERS)

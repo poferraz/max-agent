@@ -107,18 +107,25 @@ def _scan_file_for_leaks(path: Path, rel: str) -> list[dict[str, Any]]:
 
 
 def _walk_workspace_files(workspace: Path) -> list[Path]:
-    skip_dirs = {".git", "__pycache__", ".venv", "node_modules", "build", "raw_materials"}
+    skip_dirs = {".git", "__pycache__", ".venv", "node_modules", "build", "raw_materials", "dist"}
     impeccable_ignored_dirs = {"mocks", "review", "questions", "build", "reference", "critique"}
-    exts = {".md", ".py", ".json", ".tex", ".yml", ".yaml", ".bib", ".cff", ".svg"}
+    exts = {".md", ".py", ".json", ".tex", ".yml", ".yaml", ".bib", ".cff", ".svg", ".html", ".js", ".css", ".txt", ".xml"}
     out: list[Path] = []
     impeccable_root = (workspace / ".impeccable").resolve()
+    site_vendor_root = (workspace / "site" / "vendor").resolve()
     for root, dirs, files in os.walk(workspace):
         root_path = Path(root)
-        in_impeccable = root_path.resolve() == impeccable_root
+        resolved_root = root_path.resolve()
+        in_impeccable = resolved_root == impeccable_root
+        if resolved_root == site_vendor_root:
+            dirs[:] = []
+            continue
         dirs[:] = [
             d
             for d in sorted(dirs)
-            if d not in skip_dirs and not (in_impeccable and d in impeccable_ignored_dirs)
+            if d not in skip_dirs
+            and not (in_impeccable and d in impeccable_ignored_dirs)
+            and (resolved_root / d) != site_vendor_root
         ]
         for fname in sorted(files):
             if in_impeccable and fname == "config.local.json":
@@ -235,8 +242,16 @@ def audit_hygiene(workspace: Path, quick: bool = False, strict: bool = False) ->
         paper_dir = workspace / "docs" / "paper"
         if paper_dir.is_dir():
             for p in paper_dir.rglob("*"):
-                if p.is_file() and "docs/paper/build" not in p.as_posix() and p.suffix.lower() in TEX_JUNK_EXTS:
-                    warnings.append(f"Stray TeX auxiliary file outside build/: {p.relative_to(workspace).as_posix()}")
+                if (
+                    p.is_file()
+                    and "docs/paper/build" not in p.as_posix()
+                    and (p.suffix.lower() in TEX_JUNK_EXTS or p.name.lower().endswith(".synctex.gz"))
+                ):
+                    msg = f"Stray TeX auxiliary file outside build/: {p.relative_to(workspace).as_posix()}"
+                    if strict:
+                        errors.append(msg)
+                    else:
+                        warnings.append(msg)
 
     return {
         "ok": not errors,

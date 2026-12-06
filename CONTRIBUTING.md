@@ -15,7 +15,7 @@ python3 evals/checks/provenance_audit.py --render
 4. **Compiled hook 3-way parity:** After editing hook templates or Python hook handlers, recompile and verify identical bytes across root `hooks.json`, `.agents/hooks.json`, and `skills/max-agent/assets/hooks.json`:
 
 ```bash
-python3 evals/checks/hooks_sync.py --sync
+python3 evals/checks/hooks_sync.py --build
 python3 evals/checks/hooks_sync.py --verify
 ```
 

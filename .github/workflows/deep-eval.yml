@@ -5,9 +5,19 @@ on:
     - cron: "17 5 * * 1"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: max-agent-deep-eval-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   deep-eval:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HAS_GEMINI: ${{ secrets.GEMINI_API_KEY != '' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -18,13 +28,13 @@ jobs:
           python-version: "3.12"
 
       - name: Run offline Layers 0-4 plus live external URL reachability
-        run: python3 evals/run_eval_loop.py run --mode ci --verify --check-urls
+        run: python3 evals/run_eval_loop.py run --mode ci --verify --check-urls --fail-on-warn --write-report
 
       - name: Run PaperOrchestra LLM autoraters when GEMINI_API_KEY is configured
-        if: ${{ secrets.GEMINI_API_KEY != '' }}
+        if: env.HAS_GEMINI == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python3 evals/run_eval_loop.py run --mode deep --verify --skip-tests
+        run: python3 evals/run_eval_loop.py run --mode deep --verify --skip-tests --write-report
 
       - name: Upload eval artifacts
         if: always()

@@ -17,38 +17,6 @@ TARGETS = (
     REPO_ROOT / "skills" / "max-agent" / "assets" / "hooks.json",
 )
 
-SESSION_START_SRC = """import importlib.util, json, pathlib, sys
-try:
-    d = json.loads(sys.stdin.read() or "{}")
-    d = d if isinstance(d, dict) else {}
-    wd_raw = d.get("cwd")
-    if not isinstance(wd_raw, str) or not wd_raw.strip():
-        wps = d.get("workspacePaths")
-        wd_raw = wps[0] if isinstance(wps, list) and wps and isinstance(wps[0], str) else "."
-    wd = pathlib.Path(wd_raw or ".")
-    cands = [
-        pathlib.Path("skills/max-agent/scripts/session_fence.py"),
-        wd / "skills/max-agent/scripts/session_fence.py",
-        pathlib.Path(".agents/skills/max-agent/scripts/session_fence.py"),
-        wd / ".agents/skills/max-agent/scripts/session_fence.py",
-        pathlib.Path.home() / ".gemini/skills/max-agent/scripts/session_fence.py",
-        pathlib.Path.home() / ".gemini/config/skills/max-agent/scripts/session_fence.py",
-    ]
-    p = next((c for c in cands if c.is_file()), None)
-    if p is None:
-        print("{}")
-    else:
-        spec = importlib.util.spec_from_file_location("session_fence", str(p))
-        if spec and spec.loader:
-            mod = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(mod)
-            out = mod.evaluate_session(d)
-            print(json.dumps(out if isinstance(out, dict) else {}))
-        else:
-            print("{}")
-except Exception:
-    print("{}")"""
-
 POST_TOOL_USE_SRC = """import json, sys
 try:
     raw_in = sys.stdin.read()
@@ -73,8 +41,13 @@ def _compile_inline_py(src_path: Path) -> str:
 
 
 def build_hooks_dict(hooks_src_dir: Path = HOOKS_SRC_DIR) -> dict[str, Any]:
-    if "'" in SESSION_START_SRC or "'" in POST_TOOL_USE_SRC:
+    if "'" in POST_TOOL_USE_SRC:
         raise ValueError("Built-in hook inline source must not contain single quotes")
+    ws_root = hooks_src_dir.parent.parent
+    session_fence_src = ws_root / "skills" / "max-agent" / "scripts" / "session_fence.py"
+    if not session_fence_src.is_file():
+        session_fence_src = REPO_ROOT / "skills" / "max-agent" / "scripts" / "session_fence.py"
+    session_cmd = _compile_inline_py(session_fence_src)
     pre_cmd = _compile_inline_py(hooks_src_dir / "pre_tool_cmd.py")
     pre_file = _compile_inline_py(hooks_src_dir / "pre_tool_file.py")
     stop_cmd = _compile_inline_py(hooks_src_dir / "stop_hook.py")
@@ -84,7 +57,7 @@ def build_hooks_dict(hooks_src_dir: Path = HOOKS_SRC_DIR) -> dict[str, Any]:
             "SessionStart": [
                 {
                     "type": "command",
-                    "command": f"python3 -c '{SESSION_START_SRC}'",
+                    "command": session_cmd,
                     "timeout": 5,
                 }
             ]
@@ -102,7 +75,7 @@ def build_hooks_dict(hooks_src_dir: Path = HOOKS_SRC_DIR) -> dict[str, Any]:
                     ],
                 },
                 {
-                    "matcher": "write_file|write_to_file|edit_file|replace_file_content|multi_replace_file_content|read_file|view_file",
+                    "matcher": "write_file|write_to_file|edit_file|replace_file_content|multi_replace_file_content|read_file|view_file|grep_search|find_by_name|list_dir",
                     "hooks": [
                         {
                             "type": "command",

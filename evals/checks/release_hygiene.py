@@ -252,10 +252,13 @@ def audit_release_hygiene(workspace: Path, *, strict: bool = False) -> dict[str,
         elif version and f"v{version}" not in html_text:
             errors.append(f"site/index.html missing visible release tag v{version}")
 
-    # 5. Asset parity between docs/assets and site/
+    # 5. Asset parity between docs/assets|docs/paper and site/
     asset_pairs = (
         ("docs/assets/social-preview.png", "site/og-card.png"),
         ("docs/assets/logo.svg", "site/assets/logo.svg"),
+        ("docs/assets/fig-suite1-3-convergence.svg", "site/assets/fig-suite1-3-convergence.svg"),
+        ("docs/assets/fig-suite2-cacheonomics.svg", "site/assets/fig-suite2-cacheonomics.svg"),
+        ("docs/paper/max_agent_report.pdf", "site/assets/max_agent_report.pdf"),
     )
     for src_rel, dst_rel in asset_pairs:
         src_p = workspace / src_rel

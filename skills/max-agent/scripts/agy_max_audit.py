@@ -98,7 +98,12 @@ def _add_common_flags(parser: argparse.ArgumentParser, use_suppress: bool) -> No
     parser.add_argument(
         "--transcripts",
         default=_d(None),
-        help="Transcripts root directory (default: <gemini-home>/jetski/brain, plus antigravity*/brain if present)",
+        help="Transcripts root directory or single transcript.jsonl file (default: <gemini-home>/jetski/brain, plus antigravity*/brain if present)",
+    )
+    parser.add_argument(
+        "--transcript",
+        default=_d(None),
+        help="Single transcript.jsonl file to audit (errors if the file does not exist)",
     )
     parser.add_argument(
         "--prompt",
@@ -231,8 +236,9 @@ def format_human_report(report: dict[str, Any]) -> str:
 
 def _run_audits(args: argparse.Namespace, workspace: Path, gemini_home: Path) -> dict[str, Any]:
     command = args.command or "all"
-    if args.transcripts:
-        transcripts_dir = Path(args.transcripts).expanduser().resolve()
+    explicit_transcript_arg = args.transcript or args.transcripts
+    if explicit_transcript_arg:
+        transcripts_dir = Path(explicit_transcript_arg).expanduser().resolve()
         extra_transcript_dirs: list[Path] | None = None
     else:
         transcripts_dir = gemini_home / "jetski" / "brain"
@@ -289,7 +295,7 @@ def _run_audits(args: argparse.Namespace, workspace: Path, gemini_home: Path) ->
         "command": command,
         "workspace": str(workspace),
         "gemini_home": "<isolated>" if args.isolated else str(gemini_home),
-        "transcripts_dir": "<isolated>" if (args.isolated and not args.transcripts) else str(transcripts_dir),
+        "transcripts_dir": "<isolated>" if (args.isolated and not explicit_transcript_arg) else str(transcripts_dir),
         "summary": {
             "errors": errors,
             "warnings": warnings,
@@ -300,12 +306,18 @@ def _run_audits(args: argparse.Namespace, workspace: Path, gemini_home: Path) ->
         "impact_estimate": compute_impact_estimate(prompt_res, output_res, autopsy_res, route_res, safety_res),
     }
     if prompt_res is not None:
+        if args.isolated:
+            prompt_res["gemini_home"] = "<isolated>"
         report["prompt_audit"] = prompt_res
     if output_res is not None:
         report["output_audit"] = output_res
     if autopsy_res is not None:
+        if args.isolated and not explicit_transcript_arg:
+            autopsy_res["transcripts_dir"] = "<isolated>"
         report["session_autopsy"] = autopsy_res
     if route_res is not None:
+        if args.isolated and not explicit_transcript_arg:
+            route_res["transcripts_dir"] = "<isolated>"
         report["route_audit"] = route_res
     if safety_res is not None:
         report["safety_audit"] = safety_res
@@ -320,6 +332,17 @@ def main(argv: list[str] | None = None) -> int:
     if not workspace.is_dir():
         print(f"ERROR: Workspace directory does not exist: {workspace}", file=sys.stderr)
         return 2
+
+    if args.transcript:
+        explicit_file = Path(args.transcript).expanduser().resolve()
+        if not explicit_file.is_file():
+            print(f"ERROR: Transcript file does not exist: {explicit_file}", file=sys.stderr)
+            return 2
+    elif args.transcripts and str(args.transcripts).endswith(".jsonl"):
+        explicit_file = Path(args.transcripts).expanduser().resolve()
+        if not explicit_file.is_file():
+            print(f"ERROR: Transcript file does not exist: {explicit_file}", file=sys.stderr)
+            return 2
 
     if args.isolated:
         with tempfile.TemporaryDirectory(prefix="agy_isolated_home_") as tmp_gem:

@@ -58,6 +58,6 @@ Commits: [`a8ad07f`](https://github.com/poferraz/max-agent/commit/a8ad07f), [`d1
 
 [Unreleased]: https://github.com/poferraz/max-agent/compare/v3.1.0...HEAD
 [3.1.0]: https://github.com/poferraz/max-agent/releases/tag/v3.1.0
-[3.0.0]: https://github.com/poferraz/max-agent/compare/9de2d34...6ca6818
-[2.0.0]: https://github.com/poferraz/max-agent/compare/b92fee8...9de2d34
+[3.0.0]: https://github.com/poferraz/max-agent/compare/e4cceae...8d11339
+[2.0.0]: https://github.com/poferraz/max-agent/compare/b92fee8...e4cceae
 [1.0.0]: https://github.com/poferraz/max-agent/commit/a8ad07f

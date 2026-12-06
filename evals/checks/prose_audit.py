@@ -41,7 +41,16 @@ def _line_allowed(rule_id: str, line: str, prev_line: str) -> bool:
 
 def _iter_target_files(workspace: Path) -> list[Path]:
     files: list[Path] = []
-    for rel in ("README.md", "SOURCES.md", "AGENTS.md", "CONTEXT.md"):
+    for rel in (
+        "README.md",
+        "SOURCES.md",
+        "AGENTS.md",
+        "CONTEXT.md",
+        "PRODUCT.md",
+        "DESIGN.md",
+        "CHANGELOG.md",
+        "site/llms.txt",
+    ):
         p = workspace / rel
         if p.is_file():
             files.append(p)
@@ -146,11 +155,8 @@ def audit_prose(
     warnings: list[str] = []
     for f in all_findings:
         msg = f"[{f['rule_id']}] {f['file']}:{f['line']} matched '{f['match']}'"
-        if strict or f["severity"] == "error":
-            if strict or f["rule_id"] == "SLOP_BAD_ALLOW_SYNTAX":
-                errors.append(msg)
-            else:
-                warnings.append(msg)
+        if strict or f["severity"] == "error" or f["rule_id"] == "SLOP_BAD_ALLOW_SYNTAX":
+            errors.append(msg)
         else:
             warnings.append(msg)
 

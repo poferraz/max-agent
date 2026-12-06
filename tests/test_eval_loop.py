@@ -230,6 +230,35 @@ class EvalLoopTests(unittest.TestCase):
             recheck = release_hygiene.audit_release_hygiene(ws, strict=True)
             self.assertTrue(recheck["ok"], recheck)
 
+            with self.assertRaises(ValueError):
+                release_bump.plan_bump(ws, "3.1.0", "2026-12-07", apply=False)
+            with self.assertRaises(ValueError):
+                release_bump.plan_bump(ws, "3.0.0", "2026-12-07", apply=False)
+
+    def test_monotonic_ratchet_fails_closed_on_missing_metrics(self) -> None:
+        floors = json.loads((REPO_ROOT / "evals" / "baseline_floors.json").read_text(encoding="utf-8"))
+        missing = {
+            "unit_tests_run": None,
+            "s1_rule_precision": 1.0,
+            "s1_rule_recall": 1.0,
+            "s3_hook_accuracy": 1.0,
+            "s3_hook_cases": 157,
+            "s6_fuzz_recall": 1.0,
+            "s6_fuzz_fp": 0,
+            "s7_throughput_turns_per_sec": 4500.0,
+            "always_on_tokens": 460,
+            "icm_broken_links": 0,
+            "corpus_dev_pass_rate": 1.0,
+            "corpus_holdout_pass_rate": 1.0,
+        }
+        errs = run_eval_loop.check_monotonic_ratchet(floors, missing)
+        self.assertTrue(any("unit_tests_run" in e for e in errs), errs)
+        self.assertEqual(run_eval_loop.check_monotonic_ratchet(floors, missing, skip_keys={"unit_tests_run"}), [])
+
+    def test_provenance_rejects_unnegated_backticked_e0(self) -> None:
+        self.assertIsNone(provenance_audit.E0_SAFE_CONTEXT_RE.search("Claim backed by `E0` intuition."))
+        self.assertIsNotNone(provenance_audit.E0_SAFE_CONTEXT_RE.search("Enforces zero `E0` claims."))
+
 
 if __name__ == "__main__":
     unittest.main()

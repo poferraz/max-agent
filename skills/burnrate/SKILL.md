@@ -21,13 +21,13 @@ Route Google Antigravity tasks to the right model, thinking effort, and executio
    - **`@diff-reviewer` (`flash`):** Clean-context git diff review before escalating to Neon or `/boost`.
    - **`@quota-auditor` (`flash`):** Read-only 10-task quota audits without burning Neon quota.
 4. **Parallel read-only sweep, per-file review, multi-package audit, or scripted pipeline?** -> **`/run-workflow`** with `flash` or `flash_lite` workers (**all plans**). Runs Python `parallel()` / `pipeline()` in isolated contexts and returns JSON Schemas (~70–85% cheaper than `/swarm`).
-5. **Multi-file implementation, refactoring, or edit-test loops (`<120K` context)?** -> **`Orchestrator (Neon)`** (**`~24%` less quota, `~19%` faster**, Google Nov 2026): Neon plans read-only and recovers; Hydrogen edits and tests. *(Above `120K–150K`, warm-`/compact` before frontier hand-back or lock Neon per `max-agent`.)*
+5. **Multi-file implementation, refactoring, or edit-test loops (`<120K` context)?** -> **`Orchestrator (Neon)`** (**`~24%` less quota, `~19%` faster** in Google's Nov 2026 `Carbon+Hydrogen` Orchestrator benchmark): Neon plans read-only and recovers; Hydrogen edits and tests. *(Above `120K–150K`, warm-`/compact` before frontier hand-back or lock Neon per `max-agent`.)*
 6. **Deep reasoning at every step (architecture, subtle bugs, complex review)?** -> **Standalone Gemini 4 Neon (`high`)** (**`5x`**, daily default). Escalate to **`xhigh`** (**`8.6x`**, `+72%` vs `high`) only for hard architecture, science, or evals (`+4.3` Terminal-Bench Science, `+2.9` HLE-Diamond vs. `+1.1` FrontierCode 2.0, `-5.4` `GDP.pdf`). Use **`/boost`** only for a single hard, coupled bug needing iterative challenge-and-verify.
 7. **3–4+ genuinely independent slices requiring live peer coordination?** -> **`/swarm`** (never for coupled sequential edits). Reserve **`/teamwork`** for multi-milestone projects needing a scoping interview and milestone gates.
 
 ## `/run-workflow` vs. `/swarm` — The 15x Gate & Budgets
 
-- **Pay `15x` only when it pays:** Single agents burn `~4x` chat tokens; multi-agent burns `~15x`. Parallel fan-out improves parallelizable reads by **`+80.9%` to `+90.2%`** (cutting research time up to `90%`) **but degrades sequential/coupled code by `-39%` to `-70%`** and amplifies errors (`17.2x` uncoordinated vs. `4.4x` centralized).
+- **Pay `15x` only when it pays:** Single agents burn `~4x` chat tokens; multi-agent burns `~15x`. Parallel fan-out improves parallelizable reads by **`+80.8%` to `+90.2%`** (cutting research time up to `90%`) **but degrades sequential/coupled code by `-39%` to `-70%`** and amplifies errors (`17.2x` uncoordinated vs. `4.4x` centralized).
 - **Parallel reads, single-threaded writes:** Fan out read-only scouting/reviews; keep coupled writes single-threaded (or strictly isolated by exclusive ownership / worktrees).
 - **Explicit effort budgets in every brief** (objective, format, allowed tools/sources, out-of-bounds scope, call cap):
   - **Fact:** `1` agent, `3–10` tool calls

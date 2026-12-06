@@ -114,7 +114,11 @@ def gather_live_facts(workspace: Path) -> dict[str, Any]:
         "always_on_tokens": always_on_tokens,
         "benchmark_version": str(bench.get("schema_version") or bench.get("version") or ""),
         "benchmark_suites_present": len(bench_suites),
-        "benchmark_suite3_passed": bench.get("suite3_hooks", {}).get("passed")
+        "benchmark_suite3_passed": (
+            bench.get("suite3_hooks", {}).get("v3", {}).get("passed")
+            if isinstance(bench.get("suite3_hooks", {}).get("v3"), dict)
+            else bench.get("suite3_hooks", {}).get("passed")
+        )
         if isinstance(bench.get("suite3_hooks"), dict)
         else None,
     }
@@ -122,7 +126,16 @@ def gather_live_facts(workspace: Path) -> dict[str, Any]:
 
 def _iter_docs(workspace: Path) -> list[Path]:
     files: list[Path] = []
-    for rel in ("README.md", "CONTEXT.md", "docs/CONTEXT.md", "docs/benchmark-report.md", "docs/hyperresearch-antigravity-adaptation.md"):
+    for rel in (
+        "README.md",
+        "CONTEXT.md",
+        "PRODUCT.md",
+        "tests/CONTEXT.md",
+        "site/llms.txt",
+        "docs/CONTEXT.md",
+        "docs/benchmark-report.md",
+        "docs/hyperresearch-antigravity-adaptation.md",
+    ):
         p = workspace / rel
         if p.is_file():
             files.append(p)
