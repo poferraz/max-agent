@@ -1,11 +1,11 @@
 # poferraz/max-agent (v3.2.0)
 
-Zero-dependency Python 3.12 Antigravity plugin uniting KV-cache prefix budget control (`max-agent`), flash effort routing (`burnrate`), 4-event execution firewall hooks (`antigravity-optimizer`), zero-`E0` provenance across 45 sources, and a 5-layer continuous CI eval loop.
+Zero-dependency Python 3.12 Antigravity plugin uniting KV-cache prefix budget control (`max-agent`), flash effort routing (`burnrate`), 4-event execution firewall hooks (`antigravity-optimizer`), zero-`E0` provenance across 47 sources, and a 5-layer continuous CI eval loop.
 
 - Homepage: https://poferraz.github.io/max-agent/
 - Repository: https://github.com/poferraz/max-agent
-- Technical Paper (12p PDF): https://poferraz.github.io/max-agent/assets/max_agent_report.pdf
-- Source Registry (45 sources, zero E0): https://github.com/poferraz/max-agent/blob/main/SOURCES.md
+- Technical Paper (13p PDF): https://poferraz.github.io/max-agent/assets/max_agent_report.pdf
+- Source Registry (47 sources, zero E0): https://github.com/poferraz/max-agent/blob/main/SOURCES.md
 - 7-Suite Benchmark Report: https://github.com/poferraz/max-agent/blob/main/docs/benchmark-report.md
 - License: MIT (`python >= 3.12`, stdlib-only)
 
@@ -13,7 +13,7 @@ Zero-dependency Python 3.12 Antigravity plugin uniting KV-cache prefix budget co
 
 - Always-on prompt prefix budget: `465` est. tokens (strict ceiling `<= 480` tokens)
 - Workspace audit Rule F1 (`33` static rules, `50` synthetic repos): `1.0000` (`0` FP, `0` FN vs `0.5918` baseline `ca6da4a`)
-- Compiled 4-event hook payloads (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`): `157/157` passing (`100.0%`, `60.25` ms p50, `91.75` ms p95; 3-way `64,223` B parity)
+- Compiled 4-event hook payloads (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`): `157/157` passing (`100.0%`, `65.54` ms p50, `118.33` ms p95; 3-way `64,223` B parity)
 - Polyglot fuzzing (`32` repos across `7` families): `1.00` trap recall, `0` FP, `0` crashes
-- Scale benchmark (`100` skills, `2,000` transcript turns): `386.89` ms median (`5,169.4` turns/s)
-- Evaluation loop (`evals/run_eval_loop.py`): `145` stdlib unit tests, `48/48` SHA-256 immutable dev+holdout corpus, `607` verified ICM graph links (`0` broken) across `75` files
+- Scale benchmark (`100` skills, `2,000` transcript turns): `430.79` ms median (`4,642.6` turns/s)
+- Evaluation loop (`evals/run_eval_loop.py`): `149` stdlib unit tests, `48/48` SHA-256 immutable dev+holdout corpus, `607` verified ICM graph links (`0` broken) across `75` files

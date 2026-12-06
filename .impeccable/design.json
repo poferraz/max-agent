@@ -91,7 +91,20 @@
       { "name": "mobile", "value": "720px" },
       { "name": "tablet", "value": "1120px" },
       { "name": "container-max", "value": "1380px" }
-    ]
+    ],
+    "figurePalette": {
+      "bg": "#F7F8F4",
+      "ink": "#151515",
+      "muted": "#666A68",
+      "grid": "#C8BFB5",
+      "baseline": "#8B867F",
+      "e1": "#0E352C",
+      "e3Primary": "#518DD2",
+      "e3Conservative": "#8B867F",
+      "fontDisplay": "Figtree",
+      "fontUi": "Space Grotesk",
+      "fontMono": "JetBrains Mono"
+    }
   },
   "components": [
     {
@@ -115,7 +128,7 @@
       "kind": "card",
       "refersTo": "proof-cell",
       "description": "Sharp 0px raised charcoal engineering cell with 1px crosshair border.",
-      "html": "<div class=\"ds-proof-cell\"><strong>02 · 4-Event Hooks</strong><span class=\"ds-tier\">E1</span><p>157/157 live subprocess stdin payloads verified at 60.25 ms p50.</p></div>",
+      "html": "<div class=\"ds-proof-cell\"><strong>02 · 4-Event Hooks</strong><span class=\"ds-tier\">E1</span><p>157/157 live subprocess stdin payloads verified at 65.54 ms p50.</p></div>",
       "css": ".ds-proof-cell { background: #242424; border: 1px solid #3F3F3D; border-radius: 0px; padding: 20px 22px; color: #E9EBDF; } .ds-tier { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 9999px; background: #0E352C; color: #4DB89C; border: 1px solid #247864; }"
     },
     {

@@ -2,6 +2,6 @@
 # Docs
 
 - [Evidence Vault](evidence-vault.md) - Benchmark report, HyperResearch adaptation report, and PaperOrchestra publication under docs/. (verified)
-- [Pages Showcase](pages-showcase.md) - Static GitHub Pages showcase under site/ with scroll-driven WebGL topographic hero, 4-stage reel, SEO/JSON-LD, and release hygiene parity. (verified)
+- [Pages Showcase](pages-showcase.md) - Static GitHub Pages showcase under site/ styled in Option 4 Monolithic Instrument Workbench, 100% Core r170 3D Context-Budget Heap, 4-event workbench, SEO/JSON-LD, and release hygiene parity. (verified)
 - [Public README](public-readme.md) - Root README.md landing page with adaptive light/dark SVG hero banners, shields.io badges, deterministic SVG benchmark charts, Mermaid diagram, BibTeX citation, and verified v3.2.0 metrics. (verified)
 - [Source Registry](source-registry.md) - Canonical JSON provenance SSOT (sources/registry.json) rendering SOURCES.md, docs/references.bib, and CITATION.cff. (verified)

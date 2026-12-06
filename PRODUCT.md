@@ -16,11 +16,11 @@ Software engineers, developer-platform leads, and AI-coding power users running 
 
 ## Product Purpose
 
-`poferraz/max-agent` (`v3.2.0`) is a zero-dependency Python 3.12 plugin for Google Antigravity that unifies KV-cache prefix discipline and workspace auditing (`max-agent`), model-tier and effort routing (`burnrate`), and reversibility hooks and sandboxing (`antigravity-optimizer`). Success means a visiting engineer immediately verifies real engineering proof within seconds, installs or audits a workspace in one command, cites or reads the 12-page technical report, and trusts the project's continuous verification and release discipline.
+`poferraz/max-agent` (`v3.2.0`) is a zero-dependency Python 3.12 plugin for Google Antigravity that unifies KV-cache prefix discipline and workspace auditing (`max-agent`), model-tier and effort routing (`burnrate`), and reversibility hooks and sandboxing (`antigravity-optimizer`). Success means a visiting engineer immediately verifies real engineering proof within seconds, installs or audits a workspace in one command, cites or reads the 13-page technical report, and trusts the project's continuous verification and release discipline.
 
 ## Positioning
 
-Unlike generic prompt packs or unverified AI tooling repos, every claim in `max-agent` is backed by a zero-`E0` provenance registry (`sources/registry.json`, `45` entries), a deterministic 7-suite benchmark comparing baseline `ca6da4a` against converged `v3.2.0`, `157/157` live subprocess hook assertions, `145` stdlib unit tests, a 5-layer continuous eval loop with monotonic ratchet floors, and a 12-page PaperOrchestra-iterated technical report (`docs/paper/max_agent_report.pdf`) — all enforced in CI with zero third-party Python runtime dependencies.
+Unlike generic prompt packs or unverified AI tooling repos, every claim in `max-agent` is backed by a zero-`E0` provenance registry (`sources/registry.json`, `47` entries), a deterministic 7-suite benchmark comparing baseline `ca6da4a` against converged `v3.2.0`, `157/157` live subprocess hook assertions, `149` stdlib unit tests, a 5-layer continuous eval loop with monotonic ratchet floors, and a 13-page PaperOrchestra-iterated technical report (`docs/paper/max_agent_report.pdf`) — all enforced in CI with zero third-party Python runtime dependencies.
 
 ## Operating Context
 
@@ -44,9 +44,9 @@ Unlike generic prompt packs or unverified AI tooling repos, every claim in `max-
 
 ## Evidence on Hand
 
-- Executable benchmarks: [benchmarks/results/latest.json](benchmarks/results/latest.json) (`Suite 1` rule F1 `0.5918 -> 1.0000` across `50` in-repo fixture repos / `33` rules; `Suite 3` live hooks `35.0% -> 100.0%` on `157/157` payloads, `60.25` ms p50 / `91.75` ms p95; `Suite 5` ICM `75` files / `607` links `0` broken, `<= 6,314`t max cold walk across `36` routes; `Suite 6` `32` polyglot fuzz repos `1.00` recall / `0` FP / `0` crashes; `Suite 7` `5,169.4` turns/s / `386.89` ms median; `Suite 2` `E3-model` parameterized via [evals/model_constants.json](evals/model_constants.json)).
-- Source registry & bibliography: [sources/registry.json](sources/registry.json) (`45` sources, zero `E0`), [SOURCES.md](SOURCES.md), [docs/references.bib](docs/references.bib), [CITATION.cff](CITATION.cff).
-- Technical report & deterministic SVGs: [docs/paper/max_agent_report.pdf](docs/paper/max_agent_report.pdf) (`12` pages), [docs/benchmark-report.md](docs/benchmark-report.md), [docs/assets/fig-suite1-3-convergence.svg](docs/assets/fig-suite1-3-convergence.svg), [docs/assets/fig-suite2-sensitivity.svg](docs/assets/fig-suite2-sensitivity.svg).
+- Executable benchmarks: [benchmarks/results/latest.json](benchmarks/results/latest.json) (`Suite 1` rule F1 `0.5918 -> 1.0000` across `50` in-repo fixture repos / `33` rules; `Suite 3` live hooks `35.0% -> 100.0%` on `157/157` payloads, `65.54` ms p50 / `118.33` ms p95; `Suite 5` ICM `75` files / `607` links `0` broken, `<= 6,314`t max cold walk across `36` routes; `Suite 6` `32` polyglot fuzz repos `1.00` recall / `0` FP / `0` crashes; `Suite 7` `4,642.6` turns/s / `430.79` ms median; `Suite 2` `E3-model` parameterized via [evals/model_constants.json](evals/model_constants.json)).
+- Source registry & bibliography: [sources/registry.json](sources/registry.json) (`47` sources, zero `E0`), [SOURCES.md](SOURCES.md), [docs/references.bib](docs/references.bib), [CITATION.cff](CITATION.cff).
+- Technical report & deterministic SVGs: [docs/paper/max_agent_report.pdf](docs/paper/max_agent_report.pdf) (`13` pages), [docs/benchmark-report.md](docs/benchmark-report.md), [docs/assets/fig-suite1-3-convergence.svg](docs/assets/fig-suite1-3-convergence.svg), [docs/assets/fig-suite2-sensitivity.svg](docs/assets/fig-suite2-sensitivity.svg).
 - Explicit absences (must not fabricate): no third-party customer logos, no fabricated user testimonials, no unverified subscription dollar savings, and no live SWE-bench trajectory scores.
 
 ## Product Principles
