@@ -13,6 +13,19 @@ export function onFrame(fn) {
   return () => subscribers.delete(fn);
 }
 
+/** Calls fn(matches) now and whenever the media query flips. */
+export function watchQuery(query, fn) {
+  if (!window.matchMedia) {
+    fn(false);
+    return () => {};
+  }
+  const mq = window.matchMedia(query);
+  const handler = () => fn(mq.matches);
+  mq.addEventListener?.('change', handler);
+  handler();
+  return () => mq.removeEventListener?.('change', handler);
+}
+
 export function scrollToTarget(hashOrY) {
   const reduced = isReducedMotion();
   if (typeof hashOrY === 'number') {
@@ -37,7 +50,9 @@ export function startScroll() {
     if (!dest) return;
     e.preventDefault();
     history.pushState(null, '', hash);
-    scrollToTarget(dest.offsetTop);
+    const header = document.querySelector('.site-header');
+    const offset = header ? header.getBoundingClientRect().height : 0;
+    scrollToTarget(Math.max(0, dest.getBoundingClientRect().top + window.scrollY - offset));
   };
   document.addEventListener('click', onDocClick);
 
@@ -65,13 +80,14 @@ export function drive(section, render, { smooth = true } = {}) {
     const { p: target, rect, vh } = pinProgress(section);
     const active = rect.bottom >= -vh * 0.2 && rect.top <= vh * 1.2;
 
-    if (current < 0) {
-      current = target;
-    } else if (!smooth || isReducedMotion() || Math.abs(target - current) > 0.22) {
+    if (current < 0 || !smooth || isReducedMotion()) {
       current = target;
     } else {
-      const alpha = 1 - Math.exp(-12 * dt);
-      current += (target - current) * alpha;
+      // Adaptive exponential follow: small wheel ticks glide, large jumps
+      // (PageDown, anchor links) catch up fast without a visible snap.
+      const gap = Math.abs(target - current);
+      const rate = 11 + 34 * Math.min(1, gap / 0.2);
+      current += (target - current) * (1 - Math.exp(-rate * dt));
       if (Math.abs(target - current) < 0.0004) current = target;
     }
 
@@ -87,7 +103,8 @@ export function drive(section, render, { smooth = true } = {}) {
 }
 
 export function watchReveals(root = document) {
-  const targets = () => Array.from(root.querySelectorAll('[data-reveal]:not(.is-in)'));
+  const SELECTOR = '[data-reveal]:not(.is-in), .section-rule:not(.is-in)';
+  const targets = () => Array.from(root.querySelectorAll(SELECTOR));
 
   if (isReducedMotion() || !('IntersectionObserver' in window)) {
     targets().forEach((el) => el.classList.add('is-in'));
@@ -133,6 +150,23 @@ export function watchReveals(root = document) {
   };
 }
 
+/** ResizeObserver whose callback runs once on the next frame (no RO loop, coalesced bursts). */
+export function observeResize(target, fn) {
+  let raf = 0;
+  const ro = new ResizeObserver(() => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      fn();
+    });
+  });
+  ro.observe(target);
+  return () => {
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+  };
+}
+
 export function fitText(el) {
   if (!el || !el.parentElement) return () => {};
   const parent = el.parentElement;
@@ -150,7 +184,5 @@ export function fitText(el) {
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(fit);
   }
-  const ro = new ResizeObserver(fit);
-  ro.observe(parent);
-  return () => ro.disconnect();
+  return observeResize(parent, fit);
 }

@@ -1,6 +1,33 @@
-import { drive, fitText, isReducedMotion, onFrame, startScroll, watchReveals } from './scroll-engine.js';
-import { clamp, range } from './scroll-math.js';
-import { CONTROLS, initTopoHero } from './topo-hero.js';
+import { drive, fitText, isReducedMotion, observeResize, onFrame, startScroll, watchQuery, watchReveals } from './scroll-engine.js';
+import { clamp, dwellSteps, range, sampleStops } from './scroll-math.js';
+import { initTopoHero } from './topo-hero.js';
+
+// Must mirror the CSS breakpoints that unpin each stage (styles.css).
+const HERO_PINNED_QUERY = '(min-width: 1121px) and (prefers-reduced-motion: no-preference)';
+const REEL_PINNED_QUERY = '(min-width: 901px) and (prefers-reduced-motion: no-preference)';
+const EASE_ENTRANCE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
+const runningSwaps = new WeakMap();
+
+/** Short directional content swap; opacity-only under reduced motion. */
+function swapIn(el, { dir = 1, distance = 6, duration = 240, delay = 0 } = {}) {
+  if (!el || typeof el.animate !== 'function') return;
+  runningSwaps.get(el)?.cancel();
+  const reduced = isReducedMotion();
+  const frames = reduced
+    ? [{ opacity: 0.35 }, { opacity: 1 }]
+    : [
+        { opacity: 0, transform: `translate3d(0, ${dir * distance}px, 0)` },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ];
+  const anim = el.animate(frames, {
+    duration: reduced ? 140 : duration,
+    delay: reduced ? 0 : delay,
+    easing: EASE_ENTRANCE,
+    fill: 'backwards',
+  });
+  runningSwaps.set(el, anim);
+}
 
 const QUICKSTART_COMMANDS = {
   audit: {
@@ -167,9 +194,13 @@ function wireCopyButton(button, getText, originalLabel) {
     }
     const labelEl = button.querySelector('.btn-label') || button;
     labelEl.textContent = 'COPIED TO CLIPBOARD';
+    button.classList.add('is-copied');
+    swapIn(labelEl, { distance: 4, duration: 180 });
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       labelEl.textContent = originalLabel;
+      button.classList.remove('is-copied');
+      swapIn(labelEl, { dir: -1, distance: 4, duration: 180 });
     }, 2200);
   });
 }
@@ -193,8 +224,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const hudEl = document.getElementById('hud-elevation');
   const hudPct = document.getElementById('hud-route-pct');
   const hudStep = document.getElementById('hud-step');
+  let cardReady = false;
 
-  function updateControlCard(ctrl) {
+  function updateControlCard(ctrl, { direction = 0 } = {}) {
     if (!ctrl || !cardTitle) return;
     cardTitle.textContent = ctrl.title;
     cardTier.textContent = ctrl.tier;
@@ -207,6 +239,15 @@ document.addEventListener('DOMContentLoaded', () => {
     stepTicks.forEach((tickEl, idx) => {
       tickEl.classList.toggle('is-active', idx < ctrl.id);
     });
+    // Forward along the course: content rises in; backward: drops in.
+    if (cardReady && direction !== 0) {
+      const dir = direction > 0 ? 1 : -1;
+      swapIn(cardTitle, { dir });
+      swapIn(cardTier, { dir, delay: 30 });
+      swapIn(cardMetric, { dir, delay: 50 });
+      swapIn(cardDetail, { dir, delay: 80 });
+    }
+    cardReady = true;
   }
 
   const canvas = document.getElementById('topo-canvas');
@@ -225,6 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
       resetViewBtn,
       registerFrame: onFrame,
       onSelectControl: updateControlCard,
+      pinned: window.matchMedia ? window.matchMedia(HERO_PINNED_QUERY).matches : true,
       onTelemetry: ({ azDeg, elDeg, routePct }) => {
         if (hudAz) hudAz.textContent = `AZ ${String(azDeg).padStart(3, '0')}°`;
         if (hudEl) hudEl.textContent = `EL ${elDeg}°`;
@@ -236,12 +278,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // Stage 1: Scroll-driven 3D Map Crane + Drawn Route
   const routeStage = document.getElementById('route-stage');
   if (routeStage && topoController) {
+    watchQuery(HERO_PINNED_QUERY, (isPinned) => topoController.setPinned(isPinned));
+    watchQuery('(prefers-reduced-motion: reduce)', (reduce) => topoController.setReducedMotion(reduce));
     drive(routeStage, (p) => {
       topoController.setScrollProgress(p);
     });
   }
 
-  // Stage 2: Sideways Architecture Stack Reel
+  // Stage 2: Sideways Architecture Stack Reel (dwell on each card, then travel)
   const reelStage = document.getElementById('stack-reel');
   const reelViewport = document.getElementById('reel-viewport');
   const reelTrack = document.getElementById('reel-track');
@@ -251,47 +295,84 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (reelStage && reelViewport && reelTrack && reelCards.length) {
     let currentCard = -1;
-    drive(reelStage, (p) => {
-      const vw = window.innerWidth || 1200;
-      if (vw <= 900 || isReducedMotion()) {
-        reelTrack.style.transform = '';
-        reelCards.forEach((c) => {
-          c.style.opacity = '';
-          c.style.transform = '';
-        });
-        if (reelBar) reelBar.style.transform = 'scaleX(1)';
-        if (reelNow) reelNow.textContent = '04';
-        return;
-      }
+    let reelPinned = true;
+    let reelStops = reelCards.map(() => 0);
+    let reelTravel = 0;
+    let lastP = 0;
 
-      const k = range(p, 0.04, 0.96);
-      const viewRect = reelViewport.getBoundingClientRect();
-      const travel = Math.max(0, reelTrack.scrollWidth - reelViewport.clientWidth + 8);
-      reelTrack.style.transform = `translate3d(${(-k * travel).toFixed(1)}px, 0, 0)`;
-
-      const focusX = viewRect.left + viewRect.width * 0.30;
+    // Layout is measured once per resize (transforms lifted), never per frame.
+    const measureReel = () => {
+      const prevTrack = reelTrack.style.transform;
+      const prevCards = reelCards.map((c) => c.style.transform);
+      reelTrack.style.transform = 'none';
+      reelCards.forEach((c) => { c.style.transform = 'none'; });
+      const vp = reelViewport.getBoundingClientRect();
       const rects = reelCards.map((c) => c.getBoundingClientRect());
-      let nearest = 0;
-      let best = Infinity;
+      reelTravel = Math.max(0, rects[rects.length - 1].right - vp.right + 2);
+      const firstCenter = rects[0].left + rects[0].width / 2;
+      reelStops = rects.map((r) => clamp(r.left + r.width / 2 - firstCenter, 0, reelTravel));
+      reelTrack.style.transform = prevTrack;
+      reelCards.forEach((c, i) => { c.style.transform = prevCards[i]; });
+    };
 
-      rects.forEach((r, idx) => {
-        const off = (r.left + r.width / 2 - focusX) / Math.max(1, viewRect.width);
-        const dist = clamp(Math.abs(off) * 1.15);
-        reelCards[idx].style.opacity = String((1 - dist * 0.36).toFixed(3));
-        reelCards[idx].style.transform = `scale(${(1 - dist * 0.045).toFixed(3)})`;
-        if (Math.abs(off) < best) {
-          best = Math.abs(off);
-          nearest = idx;
-        }
+    const resetReel = () => {
+      reelTrack.style.transform = '';
+      reelViewport.style.removeProperty('--fade-l');
+      reelViewport.style.removeProperty('--fade-r');
+      reelCards.forEach((c) => {
+        c.style.opacity = '';
+        c.style.transform = '';
       });
+      if (reelBar) reelBar.style.transform = 'scaleX(1)';
+      if (reelNow) reelNow.textContent = String(reelCards.length).padStart(2, '0');
+      currentCard = -1;
+    };
 
-      if (p <= 0.03) nearest = 0;
-      if (reelBar) reelBar.style.transform = `scaleX(${k.toFixed(4)})`;
+    const renderReel = (p) => {
+      lastP = p;
+      if (!reelPinned) return;
+      const n = reelCards.length;
+      const pos = dwellSteps(range(p, 0.06, 0.94), n, 0.35);
+      const x = sampleStops(reelStops, pos);
+      reelTrack.style.transform = `translate3d(${(-x).toFixed(1)}px, 0, 0)`;
+      reelViewport.style.setProperty('--fade-l', `${Math.min(56, x).toFixed(0)}px`);
+      reelViewport.style.setProperty('--fade-r', `${Math.min(56, Math.max(0, reelTravel - x)).toFixed(0)}px`);
+      reelCards.forEach((card, idx) => {
+        const dist = Math.min(1, Math.abs(pos - idx));
+        card.style.opacity = (1 - dist * 0.36).toFixed(3);
+        card.style.transform = `scale(${(1 - dist * 0.045).toFixed(3)})`;
+      });
+      if (reelBar) reelBar.style.transform = `scaleX(${(pos / Math.max(1, n - 1)).toFixed(4)})`;
+      const nearest = Math.round(pos);
       if (nearest !== currentCard) {
         currentCard = nearest;
-        if (reelNow) reelNow.textContent = String(nearest + 1).padStart(2, '0');
+        if (reelNow) {
+          reelNow.textContent = String(nearest + 1).padStart(2, '0');
+          swapIn(reelNow, { distance: 4, duration: 180 });
+        }
+      }
+    };
+
+    observeResize(reelViewport, () => {
+      measureReel();
+      renderReel(lastP);
+    });
+    document.fonts?.ready.then(() => {
+      measureReel();
+      renderReel(lastP);
+    });
+
+    watchQuery(REEL_PINNED_QUERY, (isPinned) => {
+      reelPinned = isPinned;
+      if (isPinned) {
+        measureReel();
+        renderReel(lastP);
+      } else {
+        resetReel();
       }
     });
+
+    drive(reelStage, renderReel);
   }
 
   // Hero Primary Copy & BibTeX Copy Buttons
@@ -306,9 +387,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const qsCopyBtn = document.getElementById('qs-copy-btn');
   let activeQuickKey = 'audit';
 
-  function selectQuickstart(key) {
+  function selectQuickstart(key, { animate = true } = {}) {
     const item = QUICKSTART_COMMANDS[key];
     if (!item) return;
+    const prevIdx = Object.keys(QUICKSTART_COMMANDS).indexOf(activeQuickKey);
+    const nextIdx = Object.keys(QUICKSTART_COMMANDS).indexOf(key);
     activeQuickKey = key;
     if (qsTitle) qsTitle.textContent = item.label;
     if (qsCode) qsCode.textContent = item.cmd;
@@ -316,12 +399,18 @@ document.addEventListener('DOMContentLoaded', () => {
     qsTabs.forEach((btn) => {
       btn.setAttribute('aria-selected', btn.getAttribute('data-qs-tab') === key ? 'true' : 'false');
     });
+    if (animate && prevIdx !== nextIdx) {
+      const dir = nextIdx > prevIdx ? 1 : -1;
+      swapIn(qsTitle, { dir });
+      swapIn(qsCode?.parentElement, { dir, delay: 40 });
+      swapIn(qsNote, { dir, delay: 70 });
+    }
   }
 
   qsTabs.forEach((btn) => {
     btn.addEventListener('click', () => selectQuickstart(btn.getAttribute('data-qs-tab')));
   });
-  selectQuickstart('audit');
+  selectQuickstart('audit', { animate: false });
   wireCopyButton(qsCopyBtn, () => QUICKSTART_COMMANDS[activeQuickKey].cmd, 'COPY COMMAND');
 
   // Interactive 4-Event Hook Firewall Workbench
@@ -330,9 +419,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const consoleLatency = document.getElementById('console-latency');
   const consoleStdin = document.getElementById('console-stdin');
   const consoleStdout = document.getElementById('console-stdout');
+  let activeScenario = null;
 
-  function selectScenario(sc) {
+  function selectScenario(sc, { animate = true } = {}) {
     if (!sc || !consoleTitle) return;
+    const changed = activeScenario !== sc.id;
+    activeScenario = sc.id;
     consoleTitle.textContent = sc.event;
     consoleLatency.textContent = `${sc.decisionLabel} · ${sc.latency}`;
     consoleStdin.textContent = JSON.stringify(sc.stdin, null, 2);
@@ -341,6 +433,12 @@ document.addEventListener('DOMContentLoaded', () => {
       Array.from(scenarioList.children).forEach((el) => {
         el.setAttribute('aria-selected', el.dataset.id === sc.id ? 'true' : 'false');
       });
+    }
+    // Request lands first, the hook's decision follows: stdin then stdout.
+    if (animate && changed) {
+      swapIn(consoleStdin, { distance: 4, duration: 200 });
+      swapIn(consoleLatency, { distance: 4, duration: 200, delay: 90 });
+      swapIn(consoleStdout, { distance: 4, duration: 220, delay: 110 });
     }
   }
 
@@ -362,7 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.addEventListener('click', () => selectScenario(sc));
       scenarioList.appendChild(btn);
     });
-    selectScenario(HOOK_SCENARIOS[0]);
+    selectScenario(HOOK_SCENARIOS[0], { animate: false });
   }
 
   // Technical Paper & Benchmarks SVG Figure Switcher (E1 vs E3-model)
@@ -371,13 +469,13 @@ document.addEventListener('DOMContentLoaded', () => {
   tabBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const target = btn.getAttribute('data-bench-tab');
+      if (btn.getAttribute('aria-selected') === 'true') return;
       tabBtns.forEach((b) => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
       tabPanels.forEach((p) => {
-        p.hidden = p.getAttribute('data-bench-panel') !== target;
+        const show = p.getAttribute('data-bench-panel') === target;
+        p.hidden = !show;
+        if (show) swapIn(p, { distance: 8, duration: 280 });
       });
     });
   });
-
-  // Expose light inspection helper on window? No unused globals needed.
-  void CONTROLS;
 });
