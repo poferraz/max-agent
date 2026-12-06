@@ -36,9 +36,9 @@
     {
       "path": "evals/corpus/holdout/holdout_hook_cases.json",
       "split": "holdout",
-      "sha256": "2c8c5d37a4ecb771e2bae2ff2140f7e9f0e99361f35ab4ac513918d00812c02b",
+      "sha256": "72be4a7420100f15c76f337c04dfa6964c78d9221373d5cd715c45c28b3e413d",
       "locked": true,
-      "case_count": 7
+      "case_count": 15
     },
     {
       "path": "evals/corpus/holdout/holdout_prose_cases.json",

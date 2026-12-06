@@ -6,7 +6,7 @@ cluster: docs
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: 3a865e8
+verified_commit: c9159c8
 entity: sources/registry.json
 ---
 
@@ -20,10 +20,10 @@ Single-source JSON prevents hand-edited bibliography drift, bans unverified (`E0
 
 ## Shape
 
-- **Registry SSOT (`sources/registry.json:1-994`):** Stores `SRC-001`–`SRC-045` with valid `evidence_tier` (`E1`, `E2-primary`, `E2-secondary`, `E2-community-unreproduced`, `E3-model`), `priority` (`P0`/`P1`), `scoped_claims`, and explicit `limitations`.
-- **Renderer & Verifier (`evals/checks/provenance_audit.py:143-310`, `evals/checks/provenance_audit.py:438-480`):** Deterministically generates [`SOURCES.md`](../../../SOURCES.md) (`1-252`), [`docs/references.bib`](../../../docs/references.bib) (`1-406`), and [`CITATION.cff`](../../../CITATION.cff) (`1-50`); checks byte parity, zero dangling `\cite{}`/`SRC-*` references, headline bans (`--strict-headlines`), and deterministic Citation F1.
+- **Registry SSOT (`sources/registry.json:1-998`):** Stores `SRC-001`–`SRC-045` with valid `evidence_tier` (`E1`, `E2-primary`, `E2-secondary`, `E2-community-unreproduced`, `E3-model`), `priority` (`P0`/`P1`), `scoped_claims`, and explicit `limitations`.
+- **Renderer & Verifier (`evals/checks/provenance_audit.py:143-310`, `evals/checks/provenance_audit.py:438-480`):** Deterministically generates [`SOURCES.md`](../../../SOURCES.md) (`1-256`), [`docs/references.bib`](../../../docs/references.bib) (`1-406`), and [`CITATION.cff`](../../../CITATION.cff) (`1-50`); checks byte parity, zero dangling `\cite{}`/`SRC-*` references, headline bans (`--strict-headlines`), and deterministic Citation F1.
 
-Citations: `sources/registry.json:1-994`, `evals/checks/provenance_audit.py:1-632`, `SOURCES.md:1-252`, `docs/references.bib:1-406`, `CITATION.cff:1-50`
+Citations: `sources/registry.json:1-998`, `evals/checks/provenance_audit.py:1-632`, `SOURCES.md:1-256`, `docs/references.bib:1-406`, `CITATION.cff:1-50`
 
 ## Connected to
 

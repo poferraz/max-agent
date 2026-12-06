@@ -82,6 +82,7 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 
 ### SRC-004 (`src_google_hydrogen`, `E2-primary`, `P0`)
 - **Claim:** Positions Gemini 4 Hydrogen (Flash tier) as a fast, low-cost agentic model suited to bounded exploration, verification, and subagent delegation.
+- **Claim:** Reports ~24% less quota usage and ~19% faster completion on Google's Carbon+Hydrogen Orchestrator benchmark when Hydrogen executes bounded multi-turn work.
 - **Limitation:** Vendor announcement; real-world savings depend on keeping subagent contexts concise and scoped.
 
 ### SRC-005 (`src_balaman_orchestrator`, `E2-secondary`, `P1`)
@@ -177,6 +178,7 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 
 ### SRC-027 (`src_anthropic_2025_multi_agent`, `E2-primary`, `P0`)
 - **Claim:** Provides empirical motivation for bounded orchestrator-subagent architectures, explicit effort/search budgets, and condensed subagent handoffs rather than unbounded fan-out.
+- **Claim:** Reports multi-agent research architectures consuming ~15x chat tokens versus ~4x for single-agent runs (3.75x fan-out ratio), motivating the 15x Gate before spawning parallel swarms.
 - **Limitation:** Evaluated on open-ended web research tasks rather than tightly coupled local software edits.
 
 ### SRC-028 (`src_kim_2025_scaling_agents`, `E2-primary`, `P0`)
@@ -197,6 +199,7 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 
 ### SRC-032 (`src_aa_2026_neon`, `E2-secondary`, `P1`)
 - **Claim:** Reports independent latency, throughput, and aggregate intelligence benchmarks for Gemini 4 Neon across reasoning settings.
+- **Claim:** Provides independent API cost/effort sensitivity data motivating the relative effort scaling ladder (low 1x, medium 2.5x, high 5x, xhigh 8.6x = +72% vs high).
 - **Limitation:** Standardized benchmark suite averages can diverge from specialized repo-editing workflows.
 
 ### SRC-033 (`src_aa_2026_gdppdf`, `E2-secondary`, `P0`)
@@ -220,7 +223,8 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 - **Limitation:** Measures deterministic repository artifacts and synthetic workloads rather than live multi-user production traffic.
 
 ### SRC-038 (`src_max_agent_model_constants_e3`, `E3-model`, `P0`)
-- **Claim:** Specifies uniform analytical pricing multipliers, warm TTL bounds, and R1-R7 sensitivity parameters yielding normalized relative_cost_vs_r6 ratios without unverified dollar or 5-hour quota claims.
+- **Claim:** Specifies uniform analytical pricing multipliers, warm TTL bounds, and R1-R8 sensitivity parameters yielding normalized relative_cost_vs_r6 ratios without unverified dollar or 5-hour quota claims.
+- **Claim:** Parameterizes 0.05x primary / 0.10x conservative cache-read weights, 1.72x xhigh and 3.75x swarm multipliers, and analytical <120K healthy-burst versus >150K ping-pong swap sensitivity thresholds.
 - **Limitation:** Analytical sensitivity model (E3-model); exact billing savings depend on provider cache discounts and real session turn distributions.
 
 ### SRC-039 (`src_yang_2024_swe_agent`, `E2-primary`, `P0`)

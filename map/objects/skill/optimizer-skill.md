@@ -5,8 +5,8 @@ description: Antigravity Auto/Sandbox permissions, Reversibility Deny rules, 4-e
 cluster: skill
 universe: live
 status: verified
-verified_date: 2026-12-05
-verified_commit: 9de2d34
+verified_date: 2026-12-06
+verified_commit: c9159c8
 entity: skills/antigravity-optimizer/SKILL.md
 ---
 
