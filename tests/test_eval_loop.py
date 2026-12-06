@@ -239,6 +239,38 @@ class EvalLoopTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 release_bump.plan_bump(ws, cur_ver, "2026-12-07", apply=False)
 
+    def test_release_bump_rewrites_bare_tokens_and_extended_targets(self) -> None:
+        cur_ver = json.loads((REPO_ROOT / "plugin.json").read_text(encoding="utf-8"))["version"]
+        maj, minor, _patch = (int(x) for x in cur_ver.split("."))
+        next_ver = f"{maj}.{minor + 1}.0"
+        sample = (
+            f"- Declares version `{cur_ver}`, skills, and rules.\n"
+            f"| `plugin.json` `{cur_ver}` | `plugin.json` (`{cur_ver}`) |\n"
+        )
+        rewritten = release_bump._replace_version_tokens(sample, cur_ver, next_ver)
+        self.assertIn(f"Declares version `{next_ver}`", rewritten)
+        self.assertIn(f"`plugin.json` `{next_ver}`", rewritten)
+        self.assertIn(f"`plugin.json` (`{next_ver}`)", rewritten)
+        self.assertNotIn(cur_ver, rewritten)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            self._build_temp_release_workspace(ws)
+            (ws / "site").mkdir(exist_ok=True)
+            (ws / "site" / "CONTEXT.md").write_text(f"1. Sync version tags (`v{cur_ver}`).\n", encoding="utf-8")
+            (ws / ".github" / "ISSUE_TEMPLATE" / "bug_report.yml").write_text(
+                f"placeholder: Python 3.12.x · v{cur_ver}\n",
+                encoding="utf-8",
+            )
+            applied = release_bump.plan_bump(ws, next_ver, "2026-12-07", apply=True)
+            self.assertIn("site/CONTEXT.md", applied["files_changed"])
+            self.assertIn(".github/ISSUE_TEMPLATE/bug_report.yml", applied["files_changed"])
+            self.assertIn(f"v{next_ver}", (ws / "site" / "CONTEXT.md").read_text(encoding="utf-8"))
+            self.assertIn(
+                f"v{next_ver}",
+                (ws / ".github" / "ISSUE_TEMPLATE" / "bug_report.yml").read_text(encoding="utf-8"),
+            )
+
     def test_monotonic_ratchet_fails_closed_on_missing_metrics(self) -> None:
         floors = json.loads((REPO_ROOT / "evals" / "baseline_floors.json").read_text(encoding="utf-8"))
         missing = {

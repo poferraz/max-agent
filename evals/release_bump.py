@@ -82,6 +82,16 @@ def _replace_version_tokens(text: str, old_ver: str, new_ver: str) -> str:
         rf"\g<1>{new_ver}\g<3>",
         updated,
     )
+    updated = re.sub(
+        rf"(Declares version\s+`){re.escape(old_ver)}(`)",
+        rf"\g<1>{new_ver}\g<2>",
+        updated,
+    )
+    updated = re.sub(
+        rf"(`plugin\.json`\s+\(?`?){re.escape(old_ver)}(`?\)?)",
+        rf"\g<1>{new_ver}\g<2>",
+        updated,
+    )
     updated = updated.replace(f"release-v{old_ver}", f"release-v{new_ver}")
     return updated
 
@@ -153,7 +163,7 @@ def plan_bump(
             release_date,
         )
 
-    # 4. Version references in docs, README, SVGs, and site
+    # 4. Version references in docs, README, SVGs, issue templates, map cards, and site
     text_targets = (
         "README.md",
         "AGENTS.md",
@@ -166,6 +176,14 @@ def plan_bump(
         "site/404.html",
         "site/js/app.js",
         "site/llms.txt",
+        "site/CONTEXT.md",
+        ".github/ISSUE_TEMPLATE/bug_report.yml",
+        "map/AGENTS.md",
+        "map/objects/docs/evidence-vault.md",
+        "map/objects/docs/public-readme.md",
+        "map/objects/plugin/plugin-manifest.md",
+        "map/objects/docs/_index.md",
+        "map/objects/plugin/_index.md",
     )
     for rel in text_targets:
         p = workspace / rel

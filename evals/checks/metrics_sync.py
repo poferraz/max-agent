@@ -19,7 +19,7 @@ STALE_PATTERNS: list[tuple[str, re.Pattern[str], str]] = [
     (
         "STALE_PLUGIN_V3_0_0",
         re.compile(r"\bv?3\.0\.0\b"),
-        "Stale v3.0.0 version string when plugin.json declares 3.1.0",
+        "Stale v3.0.0 version string (superseded by current plugin.json release)",
     ),
     (
         "STALE_HOOK_COUNT_140",

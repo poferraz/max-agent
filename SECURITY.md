@@ -2,12 +2,12 @@
 
 ## Supported Versions
 
-Security fixes, hook bypass patches, and provenance hygiene checks target the active `v3.1.x` release line:
+Security fixes, hook bypass patches, and provenance hygiene checks target the active `v3.2.x` release line:
 
 | Version | Supported |
 |---|---|
-| `3.1.x` | Supported |
-| `< 3.1.0` | Unsupported |
+| `3.2.x` | Supported |
+| `< 3.2.0` | Unsupported |
 
 ## Reporting a Vulnerability or Hook Bypass
 

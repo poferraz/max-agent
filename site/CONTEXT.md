@@ -9,7 +9,7 @@ One job: maintain the zero-CDN GitHub Pages marketing showcase (`index.html`, `s
 Do NOT load: `../skills/max-agent/scripts/`, `../evals/corpus/`, or `.impeccable/mocks/` during routine copy sync.
 
 ## Process
-1. Sync version tags (`v3.1.0`, JSON-LD `softwareVersion`) and benchmark/corpus figures cleanly with `../plugin.json`, `../benchmarks/results/latest.json`, and `../docs/benchmark-report.md`.
+1. Sync version tags (`v3.2.0`, JSON-LD `softwareVersion`) and benchmark/corpus figures cleanly with `../plugin.json`, `../benchmarks/results/latest.json`, and `../docs/benchmark-report.md`.
 2. Preserve zero-CDN self-hosting (`fonts/*.woff2`, `vendor/three.module.min.js`), copying regenerated `../docs/assets/logo.svg`, `../docs/assets/fig-*.svg`, `../docs/assets/social-preview.png` -> `og-card.png`, and `../docs/paper/max_agent_report.pdf` into `site/`.
 3. Keep `index.html` SEO meta tags, Open Graph/Twitter card tags, canonical URL, JSON-LD `@graph`, single-rAF scroll engine with `prefers-reduced-motion` support, WebGL Three.js fallback, zero console errors, and `impeccable detect --json` clean (`[]`).
 

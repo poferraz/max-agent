@@ -83,6 +83,15 @@ def looks_like_path(s):
 def _check_map_staleness(root, files):
     import subprocess
 
+    shallow_proc = subprocess.run(
+        ["git", "rev-parse", "--is-shallow-repository"],
+        cwd=str(root),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    is_shallow = shallow_proc.returncode == 0 and (shallow_proc.stdout or "").strip().lower() == "true"
+
     stale = []
     for f in files:
         rel = f.relative_to(root).as_posix()
@@ -105,7 +114,10 @@ def _check_map_staleness(root, files):
             check=False,
         )
         if proc.returncode != 0:
-            stale.append(f"{rel}: invalid verified_commit `{vcommit}`")
+            if is_shallow:
+                print(f"NOTE: shallow clone; skipping staleness check for {rel} ({vcommit})", file=sys.stderr)
+            else:
+                stale.append(f"{rel}: invalid verified_commit `{vcommit}`")
         else:
             behind = int((proc.stdout or "0").strip() or "0")
             if behind > 0:

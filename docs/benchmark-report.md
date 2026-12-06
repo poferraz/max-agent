@@ -14,11 +14,11 @@ All executable assertions carry tier `E1`. Synthetic session cost comparisons in
 |---|---|---|---|---|
 | **Suite 1 — Workspace & Config Detection** | `E1` | Rule P `0.7838` / R `0.4754` / F1 `0.5918` (`8` FP, `32` FN) | Rule P **`1.0000`** / R **`1.0000`** / F1 **`1.0000`** (`0` FP, `0` FN) | `50` fixtures (`37` traps, `13` clean), `33` rules, `1,650` checks |
 | **Suite 2 — Cacheonomics Sensitivity** | `E3-model` | `R1` unoptimized = `8.27x` vs `R6` (`0.05x` read) | `R6` managed stack = **`1.00x`** reference (`87.9%` reduction vs `R1`) | `11` regime runs; uniform `r7_output_tokens_per_turn = 280` |
-| **Suite 3 — Live Hook Subprocess Execution** | `E1` | `35.0%` (`55/157`), `38.45` ms p50 | **`100.0%` (`157/157`)**, **`53.96` ms p50 / `80.01` ms p95** | `102` bypassed/failing payloads eliminated |
-| **Suite 4 — Plugin, Agent, Rule & Parity** | `E1` | N/A | `passed = true` (`0` failures) | `plugin.json` `3.1.0`, `3` skills, `4` `flash` agents, `3` rules, `33,149`-B 3-way hooks |
-| **Suite 5 — ICM System Map & Links** | `E1` | N/A | `passed = true` (`0` broken) | `592` links verified, all `_index.md` fresh, max cold walk `6,072`t (`< 8,000`t) across `35` routes |
+| **Suite 3 — Live Hook Subprocess Execution** | `E1` | `35.0%` (`55/157`), `40.16` ms p50 | **`100.0%` (`157/157`)**, **`60.25` ms p50 / `91.75` ms p95** | `102` bypassed/failing payloads eliminated |
+| **Suite 4 — Plugin, Agent, Rule & Parity** | `E1` | N/A | `passed = true` (`0` failures) | `plugin.json` `3.2.0`, `3` skills, `4` `flash` agents, `3` rules, `60,863`-B 3-way hooks |
+| **Suite 5 — ICM System Map & Links** | `E1` | N/A | `passed = true` (`0` broken) | `607` links verified, all `_index.md` fresh, max cold walk `6,314`t (`< 8,000`t) across `36` routes |
 | **Suite 6 — Seeded Polyglot Fuzz** | `E1` | N/A | **`1.00` trap recall**, **`0` FP**, **`0` crashes** | `32` seeded polyglot workspaces across `7` families |
-| **Suite 7 — Dogfood & Scale Stress** | `E1` | `265.87` ms (`7,522.5` turns/s) | `397.40` ms (**`5,032.7` turns/s**) | `5` `--isolated` dogfood audits (`0` warns); `100` skills, `2,000` turns, `26,176` KB RSS |
+| **Suite 7 — Dogfood & Scale Stress** | `E1` | `258.89` ms (`7,725.3` turns/s) | `386.89` ms (**`5,169.4` turns/s**) | `5` `--isolated` dogfood audits (`0` warns); `100` skills, `2,000` turns, `26,144` KB RSS |
 
 ---
 
@@ -68,18 +68,18 @@ Key pairwise contrasts (`E3-model`, primary `0.05x` read assumption):
 
 All `157` payloads execute directly against compiled `hooks.json` handlers via isolated `subprocess` pipes (`SessionStart` `25`, `PreToolUse` `107`, `PostToolUse` `5`, `Stop` `20`):
 
-- **`v1` (`ca6da4a`):** `55/157` passed (`35.0%`), `102` failed/bypassed (`p50 = 38.45` ms, `p95 = 138.24` ms).
-- **`v3.2.0` (`HEAD`):** **`157/157` passed (`100.0%`)**, `0` failed (`p50 = 53.96` ms, `p95 = 80.01` ms, `mean = 56.40` ms).
+- **`v1` (`ca6da4a`):** `55/157` passed (`35.0%`), `102` failed/bypassed (`p50 = 40.16` ms, `p95 = 139.26` ms).
+- **`v3.2.0` (`HEAD`):** **`157/157` passed (`100.0%`)**, `0` failed (`p50 = 60.25` ms, `p95 = 91.75` ms, `mean = 61.64` ms).
 - Covered security gates include `.env*`/`.env?` secret reads/writes, `rm -rf`/`find / -delete`/`git clean -fdx`/`shutil.rmtree("/")`, `git push --force`/`+main`, `git add -f PLAN.md`, `file:///home/<user>/...`, `.gemini/jetski/brain/` / devbox UUID leak payloads in non-exempt doc/code edits, fail-open `SessionStart`, `{}` `PostToolUse`, and `Stop` loop capping at `executionNum >= 5`. Intentional boundary: decoded streams such as `base64 | sh` remain `wontfix_boundary` under OS Terminal Sandbox.
 
 ---
 
 ## Suites 4–7 — Contracts, ICM Graph, Polyglot Fuzz & Scale (`E1`)
 
-- **Suite 4 (`passed = true`):** Validates `plugin.json` (`3.1.0`), `3` skills (`231`t combined descriptions; zero missing `file_names`), `4` `flash` subagents (`0` unsafe write tools), `3` `model_decision` rules (`490`t, `562`t, `556`t — all `< 600`t), and 3-way compiled `hooks.json` byte parity (`33,149` B, `hooks_sync.py --verify`).
-- **Suite 5 (`passed = true`):** Confirms `0` broken ICM links (`75` files, `592` checks), fresh generated `_index.md` files, `190` valid `path:line` citations (`0` OOB errors), and `35/35` cold-walk routes strictly under `8,000`t (max `6,072`t).
+- **Suite 4 (`passed = true`):** Validates `plugin.json` (`3.2.0`), `3` skills (`231`t combined descriptions; zero missing `file_names`), `4` `flash` subagents (`0` unsafe write tools), `3` `model_decision` rules (`490`t, `562`t, `556`t — all `< 600`t), and 3-way compiled `hooks.json` byte parity (`60,863` B, `hooks_sync.py --verify`).
+- **Suite 5 (`passed = true`):** Confirms `0` broken ICM links (`75` files, `607` checks), fresh generated `_index.md` files, `192` valid `path:line` citations (`0` OOB errors), and `36/36` cold-walk routes strictly under `8,000`t (max `6,314`t).
 - **Suite 6 (`passed = true`):** Tests `32` seeded polyglot workspaces (`Node`, `Python`, `Go/Rust/Maven`, `Rust/Gradle`, broken JSON/TOML, rule bloat, corrupt `transcript.jsonl`) with `0` crashes, `1.00` trap recall (`18 TP`), `0 FP`, `0 FN`, and `15 TN`.
-- **Suite 7 (`passed = true`):** Executes `5` isolated self-audits (`agy_max_audit.py --isolated`: `0` errors, `0` warnings, `465`t always-on, `241.02` ms median) plus a `100`-skill / `2,000`-turn transcript benchmark at `397.40` ms median (**`5,032.7` turns/s**, `26,176` KB max RSS, `shallow_clone_safe = true`).
+- **Suite 7 (`passed = true`):** Executes `5` isolated self-audits (`agy_max_audit.py --isolated`: `0` errors, `0` warnings, `465`t always-on, `324.99` ms median) plus a `100`-skill / `2,000`-turn transcript benchmark at `386.89` ms median (**`5,169.4` turns/s**, `26,144` KB max RSS, `shallow_clone_safe = true`).
 
 ---
 
