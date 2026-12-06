@@ -42,7 +42,12 @@ const QUICKSTART_COMMANDS = {
   ci: {
     label: '3. Run the 5-layer CI eval loop and 7-suite benchmark verification',
     cmd: 'python3 evals/run_eval_loop.py run --mode ci --verify && python3 benchmarks/run_max_agent_benchmark.py --baseline-ref ca6da4a --verify',
-    note: 'Verifies 145 stdlib unit tests, 48 SHA-256 immutable corpus cases, 157/157 hooks, and monotonic floors.',
+    note: 'Verifies 149 stdlib unit tests, 48 SHA-256 immutable corpus cases, 157/157 hooks, and monotonic floors.',
+  },
+  fix: {
+    label: '4. Install zero-dep CLI, preview safe autofixes & multi-session cost trends',
+    cmd: 'pip install --no-deps . && agy-max-audit fix --dry-run && agy-max-audit cost-trend --isolated',
+    note: 'Uses PEP 621 pyproject.toml entry point; previews diffs for quiet runners, bloated always_on rules, and hooks parity before writing.',
   },
 };
 
@@ -53,7 +58,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_cmd.py',
     badge: 'deny',
     decisionLabel: 'DENY (exit 0)',
-    latency: '60.22 ms p50',
+    latency: '65.83 ms p50',
     stdin: {
       agent_action_name: 'run_command',
       toolCall: {
@@ -73,7 +78,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_cmd.py',
     badge: 'deny',
     decisionLabel: 'DENY (exit 0)',
-    latency: '60.22 ms p50',
+    latency: '65.83 ms p50',
     stdin: {
       agent_action_name: 'run_command',
       toolCall: {
@@ -93,7 +98,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_file.py',
     badge: 'deny',
     decisionLabel: 'DENY (exit 0)',
-    latency: '60.22 ms p50',
+    latency: '65.83 ms p50',
     stdin: {
       agent_action_name: 'view_file',
       toolCall: {
@@ -113,7 +118,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_cmd.py',
     badge: 'allow',
     decisionLabel: 'ALLOW (exit 0)',
-    latency: '60.22 ms p50',
+    latency: '65.83 ms p50',
     stdin: {
       agent_action_name: 'run_command',
       toolCall: {
@@ -132,7 +137,7 @@ const HOOK_SCENARIOS = [
     event: 'SessionStart · session_fence.py',
     badge: 'advisory',
     decisionLabel: 'ADVISORY (exit 0)',
-    latency: '54.13 ms p50',
+    latency: '57.37 ms p50',
     stdin: {
       cwd: '.',
       modelName: 'gemini-4-neon-xhigh',
@@ -148,12 +153,36 @@ const HOOK_SCENARIOS = [
     },
   },
   {
+    id: 'post-prefix-edit',
+    name: 'PostToolUse always-on prefix edit advisory',
+    event: 'PostToolUse · post_tool_edit.py',
+    badge: 'advisory',
+    decisionLabel: 'ADVISORY (exit 0)',
+    latency: '42.72 ms p50',
+    stdin: {
+      agent_action_name: 'replace_file_content',
+      toolCall: {
+        args: {
+          TargetFile: 'AGENTS.md',
+        },
+      },
+    },
+    stdout: {
+      injectSteps: [
+        {
+          ephemeralMessage:
+            '[max-agent PostToolUse] Mid-session edit to always-on prefix file (AGENTS.md): downstream turns will cold-prefill unless you run warm `/compact <next-step>` now (silence via MAX_AGENT_DISABLE_HOOK=1).',
+        },
+      ],
+    },
+  },
+  {
     id: 'stop-retry-cap',
     name: 'Stop gate bounded retry ceiling (executionNum = 5)',
     event: 'Stop · stop_hook.py',
     badge: 'allow',
     decisionLabel: 'STOP CAP (exit 0)',
-    latency: '64.16 ms p50',
+    latency: '70.44 ms p50',
     stdin: {
       executionNum: 5,
       cwd: '.',

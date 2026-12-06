@@ -47,7 +47,44 @@ def _plugin_minor_label(workspace: Path | None) -> str:
     return "v3.2"
 
 
-def render_suite1_3_svg(bench: dict[str, Any], version_label: str = "v3.2") -> str:
+_DEFAULT_SVG_PALETTE: dict[str, str] = {
+    "bg": "#F7F8F4",
+    "ink": "#151515",
+    "muted": "#666A68",
+    "grid": "#C8BFB5",
+    "baseline": "#8B867F",
+    "e1": "#0E352C",
+    "e3Primary": "#518DD2",
+    "e3Conservative": "#8B867F",
+    "fontDisplay": "Figtree",
+    "fontUi": "Space Grotesk",
+    "fontMono": "JetBrains Mono",
+}
+
+
+def _load_svg_palette(workspace: Path | None) -> dict[str, str]:
+    pal = dict(_DEFAULT_SVG_PALETTE)
+    if workspace is not None:
+        design_path = workspace / ".impeccable" / "design.json"
+        if design_path.is_file():
+            try:
+                data = json.loads(design_path.read_text(encoding="utf-8"))
+                raw = data.get("extensions", {}).get("figurePalette", {})
+                if isinstance(raw, dict):
+                    for k, v in raw.items():
+                        if k in pal and isinstance(v, str) and v.strip():
+                            pal[k] = v.strip()
+            except Exception:
+                pass
+    return pal
+
+
+def render_suite1_3_svg(
+    bench: dict[str, Any],
+    version_label: str = "v3.2",
+    palette: dict[str, str] | None = None,
+) -> str:
+    pal = {**_DEFAULT_SVG_PALETTE, **(palette or {})}
     s1 = bench["suite1_detection"]
     s3 = bench["suite3_hooks"]
     v1_s1 = s1.get("v1")
@@ -98,18 +135,18 @@ def render_suite1_3_svg(bench: dict[str, Any], version_label: str = "v3.2") -> s
     lines: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="Suite 1 and Suite 3 convergence chart">',
         '  <defs><style>',
-        '    .bg { fill: #F7F8F4; }',
-        '    .title { font: 600 18px \'Figtree\', system-ui, sans-serif; fill: #151515; }',
-        '    .sub { font: 400 12px \'Figtree\', system-ui, -apple-system, sans-serif; fill: #666A68; }',
-        '    .axis { font: 400 11px \'JetBrains Mono\', ui-monospace, monospace; fill: #666A68; }',
-        '    .lbl { font: 600 11.5px \'Space Grotesk\', system-ui, sans-serif; fill: #151515; }',
-        '    .val { font: 600 10.5px \'JetBrains Mono\', ui-monospace, monospace; fill: #151515; }',
-        '    .grid { stroke: #C8BFB5; stroke-width: 1; }',
-        '    .v1 { fill: #8B867F; }',
-        '    .v3 { fill: #0E352C; }',
-        '    .foot { font: 400 11px \'Figtree\', system-ui, -apple-system, sans-serif; fill: #666A68; }',
+        f'    .bg {{ fill: {pal["bg"]}; }}',
+        f'    .title {{ font: 600 18px \'{pal["fontDisplay"]}\', system-ui, sans-serif; fill: {pal["ink"]}; }}',
+        f'    .sub {{ font: 400 12px \'{pal["fontDisplay"]}\', system-ui, -apple-system, sans-serif; fill: {pal["muted"]}; }}',
+        f'    .axis {{ font: 400 11px \'{pal["fontMono"]}\', ui-monospace, monospace; fill: {pal["muted"]}; }}',
+        f'    .lbl {{ font: 600 11.5px \'{pal["fontUi"]}\', system-ui, sans-serif; fill: {pal["ink"]}; }}',
+        f'    .val {{ font: 600 10.5px \'{pal["fontMono"]}\', ui-monospace, monospace; fill: {pal["ink"]}; }}',
+        f'    .grid {{ stroke: {pal["grid"]}; stroke-width: 1; }}',
+        f'    .v1 {{ fill: {pal["baseline"]}; }}',
+        f'    .v3 {{ fill: {pal["e1"]}; }}',
+        f'    .foot {{ font: 400 11px \'{pal["fontDisplay"]}\', system-ui, -apple-system, sans-serif; fill: {pal["muted"]}; }}',
         '  </style></defs>',
-        f'  <rect class="bg" width="{w}" height="{h}" rx="2" stroke="#C8BFB5"/>',
+        f'  <rect class="bg" width="{w}" height="{h}" rx="2" stroke="{pal["grid"]}"/>',
         f'  <text class="title" x="32" y="34">Detection &amp; Hook Safety Convergence (v1 Baseline ca6da4a vs. {version_label} HEAD)</text>',
         f'  <text class="sub" x="32" y="54">E1 Executable Ground Truth: Suite 1 ({s1["corpus_size"]} workspaces, 33 rules) and Suite 3 ({v3_s3["total"]} live hook subprocess assertions)</text>',
         '  <rect class="v1" x="32" y="66" width="12" height="12" rx="0"/>',
@@ -123,7 +160,7 @@ def render_suite1_3_svg(bench: dict[str, Any], version_label: str = "v3.2") -> s
         lines.append(f'  <line class="grid" x1="{margin_l}" y1="{y:.1f}" x2="{w - margin_r}" y2="{y:.1f}"/>')
         lines.append(f'  <text class="axis" x="{margin_l - 10}" y="{y + 4:.1f}" text-anchor="end">{int(pct * 100)}%</text>')
 
-    lines.append(f'  <line stroke="#151515" stroke-width="1.2" x1="{margin_l}" y1="{base_y:.1f}" x2="{w - margin_r}" y2="{base_y:.1f}"/>')
+    lines.append(f'  <line stroke="{pal["ink"]}" stroke-width="1.2" x1="{margin_l}" y1="{base_y:.1f}" x2="{w - margin_r}" y2="{base_y:.1f}"/>')
 
     for idx, (label, v1_val, v3_val) in enumerate(metrics):
         cx = margin_l + (idx + 0.5) * group_w
@@ -151,7 +188,11 @@ def render_suite1_3_svg(bench: dict[str, Any], version_label: str = "v3.2") -> s
     return "\n".join(lines) + "\n"
 
 
-def render_suite2_svg(bench: dict[str, Any]) -> str:
+def render_suite2_svg(
+    bench: dict[str, Any],
+    palette: dict[str, str] | None = None,
+) -> str:
+    pal = {**_DEFAULT_SVG_PALETTE, **(palette or {})}
     s2 = bench["suite2_cacheonomics"]
     regimes: list[dict[str, Any]] = s2["regimes"]
     max_ratio = max(max(r["relative_cost_vs_r6_005x"], r["relative_cost_vs_r6_010x"]) for r in regimes)
@@ -171,19 +212,19 @@ def render_suite2_svg(bench: dict[str, Any]) -> str:
     lines: list[str] = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="Suite 2 E3-model sensitivity chart">',
         '  <defs><style>',
-        '    .bg { fill: #F7F8F4; }',
-        '    .title { font: 600 18px \'Figtree\', system-ui, sans-serif; fill: #151515; }',
-        '    .sub { font: 400 12px \'Figtree\', system-ui, -apple-system, sans-serif; fill: #666A68; }',
-        '    .lbl { font: 600 11.5px \'Space Grotesk\', system-ui, sans-serif; fill: #151515; }',
-        '    .val { font: 600 10.5px \'JetBrains Mono\', ui-monospace, monospace; fill: #151515; }',
-        '    .axis { font: 400 10.5px \'JetBrains Mono\', ui-monospace, monospace; fill: #666A68; }',
-        '    .grid { stroke: #C8BFB5; stroke-width: 1; }',
-        '    .ref { stroke: #0E352C; stroke-width: 1.5; stroke-dasharray: 4 3; }',
-        '    .c005 { fill: #518DD2; }',
-        '    .c010 { fill: #8B867F; }',
-        '    .foot { font: 400 11px \'Figtree\', system-ui, -apple-system, sans-serif; fill: #666A68; }',
+        f'    .bg {{ fill: {pal["bg"]}; }}',
+        f'    .title {{ font: 600 18px \'{pal["fontDisplay"]}\', system-ui, sans-serif; fill: {pal["ink"]}; }}',
+        f'    .sub {{ font: 400 12px \'{pal["fontDisplay"]}\', system-ui, -apple-system, sans-serif; fill: {pal["muted"]}; }}',
+        f'    .lbl {{ font: 600 11.5px \'{pal["fontUi"]}\', system-ui, sans-serif; fill: {pal["ink"]}; }}',
+        f'    .val {{ font: 600 10.5px \'{pal["fontMono"]}\', ui-monospace, monospace; fill: {pal["ink"]}; }}',
+        f'    .axis {{ font: 400 10.5px \'{pal["fontMono"]}\', ui-monospace, monospace; fill: {pal["muted"]}; }}',
+        f'    .grid {{ stroke: {pal["grid"]}; stroke-width: 1; }}',
+        f'    .ref {{ stroke: {pal["e1"]}; stroke-width: 1.5; stroke-dasharray: 4 3; }}',
+        f'    .c005 {{ fill: {pal["e3Primary"]}; }}',
+        f'    .c010 {{ fill: {pal["e3Conservative"]}; }}',
+        f'    .foot {{ font: 400 11px \'{pal["fontDisplay"]}\', system-ui, -apple-system, sans-serif; fill: {pal["muted"]}; }}',
         '  </style></defs>',
-        f'  <rect class="bg" width="{w}" height="{h}" rx="2" stroke="#C8BFB5"/>',
+        f'  <rect class="bg" width="{w}" height="{h}" rx="2" stroke="{pal["grid"]}"/>',
         '  <text class="title" x="28" y="34">Normalized Modeled Cost Sensitivity vs. R6 Stack (E3-model)</text>',
         '  <text class="sub" x="28" y="54">Source: evals/model_constants.json (ratio to R6 = 1.00x; R7 uses uniform out_tok=280; not measured billing)</text>',
         '  <rect class="c005" x="28" y="66" width="12" height="12" rx="0"/>',
@@ -322,9 +363,10 @@ def render_all(workspace: Path) -> dict[Path, str]:
     bench_path = workspace / "benchmarks" / "results" / "latest.json"
     bench = json.loads(bench_path.read_text(encoding="utf-8"))
     vlabel = _plugin_minor_label(workspace)
+    svg_palette = _load_svg_palette(workspace)
     return {
-        workspace / "docs" / "assets" / "fig-suite1-3-convergence.svg": render_suite1_3_svg(bench, vlabel),
-        workspace / "docs" / "assets" / "fig-suite2-sensitivity.svg": render_suite2_svg(bench),
+        workspace / "docs" / "assets" / "fig-suite1-3-convergence.svg": render_suite1_3_svg(bench, vlabel, svg_palette),
+        workspace / "docs" / "assets" / "fig-suite2-sensitivity.svg": render_suite2_svg(bench, svg_palette),
         workspace / "docs" / "paper" / "figures" / "fig_suite1_3.tex": render_suite1_3_tikz(bench, vlabel),
         workspace / "docs" / "paper" / "figures" / "fig_suite2.tex": render_suite2_tikz(bench),
     }
