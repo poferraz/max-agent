@@ -1,6 +1,6 @@
 # Cacheonomics and KV-Cache Prefix Mechanics in Google Antigravity
 
-This reference translates Lydia Hallie's token physics and prompt-caching framework (*Maximizing Value from Claude Code*) into exact Google Antigravity (`agy`) mechanisms, reconciled with `burnrate` multipliers and empirical `107`-session (`4,023`-turn) Antigravity telemetry.
+This reference translates Lydia Hallie's token physics and prompt-caching framework (*Maximizing Value from Claude Code*) into exact Google Antigravity (`agy`) mechanisms, reconciled with `burnrate` multipliers, primary docs (`SOURCES.md`), and `E3-model` sensitivity simulation (`evals/model_constants.json`).
 
 ---
 
@@ -61,13 +61,10 @@ Measured relative to `low` = `1x` on Gemini 4 Neon:
 
 ## 4. The Lock-Model Prefix Law vs. `Orchestrator (Neon)` >150K Swap Paradox
 
-### Empirical Reality (`107` Sessions, `4,023` Turns)
-- **Same-model turns (`3,721`):** **`90.6%` cache hit rate** (`18.9K` average uncached input).
-- **Mid-session model/effort swap turns (`195`, just `4.8%` of turns):** **`0.0%` median cache hit rate** (`30.4%` mean, `192.9K` average uncached input — a **`10.2x` uncached spike**) consuming **`33.8%`** (`37.61M / 111.25M`) of all raw uncached tokens.
-- **Why `Orchestrator (Neon)` flips from saver to burner above `150K`:**
-  - Below **`120K`**, `Orchestrator (Neon)` pairs Neon (read-only planner/recovery) with `Gemini 4 Hydrogen` (`$1.50/$7.50` per 1M, `$1.87`/task vs. `$3.74` Neon and `$4.90` Carbon), delivering **`~24%` quota savings and `~19%` faster completion** (Google Nov 2026 benchmark) when Hydrogen runs **`10+`-turn uninterrupted edit-test stretches**.
-  - Above **`150K`**, `78.5%` of observed swaps occurred at deep context and **`34.4%` ping-ponged back within `<=3` turns**, with frontier-return swaps (`hydrogen -> neon`, `flash-worker -> orch-neon`) driving `~66.8%` of weighted swap impact. Even same-family thinking shifts (`neon-medium -> neon-high`) incur a `10x` uncached penalty.
-  - Note: `Orchestrator (Neon)` locks reasoning budget and **ignores** `/effort` and `--effort`. (On Gemini Enterprise, `gemini-pro-orchestrator` locks strictly to `Carbon High + Hydrogen High`.)
+### Motivating Hypothesis (`E2-community-unreproduced`, `SRC-007`) & Modeled Sensitivity (`E3-model`)
+- *Limitations / Community Context (`SRC-007`):* An unreproduced Reddit community dataset (`107` sessions / `4,023` turns) historically motivated `max-agent`'s swap-spike and bloat categories; because raw logs are unavailable externally, those numbers are excluded from verified benchmarks (`SOURCES.md`).
+- **Executable Sensitivity Simulation (`E3-model`, `evals/model_constants.json`):** Under explicit uniform output assumptions (`280` out-tokens/turn in `R7`), Suite 2 compares bounded sub-`120K` `Orchestrator` bursts (`24.8%` savings vs locked Neon at `0.05x` read) against `>150K` `Neon <-> Hydrogen` ping-pong (`59.0%` cache hit, `11.16x` swap uncached spike, **`20.88x` modeled cost vs `R6`**).
+- **Platform Notes (`E2-primary`):** `Orchestrator (Neon)` pairs Neon with `Gemini 4 Hydrogen` for uninterrupted `10+`-turn execution stretches, locks reasoning budget, and ignores `/effort` and `--effort`. (On Gemini Enterprise, `gemini-pro-orchestrator` pairs `Carbon High + Hydrogen High`.)
 
 ### Actionable Routing Rules & v3 `session-autopsy` Discrimination
 1. **Use `Orchestrator (Neon)` `<120K`** for multi-file feature bursts and edit-test loops with `10+`-turn execution stretches (`healthy_orchestrator_bursts`). When `effort` is not manually toggled and all swaps occur `<120K` into `>=10`-turn stretches with zero ping-ponging, `agy_max_audit.py session-autopsy` treats those bursts as healthy rather than flagging `MID_SESSION_MODEL_OR_EFFORT_SWAP`.

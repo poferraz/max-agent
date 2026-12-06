@@ -1,54 +1,53 @@
 ---
 type: object
 title: Evidence Vault
-description: v3 7-suite benchmark report, 199-citation HyperResearch adaptation, and improved prompt spec.
+description: Benchmark report, HyperResearch adaptation report, and PaperOrchestra publication under docs/.
 cluster: docs
 universe: live
 status: verified
 verified_date: 2026-12-05
-verified_commit: 9de2d34
+verified_commit: 8d11339
 entity: docs/benchmark-report.md
 ---
 
-# Evidence Vault (`docs/benchmark-report.md`, `hyperresearch-antigravity-adaptation.md`, `improved-prompt.md`)
+# Evidence Vault (`docs/benchmark-report.md`, `hyperresearch-antigravity-adaptation.md`, `docs/paper/`)
 
-The evidence vault stores the v3 7-suite empirical benchmark & 3-round convergence report, the 199-citation HyperResearch Antigravity adaptation report, and the canonical improved prompt specification under `docs/`.
+The evidence vault stores the v3.1.0 empirical benchmark & `E3-model` sensitivity report, the reconciled HyperResearch adaptation notes, and the PaperOrchestra technical paper (`docs/paper/max_agent_report.{tex,pdf}`).
 
 ## Why this shape
 
-Keeping heavy 50-case / 8-regime tables, 3-round convergence logs, 31 primary citations, and prompt-disambiguation history inside `docs/*.md` keeps Turn-1 `AGENTS.md` and `SKILL.md` fast and under budget while preserving auditable provenance for every rule threshold.
+Isolating heavy tabular evaluations, LaTeX manuscripts, and bibliographic proof artifacts inside `docs/` keeps Turn-1 `AGENTS.md` (`457`t) and `SKILL.md` (`< 2,400`t) compact while giving auditors deterministic verification across `latest.json` and `sources/registry.json`.
 
 ## Shape
 
-- **`docs/benchmark-report.md` (`1-274`):** Full `v1` (`ca6da4a`) vs. `v3` empirical breakdown across 7 suites (`latest.json`) and 3 red-team rounds (`loop-history.json` `Round 1 4/7 -> Round 2 4/7 -> Round 3 7/7 converged=true` + Mermaid `xychart-beta` at `38-65`): Suite 1 (`50` cases, `33` rules, `P=R=F1=1.0000` at `69-138`), Suite 2 (`8` regimes / `11` rows, `8.27x` `R1`/`R6`, `R3` `-24.8%`, `R7` `xhigh` `+115.5%`, `R8` sequential `/swarm` `8.27x` at `141-186`), Suite 3 (`140/140` live payloads, `p50=55.31 ms` at `190-212`), Suite 4–5 (contracts & ICM `5,555t` cold-walk at `216-235`), Suite 6 (`32` polyglot repos `recall=1.0, fp=0` at `239-249`), and Suite 7 (`0` dogfood warns, `100` skills / `2,000` turns `1,878.4 turns/sec`, `max_rss_kb=24,680`, `shallow_clone_safe=true` at `253-274`).
-- **`docs/hyperresearch-antigravity-adaptation.md` (`1-133`):** HyperResearch vault `agy-max-agent-139326` (`31` sources, `199` citations) mapping all 16 webinar chapters to `agy` (`23-43`) and resolving 5 dialectical contradiction loci (`46-90`).
-- **`docs/improved-prompt.md` (`1-51`):** Disambiguates clickbait video wrapper (`youtu.be/6M8Tzag16ls`) from Lydia Hallie's Goldcast webinar (`1-9`) and documents the canonical improved prompt (`13-28`, `31-51`).
-- **Metric grounding (`docs/CONTEXT.md:12`):** `docs/benchmark-report.md` numbers must match `benchmarks/results/latest.json` and `benchmarks/results/loop-history.json` verbatim.
+- **`docs/benchmark-report.md` (`1-92`):** Verbatim `ca6da4a` (`v1`) vs `v3.1.0` (`HEAD`) breakdown across `E1` Suites 1 & 3–7 (`1.0000` P/R/F1, `157/157` hooks at `58.66` ms p50, `4` `flash` agents, `3` rules, `33,149` B hooks, `32r` fuzz `1.00` recall/`0` FP, `4,681.2` turns/s scale) and `E3-model` Suite 2 (`relative_cost_vs_r6_*` across `11` rows, uniform `280` out-tokens in `R7`, `+72.0%` routine `xhigh` overkill).
+- **`docs/hyperresearch-antigravity-adaptation.md` (`1-105`):** Adaptation report mapping all `16` webinar chapters to `agy`, reconciling 5 dialectical contradiction loci with [`sources/registry.json`](../../../sources/registry.json) (`SRC-*`), and isolating `SRC-007` strictly inside explicit unreproduced limitations context.
+- **`docs/paper/max_agent_report.tex` & `docs/paper/max_agent_report.pdf`:** Structured 12-page technical report authored via PaperOrchestra workflow with embedded TikZ plots (`docs/paper/figures/`), `\bibliography{references}` (`docs/references.bib`), formalized `pre_tool_cmd.py` normalization & 33-rule spec, and mandatory **Threats to Validity and Limitations**.
 
-Citations: `docs/benchmark-report.md:1-65`, `docs/benchmark-report.md:69-212`, `docs/benchmark-report.md:216-274`, `docs/hyperresearch-antigravity-adaptation.md:1-43`, `docs/hyperresearch-antigravity-adaptation.md:46-90`, `docs/improved-prompt.md:1-51`, `docs/CONTEXT.md:12`
+Citations: `docs/benchmark-report.md:1-92`, `docs/hyperresearch-antigravity-adaptation.md:1-105`, `docs/paper/max_agent_report.tex:1-245`, `docs/CONTEXT.md:1-23`
 
 ## Connected to
 
-- **owns:** `docs/benchmark-report.md`, `docs/hyperresearch-antigravity-adaptation.md`, `docs/improved-prompt.md`
+- **owns:** `docs/benchmark-report.md`, `docs/hyperresearch-antigravity-adaptation.md`, `docs/paper/max_agent_report.{tex,pdf}`
 - **owned-by:** `docs/` publishing surface (`docs/CONTEXT.md`)
-- **joins:** [Benchmark Harness](../engine/benchmark-harness.md) (`latest.json`, `loop-history.json`), [Public README](public-readme.md) (Vault section links), [Skill Package](../skill/skill-package.md) (`references/*.md`)
-- **looks-like-but-is-not:** `skills/max-agent/references/*.md` (runtime skill references bundled via `file_names:` rather than repo-level research reports)
+- **joins:** [Source Registry](source-registry.md), [Benchmark Harness](../engine/benchmark-harness.md), [Eval Loop](../engine/eval-loop.md), [Public README](public-readme.md)
+- **looks-like-but-is-not:** `skills/max-agent/references/*.md` (compact runtime skill references rather than published vault reports)
 
 ## If you change this
 
-- **Hits:** `_tools/links.py` (relative links from `docs/*.md` to `../benchmarks/results/*.json`) and [Public README](public-readme.md) Vault bullets / benchmark tables.
-- **Does not hit:** `skills/max-agent/scripts/agy_max_audit.py`, `tests/test_agy_max_audit.py`, or `benchmarks/run_max_agent_benchmark.py` execution.
+- **Hits:** `_tools/links.py`, `evals/checks/metrics_sync.py --strict`, `evals/checks/provenance_audit.py --strict-headlines`, `evals/checks/prose_audit.py --strict`, and [Public README](public-readme.md).
+- **Does not hit:** `skills/max-agent/scripts/agy_max_audit.py` execution or `tests/test_agy_max_audit.py`.
 
 ## Surfaces
 
 | Surface | Role |
 |---|---|
-| Engineers & auditors | Reviews provenance, 50-case P/R/F1, 3-round convergence, and 5 dialectical loci |
-| `README.md` Vault section | Links directly to all three `docs/*.md` files |
-| `_tools/links.py` | Verifies relative links out of `docs/*.md` |
+| Engineers & peer reviewers | Inspects `E1` empirical tables, `E3-model` sensitivity equations, and Limitations |
+| PaperOrchestra autoraters | Evaluates PDF manuscript via `AgentReview`, `LitReviewQuality`, `Citation F1`, and `SxS` |
+| `evals/` CI gates | Enforces parity against `benchmarks/results/latest.json` and `sources/registry.json` |
 
 ## See
 
 - Benchmark report: [benchmark-report.md](../../../docs/benchmark-report.md)
 - Adaptation report: [hyperresearch-antigravity-adaptation.md](../../../docs/hyperresearch-antigravity-adaptation.md)
-- Prompt spec: [improved-prompt.md](../../../docs/improved-prompt.md)
+- Technical report PDF: [max_agent_report.pdf](../../../docs/paper/max_agent_report.pdf)

@@ -1,18 +1,18 @@
 ---
 type: object
 title: Plugin Manifest
-description: Root v3.0.0 Antigravity plugin.json binding skills, Flash agents, rules, and hooks.
+description: Root v3.1.0 Antigravity plugin.json binding skills, Flash agents, rules, and hooks.
 cluster: plugin
 universe: live
 status: verified
 verified_date: 2026-12-05
-verified_commit: 9de2d34
+verified_commit: 8d11339
 entity: plugin.json
 ---
 
 # Plugin Manifest (`plugin.json`)
 
-`plugin.json` is the root Antigravity v3.0.0 plugin manifest registering `skills/`, `agents/`, `rules/`, and `hooks.json` across the unified `max-agent`, `burnrate`, and `antigravity-optimizer` pillars.
+`plugin.json` is the root Antigravity v3.1.0 plugin manifest registering `skills/`, `agents/`, `rules/`, and `hooks.json` across the unified `max-agent`, `burnrate`, and `antigravity-optimizer` pillars.
 
 ## Why this shape
 
@@ -20,11 +20,11 @@ Publishing one canonical manifest eliminates installing three separate repos or 
 
 ## Shape
 
-- **Identity & metadata (`1-6`, `17-35`):** Declares `"$schema": "https://antigravity.google/schemas/v1/plugin.json"`, `"name": "max-agent"`, `"displayName": "Max-Agent"`, `"version": "3.0.0"`, zero-emoji unified description, `"author"` `poferraz`, `"license": "MIT"`, `4` `suggestedPrompts`, and `10` `keywords`.
+- **Identity & metadata (`1-6`, `17-37`):** Declares `"$schema": "https://antigravity.google/schemas/v1/plugin.json"`, `"name": "max-agent"`, `"displayName": "Max-Agent"`, `"version": "3.1.0"`, zero-emoji unified description, `"author"` `poferraz`, `"license": "MIT"`, `5` `suggestedPrompts`, and `10` `keywords`.
 - **Mounted bundles (`7-10`):** Points `"skills": "skills/"`, `"agents": "agents/"`, `"rules": "rules/"`, and `"hooks": "hooks.json"`.
-- **Audit hooks (`prompt-audit`, `safety-audit`, Suite 4):** Presence of `plugin.json` activates `rules/*.md` and manifest `agents` discovery (`549-573`, `761-764`) and triggers `PLUGIN_SCHEMA_INVALID` validation (`name`, `version`, `description`, existing relative paths with exact dir/file/md type enforcement at `3777-3874`, mirrored in `run_suite_4_contracts` at `2741-2773`).
+- **Audit hooks (`prompt-audit`, `safety-audit`, Suite 4):** Presence of `plugin.json` activates `rules/*.md` and manifest `agents` discovery (`_audit/common.py`, `_audit/prompt_output.py`) and triggers `PLUGIN_SCHEMA_INVALID` validation (`name`, `version`, `description`, existing relative paths with exact dir/file/md type enforcement in `_audit/safety_impact.py`, mirrored in `run_suite_4_contracts`).
 
-Citations: `plugin.json:1-36`, `skills/max-agent/scripts/agy_max_audit.py:549-573`, `skills/max-agent/scripts/agy_max_audit.py:761-764`, `skills/max-agent/scripts/agy_max_audit.py:3777-3874`, `benchmarks/run_max_agent_benchmark.py:2741-2773`
+Citations: `plugin.json:1-37`, `skills/max-agent/scripts/_audit/common.py:532-605`, `skills/max-agent/scripts/_audit/prompt_output.py:190-262`, `skills/max-agent/scripts/_audit/safety_impact.py:530-615`, `benchmarks/run_max_agent_benchmark.py:2687-2722`
 
 ## Connected to
 

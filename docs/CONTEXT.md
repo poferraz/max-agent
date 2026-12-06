@@ -1,20 +1,23 @@
-# docs - publish verified reports and assets
+# docs - publish verified reports, paper & SVG figures
 
-One job: maintain truthful technical reports, prompt specs, Evolved Alien Noir CTA visual assets, and the root `README.md`.
+One job: maintain technical reports, PaperOrchestra LaTeX/PDF publication, deterministic SVG charts, generated bibliography/citations, and root `README.md`.
 
 ## Inputs
-- Working (this run): `benchmark-report.md`, `hyperresearch-antigravity-adaptation.md`, `improved-prompt.md`, `../README.md`
-- Reference (every run): `../AGENTS.md`, `../benchmarks/results/latest.json`, `../benchmarks/results/loop-history.json`, `../skills/max-agent/SKILL.md`
 
-Do NOT load: `tests/test_agy_max_audit.py`, `tests/test_session_fence.py`, `benchmarks/run_max_agent_benchmark.py` implementation details, or `_tools/` scripts.
+- Working (this run): `benchmark-report.md`, `hyperresearch-antigravity-adaptation.md`, `paper/max_agent_report.tex`, `../README.md`, `../SOURCES.md`
+- Reference (every run): `../AGENTS.md`, `../sources/registry.json`, `../evals/model_constants.json`, `../benchmarks/results/latest.json`, `../evals/results/eval_latest.json`
+- Do NOT load: `tests/test_agy_max_audit.py`, `benchmarks/run_max_agent_benchmark.py` internals, or `_tools/` scripts during doc authoring.
 
 ## Process
-1. Ground every benchmark, convergence, and dogfood number in `docs/benchmark-report.md` and `README.md` verbatim against `benchmarks/results/latest.json`, `benchmarks/results/loop-history.json`, and live `agy_max_audit.py all --workspace . --gemini-home ~/.gemini --json`.
-2. Preserve Evolved Alien Noir CTA invariants in `README.md`: exact `6` `##` headings, `6` `<img src="docs/assets/01..06-*.png">` banners (`01-audit-cta.png`, `02-triad-cta.png`, `03-proof-cta.png`, `04-firewall-cta.png`, `05-deploy-cta.png`, `06-vault-cta.png`; `<=20` words/image) wrapped in exact `#<next-h2-slug>` anchors (`#run-the-10-second-full-stack-audit`, `#the-three-pillars-of-quota-and-autonomy`, `#empirical-loop-benchmark-and-proof`, `#inside-the-context-routing-and-safety-firewall`, `#deploy-plugin-skills-and-ci-in-15-seconds`, `#evidence-vault-and-icm-system-map`), zero `![]()` markdown images, zero `shields.io` badges, zero decorative emojis/Unicode icons, and zero Roman numeral prefixes.
-3. Keep all relative markdown links and `docs/assets/01..06-*.png` references valid (`docs/assets/02-killers-cta.png` retired).
+
+1. Render bibliography and registry views strictly via `python3 evals/checks/provenance_audit.py --render` from `sources/registry.json` (`SOURCES.md`, `docs/references.bib`, `CITATION.cff`).
+2. Render deterministic figures via `python3 evals/render_figures.py` (`docs/assets/fig-*.svg`, `docs/paper/figures/*.tex`). Keep `E1` executable results distinct from `E3-model` sensitivity ratios and ban `E0` / `SRC-007` headline claims.
+3. Keep all PaperOrchestra LaTeX intermediates (`.aux`, `.bbl`, `.log`, `.out`) inside gitignored `docs/paper/build/` and copy final PDF to `docs/paper/max_agent_report.pdf`.
 
 ## Outputs
-- Updated `docs/benchmark-report.md`, `docs/hyperresearch-antigravity-adaptation.md`, `docs/improved-prompt.md`, `docs/assets/01..06-*.png`, or `../README.md`
+
+- `docs/paper/max_agent_report.{tex,pdf}`, `docs/assets/fig-*.svg`, `docs/references.bib`, `docs/benchmark-report.md`, `docs/hyperresearch-antigravity-adaptation.md`, `../SOURCES.md`, `../CITATION.cff`, and `../README.md`
 
 ## Check
-Run from repo root: `python3 -I _tools/links.py`, `python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --gemini-home ~/.gemini --fail-on-warn`, and verify every number in `README.md` and `docs/benchmark-report.md` matches `benchmarks/results/latest.json` and `benchmarks/results/loop-history.json`.
+
+Run from repo root: `python3 -I _tools/links.py`, `python3 evals/render_figures.py --verify`, and `python3 evals/run_eval_loop.py run --mode ci --verify`.

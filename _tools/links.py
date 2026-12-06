@@ -75,7 +75,7 @@ def lines_outside_fences(body):
 
 
 def looks_like_path(s):
-    if any(c in s for c in "{}<>*?|") or re.match(r"^[a-z]+:", s):
+    if any(c in s for c in "{}<>*?|") or re.match(r"^(?:https?|mailto):", s, re.I):
         return False
     return "/" in s or bool(re.search(r"\.\w{1,5}$", s))
 
@@ -98,6 +98,10 @@ def main():
 
     def link(f, rel, target):
         nonlocal checked
+        if re.match(r"^file:", target, re.I):
+            checked += 1
+            broken.append(f"{rel}: {target}")
+            return
         if re.match(r"^[a-z]+:", target) or target.startswith("#") or "{" in target:
             return  # web link, anchor, or a template's {placeholder}
         checked += 1

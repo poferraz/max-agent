@@ -42,20 +42,43 @@ def run_fence_cli(raw_stdin: str, extra_env: dict[str, str] | None = None) -> su
 class TestSessionFence(unittest.TestCase):
     def test_script_is_executable_shebang_and_stdlib_only(self) -> None:
         self.assertTrue(FENCE_PATH.is_file())
-        src = FENCE_PATH.read_text(encoding="utf-8")
-        self.assertEqual(src.splitlines()[0], "#!/usr/bin/env python3")
-        self.assertTrue(os.access(FENCE_PATH, os.X_OK), "session_fence.py must be chmod +x")
+        self.assertTrue(AUDIT_PATH.is_file())
+        for exe_path in (FENCE_PATH, AUDIT_PATH):
+            src = exe_path.read_text(encoding="utf-8")
+            self.assertEqual(src.splitlines()[0], "#!/usr/bin/env python3", f"Missing shebang in {exe_path.name}")
+            self.assertTrue(os.access(exe_path, os.X_OK), f"{exe_path.name} must be chmod +x")
 
-        for py_path in (FENCE_PATH, AUDIT_PATH):
+        internal_modules = {"_audit", "session_fence", "agy_max_audit", "evals"}
+        scan_roots = ("skills", "benchmarks", "evals", "_tools")
+        py_files: list[Path] = []
+        for root_name in scan_roots:
+            root_dir = REPO_ROOT / root_name
+            if not root_dir.is_dir():
+                continue
+            for py_path in sorted(root_dir.rglob("*.py")):
+                if "__pycache__" in py_path.parts:
+                    continue
+                py_files.append(py_path)
+
+        self.assertGreaterEqual(len(py_files), 8, "Expected core Python files across skills/benchmarks/evals/_tools")
+        for py_path in py_files:
+            rel_path = py_path.relative_to(REPO_ROOT).as_posix()
             tree = ast.parse(py_path.read_text(encoding="utf-8"), filename=str(py_path))
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
                     for alias in node.names:
                         top = alias.name.split(".")[0]
-                        self.assertIn(top, sys.stdlib_module_names, f"Non-stdlib import {top} in {py_path.name}")
-                elif isinstance(node, ast.ImportFrom) and node.module:
-                    top = node.module.split(".")[0]
-                    self.assertIn(top, sys.stdlib_module_names, f"Non-stdlib import {top} in {py_path.name}")
+                        if top in internal_modules:
+                            continue
+                        self.assertIn(top, sys.stdlib_module_names, f"Non-stdlib import {top} in {rel_path}")
+                elif isinstance(node, ast.ImportFrom):
+                    if node.level > 0:
+                        continue
+                    if node.module:
+                        top = node.module.split(".")[0]
+                        if top in internal_modules:
+                            continue
+                        self.assertIn(top, sys.stdlib_module_names, f"Non-stdlib import {top} in {rel_path}")
 
     def test_kill_switch_max_agent_disable_hook(self) -> None:
         payload = {"modelName": "gemini-4-neon-xhigh", "lastUserInput": "Rename foo to bar"}

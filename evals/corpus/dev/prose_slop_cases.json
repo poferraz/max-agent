@@ -1,0 +1,37 @@
+[
+  {
+    "id": "DEV-PROSE-001",
+    "is_tex": false,
+    "text": "Our revolutionary architecture guarantees 100% cache reuse across all harnesses.",
+    "expected_match": true,
+    "expected_rules": ["SLOP_HYPE", "SLOP_UNCAV_ABSOLUTE"]
+  },
+  {
+    "id": "DEV-PROSE-002",
+    "is_tex": false,
+    "text": "Empirical tests pass 157 hook assertions in isolated subprocess runs [SRC-036].",
+    "expected_match": false,
+    "expected_rules": []
+  },
+  {
+    "id": "DEV-PROSE-003",
+    "is_tex": false,
+    "text": "<!-- eval:allow SLOP_HYPE reason=\"quoting legacy anti-pattern term\" -->\nAvoid calling tooling revolutionary without empirical evidence.",
+    "expected_match": false,
+    "expected_rules": []
+  },
+  {
+    "id": "DEV-PROSE-004",
+    "is_tex": false,
+    "text": "<!-- eval:allow SLOP_HYPE reason=\"\" -->\nSeamless integration across tools.",
+    "expected_match": true,
+    "expected_rules": ["SLOP_BAD_ALLOW_SYNTAX", "SLOP_HYPE"]
+  },
+  {
+    "id": "DEV-PROSE-005",
+    "is_tex": false,
+    "text": "This unlocks 500,000 effective quota units per 5h window and tasks_per_5h_window gains.",
+    "expected_match": true,
+    "expected_rules": ["SLOP_STALE_METRIC_CLAIM"]
+  }
+]

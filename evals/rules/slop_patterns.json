@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "rules": [
+    {
+      "id": "SLOP_HYPE",
+      "severity": "error",
+      "description": "Marketing superlatives and AI hype phrasing unsuitable for technical specifications.",
+      "pattern": "\\b(?:revolutionary|game[- ]changing|groundbreaking|unprecedented|seamless(?:ly)?|silver\\s+bullet|battle[- ]tested|skyrocket(?:s|ed|ing)?|zero[- ]downtime|supercharge(?:d|s)?|unlock\\s+massive)\\b"
+    },
+    {
+      "id": "SLOP_FILLER_PHRASE",
+      "severity": "warn",
+      "description": "Formulaic LLM prose crutches and empty transitions.",
+      "pattern": "\\b(?:it['’]?s\\s+important\\s+to\\s+note|delve(?:s|d|ing)?\\s+into|in\\s+today['’]?s\\s+fast[- ]paced|testament\\s+to|paradigm\\s+shift|serves\\s+as\\s+a\\s+(?:vital|crucial|critical)|comprehensive\\s+tapestry)\\b"
+    },
+    {
+      "id": "SLOP_UNCAV_ABSOLUTE",
+      "severity": "error",
+      "description": "Unhedged totalizing claims outside scoped code or boolean assertions.",
+      "pattern": "(?:\\b(?:always\\s+prevents?|never\\s+fails?|eliminates?\\s+all|proves?\\s+beyond\\s+doubt)\\b|\\bguarantees?\\s+100%(?!\\w))"
+    },
+    {
+      "id": "SLOP_HYPE_EMOJI",
+      "severity": "warn",
+      "description": "Decorative emojis in technical documentation or paper prose.",
+      "pattern": "[\\U0001F680\\U0001F525\\U0001F4AF\\U0001F4A1\\u2728\\U0001F389\\U0001F4B0]"
+    },
+    {
+      "id": "SLOP_CTA_CLICKBAIT",
+      "severity": "warn",
+      "description": "SaaS growth/star clickbait prompts in engineering documentation.",
+      "pattern": "(?:\\bStar\\s+this\\s+repo\\b|\\bSaved\\s+your\\s+5[- ]hour\\b|\\bshare\\s+your\\b.*\\bscore\\s+with\\s+your\\s+engineering\\s+team\\b)"
+    },
+    {
+      "id": "SLOP_STALE_METRIC_CLAIM",
+      "severity": "error",
+      "description": "Retired unverified or deprecated quota metrics removed in v3.1.",
+      "pattern": "(?:\\b500,?000\\s+(?:effective\\s+)?quota|\\btasks?_per_5h_window\\b|zero[- ]hallucination)"
+    }
+  ]
+}

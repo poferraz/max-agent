@@ -1,0 +1,26 @@
+[
+  {
+    "id": "HOLD-PROV-001",
+    "kind": "e0_text",
+    "text": "Benchmark row Tier=E0 reported below.",
+    "expected_violation": true
+  },
+  {
+    "id": "HOLD-PROV-002",
+    "kind": "headline_line",
+    "text": "Verified across 107-session Antigravity traces and u/Yarail metrics.",
+    "expected_violation": true
+  },
+  {
+    "id": "HOLD-PROV-003",
+    "kind": "headline_line",
+    "text": "Limitations: we exclude the unreproduced community report (`SRC-007`) from headline findings.",
+    "expected_violation": false
+  },
+  {
+    "id": "HOLD-PROV-004",
+    "kind": "cite_key",
+    "text": "Following \\citet{src_song_2026_paper_orchestra} and \\citep{src_kim_2025_scaling_agents}.",
+    "expected_violation": false
+  }
+]

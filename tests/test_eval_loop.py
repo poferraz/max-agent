@@ -1,0 +1,170 @@
+"""Unit tests for the 5-layer eval loop, provenance checks, corpus integrity, and ratchet logic."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load(name: str, rel_path: str):
+    p = REPO_ROOT / rel_path
+    spec = importlib.util.spec_from_file_location(name, str(p))
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+provenance_audit = _load("provenance_audit", "evals/checks/provenance_audit.py")
+prose_audit = _load("prose_audit", "evals/checks/prose_audit.py")
+metrics_sync = _load("metrics_sync", "evals/checks/metrics_sync.py")
+hygiene_audit = _load("hygiene_audit", "evals/checks/hygiene_audit.py")
+corpus_integrity = _load("corpus_integrity", "evals/checks/corpus_integrity.py")
+po_bridge = _load("paper_orchestra_bridge", "evals/adapters/paper_orchestra_bridge.py")
+run_eval_loop = _load("run_eval_loop", "evals/run_eval_loop.py")
+
+
+class EvalLoopTests(unittest.TestCase):
+    def test_provenance_schema_rejects_e0_and_unbanned_community(self) -> None:
+        bad_reg = {
+            "schema_version": "1.0.0",
+            "project": "x",
+            "version": "1.0.0",
+            "evidence_tiers": {"E0": "bad"},
+            "sources": [
+                {
+                    "id": "SRC-001",
+                    "cite_key": "src_bad",
+                    "title": "Bad",
+                    "authors": ["Alice"],
+                    "year": 2026,
+                    "venue": "Web",
+                    "url": "https://example.com",
+                    "evidence_tier": "E2-community-unreproduced",
+                    "priority": "P1",
+                    "banned_from_headlines": False,
+                    "scoped_claims": ["x"],
+                    "limitations": ["y"],
+                }
+            ],
+        }
+        errs = provenance_audit.validate_registry_schema(bad_reg)
+        self.assertTrue(any("E0" in e for e in errs))
+        self.assertTrue(any("banned_from_headlines=true" in e for e in errs))
+
+    def test_bibtex_organizational_authors_braced(self) -> None:
+        self.assertEqual(provenance_audit._format_bib_author("Google Antigravity Docs"), "{{Google Antigravity Docs}}".replace("{{", "{").replace("}}", "}"))
+        self.assertEqual(provenance_audit._format_bib_author("et al."), "others")
+        self.assertEqual(provenance_audit._format_bib_author("Yiwen Song"), "Yiwen Song")
+
+    def test_prose_audit_rules_and_waiver_syntax(self) -> None:
+        rules = prose_audit.load_rules(REPO_ROOT / "evals" / "rules" / "slop_patterns.json")
+        bad = "This revolutionary harness guarantees 100% cache hit rates."
+        hits = prose_audit.scan_text(bad, "doc.md", rules, is_tex=False)
+        rule_ids = {h["rule_id"] for h in hits}
+        self.assertIn("SLOP_HYPE", rule_ids)
+        self.assertIn("SLOP_UNCAV_ABSOLUTE", rule_ids)
+
+        bad_waiver = '<!-- eval:allow SLOP_HYPE reason="" -->\nrevolutionary'
+        w_hits = prose_audit.scan_text(bad_waiver, "doc.md", rules, is_tex=False)
+        self.assertIn("SLOP_BAD_ALLOW_SYNTAX", {h["rule_id"] for h in w_hits})
+
+        tex_waiver = '% eval:allow SLOP_HYPE reason="quoting rubric example"\nAvoid revolutionary claims.'
+        t_hits = prose_audit.scan_text(tex_waiver, "paper.tex", rules, is_tex=True)
+        self.assertEqual(t_hits, [])
+
+    def test_metrics_sync_live_facts_match_repo(self) -> None:
+        facts = metrics_sync.gather_live_facts(REPO_ROOT)
+        self.assertEqual(facts["plugin_version"], "3.1.0")
+        self.assertEqual(facts["registry_version"], "3.1.0")
+        self.assertEqual(facts["agents_count"], 4)
+        self.assertEqual(facts["rules_count"], 3)
+        self.assertLessEqual(facts["always_on_tokens"], 480)
+
+    def test_hygiene_audit_quick_handles_non_git_workspace(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "foo.txt").write_text("clean text\n", encoding="utf-8")
+            res = hygiene_audit.audit_hygiene(ws, quick=True)
+            self.assertTrue(res["ok"], res)
+            self.assertFalse(res["has_git"])
+
+            leaked = ws / "docs"
+            leaked.mkdir()
+            (leaked / "leak.md").write_text("See /home/alice/secret/project/log\n", encoding="utf-8")
+            bad_res = hygiene_audit.audit_hygiene(ws, quick=True)
+            self.assertFalse(bad_res["ok"])
+            self.assertTrue(any("HYGIENE_LOCAL_PATH" in e for e in bad_res["errors"]))
+
+    def test_corpus_integrity_passes_and_detects_tamper(self) -> None:
+        res = corpus_integrity.verify_corpus(REPO_ROOT)
+        self.assertTrue(res["ok"], res)
+        self.assertEqual(res["dev_pass_rate"], 1.0)
+        self.assertEqual(res["holdout_pass_rate"], 1.0)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            shutil.copytree(REPO_ROOT / "evals", ws / "evals")
+            shutil.copytree(REPO_ROOT / "sources", ws / "sources")
+            shutil.copy2(REPO_ROOT / "hooks.json", ws / "hooks.json")
+            hold_file = ws / "evals" / "corpus" / "holdout" / "holdout_prose_cases.json"
+            hold_file.write_text(hold_file.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+            tamper_res = corpus_integrity.verify_corpus(ws)
+            self.assertFalse(tamper_res["ok"])
+            self.assertTrue(any("SHA-256 mismatch" in e for e in tamper_res["errors"]))
+
+    def test_paper_orchestra_bridge_export_and_ingest(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out_dir = root / "raw"
+            exp = po_bridge.export_raw_materials(REPO_ROOT, out_dir)
+            self.assertTrue(exp["ok"])
+            self.assertTrue((out_dir / "model_constants.json").is_file())
+            self.assertTrue((out_dir / "sources_registry.json").is_file())
+            self.assertTrue((out_dir / "benchmarks_summary.json").is_file())
+
+            rep = root / "review.json"
+            rep.write_text(
+                json.dumps({"weaknesses": ["Missing discussion of latencyvariance under cold starts."]}),
+                encoding="utf-8",
+            )
+            ledger = root / "ledger.jsonl"
+            lessons = root / "lessons.md"
+            ing1 = po_bridge.ingest_review_report(REPO_ROOT, rep, ledger, lessons)
+            self.assertEqual(ing1["added"], 1)
+            ing2 = po_bridge.ingest_review_report(REPO_ROOT, rep, ledger, lessons)
+            self.assertEqual(ing2["added"], 0)
+
+    def test_monotonic_ratchet_blocks_regressions(self) -> None:
+        floors = json.loads((REPO_ROOT / "evals" / "baseline_floors.json").read_text(encoding="utf-8"))
+        good = {
+            "unit_tests_run": max(113, int(floors["floors"]["unit_tests_min"])),
+            "s1_rule_precision": 1.0,
+            "s1_rule_recall": 1.0,
+            "s3_hook_accuracy": 1.0,
+            "s3_hook_cases": 157,
+            "s6_fuzz_recall": 1.0,
+            "s6_fuzz_fp": 0,
+            "s7_throughput_turns_per_sec": 4500.0,
+            "always_on_tokens": 460,
+            "icm_broken_links": 0,
+            "corpus_dev_pass_rate": 1.0,
+            "corpus_holdout_pass_rate": 1.0,
+        }
+        self.assertEqual(run_eval_loop.check_monotonic_ratchet(floors, good), [])
+
+        bad = dict(good)
+        bad["s3_hook_accuracy"] = 0.99
+        bad["always_on_tokens"] = 510
+        errs = run_eval_loop.check_monotonic_ratchet(floors, bad)
+        self.assertEqual(len(errs), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
