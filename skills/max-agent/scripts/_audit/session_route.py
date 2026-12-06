@@ -211,6 +211,492 @@ def _extract_always_on_edit_targets(record: dict[str, Any]) -> list[tuple[str, s
     return hits
 
 
+def _emit_session_autopsy_findings(
+    session_id: str,
+    t_path: Path,
+    turn_count: int,
+    compaction_resets: int,
+    cumulative_est_tokens: int,
+    cumulative_bytes: int,
+    large_tool_outputs: list[dict[str, Any]],
+    subagent_calls: int,
+    model_or_effort_swaps: int,
+    only_healthy_orchestrator_swaps: bool,
+    models_observed: list[str],
+    efforts_observed: list[str],
+    peak_swap_context_tokens: int,
+    uncached_spike_ratio: float | None,
+    ping_pong_swaps: int,
+    mid_session_always_on_edits: list[dict[str, Any]],
+) -> list[Finding]:
+    findings: list[Finding] = []
+    if turn_count > ENDLESS_SESSION_TURN_LIMIT and compaction_resets == 0:
+        findings.append(
+            Finding(
+                id="ENDLESS_UNCOMPACTED_SESSION",
+                section="session-autopsy",
+                severity="warn",
+                file=str(t_path),
+                message=(
+                    f"Session `{session_id}` ran {turn_count} turns ({cumulative_est_tokens} cumulative "
+                    "est. tokens) monotonically with zero `/compact` or `/clear` resets."
+                ),
+                recommendation=(
+                    "Run `/clear` (`/new`) between unrelated tasks and `/compact <next-step>` after "
+                    "exploration milestones to avoid linear KV-cache prefix bloat."
+                ),
+                metrics={
+                    "session_id": session_id,
+                    "turn_count": turn_count,
+                    "total_est_tokens": cumulative_est_tokens,
+                    "total_bytes": cumulative_bytes,
+                },
+            )
+        )
+
+    if large_tool_outputs:
+        max_chars = max(item["chars"] for item in large_tool_outputs)
+        max_tok = max(item["est_tokens"] for item in large_tool_outputs)
+        findings.append(
+            Finding(
+                id="LARGE_UNDELEGATED_TOOL_OUTPUT",
+                section="session-autopsy",
+                severity="warn",
+                file=str(t_path),
+                message=(
+                    f"Session `{session_id}` ingested {len(large_tool_outputs)} large tool output(s) "
+                    f"(peak {max_chars} chars / {max_tok} est. tokens; `invoke_subagent` calls: "
+                    f"{subagent_calls})."
+                ),
+                recommendation=(
+                    "Delegate noisy exploratory searches/test runs to isolated subagents (`invoke_subagent`), "
+                    "scope reads with `@file`/`StartLine`/`EndLine`, and enforce quiet test flags."
+                ),
+                metrics={
+                    "session_id": session_id,
+                    "count": len(large_tool_outputs),
+                    "max_chars": max_chars,
+                    "max_est_tokens": max_tok,
+                    "subagent_calls": subagent_calls,
+                },
+            )
+        )
+
+    if model_or_effort_swaps > 0 and not only_healthy_orchestrator_swaps:
+        findings.append(
+            Finding(
+                id="MID_SESSION_MODEL_OR_EFFORT_SWAP",
+                section="session-autopsy",
+                severity="warn",
+                file=str(t_path),
+                message=(
+                    f"Session `{session_id}` detected {model_or_effort_swaps} mid-session model/effort "
+                    f"swap(s) (models: {models_observed or ['unknown']}, efforts: {efforts_observed or ['default']}). "
+                    "Changing model or `/effort` mid-session invalidates the KV prompt cache prefix (0% cache hit)."
+                ),
+                recommendation=(
+                    "Lock model and `/effort` at Turn 1, or run `/compact <next-step>` before switching "
+                    "to a frontier model (`Gemini 4 Neon`), especially above 120K-150K context."
+                ),
+                metrics={
+                    "session_id": session_id,
+                    "swaps": model_or_effort_swaps,
+                    "models_observed": models_observed,
+                    "efforts_observed": efforts_observed,
+                    "peak_swap_context_tokens": peak_swap_context_tokens,
+                    "uncached_spike_ratio": uncached_spike_ratio,
+                },
+            )
+        )
+
+    if ping_pong_swaps > 0:
+        findings.append(
+            Finding(
+                id="HIGH_DEPTH_PING_PONG_SWAP",
+                section="session-autopsy",
+                severity="warn",
+                file=str(t_path),
+                message=(
+                    f"Session `{session_id}` hit {ping_pong_swaps} high-depth (`>=120K` context, `<=3`-turn) "
+                    f"ping-pong model swap(s) (peak swap context: {peak_swap_context_tokens:,} tokens; "
+                    f"uncached spike ratio: {uncached_spike_ratio}x)."
+                ),
+                recommendation=(
+                    "Run warm `/compact <next-step>` before frontier hand-backs above `120K-150K`, "
+                    "or lock standalone `Gemini 4 Neon` for deep multi-file debugging."
+                ),
+                metrics={
+                    "session_id": session_id,
+                    "ping_pong_swaps": ping_pong_swaps,
+                    "peak_swap_context_tokens": peak_swap_context_tokens,
+                    "uncached_spike_ratio": uncached_spike_ratio,
+                },
+            )
+        )
+
+    if mid_session_always_on_edits:
+        edited_paths = sorted({e["path"] for e in mid_session_always_on_edits})
+        findings.append(
+            Finding(
+                id="MID_SESSION_ALWAYS_ON_EDIT",
+                section="session-autopsy",
+                severity="warn",
+                file=str(t_path),
+                message=(
+                    f"Session `{session_id}` edited always-on instruction file(s) mid-session "
+                    f"({', '.join(edited_paths)}) across {len(mid_session_always_on_edits)} uncompacted "
+                    "continuation(s), wiping the downstream Turn N+1 KV-cache prefix."
+                ),
+                recommendation=(
+                    "Run warm `/compact <next-step>` immediately after editing `AGENTS.md` or `GEMINI.md` "
+                    "mid-session, or stage rule updates inside `.agents/rules/*.md` / `SKILL.md` bodies."
+                ),
+                metrics={
+                    "session_id": session_id,
+                    "edits": len(mid_session_always_on_edits),
+                    "paths": edited_paths,
+                    "events": mid_session_always_on_edits[:10],
+                },
+            )
+        )
+    return findings
+
+
+def _analyze_single_transcript(t_entry: dict[str, Any]) -> tuple[dict[str, Any], list[Finding]]:
+    t_path: Path = t_entry["path"]
+    parsed_records: list[tuple[int, dict[str, Any]]] = t_entry["parsed_records"]
+    malformed_lines: int = t_entry["malformed_lines"]
+    full_map: dict[int, str] = t_entry["full_map"]
+    session_id: str = t_entry["session_id"]
+
+    user_turns = 0
+    model_turns = 0
+    explicit_turns: set[int] = set()
+    compaction_resets = 0
+    subagent_calls = 0
+    cumulative_bytes = 0
+    cumulative_est_tokens = 0
+    peak_step_tokens = 0
+    trajectory_samples: list[dict[str, int]] = []
+    large_tool_outputs: list[dict[str, Any]] = []
+    models_observed: list[str] = []
+    efforts_observed: list[str] = []
+    model_or_effort_swaps = 0
+    effort_swaps = 0
+    last_effort: str | None = None
+    logged_input_tokens = 0
+    logged_output_tokens = 0
+    logged_cache_read_tokens = 0
+    last_logged_context: int | None = None
+
+    current_segment: dict[str, Any] | None = None
+    model_swaps: list[dict[str, Any]] = []
+    pending_swap_turn = False
+    pending_swap_for_tokens: dict[str, Any] | None = None
+    swap_turn_input_tokens: list[int] = []
+    steady_turn_input_tokens: list[int] = []
+
+    pending_always_on_edit: dict[str, Any] | None = None
+    mid_session_always_on_edits: list[dict[str, Any]] = []
+
+    for idx, (line_bytes, rec) in enumerate(parsed_records):
+        step_idx = rec.get("step_index", idx)
+        rec_type = str(rec.get("type", "")).upper()
+        role = str(rec.get("role", "")).lower()
+        source = str(rec.get("source", "")).upper()
+
+        is_user = rec_type == "USER_INPUT" or role == "user" or source == "USER_EXPLICIT"
+        is_model = rec_type == "PLANNER_RESPONSE" or role == "assistant" or source == "MODEL"
+        is_compaction = rec_type in COMPACTION_RESET_TYPES or str(rec.get("event", "")).lower() in ("compact", "clear")
+
+        if is_user:
+            user_turns += 1
+        if is_model:
+            model_turns += 1
+        if "turn" in rec:
+            try:
+                explicit_turns.add(int(rec["turn"]))
+            except (TypeError, ValueError):
+                pass
+        current_turn = max(1, len(explicit_turns), user_turns, model_turns)
+
+        in_tok_raw = rec.get("input_tokens")
+        out_tok_raw = rec.get("output_tokens")
+        cache_tok_raw = rec.get("cache_read_tokens")
+        has_in_tok = isinstance(in_tok_raw, int) and in_tok_raw >= 0
+        has_cache_tok = isinstance(cache_tok_raw, int) and cache_tok_raw >= 0
+        if has_in_tok:
+            logged_input_tokens += in_tok_raw
+        if isinstance(out_tok_raw, int) and out_tok_raw >= 0:
+            logged_output_tokens += out_tok_raw
+        if has_cache_tok:
+            logged_cache_read_tokens += cache_tok_raw
+
+        logged_turn_context: int | None = None
+        if has_in_tok or has_cache_tok:
+            logged_turn_context = (in_tok_raw if has_in_tok else 0) + (cache_tok_raw if has_cache_tok else 0)
+            last_logged_context = logged_turn_context
+
+        if is_compaction:
+            compaction_resets += 1
+            pending_always_on_edit = None
+        elif is_model and pending_always_on_edit is not None:
+            mid_session_always_on_edits.append(
+                {
+                    **pending_always_on_edit,
+                    "subsequent_model_turn": current_turn,
+                    "subsequent_step_index": step_idx,
+                }
+            )
+            pending_always_on_edit = None
+
+        if current_turn > 1:
+            edit_targets = _extract_always_on_edit_targets(rec)
+            if edit_targets and pending_always_on_edit is None:
+                tname, target_path = edit_targets[0]
+                pending_always_on_edit = {
+                    "step_index": step_idx,
+                    "turn": current_turn,
+                    "tool": tname,
+                    "path": target_path,
+                }
+
+        subagent_calls += _count_subagent_calls(rec)
+
+        text_parts: list[str] = []
+        for key in ("content", "thinking", "output", "tool_output", "result", "text"):
+            val = rec.get(key)
+            if isinstance(val, str) and val:
+                text_parts.append(val)
+        for list_key in ("tool_calls", "toolCalls"):
+            if isinstance(rec.get(list_key), list):
+                text_parts.append(json.dumps(rec[list_key]))
+        step_text = "\n".join(text_parts)
+        step_est_tokens = estimate_tokens(step_text) if step_text else max(1, line_bytes // 4)
+
+        cumulative_bytes += line_bytes
+        cumulative_est_tokens += step_est_tokens
+        if step_est_tokens > peak_step_tokens:
+            peak_step_tokens = step_est_tokens
+
+        model, effort = _extract_model_and_effort(rec)
+        model_swapped_here = False
+        effort_swapped_here = False
+
+        if model:
+            if model not in models_observed:
+                models_observed.append(model)
+            if current_segment is None:
+                current_segment = {
+                    "model": model,
+                    "start_turn": current_turn,
+                    "end_turn": current_turn,
+                    "turns_set": {current_turn},
+                    "entry_swap": None,
+                }
+            elif model != current_segment["model"]:
+                model_swapped_here = True
+                model_or_effort_swaps += 1
+                prev_segment = current_segment
+                if logged_turn_context is not None:
+                    swap_ctx = logged_turn_context
+                elif last_logged_context is not None and rec_type == "USER_SETTINGS_CHANGE":
+                    swap_ctx = last_logged_context
+                else:
+                    swap_ctx = cumulative_est_tokens
+
+                turns_since_prev = (
+                    max(1, prev_segment["turn_count"])
+                    if prev_segment["entry_swap"] is not None
+                    else None
+                )
+                swap_event = {
+                    "from_model": prev_segment["model"],
+                    "to_model": model,
+                    "turn": current_turn,
+                    "step_index": step_idx,
+                    "context_tokens": swap_ctx,
+                    "has_logged_context": logged_turn_context is not None,
+                    "turns_since_prev_swap": turns_since_prev,
+                    "into_segment_turns": 1,
+                }
+                if prev_segment["entry_swap"] is not None:
+                    prev_segment["entry_swap"]["into_segment_turns"] = prev_segment["turn_count"]
+                model_swaps.append(swap_event)
+                current_segment = {
+                    "model": model,
+                    "start_turn": current_turn,
+                    "end_turn": current_turn,
+                    "turns_set": {current_turn},
+                    "entry_swap": swap_event,
+                }
+            else:
+                current_segment["end_turn"] = current_turn
+                current_segment["turns_set"].add(current_turn)
+            current_segment["turn_count"] = len(current_segment["turns_set"])
+
+        if effort:
+            if effort not in efforts_observed:
+                efforts_observed.append(effort)
+            if last_effort is not None and effort != last_effort:
+                effort_swapped_here = True
+                effort_swaps += 1
+                model_or_effort_swaps += 1
+            last_effort = effort
+
+        if model_swapped_here or effort_swapped_here:
+            pending_swap_turn = True
+            if model_swapped_here:
+                pending_swap_for_tokens = model_swaps[-1]
+
+        if has_in_tok and (is_model or model_swapped_here or effort_swapped_here):
+            if pending_swap_turn:
+                swap_turn_input_tokens.append(in_tok_raw)
+                if pending_swap_for_tokens is not None and not pending_swap_for_tokens["has_logged_context"]:
+                    pending_swap_for_tokens["context_tokens"] = logged_turn_context
+                    pending_swap_for_tokens["has_logged_context"] = True
+                pending_swap_turn = False
+                pending_swap_for_tokens = None
+            else:
+                steady_turn_input_tokens.append(in_tok_raw)
+
+        if idx == 0 or idx == len(parsed_records) - 1 or (idx + 1) % 10 == 0:
+            trajectory_samples.append(
+                {
+                    "step_index": int(step_idx) if isinstance(step_idx, int) else idx,
+                    "cumulative_bytes": cumulative_bytes,
+                    "cumulative_est_tokens": cumulative_est_tokens,
+                }
+            )
+
+        is_tool_out, tool_name, out_text = _extract_tool_output_info(rec)
+        if is_tool_out:
+            if isinstance(step_idx, int) and step_idx in full_map and len(full_map[step_idx]) > len(out_text):
+                out_text = full_map[step_idx]
+            out_chars = len(out_text)
+            out_tokens = estimate_tokens(out_text)
+            clipped = bool(rec.get("truncated_fields"))
+            if (
+                out_chars > LARGE_TOOL_OUTPUT_CHAR_LIMIT
+                or out_tokens > LARGE_TOOL_OUTPUT_TOKEN_LIMIT
+                or clipped
+            ):
+                large_tool_outputs.append(
+                    {
+                        "step_index": step_idx,
+                        "tool": tool_name,
+                        "chars": out_chars,
+                        "est_tokens": out_tokens,
+                        "truncated": clipped,
+                    }
+                )
+
+    if current_segment is not None and current_segment["entry_swap"] is not None:
+        current_segment["entry_swap"]["into_segment_turns"] = current_segment["turn_count"]
+
+    ping_pong_events = [
+        s
+        for s in model_swaps
+        if s["context_tokens"] >= HIGH_DEPTH_SWAP_CONTEXT_LIMIT
+        and s["turns_since_prev_swap"] is not None
+        and s["turns_since_prev_swap"] <= PING_PONG_MAX_TURNS_BETWEEN_SWAPS
+    ]
+    ping_pong_swaps = len(ping_pong_events)
+    healthy_orchestrator_bursts = sum(
+        1
+        for s in model_swaps
+        if s["context_tokens"] < HIGH_DEPTH_SWAP_CONTEXT_LIMIT
+        and s["into_segment_turns"] >= ORCHESTRATOR_MIN_BURST_TURNS
+    )
+    peak_swap_context_tokens = max((int(s["context_tokens"]) for s in model_swaps), default=0)
+
+    uncached_spike_ratio: float | None = None
+    swap_excess_uncached_tokens = 0
+    if swap_turn_input_tokens and steady_turn_input_tokens:
+        steady_mean = sum(steady_turn_input_tokens) / len(steady_turn_input_tokens)
+        swap_mean = sum(swap_turn_input_tokens) / len(swap_turn_input_tokens)
+        if steady_mean > 0:
+            uncached_spike_ratio = round(swap_mean / steady_mean, 2)
+            swap_excess_uncached_tokens = int(sum(max(0.0, t - steady_mean) for t in swap_turn_input_tokens))
+
+    only_healthy_orchestrator_swaps = (
+        len(efforts_observed) <= 1
+        and effort_swaps == 0
+        and len(model_swaps) > 0
+        and healthy_orchestrator_bursts >= 1
+        and ping_pong_swaps == 0
+        and all(
+            s["context_tokens"] < HIGH_DEPTH_SWAP_CONTEXT_LIMIT
+            and s["into_segment_turns"] >= ORCHESTRATOR_MIN_BURST_TURNS
+            for s in model_swaps
+        )
+    )
+
+    turn_count = (
+        max(len(explicit_turns), user_turns, model_turns)
+        if (explicit_turns or user_turns or model_turns)
+        else len(parsed_records)
+    )
+    monotonic = turn_count > 1 and compaction_resets == 0
+    total_logged_input = logged_input_tokens + logged_cache_read_tokens
+    cache_hit_pct = (
+        round((logged_cache_read_tokens / total_logged_input) * 100.0, 1)
+        if total_logged_input > 0
+        else None
+    )
+
+    session_summary = {
+        "session_id": session_id,
+        "path": str(t_path),
+        "step_count": len(parsed_records),
+        "turn_count": turn_count,
+        "user_turns": user_turns,
+        "model_turns": model_turns,
+        "total_bytes": cumulative_bytes,
+        "total_est_tokens": cumulative_est_tokens,
+        "peak_step_est_tokens": peak_step_tokens,
+        "logged_input_tokens": logged_input_tokens,
+        "logged_output_tokens": logged_output_tokens,
+        "logged_cache_read_tokens": logged_cache_read_tokens,
+        "cache_hit_pct": cache_hit_pct,
+        "compaction_resets": compaction_resets,
+        "monotonic": monotonic,
+        "trajectory_samples": trajectory_samples,
+        "subagent_calls": subagent_calls,
+        "large_tool_outputs_count": len(large_tool_outputs),
+        "large_tool_outputs": large_tool_outputs[:10],
+        "models_observed": models_observed,
+        "efforts_observed": efforts_observed,
+        "model_or_effort_swaps": model_or_effort_swaps,
+        "ping_pong_swaps": ping_pong_swaps,
+        "healthy_orchestrator_bursts": healthy_orchestrator_bursts,
+        "peak_swap_context_tokens": peak_swap_context_tokens,
+        "uncached_spike_ratio": uncached_spike_ratio,
+        "swap_excess_uncached_tokens": swap_excess_uncached_tokens,
+        "mid_session_always_on_edits": len(mid_session_always_on_edits),
+        "malformed_lines": malformed_lines,
+    }
+    session_findings = _emit_session_autopsy_findings(
+        session_id=session_id,
+        t_path=t_path,
+        turn_count=turn_count,
+        compaction_resets=compaction_resets,
+        cumulative_est_tokens=cumulative_est_tokens,
+        cumulative_bytes=cumulative_bytes,
+        large_tool_outputs=large_tool_outputs,
+        subagent_calls=subagent_calls,
+        model_or_effort_swaps=model_or_effort_swaps,
+        only_healthy_orchestrator_swaps=only_healthy_orchestrator_swaps,
+        models_observed=models_observed,
+        efforts_observed=efforts_observed,
+        peak_swap_context_tokens=peak_swap_context_tokens,
+        uncached_spike_ratio=uncached_spike_ratio,
+        ping_pong_swaps=ping_pong_swaps,
+        mid_session_always_on_edits=mid_session_always_on_edits,
+    )
+    return session_summary, session_findings
+
+
 def run_session_autopsy(
     transcripts_dir: Path,
     extra_transcript_dirs: list[Path] | None = None,
@@ -239,452 +725,10 @@ def run_session_autopsy(
         }
 
     sessions: list[dict[str, Any]] = []
-
     for t_entry in loaded_transcripts:
-        t_path: Path = t_entry["path"]
-        parsed_records: list[tuple[int, dict[str, Any]]] = t_entry["parsed_records"]
-        malformed_lines: int = t_entry["malformed_lines"]
-        full_map: dict[int, str] = t_entry["full_map"]
-        session_id: str = t_entry["session_id"]
-
-        user_turns = 0
-        model_turns = 0
-        explicit_turns: set[int] = set()
-        compaction_resets = 0
-        subagent_calls = 0
-        cumulative_bytes = 0
-        cumulative_est_tokens = 0
-        peak_step_tokens = 0
-        trajectory_samples: list[dict[str, int]] = []
-        large_tool_outputs: list[dict[str, Any]] = []
-        models_observed: list[str] = []
-        efforts_observed: list[str] = []
-        model_or_effort_swaps = 0
-        effort_swaps = 0
-        last_effort: str | None = None
-        logged_input_tokens = 0
-        logged_output_tokens = 0
-        logged_cache_read_tokens = 0
-        last_logged_context: int | None = None
-
-        current_segment: dict[str, Any] | None = None
-        model_swaps: list[dict[str, Any]] = []
-        pending_swap_turn = False
-        pending_swap_for_tokens: dict[str, Any] | None = None
-        swap_turn_input_tokens: list[int] = []
-        steady_turn_input_tokens: list[int] = []
-
-        pending_always_on_edit: dict[str, Any] | None = None
-        mid_session_always_on_edits: list[dict[str, Any]] = []
-
-        for idx, (line_bytes, rec) in enumerate(parsed_records):
-            step_idx = rec.get("step_index", idx)
-            rec_type = str(rec.get("type", "")).upper()
-            role = str(rec.get("role", "")).lower()
-            source = str(rec.get("source", "")).upper()
-
-            is_user = rec_type == "USER_INPUT" or role == "user" or source == "USER_EXPLICIT"
-            is_model = rec_type == "PLANNER_RESPONSE" or role == "assistant" or source == "MODEL"
-            is_compaction = rec_type in COMPACTION_RESET_TYPES or str(rec.get("event", "")).lower() in ("compact", "clear")
-
-            if is_user:
-                user_turns += 1
-            if is_model:
-                model_turns += 1
-            if "turn" in rec:
-                try:
-                    explicit_turns.add(int(rec["turn"]))
-                except (TypeError, ValueError):
-                    pass
-            current_turn = max(1, len(explicit_turns), user_turns, model_turns)
-
-            in_tok_raw = rec.get("input_tokens")
-            out_tok_raw = rec.get("output_tokens")
-            cache_tok_raw = rec.get("cache_read_tokens")
-            has_in_tok = isinstance(in_tok_raw, int) and in_tok_raw >= 0
-            has_cache_tok = isinstance(cache_tok_raw, int) and cache_tok_raw >= 0
-            if has_in_tok:
-                logged_input_tokens += in_tok_raw
-            if isinstance(out_tok_raw, int) and out_tok_raw >= 0:
-                logged_output_tokens += out_tok_raw
-            if has_cache_tok:
-                logged_cache_read_tokens += cache_tok_raw
-
-            logged_turn_context: int | None = None
-            if has_in_tok or has_cache_tok:
-                logged_turn_context = (in_tok_raw if has_in_tok else 0) + (cache_tok_raw if has_cache_tok else 0)
-                last_logged_context = logged_turn_context
-
-            if is_compaction:
-                compaction_resets += 1
-                pending_always_on_edit = None
-            elif is_model and pending_always_on_edit is not None:
-                mid_session_always_on_edits.append(
-                    {
-                        **pending_always_on_edit,
-                        "subsequent_model_turn": current_turn,
-                        "subsequent_step_index": step_idx,
-                    }
-                )
-                pending_always_on_edit = None
-
-            if current_turn > 1:
-                edit_targets = _extract_always_on_edit_targets(rec)
-                if edit_targets and pending_always_on_edit is None:
-                    tname, target_path = edit_targets[0]
-                    pending_always_on_edit = {
-                        "step_index": step_idx,
-                        "turn": current_turn,
-                        "tool": tname,
-                        "path": target_path,
-                    }
-
-            subagent_calls += _count_subagent_calls(rec)
-
-            text_parts: list[str] = []
-            for key in ("content", "thinking", "output", "tool_output", "result", "text"):
-                val = rec.get(key)
-                if isinstance(val, str) and val:
-                    text_parts.append(val)
-            for list_key in ("tool_calls", "toolCalls"):
-                if isinstance(rec.get(list_key), list):
-                    text_parts.append(json.dumps(rec[list_key]))
-            step_text = "\n".join(text_parts)
-            step_est_tokens = estimate_tokens(step_text) if step_text else max(1, line_bytes // 4)
-
-            cumulative_bytes += line_bytes
-            cumulative_est_tokens += step_est_tokens
-            if step_est_tokens > peak_step_tokens:
-                peak_step_tokens = step_est_tokens
-
-            model, effort = _extract_model_and_effort(rec)
-            model_swapped_here = False
-            effort_swapped_here = False
-
-            if model:
-                if model not in models_observed:
-                    models_observed.append(model)
-                if current_segment is None:
-                    current_segment = {
-                        "model": model,
-                        "start_turn": current_turn,
-                        "end_turn": current_turn,
-                        "turns_set": {current_turn},
-                        "entry_swap": None,
-                    }
-                elif model != current_segment["model"]:
-                    model_swapped_here = True
-                    model_or_effort_swaps += 1
-                    prev_segment = current_segment
-                    if logged_turn_context is not None:
-                        swap_ctx = logged_turn_context
-                    elif last_logged_context is not None and rec_type == "USER_SETTINGS_CHANGE":
-                        swap_ctx = last_logged_context
-                    else:
-                        swap_ctx = cumulative_est_tokens
-
-                    turns_since_prev = (
-                        max(1, prev_segment["turn_count"])
-                        if prev_segment["entry_swap"] is not None
-                        else None
-                    )
-                    swap_event = {
-                        "from_model": prev_segment["model"],
-                        "to_model": model,
-                        "turn": current_turn,
-                        "step_index": step_idx,
-                        "context_tokens": swap_ctx,
-                        "has_logged_context": logged_turn_context is not None,
-                        "turns_since_prev_swap": turns_since_prev,
-                        "into_segment_turns": 1,
-                    }
-                    if prev_segment["entry_swap"] is not None:
-                        prev_segment["entry_swap"]["into_segment_turns"] = prev_segment["turn_count"]
-                    model_swaps.append(swap_event)
-                    current_segment = {
-                        "model": model,
-                        "start_turn": current_turn,
-                        "end_turn": current_turn,
-                        "turns_set": {current_turn},
-                        "entry_swap": swap_event,
-                    }
-                else:
-                    current_segment["end_turn"] = current_turn
-                    current_segment["turns_set"].add(current_turn)
-                current_segment["turn_count"] = len(current_segment["turns_set"])
-
-            if effort:
-                if effort not in efforts_observed:
-                    efforts_observed.append(effort)
-                if last_effort is not None and effort != last_effort:
-                    effort_swapped_here = True
-                    effort_swaps += 1
-                    model_or_effort_swaps += 1
-                last_effort = effort
-
-            if model_swapped_here or effort_swapped_here:
-                pending_swap_turn = True
-                if model_swapped_here:
-                    pending_swap_for_tokens = model_swaps[-1]
-
-            if has_in_tok and (is_model or model_swapped_here or effort_swapped_here):
-                if pending_swap_turn:
-                    swap_turn_input_tokens.append(in_tok_raw)
-                    if pending_swap_for_tokens is not None and not pending_swap_for_tokens["has_logged_context"]:
-                        pending_swap_for_tokens["context_tokens"] = logged_turn_context
-                        pending_swap_for_tokens["has_logged_context"] = True
-                    pending_swap_turn = False
-                    pending_swap_for_tokens = None
-                else:
-                    steady_turn_input_tokens.append(in_tok_raw)
-
-            if idx == 0 or idx == len(parsed_records) - 1 or (idx + 1) % 10 == 0:
-                trajectory_samples.append(
-                    {
-                        "step_index": int(step_idx) if isinstance(step_idx, int) else idx,
-                        "cumulative_bytes": cumulative_bytes,
-                        "cumulative_est_tokens": cumulative_est_tokens,
-                    }
-                )
-
-            is_tool_out, tool_name, out_text = _extract_tool_output_info(rec)
-            if is_tool_out:
-                if isinstance(step_idx, int) and step_idx in full_map and len(full_map[step_idx]) > len(out_text):
-                    out_text = full_map[step_idx]
-                out_chars = len(out_text)
-                out_tokens = estimate_tokens(out_text)
-                clipped = bool(rec.get("truncated_fields"))
-                if (
-                    out_chars > LARGE_TOOL_OUTPUT_CHAR_LIMIT
-                    or out_tokens > LARGE_TOOL_OUTPUT_TOKEN_LIMIT
-                    or clipped
-                ):
-                    large_tool_outputs.append(
-                        {
-                            "step_index": step_idx,
-                            "tool": tool_name,
-                            "chars": out_chars,
-                            "est_tokens": out_tokens,
-                            "truncated": clipped,
-                        }
-                    )
-
-        if current_segment is not None and current_segment["entry_swap"] is not None:
-            current_segment["entry_swap"]["into_segment_turns"] = current_segment["turn_count"]
-
-        ping_pong_events = [
-            s
-            for s in model_swaps
-            if s["context_tokens"] >= HIGH_DEPTH_SWAP_CONTEXT_LIMIT
-            and s["turns_since_prev_swap"] is not None
-            and s["turns_since_prev_swap"] <= PING_PONG_MAX_TURNS_BETWEEN_SWAPS
-        ]
-        ping_pong_swaps = len(ping_pong_events)
-        healthy_orchestrator_bursts = sum(
-            1
-            for s in model_swaps
-            if s["context_tokens"] < HIGH_DEPTH_SWAP_CONTEXT_LIMIT
-            and s["into_segment_turns"] >= ORCHESTRATOR_MIN_BURST_TURNS
-        )
-        peak_swap_context_tokens = max((int(s["context_tokens"]) for s in model_swaps), default=0)
-
-        uncached_spike_ratio: float | None = None
-        swap_excess_uncached_tokens = 0
-        if swap_turn_input_tokens and steady_turn_input_tokens:
-            steady_mean = sum(steady_turn_input_tokens) / len(steady_turn_input_tokens)
-            swap_mean = sum(swap_turn_input_tokens) / len(swap_turn_input_tokens)
-            if steady_mean > 0:
-                uncached_spike_ratio = round(swap_mean / steady_mean, 2)
-                swap_excess_uncached_tokens = int(sum(max(0.0, t - steady_mean) for t in swap_turn_input_tokens))
-
-        only_healthy_orchestrator_swaps = (
-            len(efforts_observed) <= 1
-            and effort_swaps == 0
-            and len(model_swaps) > 0
-            and healthy_orchestrator_bursts >= 1
-            and ping_pong_swaps == 0
-            and all(
-                s["context_tokens"] < HIGH_DEPTH_SWAP_CONTEXT_LIMIT
-                and s["into_segment_turns"] >= ORCHESTRATOR_MIN_BURST_TURNS
-                for s in model_swaps
-            )
-        )
-
-        turn_count = (
-            max(len(explicit_turns), user_turns, model_turns)
-            if (explicit_turns or user_turns or model_turns)
-            else len(parsed_records)
-        )
-        monotonic = turn_count > 1 and compaction_resets == 0
-        total_logged_input = logged_input_tokens + logged_cache_read_tokens
-        cache_hit_pct = (
-            round((logged_cache_read_tokens / total_logged_input) * 100.0, 1)
-            if total_logged_input > 0
-            else None
-        )
-
-        session_summary = {
-            "session_id": session_id,
-            "path": str(t_path),
-            "step_count": len(parsed_records),
-            "turn_count": turn_count,
-            "user_turns": user_turns,
-            "model_turns": model_turns,
-            "total_bytes": cumulative_bytes,
-            "total_est_tokens": cumulative_est_tokens,
-            "peak_step_est_tokens": peak_step_tokens,
-            "logged_input_tokens": logged_input_tokens,
-            "logged_output_tokens": logged_output_tokens,
-            "logged_cache_read_tokens": logged_cache_read_tokens,
-            "cache_hit_pct": cache_hit_pct,
-            "compaction_resets": compaction_resets,
-            "monotonic": monotonic,
-            "trajectory_samples": trajectory_samples,
-            "subagent_calls": subagent_calls,
-            "large_tool_outputs_count": len(large_tool_outputs),
-            "large_tool_outputs": large_tool_outputs[:10],
-            "models_observed": models_observed,
-            "efforts_observed": efforts_observed,
-            "model_or_effort_swaps": model_or_effort_swaps,
-            "ping_pong_swaps": ping_pong_swaps,
-            "healthy_orchestrator_bursts": healthy_orchestrator_bursts,
-            "peak_swap_context_tokens": peak_swap_context_tokens,
-            "uncached_spike_ratio": uncached_spike_ratio,
-            "swap_excess_uncached_tokens": swap_excess_uncached_tokens,
-            "mid_session_always_on_edits": len(mid_session_always_on_edits),
-            "malformed_lines": malformed_lines,
-        }
+        session_summary, session_findings = _analyze_single_transcript(t_entry)
         sessions.append(session_summary)
-
-        if turn_count > ENDLESS_SESSION_TURN_LIMIT and compaction_resets == 0:
-            findings.append(
-                Finding(
-                    id="ENDLESS_UNCOMPACTED_SESSION",
-                    section="session-autopsy",
-                    severity="warn",
-                    file=str(t_path),
-                    message=(
-                        f"Session `{session_id}` ran {turn_count} turns ({cumulative_est_tokens} cumulative "
-                        "est. tokens) monotonically with zero `/compact` or `/clear` resets."
-                    ),
-                    recommendation=(
-                        "Run `/clear` (`/new`) between unrelated tasks and `/compact <next-step>` after "
-                        "exploration milestones to avoid linear KV-cache prefix bloat."
-                    ),
-                    metrics={
-                        "session_id": session_id,
-                        "turn_count": turn_count,
-                        "total_est_tokens": cumulative_est_tokens,
-                        "total_bytes": cumulative_bytes,
-                    },
-                )
-            )
-
-        if large_tool_outputs:
-            max_chars = max(item["chars"] for item in large_tool_outputs)
-            max_tok = max(item["est_tokens"] for item in large_tool_outputs)
-            findings.append(
-                Finding(
-                    id="LARGE_UNDELEGATED_TOOL_OUTPUT",
-                    section="session-autopsy",
-                    severity="warn",
-                    file=str(t_path),
-                    message=(
-                        f"Session `{session_id}` ingested {len(large_tool_outputs)} large tool output(s) "
-                        f"(peak {max_chars} chars / {max_tok} est. tokens; `invoke_subagent` calls: "
-                        f"{subagent_calls})."
-                    ),
-                    recommendation=(
-                        "Delegate noisy exploratory searches/test runs to isolated subagents (`invoke_subagent`), "
-                        "scope reads with `@file`/`StartLine`/`EndLine`, and enforce quiet test flags."
-                    ),
-                    metrics={
-                        "session_id": session_id,
-                        "count": len(large_tool_outputs),
-                        "max_chars": max_chars,
-                        "max_est_tokens": max_tok,
-                        "subagent_calls": subagent_calls,
-                    },
-                )
-            )
-
-        if model_or_effort_swaps > 0 and not only_healthy_orchestrator_swaps:
-            findings.append(
-                Finding(
-                    id="MID_SESSION_MODEL_OR_EFFORT_SWAP",
-                    section="session-autopsy",
-                    severity="warn",
-                    file=str(t_path),
-                    message=(
-                        f"Session `{session_id}` detected {model_or_effort_swaps} mid-session model/effort "
-                        f"swap(s) (models: {models_observed or ['unknown']}, efforts: {efforts_observed or ['default']}). "
-                        "Changing model or `/effort` mid-session invalidates the KV prompt cache prefix (0% cache hit)."
-                    ),
-                    recommendation=(
-                        "Lock model and `/effort` at Turn 1, or run `/compact <next-step>` before switching "
-                        "to a frontier model (`Gemini 4 Neon`), especially above 120K-150K context."
-                    ),
-                    metrics={
-                        "session_id": session_id,
-                        "swaps": model_or_effort_swaps,
-                        "models_observed": models_observed,
-                        "efforts_observed": efforts_observed,
-                        "peak_swap_context_tokens": peak_swap_context_tokens,
-                        "uncached_spike_ratio": uncached_spike_ratio,
-                    },
-                )
-            )
-
-        if ping_pong_swaps > 0:
-            findings.append(
-                Finding(
-                    id="HIGH_DEPTH_PING_PONG_SWAP",
-                    section="session-autopsy",
-                    severity="warn",
-                    file=str(t_path),
-                    message=(
-                        f"Session `{session_id}` hit {ping_pong_swaps} high-depth (`>=120K` context, `<=3`-turn) "
-                        f"ping-pong model swap(s) (peak swap context: {peak_swap_context_tokens:,} tokens; "
-                        f"uncached spike ratio: {uncached_spike_ratio}x)."
-                    ),
-                    recommendation=(
-                        "Run warm `/compact <next-step>` before frontier hand-backs above `120K-150K`, "
-                        "or lock standalone `Gemini 4 Neon` for deep multi-file debugging."
-                    ),
-                    metrics={
-                        "session_id": session_id,
-                        "ping_pong_swaps": ping_pong_swaps,
-                        "peak_swap_context_tokens": peak_swap_context_tokens,
-                        "uncached_spike_ratio": uncached_spike_ratio,
-                    },
-                )
-            )
-
-        if mid_session_always_on_edits:
-            edited_paths = sorted({e["path"] for e in mid_session_always_on_edits})
-            findings.append(
-                Finding(
-                    id="MID_SESSION_ALWAYS_ON_EDIT",
-                    section="session-autopsy",
-                    severity="warn",
-                    file=str(t_path),
-                    message=(
-                        f"Session `{session_id}` edited always-on instruction file(s) mid-session "
-                        f"({', '.join(edited_paths)}) across {len(mid_session_always_on_edits)} uncompacted "
-                        "continuation(s), wiping the downstream Turn N+1 KV-cache prefix."
-                    ),
-                    recommendation=(
-                        "Run warm `/compact <next-step>` immediately after editing `AGENTS.md` or `GEMINI.md` "
-                        "mid-session, or stage rule updates inside `.agents/rules/*.md` / `SKILL.md` bodies."
-                    ),
-                    metrics={
-                        "session_id": session_id,
-                        "edits": len(mid_session_always_on_edits),
-                        "paths": edited_paths,
-                        "events": mid_session_always_on_edits[:10],
-                    },
-                )
-            )
+        findings.extend(session_findings)
 
     return {
         "transcripts_dir": str(transcripts_dir),
