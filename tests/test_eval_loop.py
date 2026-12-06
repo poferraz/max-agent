@@ -372,6 +372,19 @@ class EvalLoopTests(unittest.TestCase):
         for md in (REPO_ROOT / "skills").rglob("*.md"):
             self.assertNotIn("80.9%", md.read_text(encoding="utf-8"), f"Stale 80.9% typo in {md}")
 
+    def test_clean_bibtex_and_paper_pdf_site_parity(self) -> None:
+        bib = (REPO_ROOT / "docs" / "references.bib").read_text(encoding="utf-8")
+        self.assertNotIn("Evidence Tier:", bib)
+        self.assertNotIn("Priority:", bib)
+        self.assertIn("src_greenberg_2020_smoosh", bib)
+        self.assertIn("src_holen_shellcheck", bib)
+
+        paper_pdf = REPO_ROOT / "docs" / "paper" / "max_agent_report.pdf"
+        site_pdf = REPO_ROOT / "site" / "assets" / "max_agent_report.pdf"
+        self.assertTrue(paper_pdf.is_file())
+        self.assertTrue(site_pdf.is_file())
+        self.assertEqual(paper_pdf.read_bytes(), site_pdf.read_bytes(), "site/assets/max_agent_report.pdf drifted from docs/paper/max_agent_report.pdf")
+
 
 if __name__ == "__main__":
     unittest.main()

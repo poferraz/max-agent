@@ -246,9 +246,9 @@ def render_references_bib(data: dict[str, Any]) -> str:
         year = str(src["year"])
         venue = _bib_escape(src["venue"])
         url = src["url"]
-        note = f"Evidence Tier: {src['evidence_tier']}; Priority: {src['priority']}; ID: {src['id']}"
+        note = ""
         if src.get("banned_from_headlines"):
-            note += "; Unreproduced/Banned from headlines"
+            note = "Unreproduced practitioner anecdote; excluded from headline results"
 
         lines.append(f"@{btype}{{{ckey},")
         lines.append(f"  author = {{{authors}}},")
@@ -259,11 +259,12 @@ def render_references_bib(data: dict[str, Any]) -> str:
             lines.append(f"  {field} = {{{venue}}},")
         else:
             lines.append(f"  howpublished = {{{venue}}},")
-        if url.startswith("http://") or url.startswith("https://"):
-            lines.append(f"  url = {{{url}}},")
+        url_val = url if (url.startswith("http://") or url.startswith("https://")) else f"https://github.com/poferraz/max-agent/blob/main/{url}"
+        if note:
+            lines.append(f"  url = {{{url_val}}},")
+            lines.append(f"  note = {{{_bib_escape(note)}}}")
         else:
-            lines.append(f"  url = {{https://github.com/poferraz/max-agent/blob/main/{url}}},")
-        lines.append(f"  note = {{{_bib_escape(note)}}}")
+            lines.append(f"  url = {{{url_val}}}")
         lines.append("}")
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
