@@ -6,7 +6,7 @@ cluster: skill
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: 3a865e8
+verified_commit: c9159c8
 entity: skills/burnrate/SKILL.md
 ---
 
