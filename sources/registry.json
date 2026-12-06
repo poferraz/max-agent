@@ -993,6 +993,48 @@
         "Focuses on prompt-injection defense across productivity suites rather than CLI wrapper obfuscation or repository hook parity."
       ],
       "used_in": ["paper"]
+    },
+    {
+      "id": "SRC-046",
+      "cite_key": "src_greenberg_2020_smoosh",
+      "title": "Executable Formal Semantics for the POSIX Shell",
+      "authors": ["Michael Greenberg", "Austin J. Blatt"],
+      "year": 2020,
+      "date": "2020-01-15",
+      "venue": "Proceedings of the ACM on Programming Languages (POPL 2020), Vol. 4, Article 43",
+      "url": "https://doi.org/10.1145/3371111",
+      "bibtex_type": "article",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Defines Smoosh, a mechanized executable small-step semantics for the POSIX shell parameterized over OS state, documenting 70 unspecified and 17 undefined POSIX.1-2017 constructs alongside mutually recursive four-stage word expansion."
+      ],
+      "limitations": [
+        "Targets full POSIX shell conformance and symbolic stepping rather than sub-100ms Python stdlib pre-execution policy hooks for coding agents."
+      ],
+      "used_in": ["paper"]
+    },
+    {
+      "id": "SRC-047",
+      "cite_key": "src_holen_shellcheck",
+      "title": "ShellCheck: A Static Analysis Tool for Shell Scripts",
+      "authors": ["Vidar Holen"],
+      "year": 2026,
+      "date": "2026-12-03",
+      "venue": "GitHub Repository (v0.12.0)",
+      "url": "https://github.com/koalaman/shellcheck",
+      "bibtex_type": "software",
+      "evidence_tier": "E2-primary",
+      "priority": "P1",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Provides AST-based static syntax and semantic linting for sh, bash, dash, and ksh scripts to detect quoting pitfalls, portability errors, and corner-case shell bugs."
+      ],
+      "limitations": [
+        "Compiled Haskell linter focused on static script correctness rather than zero-dependency inline runtime command-authorization hooks or inline interpreter payload inspection."
+      ],
+      "used_in": ["paper"]
     }
   ]
 }

@@ -2,14 +2,14 @@
 
 # Sources & Evidence Registry (`poferraz/max-agent` v3.2.0)
 
-Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/registry.json) (`45` verified entries; **zero `E0` claims permitted**).
+Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/registry.json) (`47` verified entries; **zero `E0` claims permitted**).
 
 ## Evidence Tiers
 
 | Tier | Count | Definition |
 |---|---:|---|
 | `E1` | 2 | Reproducible in-repository executable measurement or test assertion verified from checked-in code and artifacts. |
-| `E2-primary` | 32 | Primary vendor documentation, engineering report, peer-reviewed or arXiv preprint, or official engineering forum statement. |
+| `E2-primary` | 34 | Primary vendor documentation, engineering report, peer-reviewed or arXiv preprint, or official engineering forum statement. |
 | `E2-secondary` | 9 | Independent third-party benchmark or reproducible technical analysis with documented methodology. |
 | `E2-community-unreproduced` | 1 | Unreproduced community or social-media dataset lacking raw public transcripts; banned from product headlines and valid only in explicit Limitations or methodological discussion. |
 | `E3-model` | 1 | Explicitly parameterized analytical sensitivity model or token heuristic (len//4) with documented assumptions; never presented as measured dollar or quota savings. |
@@ -63,6 +63,8 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 | `SRC-043` | `src_gim_2024_prompt_cache` | `E2-primary` | `P0` | In Gim, Guojun Chen, Seung-seob Lee, Nikhil Sarda, Anurag Khandelwal, Lin Zhong — [Prompt Cache: Modular Attention Reuse for Low-Latency Inference](https://arxiv.org/abs/2311.04934) | MLSys 2024 (arXiv:2311.04934) (2024) |
 | `SRC-044` | `src_ruan_2024_toolemu` | `E2-primary` | `P0` | Yangjun Ruan, Honghua Dong, Andrew Wang, Silviu Pitis, Yongchao Zhou, et al. — [Identifying the Risks of LM Agents with an LM-Emulated Sandbox](https://arxiv.org/abs/2309.15817) | ICLR 2024 (arXiv:2309.15817) (2024) |
 | `SRC-045` | `src_debenedetti_2024_agentdojo` | `E2-primary` | `P0` | Edoardo Debenedetti, Jie Zhang, Mislav Balunovic, Luca Beurer-Kellner, Marc Fischer, Florian Tramer — [AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents](https://arxiv.org/abs/2406.13352) | NeurIPS 2024 (arXiv:2406.13352) (2024) |
+| `SRC-046` | `src_greenberg_2020_smoosh` | `E2-primary` | `P0` | Michael Greenberg, Austin J. Blatt — [Executable Formal Semantics for the POSIX Shell](https://doi.org/10.1145/3371111) | Proceedings of the ACM on Programming Languages (POPL 2020), Vol. 4, Article 43 (2020) |
+| `SRC-047` | `src_holen_shellcheck` | `E2-primary` | `P1` | Vidar Holen — [ShellCheck: A Static Analysis Tool for Shell Scripts](https://github.com/koalaman/shellcheck) | GitHub Repository (v0.12.0) (2026) |
 
 ## Scoped Claims & Limitations
 
@@ -254,3 +256,11 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 ### SRC-045 (`src_debenedetti_2024_agentdojo`, `E2-primary`, `P0`)
 - **Claim:** Demonstrates the utility-versus-security trade-off of deterministic tool-call guardrails and motivates adversarial testing of policy enforcement.
 - **Limitation:** Focuses on prompt-injection defense across productivity suites rather than CLI wrapper obfuscation or repository hook parity.
+
+### SRC-046 (`src_greenberg_2020_smoosh`, `E2-primary`, `P0`)
+- **Claim:** Defines Smoosh, a mechanized executable small-step semantics for the POSIX shell parameterized over OS state, documenting 70 unspecified and 17 undefined POSIX.1-2017 constructs alongside mutually recursive four-stage word expansion.
+- **Limitation:** Targets full POSIX shell conformance and symbolic stepping rather than sub-100ms Python stdlib pre-execution policy hooks for coding agents.
+
+### SRC-047 (`src_holen_shellcheck`, `E2-primary`, `P1`)
+- **Claim:** Provides AST-based static syntax and semantic linting for sh, bash, dash, and ksh scripts to detect quoting pitfalls, portability errors, and corner-case shell bugs.
+- **Limitation:** Compiled Haskell linter focused on static script correctness rather than zero-dependency inline runtime command-authorization hooks or inline interpreter payload inspection.
