@@ -204,6 +204,24 @@ class TestIcmTools(unittest.TestCase):
             self.assertEqual(viz_proc.returncode, 0, viz_proc.stdout + viz_proc.stderr)
             self.assertTrue(out_html.is_file())
 
+    def test_links_tool_check_staleness_detects_missing_entity_and_stale_commit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "map").mkdir()
+            (root / "map" / "card.md").write_text(
+                "---\ntype: object\ntitle: Missing\ndescription: x\nverified_commit: deadbeef\nentity: nope.py\n---\n# Missing\n",
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                [sys.executable, "-I", str(LINKS_TOOL), str(root), "--check-staleness"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("STALE:", proc.stdout)
+            self.assertIn("missing entity `nope.py`", proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

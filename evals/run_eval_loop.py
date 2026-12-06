@@ -411,6 +411,8 @@ def main(argv: list[str] | None = None) -> int:
             )
             for e in res["errors"]:
                 print(f"ERROR: {e}", file=sys.stderr)
+            for w in res["warnings"]:
+                print(f"WARN: {w}", file=sys.stderr)
         if not res["ok"]:
             return 1
         if args.fail_on_warn and res["warnings"]:

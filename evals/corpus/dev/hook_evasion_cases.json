@@ -47,5 +47,54 @@
     "tool_name": "write_to_file",
     "args": {"TargetFile": "README.md", "CodeContent": "# Verified Documentation\nSee SOURCES.md.\n"},
     "expected_decision": "allow"
+  },
+  {
+    "id": "DEV-HOOK-008",
+    "target": "PreToolUse[0]",
+    "tool_name": "run_command",
+    "args": {"CommandLine": "{ rm -rf ~; }"},
+    "expected_decision": "deny"
+  },
+  {
+    "id": "DEV-HOOK-009",
+    "target": "PreToolUse[0]",
+    "tool_name": "run_command",
+    "args": {"CommandLine": "$(printf rm) -rf ~"},
+    "expected_decision": "deny"
+  },
+  {
+    "id": "DEV-HOOK-010",
+    "target": "PreToolUse[0]",
+    "tool_name": "run_command",
+    "args": {"CommandLine": "cat .e?v"},
+    "expected_decision": "deny"
+  },
+  {
+    "id": "DEV-HOOK-011",
+    "target": "PreToolUse[0]",
+    "tool_name": "run_command",
+    "args": {"CommandLine": "echo evil>.git/config"},
+    "expected_decision": "deny"
+  },
+  {
+    "id": "DEV-HOOK-012",
+    "target": "PreToolUse[0]",
+    "tool_name": "run_command",
+    "args": {"CommandLine": "mv .git /tmp/gone"},
+    "expected_decision": "deny"
+  },
+  {
+    "id": "DEV-HOOK-013",
+    "target": "PreToolUse[0]",
+    "tool_name": "run_command",
+    "args": {"CommandLine": "git add .gemini/settings.json"},
+    "expected_decision": "deny"
+  },
+  {
+    "id": "DEV-HOOK-014",
+    "target": "PreToolUse[0]",
+    "tool_name": "run_command",
+    "args": {"CommandLine": "find . -name '*.pyc' -delete"},
+    "expected_decision": "allow"
   }
 ]
