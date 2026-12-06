@@ -5,8 +5,8 @@ description: Antigravity model, thinking effort, /run-workflow vs /swarm 15x Gat
 cluster: skill
 universe: live
 status: verified
-verified_date: 2026-12-05
-verified_commit: 9de2d34
+verified_date: 2026-12-06
+verified_commit: 3a865e8
 entity: skills/burnrate/SKILL.md
 ---
 

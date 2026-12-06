@@ -5,8 +5,8 @@ description: 3-way byte-identical 4-event JSON stdin/stdout session, reversibili
 cluster: engine
 universe: live
 status: verified
-verified_date: 2026-12-05
-verified_commit: 9de2d34
+verified_date: 2026-12-06
+verified_commit: 3a865e8
 entity: skills/max-agent/assets/hooks.json
 ---
 
@@ -20,12 +20,12 @@ Antigravity ignores Claude Code's exit-code `2` retry convention, treats `{}` in
 
 ## Shape
 
-- **Compiled 3-way byte parity (`evals/checks/hooks_sync.py:1-153`):** `evals/checks/hooks_sync.py --build` compiles `skills/max-agent/scripts/session_fence.py` and `evals/hooks_src/{pre_tool_cmd,pre_tool_file,stop_hook}.py` into byte-identical `hooks.json`, `.agents/hooks.json`, and `skills/max-agent/assets/hooks.json`; `--verify` and `cmp -s` enforce exact synchronization.
+- **Compiled 3-way byte parity (`evals/checks/hooks_sync.py:1-220`):** `evals/checks/hooks_sync.py --build` compiles `skills/max-agent/scripts/session_fence.py` and `evals/hooks_src/{pre_tool_cmd,pre_tool_file,stop_hook}.py` (with optional `.agents/max-agent.toml` `--policy`) into byte-identical `hooks.json`, `.agents/hooks.json`, and `skills/max-agent/assets/hooks.json`; `--verify` and `cmp -s` enforce exact synchronization.
 - **`SessionStart` (`max-agent-session-fence`, `hooks.json:2-10`):** Compiled inline `session_fence.py` (`timeout: 5`) inspecting `modelName`, `thinkingEffort`/`effort`, and `lastUserInput` with zero untrusted-workspace code execution, failing open (`{}`).
-- **`PreToolUse` (`max-agent-safety-gate`, `hooks.json:11-34`):** Entry `[0]` (`run_command`, `evals/hooks_src/pre_tool_cmd.py:1-580`) fails closed on empty/invalid JSON, recursion depth `>6`, dynamic `argv0`, shell grouping/keywords, attached redirections, symlink/glob secret targets, destructive `rm -r`/`find -exec`/`git` mutations (while allowing scoped `find . -name '*.pyc' -delete` and `.env.{example,sample,template}`); Entry `[1]` (`evals/hooks_src/pre_tool_file.py:1-118`, covering file + search tools) blocks secret reads/writes, `.git/` writes, symlink escapes, and local `file:///` / devbox-UUID writes outside workspace-relative exempt paths. (Obfuscated `base64 | sh` payloads remain a `wontfix_boundary` delegated to OS Terminal Sandbox.)
-- **`PostToolUse` (`35-48`) & `Stop` (`evals/hooks_src/stop_hook.py:1-72`):** `PostToolUse` ignores malformed JSON and prints `{}`; `Stop` (`executionNum < 5` guard, single shared `105s` monotonic deadline) detects `pytest`/`unittest`/`npm`/`go`/`cargo`, `_tools/links.py`, and `evals/checks/hygiene_audit.py --quick`. Zero `exit 2` or `user_markdown`.
+- **`PreToolUse` (`max-agent-safety-gate`, `hooks.json:11-34`):** Entry `[0]` (`run_command`, `evals/hooks_src/pre_tool_cmd.py:1-792`) fails closed on empty/invalid JSON, recursion depth `>6`, dynamic `argv0`, shell grouping/keywords, attached redirections, symlink/glob secret targets, destructive `rm -r`/`find -exec`/`git` mutations (while allowing scoped `find . -name '*.pyc' -delete` and `.env.{example,sample,template}`); Entry `[1]` (`evals/hooks_src/pre_tool_file.py:1-125`, covering file + search tools) blocks secret reads/writes, `.git/` writes, symlink escapes, and local `file:///` / devbox-UUID writes outside workspace-relative exempt paths. (Obfuscated `base64 | sh` payloads remain a `wontfix_boundary` delegated to OS Terminal Sandbox.)
+- **`PostToolUse` (`35-48`) & `Stop` (`evals/hooks_src/stop_hook.py:1-83`):** `PostToolUse` ignores malformed JSON and prints `{}`; `Stop` (`executionNum < 5` guard, single shared `105s` monotonic deadline) detects `pytest`/`unittest`/`npm`/`go`/`cargo`, `_tools/links.py`, and `evals/checks/hygiene_audit.py --quick`. Zero `exit 2` or `user_markdown`.
 
-Citations: `hooks.json:1-58`, `.agents/hooks.json:1-58`, `skills/max-agent/assets/hooks.json:1-58`, `evals/checks/hooks_sync.py:1-153`, `evals/hooks_src/pre_tool_cmd.py:1-580`, `evals/hooks_src/pre_tool_file.py:1-118`, `evals/hooks_src/stop_hook.py:1-72`, `tests/test_agy_max_audit.py:2512-2703`, `tests/test_session_fence.py:206-263`
+Citations: `hooks.json:1-58`, `.agents/hooks.json:1-58`, `skills/max-agent/assets/hooks.json:1-58`, `evals/checks/hooks_sync.py:1-220`, `evals/hooks_src/pre_tool_cmd.py:1-792`, `evals/hooks_src/pre_tool_file.py:1-125`, `evals/hooks_src/stop_hook.py:1-83`, `tests/test_agy_max_audit.py:2513-2959`, `tests/test_session_fence.py:229-521`
 
 ## Connected to
 
@@ -45,7 +45,7 @@ Citations: `hooks.json:1-58`, `.agents/hooks.json:1-58`, `skills/max-agent/asset
 |---|---|
 | Antigravity CLI / App / Remote Agents | Executes `.agents/hooks.json` or plugin `hooks.json` on 4 lifecycle events |
 | `tests/test_agy_max_audit.py` & `test_session_fence.py` | Verifies subprocess JSON contracts and 3-way byte parity |
-| `benchmarks/run_max_agent_benchmark.py` | Benchmarks `140` live hook payloads (`accuracy`, `p50`/`p95`/`max` ms) & Suite 4 parity |
+| `benchmarks/run_max_agent_benchmark.py` | Benchmarks `157` live hook payloads (`accuracy`, `p50`/`p95`/`max` ms) & Suite 4 parity |
 
 ## See
 

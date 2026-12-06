@@ -6,7 +6,7 @@ cluster: docs
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: aa1c56b
+verified_commit: 3a865e8
 entity: site/index.html
 ---
 

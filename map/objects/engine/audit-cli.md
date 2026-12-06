@@ -5,8 +5,8 @@ description: Zero-dependency Python 3.12 v3 CLI auditing prompts, outputs, trans
 cluster: engine
 universe: live
 status: verified
-verified_date: 2026-12-05
-verified_commit: 9de2d34
+verified_date: 2026-12-06
+verified_commit: 3a865e8
 entity: skills/max-agent/scripts/agy_max_audit.py
 ---
 
@@ -20,13 +20,13 @@ Pure Python 3.12 stdlib execution lets developers, CI, and Remote Agents run det
 
 ## Shape
 
-- **Thresholds & shared core (`skills/max-agent/scripts/_audit/common.py`):** Shared constants (`ALWAYS_ON_SINGLE_LIMIT=500`, `ALWAYS_ON_COMBINED_LIMIT=1000`, `24 KB` / `20,000`-token rules budget, `5,000` skill body / `4,000` deduped descriptions, `>5` MCPs, `>30` turns, `>4,000`-char outputs), YAML frontmatter parser (`parse_frontmatter`), cached `session_fence` loader (`_load_session_fence_module`), agent discovery (`_discover_agents`), and shared `load_transcripts_once`.
+- **Thresholds & shared core (`skills/max-agent/scripts/_audit/common.py`):** Shared constants (`ALWAYS_ON_SINGLE_LIMIT=500`, `ALWAYS_ON_COMBINED_LIMIT=1000`, `24 KB` / `20,000`-token rules budget, `5,000` skill body / `4,000` deduped descriptions, `>5` MCPs, `>30` turns, `>4,000`-char outputs), YAML frontmatter parser (`parse_frontmatter`), cached `session_fence` loader (`_load_session_fence_module`), agent discovery (`_discover_agents`), `.agyauditignore` suppression filtering, and shared `load_transcripts_once`.
 - **`prompt-audit` & `output-audit` (`skills/max-agent/scripts/_audit/prompt_output.py`):** Deduplicates symlinked global `GEMINI.md`/`AGENTS.md`, audits `rules/*.md` (when `plugin.json` exists, skipping `CONTEXT.md`/`_index.md`), detects `unittest -v`/`--verbose`, splits shell segments across `;`/`&&`/`||`/`|`/`&`/`\n` + unwraps `sh -c`, audits root `hooks.json`, and guards broken TOML/JSON manifests.
-- **`session-autopsy` & `route-audit` (`skills/max-agent/scripts/_audit/session_route.py`):** Pre-flight `--prompt`/`--model` diagnosis (`_evaluate_preflight_route`); scans transcripts + `agents/*.md` for `HIGH_DEPTH_PING_PONG_SWAP`, `STANDALONE_NEON_MULTI_FILE_LOOP` (`>=8` steps `<120K`), `UNNEEDED_SWARM_15X_GATE`, `TELEPHONE_BLOAT_UNDELEGATED`, and `AGENT_SUBAGENT_MODEL_BLOAT`.
-- **`safety-audit` & impact (`skills/max-agent/scripts/_audit/safety_impact.py`):** Audits 3-way `hooks.json`, runs optional live subprocess probes (`verify_hooks_behavior` via `--verify-hooks-behavior`), checks `plugin.json` path types, `.agents/settings.json`, and workflows, and computes `E3-model` heuristic `compute_impact_estimate`.
-- **Thin CLI entrypoint (`skills/max-agent/scripts/agy_max_audit.py`):** Supports `--workspace`, `--gemini-home`, `--isolated`, `--transcripts`, `--prompt`, `--model`, `--verify-hooks-behavior`, `--json`, and `--fail-on-warn`, exiting `2` on missing `--workspace` and `1` whenever `errors > 0`.
+- **`session-autopsy` & `route-audit` (`skills/max-agent/scripts/_audit/session_route.py`):** Pre-flight `--prompt`/`--model` diagnosis (`_evaluate_preflight_route`); scans transcripts (`--transcript`, `--since`, `--session`, `--limit`) + `agents/*.md` for `HIGH_DEPTH_PING_PONG_SWAP`, `STANDALONE_NEON_MULTI_FILE_LOOP` (`>=8` steps `<120K`), `UNNEEDED_SWARM_15X_GATE`, `TELEPHONE_BLOAT_UNDELEGATED`, and `AGENT_SUBAGENT_MODEL_BLOAT`.
+- **`safety-audit` & impact (`skills/max-agent/scripts/_audit/safety_impact.py`):** Audits 3-way `hooks.json`, runs optional 4-event argv-safe subprocess probes (`verify_hooks_behavior` via `--verify-hooks-behavior`), checks `plugin.json` path types, `.agents/settings.json`, and workflows, and computes `E3-model` heuristic `compute_impact_estimate`.
+- **Thin CLI entrypoint (`skills/max-agent/scripts/agy_max_audit.py`):** Supports `init [--dry-run] [--force]`, `--workspace`, `--gemini-home`, `--isolated`, `--transcript`, `--transcripts`, `--since`, `--session`, `--limit`, `--prompt`, `--model`, `--verify-hooks-behavior`, `--no-ignore`, `--json`, `--sarif`, and `--fail-on-warn`, exiting `2` on missing `--workspace`/`--transcript` and `1` whenever `errors > 0`.
 
-Citations: `skills/max-agent/scripts/agy_max_audit.py:1-346`, `skills/max-agent/scripts/_audit/common.py:1-698`, `skills/max-agent/scripts/_audit/prompt_output.py:37-1538`, `skills/max-agent/scripts/_audit/session_route.py:213-1228`, `skills/max-agent/scripts/_audit/safety_impact.py:221-826`
+Citations: `skills/max-agent/scripts/agy_max_audit.py:1-556`, `skills/max-agent/scripts/_audit/common.py:1-816`, `skills/max-agent/scripts/_audit/prompt_output.py:37-1538`, `skills/max-agent/scripts/_audit/session_route.py:214-1241`, `skills/max-agent/scripts/_audit/safety_impact.py:221-938`
 
 ## Connected to
 
@@ -37,7 +37,7 @@ Citations: `skills/max-agent/scripts/agy_max_audit.py:1-346`, `skills/max-agent/
 
 ## If you change this
 
-- **Hits:** `tests/test_agy_max_audit.py` (`74` tests) & `tests/test_session_fence.py` (`25` tests), [Benchmark Harness](benchmark-harness.md) Suites 1, 2, 6 & 7, `~/.gemini/skills/max-agent/scripts/agy_max_audit.py`, and [Evidence Vault](../docs/evidence-vault.md).
+- **Hits:** `tests/test_agy_max_audit.py` (`85` tests) & `tests/test_session_fence.py` (`27` tests), [Benchmark Harness](benchmark-harness.md) Suites 1, 2, 6 & 7, `~/.gemini/skills/max-agent/scripts/agy_max_audit.py`, and [Evidence Vault](../docs/evidence-vault.md).
 - **Does not hit:** Runtime [Hooks Contract](hooks-contract.md) execution or [Public README](../docs/public-readme.md) SVG figures.
 
 ## Surfaces

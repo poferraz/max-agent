@@ -3,5 +3,5 @@
 
 - [Flash Subagents](flash-subagents.md) - Four Flash agent definitions (@repo-scout, @diff-reviewer, @quota-auditor, @provenance-reviewer) keeping Neon context clean. (verified)
 - [Guardrail Rules](guardrail-rules.md) - Three scoped model_decision plugin rules enforcing quota routing, reversibility safety, and provenance/hygiene. (verified)
-- [Plugin Manifest](plugin-manifest.md) - Root v3.1.0 Antigravity plugin.json binding skills, Flash agents, rules, and hooks. (verified)
+- [Plugin Manifest](plugin-manifest.md) - Root v3.2.0 Antigravity plugin.json binding skills, Flash agents, rules, and hooks. (verified)
 - [Session Fence](session-fence.md) - Python 3.12 stdlib SessionStart hook flagging pre-flight model/effort quota leaks. (verified)
