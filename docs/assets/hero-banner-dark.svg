@@ -62,16 +62,38 @@
       <text x="1148" y="90" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9.5" font-weight="700" fill="#B78BFF">5</text>
     </g>
 
-    <!-- Left emblem frame + Dark Fluid ISOM M Logo -->
+    <!-- Left emblem frame + Dark Orbital Route Logo -->
     <g transform="translate(36, 42)">
+      <defs>
+        <linearGradient id="banner-orb-arm-a-dark" x1="72%" y1="22%" x2="12%" y2="76%">
+          <stop offset="0%" stop-color="#C8A6EE"/>
+          <stop offset="34%" stop-color="#9A5BFF"/>
+          <stop offset="68%" stop-color="#6E24B3"/>
+          <stop offset="100%" stop-color="#5CA4D6"/>
+        </linearGradient>
+        <linearGradient id="banner-orb-arm-b-dark" x1="28%" y1="78%" x2="88%" y2="24%">
+          <stop offset="0%" stop-color="#C8A6EE"/>
+          <stop offset="34%" stop-color="#9A5BFF"/>
+          <stop offset="68%" stop-color="#6E24B3"/>
+          <stop offset="100%" stop-color="#5CA4D6"/>
+        </linearGradient>
+        <linearGradient id="banner-orb-fold-a-dark" x1="10%" y1="68%" x2="30%" y2="82%">
+          <stop offset="0%" stop-color="#3A7CA8"/>
+          <stop offset="45%" stop-color="#243F5A"/>
+          <stop offset="100%" stop-color="#1E283C"/>
+        </linearGradient>
+        <linearGradient id="banner-orb-fold-b-dark" x1="90%" y1="32%" x2="70%" y2="18%">
+          <stop offset="0%" stop-color="#3A7CA8"/>
+          <stop offset="45%" stop-color="#243F5A"/>
+          <stop offset="100%" stop-color="#1E283C"/>
+        </linearGradient>
+      </defs>
       <rect x="0" y="0" width="152" height="122" rx="10" fill="#1D2331" stroke="#313B52" stroke-width="1.2"/>
-      <g transform="translate(-4, 1) scale(0.89)">
-        <path
-          d="M 18,90 C 36,58 63,32 82,32 C 96,32 94,54 88,71 C 84,82 91,85 104,76 C 120,65 132,48 144,48 C 155,48 156,70 146,91 C 141,102 130,104 128,92 C 126,80 135,66 141,58 C 132,68 112,89 92,96 C 74,102 65,91 71,72 C 77,54 80,45 72,45 C 58,45 38,71 22,92 C 19,95 16,93 18,90 Z"
-          fill="url(#isom-m-dark)"/>
-        <path
-          d="M 24,84 C 46,52 72,22 93,22 C 108,22 103,56 95,75 C 90,87 100,88 115,76 C 130,63 144,39 156,40 C 167,41 165,67 154,88 C 147,99 136,96 137,81 C 138,63 147,40 142,35 C 134,29 119,48 104,67 C 89,86 73,90 64,84"
-          fill="none" stroke="#F9F8F4" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <g transform="translate(15, 0) scale(0.95)">
+        <path d="M 10.6,70.0 C 6.6,86.8 14.8,101.6 31.8,99.4 L 28.8,86.8 C 20.6,88.2 16.8,81.4 20.8,71.8 Z" fill="url(#banner-orb-fold-a-dark)"/>
+        <path fill-rule="evenodd" d="M 74.0,21.8 A 18.2,18.2 0 1 1 57.6,47.8 C 42.6,52.2 28.8,61.2 22.8,73.2 C 18.8,81.2 19.0,87.4 22.4,91.0 C 14.2,88.2 10.2,81.0 10.6,70.0 C 11.2,59.4 18.2,49.4 29.8,41.8 C 39.2,35.8 49.0,33.4 57.2,32.8 A 18.2,18.2 0 0 1 74.0,21.8 Z M 74.0,31.4 A 8.6,8.6 0 1 0 74.0,48.6 A 8.6,8.6 0 1 0 74.0,31.4 Z" fill="url(#banner-orb-arm-a-dark)"/>
+        <path d="M 117.4,58.0 C 121.4,41.2 113.2,26.4 96.2,28.6 L 99.2,41.2 C 107.4,39.8 111.2,46.6 107.2,56.2 Z" fill="url(#banner-orb-fold-b-dark)"/>
+        <path fill-rule="evenodd" d="M 54.0,106.2 A 18.2,18.2 0 1 1 70.4,80.2 C 85.4,75.8 99.2,66.8 105.2,54.8 C 109.2,46.8 109.0,40.6 105.6,37.0 C 113.8,39.8 117.8,47.0 117.4,58.0 C 116.8,68.6 109.8,78.6 98.2,86.2 C 88.8,92.2 79.0,94.6 70.8,95.2 A 18.2,18.2 0 0 1 54.0,106.2 Z M 54.0,96.6 A 8.6,8.6 0 1 0 54.0,79.4 A 8.6,8.6 0 1 0 54.0,96.6 Z" fill="url(#banner-orb-arm-b-dark)"/>
       </g>
     </g>
 

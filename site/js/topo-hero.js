@@ -1,52 +1,78 @@
 import * as THREE from '../vendor/three.module.min.js';
+import { isReducedMotion, onFrame } from './scroll-engine.js';
+import { clamp, easeOutCubic, lerp, range, smoothstep } from './scroll-math.js';
 
 export const CONTROLS = [
   {
     id: 1,
     code: 'PREFIX',
-    title: 'Control 1: Always-On Context',
-    metric: '465t / <=480t · 35 ICM Routes (<8,000t)',
+    title: '01 · Bounded Always-On Prefix',
+    metric: '465t / 480t Cap · 35 ICM Routes (<8,000t)',
     tier: 'E1',
-    detail: 'AGENTS.md + GEMINI.md capped below 480 estimated tokens with 6,072t worst-case cold walk across all ICM routes.',
+    detail: 'Keep AGENTS.md + GEMINI.md lean at 465 estimated tokens so prompt caches stay warm across long coding sessions.',
     pos: [-2.45, 0.45],
   },
   {
     id: 2,
     code: 'HOOKS',
-    title: 'Control 2: PreToolUse Firewall',
+    title: '02 · 4-Event Execution Firewall',
     metric: '157 / 157 Live · 100.0% · 53.96ms p50',
     tier: 'E1',
-    detail: 'Bounded recursive shell normalization across nested wrappers, .env secret protection, and 3-way byte-identical 33,149 B hooks.json parity.',
+    detail: 'Intercept nested rm -rf wrappers, .env reads, force-added plan drafts, and runaway Stop loops before execution.',
     pos: [-0.95, -0.82],
   },
   {
     id: 3,
     code: 'AUDIT',
-    title: 'Control 3: Audit Detection CLI',
+    title: '03 · Zero-Dep Workspace Auditor',
     metric: '1.0000 Rule F1 · 33 Rules · 0 FP',
     tier: 'E1',
-    detail: 'Modular stdlib analyzer over prompt bloat, noisy runners, session swaps, route caps, and 32 polyglot fuzz mutation repos.',
+    detail: 'Diagnose prompt bloat, noisy test runners, session swaps, and subagent write risks across Python 3.12 stdlib.',
     pos: [0.55, -0.32],
   },
   {
     id: 4,
     code: 'EVALS',
-    title: 'Control 4: 5-Layer Eval Loop',
+    title: '04 · 5-Layer CI Regression Loop',
     metric: '115 Tests · 33/33 Corpus · 5,032.7 t/s',
     tier: 'E1',
-    detail: 'Strict anti-slop prose, cross-doc metric sync, SHA-256 immutable dev/holdout corpus, and monotonic CI verification floors.',
+    detail: 'Lock every PR behind SHA-256 immutable corpus cases, strict anti-slop prose checks, and monotonic metric floors.',
     pos: [1.62, 0.58],
   },
   {
     id: 5,
     code: 'PAPER',
-    title: 'Control 5: Technical Report & Sources',
+    title: '05 · 12-Page Technical Report',
     metric: '12 Pages · 45 Sources · 0 E0 Claims',
     tier: 'E2/E1',
-    detail: 'PaperOrchestra Draft 2 technical report (Citation F1 = 1.0000, SxS = +2) grounded strictly in sources/registry.json.',
+    detail: 'Reproducible methodology, formal shell-normalization proofs, and PaperOrchestra quality audits grounded in sources/registry.json.',
     pos: [2.72, 0.12],
   },
 ];
+
+const CAMERA_KEYFRAMES = [
+  { theta: 0.58, phi: 0.87, radius: 14.3, look: [0.05, 0.18, 0.10] },
+  { theta: 0.36, phi: 0.79, radius: 13.5, look: [-0.45, 0.24, -0.25] },
+  { theta: 0.10, phi: 0.72, radius: 12.7, look: [0.35, 0.36, -0.15] },
+  { theta: -0.08, phi: 0.77, radius: 13.1, look: [1.15, 0.42, 0.28] },
+  { theta: -0.20, phi: 0.84, radius: 13.7, look: [1.75, 0.28, 0.15] },
+];
+
+function sampleCameraCrane(p) {
+  const scaled = clamp(p) * (CAMERA_KEYFRAMES.length - 1);
+  const idx = Math.min(CAMERA_KEYFRAMES.length - 2, Math.floor(scaled));
+  const t = smoothstep(scaled - idx);
+  const a = CAMERA_KEYFRAMES[idx];
+  const b = CAMERA_KEYFRAMES[idx + 1];
+  return {
+    theta: lerp(a.theta, b.theta, t),
+    phi: lerp(a.phi, b.phi, t),
+    radius: lerp(a.radius, b.radius, t),
+    lx: lerp(a.look[0], b.look[0], t),
+    ly: lerp(a.look[1], b.look[1], t),
+    lz: lerp(a.look[2], b.look[2], t),
+  };
+}
 
 function heightAt(x, z) {
   const n1 = Math.sin(x * 0.52 + 0.35) * Math.cos(z * 0.58 - 0.2);
@@ -85,7 +111,6 @@ const TERRAIN_FRAG = `
     vec3 runnableWhite = vec3(0.969, 0.961, 0.922);
     vec3 oliveThicket  = vec3(0.620, 0.690, 0.400);
     vec3 openGold      = vec3(0.941, 0.776, 0.294);
-    vec3 marshBlue     = vec3(0.412, 0.678, 0.847);
     vec3 contourInk    = vec3(0.478, 0.302, 0.145);
 
     float clearingField = sin(x * 0.82 - 0.6) * cos(z * 0.74 + 0.4) + 0.45 * sin(x * 1.4 + z * 0.9);
@@ -198,8 +223,10 @@ export function initTopoHero({
   toggleMotionBtn,
   resetViewBtn,
   onSelectControl,
+  onTelemetry,
+  registerFrame = onFrame,
 }) {
-  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reducedMotion = isReducedMotion();
 
   let renderer;
   try {
@@ -211,7 +238,10 @@ export function initTopoHero({
   if (!renderer) {
     if (fallbackEl) fallbackEl.hidden = false;
     canvas.style.display = 'none';
-    return;
+    return {
+      setScrollProgress() {},
+      selectControl() {},
+    };
   }
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -220,9 +250,8 @@ export function initTopoHero({
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 60);
 
-  const baseSpherical = { theta: 0.58, phi: 0.87, radius: 14.3 };
-  const targetSpherical = { ...baseSpherical };
-  const currentSpherical = { ...baseSpherical };
+  const dragOffset = { theta: 0, phi: 0 };
+  const currentSpherical = { ...CAMERA_KEYFRAMES[0] };
 
   const rig = new THREE.Group();
   rig.position.y = -0.14;
@@ -273,25 +302,63 @@ export function initTopoHero({
   });
   const curve = new THREE.CatmullRomCurve3(routeAnchors, false, 'catmullrom', 0.45);
 
-  const tubeGeo = new THREE.TubeGeometry(curve, 128, 0.056, 12, false);
-  rig.add(new THREE.Mesh(tubeGeo, new THREE.MeshStandardMaterial({ color: '#6E24B3', emissive: '#340D59', roughness: 0.32 })));
+  // Subtle ghost baseline spline across full 5-control route
+  const ghostGeo = new THREE.TubeGeometry(curve, 128, 0.024, 8, false);
+  const ghostMat = new THREE.MeshBasicMaterial({
+    color: '#6E24B3',
+    transparent: true,
+    opacity: 0.22,
+  });
+  rig.add(new THREE.Mesh(ghostGeo, ghostMat));
 
-  const pulseOrb = new THREE.Mesh(new THREE.SphereGeometry(0.10, 16, 16), new THREE.MeshBasicMaterial({ color: '#FFFFFF' }));
-  const pulseHaloGeo = new THREE.RingGeometry(0.13, 0.21, 24);
+  // Self-drawing active route tube along tubular segments
+  const TUBULAR_SEGS = 160;
+  const RADIAL_SEGS = 12;
+  const TRIS_PER_SEG = RADIAL_SEGS * 6;
+  const tubeGeo = new THREE.TubeGeometry(curve, TUBULAR_SEGS, 0.058, RADIAL_SEGS, false);
+  rig.add(
+    new THREE.Mesh(
+      tubeGeo,
+      new THREE.MeshStandardMaterial({ color: '#6E24B3', emissive: '#340D59', roughness: 0.30 })
+    )
+  );
+
+  const pulseOrb = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 16, 16),
+    new THREE.MeshBasicMaterial({ color: '#FFFFFF' })
+  );
+  const pulseHaloGeo = new THREE.RingGeometry(0.14, 0.23, 24);
   pulseHaloGeo.rotateX(-Math.PI / 2);
   const pulseHalo = new THREE.Mesh(
     pulseHaloGeo,
-    new THREE.MeshBasicMaterial({ color: '#6E24B3', side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
+    new THREE.MeshBasicMaterial({ color: '#6E24B3', side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
   );
   pulseOrb.add(pulseHalo);
   rig.add(pulseOrb);
 
   const markerMeshes = [];
+  const markerScales = [];
   const pinButtons = [];
-  let selectedId = 2;
+  let selectedId = 1;
+  let manualOverride = false;
   let hoverStabilized = false;
+  let scrollP = 0;
 
   if (pinsLayer) pinsLayer.innerHTML = '';
+
+  function activateControl(ctrl, { fromClick = false } = {}) {
+    if (!ctrl) return;
+    selectedId = ctrl.id;
+    pinButtons.forEach((b) =>
+      b.setAttribute('aria-pressed', b.dataset.controlId === String(selectedId) ? 'true' : 'false')
+    );
+    if (fromClick) {
+      manualOverride = true;
+      dragOffset.theta = -ctrl.pos[0] * 0.085;
+      dragOffset.phi = ctrl.pos[1] * 0.035;
+    }
+    if (onSelectControl) onSelectControl(ctrl);
+  }
 
   CONTROLS.forEach((ctrl, idx) => {
     const anchor = routeAnchors[idx];
@@ -308,6 +375,7 @@ export function initTopoHero({
       rig.add(outerMesh);
     }
     markerMeshes.push(ringMesh);
+    markerScales.push(ctrl.id === selectedId ? 1.28 : 1.0);
 
     if (pinsLayer) {
       const btn = document.createElement('button');
@@ -325,17 +393,13 @@ export function initTopoHero({
       btn.addEventListener('pointerleave', () => { hoverStabilized = false; });
       btn.addEventListener('focus', () => { hoverStabilized = true; });
       btn.addEventListener('blur', () => { hoverStabilized = false; });
-      btn.addEventListener('click', () => {
-        selectedId = ctrl.id;
-        pinButtons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.controlId === String(selectedId) ? 'true' : 'false'));
-        targetSpherical.theta = baseSpherical.theta - ctrl.pos[0] * 0.085;
-        targetSpherical.phi = baseSpherical.phi + ctrl.pos[1] * 0.035;
-        if (onSelectControl) onSelectControl(ctrl);
-      });
+      btn.addEventListener('click', () => activateControl(ctrl, { fromClick: true }));
       pinsLayer.appendChild(btn);
       pinButtons.push(btn);
     }
   });
+
+  activateControl(CONTROLS[0]);
 
   let isDragging = false;
   let lastPtrX = 0;
@@ -355,8 +419,8 @@ export function initTopoHero({
     const dy = e.clientY - lastPtrY;
     lastPtrX = e.clientX;
     lastPtrY = e.clientY;
-    targetSpherical.theta = Math.max(-0.55, Math.min(1.45, targetSpherical.theta - dx * 0.0065));
-    targetSpherical.phi = Math.max(0.58, Math.min(1.16, targetSpherical.phi - dy * 0.0045));
+    dragOffset.theta = clamp(dragOffset.theta - dx * 0.0065, -0.95, 0.95);
+    dragOffset.phi = clamp(dragOffset.phi - dy * 0.0045, -0.32, 0.32);
   });
 
   const endDrag = (e) => {
@@ -381,9 +445,9 @@ export function initTopoHero({
 
   if (resetViewBtn) {
     resetViewBtn.addEventListener('click', () => {
-      targetSpherical.theta = baseSpherical.theta;
-      targetSpherical.phi = baseSpherical.phi;
-      targetSpherical.radius = baseSpherical.radius;
+      dragOffset.theta = 0;
+      dragOffset.phi = 0;
+      manualOverride = false;
     });
   }
 
@@ -400,28 +464,60 @@ export function initTopoHero({
   ro.observe(canvas);
   resize();
 
+  function setScrollProgress(p) {
+    const next = clamp(p);
+    if (Math.abs(next - scrollP) > 0.015) {
+      manualOverride = false;
+    }
+    scrollP = next;
+
+    if (!manualOverride) {
+      const idx = Math.min(CONTROLS.length - 1, Math.floor(range(scrollP, 0.03, 0.94) * CONTROLS.length));
+      if (CONTROLS[idx].id !== selectedId) {
+        activateControl(CONTROLS[idx], { fromClick: false });
+      }
+    }
+  }
+
   const tmpVec = new THREE.Vector3();
-  const startMs = performance.now();
   let animTime = 0;
-  let lastFrameMs = startMs;
+  let lastHudEmit = -1;
+  let hasInitialPaint = false;
 
-  function renderFrame(nowMs) {
+  function tick(_nowMs, dt) {
     if (!canvas.isConnected) return;
-    const dt = Math.min(0.05, (nowMs - lastFrameMs) / 1000);
-    lastFrameMs = nowMs;
+    const cRect = canvas.getBoundingClientRect();
+    const vh = window.innerHeight || 900;
+    if (hasInitialPaint && (cRect.height === 0 || cRect.bottom < -120 || cRect.top > vh + 120)) {
+      return;
+    }
 
-    if (!paused && !hoverStabilized) {
+    if (!paused && !hoverStabilized && !reducedMotion) {
       animTime += dt;
     }
 
-    const idleYaw = paused || isDragging || hoverStabilized ? 0 : Math.sin(animTime * 0.42) * 0.11;
-    const idlePitch = paused || isDragging || hoverStabilized ? 0 : Math.cos(animTime * 0.31) * 0.025;
-    rig.position.y = -0.14 + (paused || hoverStabilized ? 0 : Math.sin(animTime * 0.85) * 0.04);
+    const desktopPinned = (window.innerWidth || 1200) > 900;
+    const useFullRoute = reducedMotion || !desktopPinned;
+    const drawU = useFullRoute ? 1.0 : lerp(0.26, 1.0, easeOutCubic(range(scrollP, 0.04, 0.90)));
+    const activeSegs = Math.max(2, Math.round(drawU * TUBULAR_SEGS));
+    tubeGeo.setDrawRange(0, activeSegs * TRIS_PER_SEG);
 
-    const desiredTheta = targetSpherical.theta + idleYaw;
-    const desiredPhi = targetSpherical.phi + idlePitch;
-    currentSpherical.theta += (desiredTheta - currentSpherical.theta) * 0.09;
-    currentSpherical.phi += (desiredPhi - currentSpherical.phi) * 0.09;
+    const cam = sampleCameraCrane(desktopPinned ? scrollP : 0);
+    const idleAllowed = !paused && !isDragging && !hoverStabilized && !reducedMotion && scrollP <= 0.025;
+    const idleYaw = idleAllowed ? Math.sin(animTime * 0.42) * 0.09 : 0;
+    const idlePitch = idleAllowed ? Math.cos(animTime * 0.31) * 0.022 : 0;
+    rig.position.y = -0.14 + (idleAllowed ? Math.sin(animTime * 0.85) * 0.035 : 0);
+
+    const desiredTheta = cam.theta + dragOffset.theta + idleYaw;
+    const desiredPhi = clamp(cam.phi + dragOffset.phi + idlePitch, 0.56, 1.18);
+    const camBlend = reducedMotion ? 1.0 : clamp(1 - Math.exp(-9 * dt));
+
+    currentSpherical.theta += (desiredTheta - currentSpherical.theta) * camBlend;
+    currentSpherical.phi += (desiredPhi - currentSpherical.phi) * camBlend;
+    currentSpherical.radius += (cam.radius - currentSpherical.radius) * camBlend;
+    currentSpherical.look[0] += (cam.lx - currentSpherical.look[0]) * camBlend;
+    currentSpherical.look[1] += (cam.ly - currentSpherical.look[1]) * camBlend;
+    currentSpherical.look[2] += (cam.lz - currentSpherical.look[2]) * camBlend;
 
     const r = currentSpherical.radius;
     const sinPhi = Math.sin(currentSpherical.phi);
@@ -430,15 +526,26 @@ export function initTopoHero({
       r * Math.cos(currentSpherical.phi),
       r * sinPhi * Math.cos(currentSpherical.theta)
     );
-    camera.lookAt(0.05, 0.18, 0.1);
+    camera.lookAt(currentSpherical.look[0], currentSpherical.look[1], currentSpherical.look[2]);
     camera.updateMatrixWorld();
 
-    const u = ((animTime * 0.095) + 0.28) % 1.0;
-    const beadPos = curve.getPointAt(u);
+    // Pulse rider tracks active route head during scroll, or patrols drawn span when resting
+    const riderU = scrollP > 0.035 && !useFullRoute
+      ? drawU
+      : ((animTime * 0.095) % 1.0) * drawU;
+    const beadPos = curve.getPointAt(clamp(riderU, 0.0, 1.0));
     pulseOrb.position.copy(beadPos);
-    pulseHalo.scale.setScalar(1 + 0.18 * Math.sin(animTime * 4.2));
+    pulseHalo.scale.setScalar(reducedMotion ? 1.05 : 1 + 0.18 * Math.sin(animTime * 4.2));
+
+    // Smooth spring scale on active control ring
+    markerMeshes.forEach((mesh, idx) => {
+      const targetS = CONTROLS[idx].id === selectedId ? 1.32 : 1.0;
+      markerScales[idx] += (targetS - markerScales[idx]) * (reducedMotion ? 1.0 : 0.18);
+      mesh.scale.setScalar(markerScales[idx]);
+    });
 
     renderer.render(scene, camera);
+    hasInitialPaint = true;
 
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
@@ -456,8 +563,23 @@ export function initTopoHero({
       });
     }
 
-    requestAnimationFrame(renderFrame);
+    if (onTelemetry && (_nowMs - lastHudEmit > 50 || lastHudEmit < 0)) {
+      lastHudEmit = _nowMs;
+      const azDeg = Math.round(((currentSpherical.theta * 180) / Math.PI + 360) % 360);
+      const elDeg = (90 - (currentSpherical.phi * 180) / Math.PI).toFixed(1);
+      const routePct = Math.round(drawU * 100);
+      onTelemetry({ azDeg, elDeg, routePct, selectedId });
+    }
   }
 
-  requestAnimationFrame(renderFrame);
+  tick(performance.now(), 0.016);
+  registerFrame(tick);
+
+  return {
+    setScrollProgress,
+    selectControl(id) {
+      const found = CONTROLS.find((c) => c.id === id);
+      if (found) activateControl(found, { fromClick: true });
+    },
+  };
 }

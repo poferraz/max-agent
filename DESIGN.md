@@ -178,7 +178,7 @@ Rather than scattering gradients across chrome, color is partitioned strictly be
 **Key Characteristics:**
 - Generous runnable-white daylight paper ground (`#F7F7F6`) etched with faint undulating cartographic contour lines.
 - Condensed monumental uppercase display typography (`Big Shoulders Display`) anchored against clean body grotesk (`Public Sans`) and tabular figures (`JetBrains Mono`).
-- Fluid twin-peak `M` gradient emblem bridged by a dark-ink diagonal offset survey line (`docs/assets/logo.svg`).
+- Tilted 180-deg symmetric two-node orbital route emblem rendered in Course Purple (`#6E24B3`), Marsh Blue (`#4F96C9`), and tucked Survey Ink (`#151821`) folded turns (`docs/assets/logo.svg`).
 - Clear separation between `E1` executable pass greens and `E3-model` lavender-purple sensitivity tints.
 
 ## Colors
@@ -248,7 +248,7 @@ Surfaces remain predominantly flat on paper (`border: 1px solid #C6BFA9`), reser
 
 ## Shapes
 
-Sharp engineering precision tempered by modest structural radii: standard buttons, inspection cards, and form containers use `6px` (`--radius-sm`), major panels and Three.js canvases use `10px` (`--radius-md`), inline code/evidence tags use `4px`, and release version pills plus numbered control circles (`2`–`4`) use `999px` capsules paired with ISOM start triangle (`1`) and concentric finish ring (`5`). Custom brand geometry (`logo.svg`) pairs a fluid organic twin-peak ribbon stroke (`ISOM` color spectrum) with an offset continuous survey contour outline (`stroke-width: 3.6`, rounded caps/joins).
+Sharp engineering precision tempered by modest structural radii: standard buttons, inspection cards, and form containers use `6px` (`--radius-sm`), major panels and Three.js canvases use `10px` (`--radius-md`), inline code/evidence tags use `4px`, and release version pills plus numbered control circles (`2`–`4`) use `999px` capsules paired with ISOM start triangle (`1`) and concentric finish ring (`5`). Custom brand geometry (`logo.svg`) forms a 180-deg symmetric tilted two-node orbital loop with hollow control rings, smooth Course Purple -> Marsh Blue gradient arcs, crisp negative-space termination gaps, and tucked Survey Ink hairpin folds.
 
 ## Components
 
@@ -268,7 +268,7 @@ Every UI control translates cartographic discipline into direct, low-friction de
 - **Shadow Strategy:** Scenario buttons and benchmark tables rest flat on paper with `1px` datum borders; only the floating map control card takes ambient elevation.
 
 ### Navigation
-- Sticky top bar (`76px` minimum height) displaying the fluid `44x29px` `M` logo mark beside uppercase condensed `MAX-AGENT` wordmark, muted `v3.1.0` label, uppercase nav links (`Benchmarks`, `Hooks`, `Provenance`, `Paper`, `GitHub`), and solid purple `v3.1.0 · MIT` capsule pill; collapses center links cleanly below `720px`.
+- Sticky frosted top bar (`72px` height) displaying the tilted `38x38px` orbital route logo beside uppercase condensed `MAX-AGENT` wordmark, muted `v3.1.0` label, uppercase nav links (`Why max-agent`, `Stack`, `Firewall`, `Quickstart`, `Paper`, `GitHub`), and solid purple `v3.1.0 · MIT` capsule pill; collapses center links cleanly below `720px`.
 
 ### Interactive Three.js Topographic Stage & Waypoint Pins
 - Full WebGL Three.js 3D survey terrain with custom contour GLSL fragment lines, beveled earth walls, elevated purple spline, animated route pulse, orbit drag controls, Pause/Reset chip buttons, and five projected `34px` circular waypoint pins (`1`–`5`) that snap active state cleanly (`scale(1.16)`), backed by a static SVG `<noscript>`/WebGL-unavailable fallback.

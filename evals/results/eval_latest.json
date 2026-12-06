@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "mode": "ci",
   "workspace": ".",
-  "generated_at": "2026-12-06T09:05:40+00:00",
+  "generated_at": "2026-12-06T09:55:02+00:00",
   "ok": true,
   "strict_flags": {
     "prose_strict": true,
@@ -17,7 +17,7 @@
     "s3_hook_cases": 157,
     "s6_fuzz_recall": 1.0,
     "s6_fuzz_fp": 0,
-    "s7_throughput_turns_per_sec": 4961.8,
+    "s7_throughput_turns_per_sec": 4907.3,
     "always_on_tokens": 465,
     "icm_broken_links": 0,
     "corpus_dev_pass_rate": 1.0,
@@ -56,7 +56,7 @@
       "s3_hook_accuracy": 1.0,
       "s6_fuzz_recall": 1.0,
       "s6_fuzz_fp": 0,
-      "s7_throughput_turns_per_sec": 4961.8,
+      "s7_throughput_turns_per_sec": 4907.3,
       "icm_broken_links": 0
     },
     "layer4_ratchet": {
