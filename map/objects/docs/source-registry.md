@@ -6,24 +6,24 @@ cluster: docs
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: c9159c8
+verified_commit: ba97618
 entity: sources/registry.json
 ---
 
 # Source Registry (`sources/registry.json`)
 
-Tracks every primary, secondary, modeled, and excluded external citation in [registry.json](../../../sources/registry.json) (`45` entries) and verifies strict provenance across documentation and PaperOrchestra outputs via [provenance_audit.py](../../../evals/checks/provenance_audit.py).
+Tracks every primary, secondary, modeled, and excluded external citation in [registry.json](../../../sources/registry.json) (`47` entries) and verifies strict provenance across documentation and PaperOrchestra outputs via [provenance_audit.py](../../../evals/checks/provenance_audit.py).
 
 ## Why this shape
 
-Single-source JSON prevents hand-edited bibliography drift, bans unverified (`E0`) claims statically, braces institutional BibTeX authors cleanly for `plainnat`, and enforces `banned_from_headlines: true` on unreproduced community posts (`SRC-007`) across `README.md`, `SKILL.md`, and paper sections outside Limitations.
+Single-source JSON prevents hand-edited bibliography drift, bans unverified (`E0`) claims statically, braces institutional BibTeX authors cleanly for `plainnat`, keeps internal CI tier/ID tags out of academic `references.bib` notes (`EV-011`), and enforces `banned_from_headlines: true` on unreproduced community posts (`SRC-007`) across `README.md`, `SKILL.md`, and paper sections outside Limitations.
 
 ## Shape
 
-- **Registry SSOT (`sources/registry.json:1-998`):** Stores `SRC-001`–`SRC-045` with valid `evidence_tier` (`E1`, `E2-primary`, `E2-secondary`, `E2-community-unreproduced`, `E3-model`), `priority` (`P0`/`P1`), `scoped_claims`, and explicit `limitations`.
-- **Renderer & Verifier (`evals/checks/provenance_audit.py:143-310`, `evals/checks/provenance_audit.py:438-480`):** Deterministically generates [`SOURCES.md`](../../../SOURCES.md) (`1-256`), [`docs/references.bib`](../../../docs/references.bib) (`1-406`), and [`CITATION.cff`](../../../CITATION.cff) (`1-50`); checks byte parity, zero dangling `\cite{}`/`SRC-*` references, headline bans (`--strict-headlines`), and deterministic Citation F1.
+- **Registry SSOT (`sources/registry.json:1-1040`):** Stores `SRC-001`–`SRC-047` (including Smoosh POPL 2020 `SRC-046` and ShellCheck v0.12.0 `SRC-047`) with valid `evidence_tier` (`E1`, `E2-primary`, `E2-secondary`, `E2-community-unreproduced`, `E3-model`), `priority` (`P0`/`P1`), `scoped_claims`, and explicit `limitations`.
+- **Renderer & Verifier (`evals/checks/provenance_audit.py:143-310`, `evals/checks/provenance_audit.py:438-480`):** Deterministically generates [`SOURCES.md`](../../../SOURCES.md) (`1-266`), clean academic [`docs/references.bib`](../../../docs/references.bib) (`1-378`), and [`CITATION.cff`](../../../CITATION.cff) (`1-50`); checks byte parity, zero dangling `\cite{}`/`SRC-*` references, headline bans (`--strict-headlines`), and deterministic Citation F1.
 
-Citations: `sources/registry.json:1-998`, `evals/checks/provenance_audit.py:1-632`, `SOURCES.md:1-256`, `docs/references.bib:1-406`, `CITATION.cff:1-50`
+Citations: `sources/registry.json:1-1040`, `evals/checks/provenance_audit.py:1-633`, `SOURCES.md:1-266`, `docs/references.bib:1-378`, `CITATION.cff:1-50`
 
 ## Connected to
 

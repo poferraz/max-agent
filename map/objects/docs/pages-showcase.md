@@ -6,13 +6,13 @@ cluster: docs
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: 3a865e8
+verified_commit: ba97618
 entity: site/index.html
 ---
 
 # Pages Showcase (`site/`)
 
-Self-hosted static web showcase deployed via `.github/workflows/pages.yml` to `https://poferraz.github.io/max-agent/`, presenting Max-Agent's engineering proof, interactive 3D topographic hero, 4-stage pinned scroll reel, hook firewall simulator, and quickstart commands.
+Self-hosted static web showcase deployed via `.github/workflows/pages.yml` to `https://poferraz.github.io/max-agent/`, styled in the Monolithic Instrument Workbench palette (`#151515` charcoal + `#E9EBDF` Mineral Bone, self-hosted `Figtree` + `Space Grotesk`), featuring a 100% Core `r170` 3D Contiguous Context-Budget Heap & Invariant Lock hero, 4-stage pinned scroll reel, hook firewall simulator, and quickstart commands.
 
 ## Why this shape
 
@@ -21,7 +21,7 @@ Zero build steps and self-hosted fonts/vendor bundles (`site/vendor/`, `site/fon
 ## Shape
 
 - **Markup & SEO (`site/index.html`, `site/404.html`, `site/robots.txt`, `site/sitemap.xml`, `site/llms.txt`):** Canonical Open Graph/Twitter cards, JSON-LD `SoftwareSourceCode` synced to `plugin.json` version, mobile nav drawer, skip-link target, and accessible `#live-announcer`.
-- **Interactive Motion & WebGL (`site/js/scroll-math.js`, `site/js/scroll-engine.js`, `site/js/topo-hero.js`, `site/js/app.js`, `site/styles.css`):** `fwidth()`-antialiased contour terrain with feathered GLSL contact shadow, `visibilitychange` rAF pause/resume, `prefers-reduced-motion: reduce` support with opt-in `RESUME 3D`, scrollspy + progress hairline, and clickable `01`–`04` reel step jumps.
+- **Interactive Motion & WebGL (`site/js/scroll-math.js`, `site/js/scroll-engine.js`, `site/js/topo-hero.js`, `site/js/app.js`, `site/styles.css`):** Three.js `r170` 3D context-budget heap with `visibilitychange` rAF pause/resume, `prefers-reduced-motion: reduce` support with opt-in `RESUME 3D`, scrollspy + progress hairline, and clickable `01`–`04` reel step jumps.
 - **Synced Assets (`site/og-card.png`, `site/assets/`):** Byte-identical parity with `docs/assets/{social-preview.png,logo.svg,fig-suite1-3-convergence.svg,fig-suite2-sensitivity.svg}` and `docs/paper/max_agent_report.pdf`, verified by `evals/checks/release_hygiene.py --strict`.
 
 Citations: `site/index.html:1-120`, `site/404.html:1-26`, `evals/checks/release_hygiene.py:210-275`, `.github/workflows/pages.yml:1-65`
