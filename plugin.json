@@ -13,13 +13,13 @@
     "Route this task to the optimal Antigravity model, effort tier, and execution mode without wasting quota",
     "Harden this repo with Auto permissions, Reversibility Test Deny rules, and the 4-event .agents/hooks.json gate",
     "Scout target files with @repo-scout or review my git diff with @diff-reviewer without bloating Neon context",
-    "Run @provenance-reviewer and python3 evals/run_eval_loop.py run --mode ci --verify to check provenance, anti-slop prose, and repo hygiene"
+    "Run @provenance-reviewer to check citation provenance, anti-slop prose, and workspace hygiene before publishing"
   ],
   "author": {
     "name": "poferraz",
     "url": "https://github.com/poferraz"
   },
-  "homepage": "https://github.com/poferraz/max-agent",
+  "homepage": "https://poferraz.github.io/max-agent/",
   "repository": "https://github.com/poferraz/max-agent",
   "license": "MIT",
   "keywords": [

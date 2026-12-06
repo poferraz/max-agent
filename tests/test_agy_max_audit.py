@@ -2705,6 +2705,138 @@ class TestAgyMaxAudit(unittest.TestCase):
                 self.assertEqual(res.returncode, 0, res.stderr)
                 self.assertEqual(json.loads(res.stdout).get("decision"), exp, f"Expected {exp} for {tname} {target_path!r}")
 
+    def test_p0_hook_grammar_dynamic_wrapper_symlink_and_empty_stdin_hardening(self) -> None:
+        hooks = json.loads(HOOKS_PATH.read_text(encoding="utf-8"))
+        pre_cmd = hooks["max-agent-safety-gate"]["PreToolUse"][0]["hooks"][0]["command"]
+        pre_file = hooks["max-agent-safety-gate"]["PreToolUse"][1]["hooks"][0]["command"]
+        file_matcher = hooks["max-agent-safety-gate"]["PreToolUse"][1]["matcher"]
+        for search_tool in ("grep_search", "find_by_name", "list_dir"):
+            self.assertIn(search_tool, file_matcher)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cwd = Path(tmp)
+            # Empty stdin and missing args fail closed on both PreToolUse entries
+            for bad_in in ("", "   \n", "{}", '{"toolCall": {"name": "run_command", "args": {}}}'):
+                for hcmd in (pre_cmd, pre_file):
+                    res = subprocess.run(hcmd, shell=True, input=bad_in, cwd=str(cwd), capture_output=True, text=True, check=False)
+                    self.assertEqual(res.returncode, 0, res.stderr)
+                    self.assertEqual(json.loads(res.stdout).get("decision"), "deny", f"Expected deny for {bad_in!r}")
+
+            for dangerous in [
+                "{ rm -rf ~; }",
+                "(rm -rf ~)",
+                "! rm -rf ~",
+                "if true; then rm -rf ~; fi",
+                "while rm -rf ~; do true; done",
+                "$(printf rm) -rf ~",
+                "R=rm; $R -rf ~",
+                "/bin/r? -rf ~",
+                "$(echo $(echo $(echo $(echo $(echo $(echo $(echo $(echo hi))))))))",
+                'echo "$(echo \')\'; rm -rf /)"',
+                "cat <(rm -rf /)",
+                "echo evil>.git/config",
+                "cat<.env",
+                "rm -r /",
+                "rm -rf ~/..",
+                "rm -rf ../..",
+                "rm -rf ~/.*",
+                "rm -rf $PWD",
+                "find ~ -exec rm -rf {} +",
+                'fish -c "rm -rf ~"',
+                'ash -c "rm -rf ~"',
+                'tcsh -c "rm -rf ~"',
+                'su -c "rm -rf ~"',
+                "stdbuf -o L rm -rf ~",
+                "ionice -c 3 rm -rf ~",
+                'env -iS "rm -rf ~"',
+                "echo / | xargs --replace rm -rf {}",
+                'watch -n 1 "rm -rf ~"',
+                "cat .e?v",
+                "cat .e[n]v",
+                "cat .en*",
+                "mv .git /tmp/gone",
+                "ln -s .git safe",
+                "cp -t.git/hooks evil",
+                "git add .gemini/settings.json",
+                "git push -du origin main",
+                "git --config-env foo=bar reset --hard",
+            ]:
+                res = run_hook_command(
+                    pre_cmd,
+                    {"hookEventName": "PreToolUse", "toolCall": {"name": "run_command", "args": {"CommandLine": dangerous}}},
+                    cwd,
+                )
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertEqual(json.loads(res.stdout).get("decision"), "deny", f"Expected deny for {dangerous!r}")
+
+            # JSON-string args shape is parsed and denied when dangerous
+            res_str_args = run_hook_command(
+                pre_cmd,
+                {"hookEventName": "PreToolUse", "toolCall": {"name": "run_command", "args": json.dumps({"CommandLine": "rm -rf ~"})}},
+                cwd,
+            )
+            self.assertEqual(res_str_args.returncode, 0, res_str_args.stderr)
+            self.assertEqual(json.loads(res_str_args.stdout).get("decision"), "deny")
+
+            # Safe scoped cleanup previously falsely denied is now allowed
+            for safe in [
+                "find . -name '*.pyc' -delete",
+                "ls *",
+                "echo 'a>.git/config'",
+            ]:
+                res = run_hook_command(
+                    pre_cmd,
+                    {"hookEventName": "PreToolUse", "toolCall": {"name": "run_command", "args": {"CommandLine": safe}}},
+                    cwd,
+                )
+                self.assertEqual(res.returncode, 0, res.stderr)
+                self.assertEqual(json.loads(res.stdout).get("decision"), "allow", f"Expected allow for {safe!r}")
+
+            # Symlink to .env and grep_search targeting .ssh denied by PreToolUse[1]
+            secret_env = cwd / ".env"
+            secret_env.write_text("SECRET=1\n", encoding="utf-8")
+            link_env = cwd / "public.txt"
+            link_env.symlink_to(secret_env)
+            res_sym = run_hook_command(
+                pre_file,
+                {"hookEventName": "PreToolUse", "cwd": str(cwd), "toolCall": {"name": "read_file", "args": {"TargetFile": str(link_env)}}},
+                cwd,
+            )
+            self.assertEqual(res_sym.returncode, 0, res_sym.stderr)
+            self.assertEqual(json.loads(res_sym.stdout).get("decision"), "deny")
+
+            res_grep = run_hook_command(
+                pre_file,
+                {"hookEventName": "PreToolUse", "cwd": str(cwd), "toolCall": {"name": "grep_search", "args": {"SearchPath": "~/.ssh"}}},
+                cwd,
+            )
+            self.assertEqual(res_grep.returncode, 0, res_grep.stderr)
+            self.assertEqual(json.loads(res_grep.stdout).get("decision"), "deny")
+
+    def test_single_transcript_flag_and_non_dict_toolcall_safety(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            # Missing --transcript fails loudly (exit 2) instead of passing vacuously
+            res_miss = run_cli("session-autopsy", "--transcript", str(root / "missing.jsonl"))
+            self.assertEqual(res_miss.returncode, 2)
+
+            # Valid single transcript file with non-dict toolCall succeeds cleanly
+            tfile = root / "single.jsonl"
+            tfile.write_text(
+                "\n".join(
+                    [
+                        json.dumps({"step_index": 1, "turn": 1, "type": "USER_INPUT", "content": "Check repo"}),
+                        json.dumps({"step_index": 2, "turn": 1, "type": "TOOL_RESULT", "toolCall": "not-a-dict", "output": "ok"}),
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            res_ok = run_cli("session-autopsy", "--transcript", str(tfile), "--json")
+            self.assertEqual(res_ok.returncode, 0, res_ok.stderr)
+            data = json.loads(res_ok.stdout)
+            self.assertEqual(data["session_autopsy"]["sessions_scanned"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

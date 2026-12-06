@@ -20,7 +20,10 @@ import os
 import platform
 import random
 import re
-import resource
+try:
+    import resource
+except ImportError:  # Windows
+    resource = None  # type: ignore[assignment]
 import shutil
 import statistics
 import subprocess
@@ -3493,7 +3496,11 @@ def run_suite_7(
         shallow_probe = _extract_baseline_from_git(workspace, "0000000deadbeef", Path(s_tmp))
         shallow_clone_ok = (shallow_probe.get("available") is False) and bool(shallow_probe.get("reason"))
 
-    max_rss_kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    if resource is None:
+        max_rss_kb = 0
+    else:
+        raw_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        max_rss_kb = raw_rss // 1024 if sys.platform == "darwin" else raw_rss
     return {
         "dogfood": dogfood,
         "scale_stress": {

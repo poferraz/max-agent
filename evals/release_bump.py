@@ -26,6 +26,11 @@ def _load_provenance(workspace: Path):
     return mod
 
 
+def _parse_semver(ver: str) -> tuple[int, int, int]:
+    parts = ver.split(".")
+    return int(parts[0]), int(parts[1]), int(parts[2])
+
+
 def _update_changelog(text: str, old_ver: str, new_ver: str, release_date: str) -> str:
     if f"## [{new_ver}]" in text:
         return text
@@ -38,7 +43,13 @@ def _update_changelog(text: str, old_ver: str, new_ver: str, release_date: str) 
             + text.lstrip()
         )
 
-    out = text.replace(
+    cleaned = re.sub(
+        r"## \[Unreleased\]\s*\n\s*_No unreleased changes yet\._\s*\n+",
+        "## [Unreleased]\n\n",
+        text,
+        count=1,
+    )
+    out = cleaned.replace(
         target_heading,
         f"## [Unreleased]\n\n_No unreleased changes yet._\n\n## [{new_ver}] - {release_date}",
         1,
@@ -60,7 +71,7 @@ def _update_changelog(text: str, old_ver: str, new_ver: str, release_date: str) 
 
 
 def _replace_version_tokens(text: str, old_ver: str, new_ver: str) -> str:
-    updated = re.sub(rf"\bv{re.escape(old_ver)}\b", f"v{new_ver}", text)
+    updated = re.sub(rf"\b([vV]){re.escape(old_ver)}\b", rf"\g<1>{new_ver}", text)
     updated = re.sub(
         rf'(softwareVersion"\s*:\s*")({re.escape(old_ver)})(")',
         rf"\g<1>{new_ver}\g<3>",
@@ -81,6 +92,7 @@ def plan_bump(
     release_date: str,
     *,
     apply: bool = False,
+    allow_downgrade: bool = False,
 ) -> dict[str, Any]:
     if not SEMVER_RE.match(new_version):
         raise ValueError(f"Invalid --version (expected X.Y.Z): {new_version!r}")
@@ -94,6 +106,10 @@ def plan_bump(
     old_version = str(plugin_data.get("version", "")).strip()
     if not SEMVER_RE.match(old_version):
         raise ValueError(f"Current plugin.json version is not valid SemVer: {old_version!r}")
+    if not allow_downgrade and _parse_semver(new_version) <= _parse_semver(old_version):
+        raise ValueError(
+            f"Target version {new_version} must be strictly greater than current version {old_version}"
+        )
 
     planned: dict[Path, str] = {}
 
@@ -110,15 +126,17 @@ def plan_bump(
         reg_obj["version"] = new_version
         reg_obj["updated_date"] = release_date
         planned[reg_path] = re.sub(
-            rf'("version"\s*:\s*")({re.escape(old_version)})(")',
+            rf'(^  "version"\s*:\s*")({re.escape(old_version)})(")',
             rf"\g<1>{new_version}\g<3>",
             re.sub(
-                r'("updated_date"\s*:\s*")\d{4}-\d{2}-\d{2}(")',
+                r'(^  "updated_date"\s*:\s*")\d{4}-\d{2}-\d{2}(")',
                 rf"\g<1>{release_date}\g<2>",
                 reg_raw,
                 count=1,
+                flags=re.MULTILINE,
             ),
             count=1,
+            flags=re.MULTILINE,
         )
         prov_mod = _load_provenance(workspace)
         rendered = prov_mod.render_all(workspace, reg_obj)
@@ -138,10 +156,15 @@ def plan_bump(
     # 4. Version references in docs, README, SVGs, and site
     text_targets = (
         "README.md",
+        "AGENTS.md",
+        "PRODUCT.md",
+        "DESIGN.md",
         "docs/benchmark-report.md",
         "docs/assets/hero-banner-light.svg",
         "docs/assets/hero-banner-dark.svg",
         "site/index.html",
+        "site/404.html",
+        "site/js/app.js",
         "site/llms.txt",
     )
     for rel in text_targets:

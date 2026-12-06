@@ -1,6 +1,6 @@
 # Compiled inline into Stop by evals/checks/hooks_sync.py.
 # Constraint: NO raw ASCII single quotes (chr(39)) in executable lines.
-import json, os, pathlib, subprocess, sys
+import json, os, pathlib, shutil, subprocess, sys, time
 
 try:
     raw_in = sys.stdin.read()
@@ -27,27 +27,52 @@ if not isinstance(wd_raw, str) or not wd_raw.strip():
 wd = pathlib.Path(wd_raw or ".")
 env = {**os.environ, "AGY_STOP_HOOK_ACTIVE": "1"}
 cmds = []
+has_pytest = False
 try:
-    if (wd / "tests").is_dir() and list((wd / "tests").glob("test_*.py")):
-        cmds.append([sys.executable, "-m", "unittest", "discover", "-s", "tests"])
-    elif (wd / "pytest.ini").is_file():
+    if (wd / "pytest.ini").is_file() or (wd / "conftest.py").is_file():
+        has_pytest = True
+    elif (wd / "pyproject.toml").is_file():
+        pt = (wd / "pyproject.toml").read_text(encoding="utf-8", errors="ignore")
+        if "[tool.pytest" in pt:
+            has_pytest = True
+except Exception:
+    pass
+try:
+    if has_pytest:
         cmds.append([sys.executable, "-m", "pytest", "-q", "--tb=short"])
+    elif (wd / "tests").is_dir() and list((wd / "tests").glob("test_*.py")):
+        cmds.append([sys.executable, "-m", "unittest", "discover", "-s", "tests"])
     elif (wd / "package.json").is_file():
         scripts = json.loads((wd / "package.json").read_text(encoding="utf-8")).get("scripts", {})
         if isinstance(scripts, dict) and "test" in scripts and "no test specified" not in str(scripts["test"]):
             cmds.append(["npm", "test", "--silent"])
+    elif (wd / "go.mod").is_file() and shutil.which("go"):
+        cmds.append(["go", "test", "./..."])
+    elif (wd / "Cargo.toml").is_file() and shutil.which("cargo"):
+        cmds.append(["cargo", "test", "--quiet"])
+except Exception:
+    pass
+try:
     if (wd / "_tools" / "links.py").is_file():
         cmds.append([sys.executable, "-I", "_tools/links.py"])
+except Exception:
+    pass
+try:
     if (wd / "evals" / "checks" / "hygiene_audit.py").is_file():
         cmds.append([sys.executable, "evals/checks/hygiene_audit.py", "--workspace", ".", "--quick"])
 except Exception:
-    cmds = []
+    pass
 if not cmds:
     print(json.dumps({"decision": "stop"}))
     sys.exit(0)
+deadline = time.monotonic() + 105.0
 for cmd in cmds:
+    rem = deadline - time.monotonic()
+    if rem <= 5.0:
+        print(json.dumps({"decision": "stop"}))
+        sys.exit(0)
     try:
-        res = subprocess.run(cmd, cwd=str(wd), env=env, capture_output=True, text=True, timeout=110)
+        res = subprocess.run(cmd, cwd=str(wd), env=env, capture_output=True, text=True, timeout=rem)
     except Exception:
         print(json.dumps({"decision": "stop"}))
         sys.exit(0)

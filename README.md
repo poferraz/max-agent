@@ -39,10 +39,10 @@
 ## Core Principles
 
 - **Bounded Always-On Prefix (`465t <= 480t`):** `AGENTS.md` and `GEMINI.md` hold strictly the routing index (`465t`), while specialized rules load dynamically under `rules/` (`model_decision`, each `< 600t`) and `skills/` (`3` skills, `231t` combined descriptions) to keep cold-start KV-cache prefixes compact.
-- **Deterministic 4-Event Hook Firewall (`157/157`):** All `SessionStart`, `PreToolUse`, `PostToolUse`, and `Stop` hooks compile with byte-identical parity (`33,149` B across root [hooks.json](hooks.json), [.agents/hooks.json](.agents/hooks.json), and [skills/max-agent/assets/hooks.json](skills/max-agent/assets/hooks.json)), parsing nested subshells with bounded recursive shell normalization and capping retry loops at `executionNum >= 5`.
-- **Risk-Tiered Model & Subagent Routing:** Four read-only `flash` subagents (`@repo-scout`, `@diff-reviewer`, `@quota-auditor`, `@provenance-reviewer`) isolate search and inspection noise without unsafe write permissions, preserving main-agent context (`< 120K` Orchestrator bands, avoiding cross-tier `> 150K` cache invalidations).
+- **Deterministic 4-Event Hook Firewall (`157/157`):** All `SessionStart`, `PreToolUse`, `PostToolUse`, and `Stop` hooks compile with byte-identical 3-way parity across root [hooks.json](hooks.json), [.agents/hooks.json](.agents/hooks.json), and [skills/max-agent/assets/hooks.json](skills/max-agent/assets/hooks.json), parsing nested subshells with bounded fail-closed shell normalization and capping retry loops at `executionNum >= 5`.
+- **Risk-Tiered Model & Subagent Routing:** Four `flash` subagents (`@repo-scout`, `@provenance-reviewer` read-only; `@diff-reviewer`, `@quota-auditor` with sandboxed verification commands only) isolate search and inspection noise without unsafe write permissions, preserving main-agent context (`< 120K` Orchestrator bands, avoiding cross-tier `> 150K` cache invalidations).
 - **ICM System Map (`CONTEXT.md` + `map/`):** Repository structure encodes loading discipline directly via layered `CONTEXT.md` contracts, domain specs under [map/](map/CONTEXT.md), and automated broken-link and citation-bounds verification ([`_tools/links.py`](_tools/links.py)).
-- **Zero-`E0` Provenance & Continuous Ratchets:** Every technical claim resolves to [sources/registry.json](sources/registry.json) (`45` verified entries: `2` `E1`, `32` `E2-primary`, `9` `E2-secondary`, `1` `E2-community-unreproduced`, `1` `E3-model`, zero ungrounded `E0`), audited continuously by a 5-layer eval pipeline with monotonic floor locks in [evals/baseline_floors.json](evals/baseline_floors.json).
+- **Zero-`E0` Provenance & Continuous Ratchets:** Every technical claim resolves to [sources/registry.json](sources/registry.json) (`45` verified entries: `2` `E1`, `32` `E2-primary`, `9` `E2-secondary`, `1` `E2-community-unreproduced`, `1` `E3-model`, zero ungrounded `E0`), audited continuously by a 5-layer offline eval pipeline (plus optional deep autorater layer) with monotonic floor locks in [evals/baseline_floors.json](evals/baseline_floors.json).
 
 ---
 
@@ -73,11 +73,11 @@ Head-to-head comparison between baseline commit [`ca6da4a`](https://github.com/p
 
 | Suite | Evidence Tier | `v1` (`ca6da4a`) | `v3.1.0` (`HEAD`) | Scope & Sample Size |
 |---|---|---|---|---|
-| **Suite 1: Detection Audit** | `E1` | `0.5918` Rule F1 (`8` FP, `32` FN) | **`1.0000` Rule F1** (`0` FP, `0` FN) | `50` fixture repos (`37` traps, `13` clean), `33` audit rules, `1,650` decisions |
+| **Suite 1: Detection Audit** | `E1` | `0.5918` Rule F1 (`8` FP, `32` FN) | **`1.0000` Rule F1** (`0` FP, `0` FN) | `50` in-repo synthetic fixture repos (`37` traps, `13` clean), `33` audit rules, `1,650` decisions |
 | **Suite 2: Cacheonomics Sensitivity** | `E3-model` | `8.27x` unoptimized `R1` (`0.05x` read) | **`1.00x` `R6` stack** (`87.9%` modeled cut) | `11` deterministic regimes (`280` out-tok); ratio vs `R6`, not live billing |
 | **Suite 3: Live Hook Subprocesses** | `E1` | `35.0%` (`55/157`), `38.45` ms p50 | **`100.0%` (`157/157`)**, **`53.96` ms p50** | `157` live stdin JSON subprocess pipes across all `4` lifecycle events |
-| **Suite 4: Contracts & Hook Parity** | `E1` | N/A | **`passed = true`** (`0` errors) | `plugin.json` `3.1.0`, `3` skills, `4` agents, `3` rules, `33,149`-B 3-way parity |
-| **Suite 5: ICM Context Graph** | `E1` | N/A | **`passed = true`** (`0` broken) | `75` files, `592` link checks, `190` citation bounds, `35` cold walks (`<= 6,072`t) |
+| **Suite 4: Contracts & Hook Parity** | `E1` | N/A | **`passed = true`** (`0` errors) | `plugin.json` `3.1.0`, `3` skills, `4` agents, `3` rules, 3-way compiled hook parity |
+| **Suite 5: ICM Context Graph** | `E1` | N/A | **`passed = true`** (`0` broken) | `74` files, `594` link checks, `190` citation bounds, `35` cold walks (`<= 6,072`t) |
 | **Suite 6: Polyglot Fuzz Matrix** | `E1` | N/A | **`1.00` trap recall**, `0` FP, `0` crashes | `32` seeded multi-language workspaces across `7` mutation families |
 | **Suite 7: Dogfood & Scale Stress** | `E1` | `265.87` ms (`7,522.5` turns/s) | `397.40` ms (**`5,032.7` turns/s**) | `5` isolated self-audits (`0` warns); `100` skills, `2,000` turns, `26,176` KB RSS |
 

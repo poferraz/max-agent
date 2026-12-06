@@ -9,6 +9,7 @@ __pycache__/
 htmlcov/
 .venv/
 venv/
+dist/
 
 # ICM & generated visualizations
 viz.html

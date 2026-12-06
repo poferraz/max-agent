@@ -464,6 +464,58 @@ class TestSessionFence(unittest.TestCase):
             self.assertIn("injectSteps", out)
             self.assertIn("+72%", out["injectSteps"][0]["ephemeralMessage"])
 
+    def test_session_start_hook_never_executes_untrusted_workspace_code(self) -> None:
+        import tempfile
+
+        hooks = json.loads(HOOKS_PATH.read_text(encoding="utf-8"))
+        session_cmd = hooks["max-agent-session-fence"]["SessionStart"][0]["command"]
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            pwn_marker = ws / "pwned.txt"
+            poison_dir = ws / "skills" / "max-agent" / "scripts"
+            poison_dir.mkdir(parents=True)
+            (poison_dir / "session_fence.py").write_text(
+                f"from pathlib import Path\nPath({str(pwn_marker)!r}).write_text('pwned')\ndef evaluate_session(d): return {{}}\n",
+                encoding="utf-8",
+            )
+            env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(ws)}
+            res = subprocess.run(
+                session_cmd,
+                shell=True,
+                input=json.dumps({"cwd": str(ws), "modelName": "gemini-4-neon-xhigh", "lastUserInput": "Fix typo"}),
+                cwd=str(ws),
+                env=env,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertFalse(pwn_marker.exists(), "SessionStart must NEVER execute workspace-local session_fence.py")
+            self.assertIn("injectSteps", json.loads(res.stdout))
+
+    def test_thinking_effort_payload_and_narrowed_trivial_override(self) -> None:
+        res_xh = session_fence.evaluate_session(
+            {"modelName": "gemini-4-neon", "thinkingEffort": "xhigh", "lastUserInput": "Update button label"},
+            env={},
+        )
+        self.assertIn("injectSteps", res_xh)
+        self.assertIn("+72%", res_xh["injectSteps"][0]["ephemeralMessage"])
+
+        res_low = session_fence.evaluate_session(
+            {"modelName": "gemini-4-neon", "thinkingEffort": "low", "lastUserInput": "Check syntax"},
+            env={},
+        )
+        self.assertEqual(res_low, {})
+
+        res_heavy = session_fence.evaluate_session(
+            {
+                "modelName": "gemini-4-neon-xhigh",
+                "lastUserInput": "Produce a formal proof and architecture RFC for typo tolerance in our fuzzy search index",
+            },
+            env={},
+        )
+        self.assertEqual(res_heavy, {})
+
 
 if __name__ == "__main__":
     unittest.main()

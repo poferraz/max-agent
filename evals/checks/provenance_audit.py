@@ -25,14 +25,15 @@ ALLOWED_TIERS = frozenset(
 ALLOWED_PRIORITIES = frozenset({"P0", "P1"})
 ID_RE = re.compile(r"^SRC-\d{3}$")
 CITE_KEY_RE = re.compile(r"^[a-z][a-z0-9_]+$")
-LATEX_CITE_RE = re.compile(r"\\cite[pt]?\{([^}]+)\}")
+LATEX_CITE_RE = re.compile(r"\\cite[pt]?(?:\[[^\]]*\]){0,2}\{([^}]+)\}")
 MD_SRC_REF_RE = re.compile(r"\b(SRC-\d{3})\b")
 E0_TOKEN_RE = re.compile(r"\bE0\b")
 E0_SAFE_CONTEXT_RE = re.compile(
-    r"(?:zero\s+E0|no\s+E0|banned|eliminat(?:ed|ing)|reject(?:s|ed)?|not\s+use\s+E0|"
-    r"flags?(?:\s+\w+){0,3}\s+E0|forbid(?:s|ding)?(?:\s+\w+){0,2}\s+E0|"
-    r"prohibit(?:s|ed|ing)?(?:\s+\w+){0,2}\s+E0|block(?:s|ed|ing)?(?:\s+\w+){0,2}\s+E0|"
-    r"prevent(?:s|ed|ing)?(?:\s+\w+){0,2}\s+E0|`E0`)",
+    r"(?:zero[-\s]+`?E0`?|no\s+`?E0`?|ban(?:s|ned|ning)?(?:\s+\S+){0,2}\s+`?E0`?|banned|eliminat(?:ed|ing)|reject(?:s|ed)?|not\s+use\s+`?E0`?|"
+    r"flags?(?:\s+\S+){0,3}\s+`?E0`?|forbid(?:s|ding)?(?:\s+\S+){0,2}\s+`?E0`?|"
+    r"prohibit(?:s|ed|ing)?(?:\s+\S+){0,2}\s+`?E0`?|block(?:s|ed|ing)?(?:\s+\S+){0,2}\s+`?E0`?|"
+    r"prevent(?:s|ed|ing)?(?:\s+\S+){0,2}\s+`?E0`?|(?:ungrounded|unverified)\s+`?E0`?|without\s+`?E0`?|"
+    r"`?E0`?\s+(?:claims?\s+(?:banned|forbidden|prohibited|rejected|are\s+forbidden)|tier\s+is\s+(?:strictly\s+)?forbidden|is\s+banned|hype|slop|fabrication|fabricated))",
     re.IGNORECASE,
 )
 LIMITATION_SECTION_RE = re.compile(
@@ -379,12 +380,15 @@ def compute_paper_citation_metrics(workspace: Path, data: dict[str, Any]) -> dic
     text = tex_path.read_text(encoding="utf-8")
     cited_keys: list[str] = []
     banned_outside_lim: list[str] = []
-    in_limitations = False
+    in_limitations_sec = False
+    in_limitations_sub = False
     for raw_line in text.splitlines():
         if re.match(r"^\s*\\section\*?\{", raw_line):
-            in_limitations = bool(LIMITATION_SECTION_RE.search(raw_line))
-        elif re.match(r"^\s*\\subsection\*?\{", raw_line) and LIMITATION_SECTION_RE.search(raw_line):
-            in_limitations = True
+            in_limitations_sec = bool(LIMITATION_SECTION_RE.search(raw_line))
+            in_limitations_sub = False
+        elif re.match(r"^\s*\\subsection\*?\{", raw_line):
+            in_limitations_sub = bool(LIMITATION_SECTION_RE.search(raw_line))
+        in_limitations = in_limitations_sec or in_limitations_sub
         for match in LATEX_CITE_RE.finditer(raw_line):
             for part in match.group(1).split(","):
                 key = part.strip()

@@ -5,9 +5,17 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: max-agent-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -23,17 +31,13 @@ jobs:
           cmp -s hooks.json .agents/hooks.json
           cmp -s hooks.json skills/max-agent/assets/hooks.json
 
-      - name: Run Python unittest suite
-        run: python3 -m unittest discover -s tests
+      - name: Verify deterministic figures and release hygiene
+        run: |
+          python3 evals/render_figures.py --verify
+          python3 evals/checks/release_hygiene.py --strict
 
-      - name: Run max-agent isolated self-audit with hook verification
-        run: python3 skills/max-agent/scripts/agy_max_audit.py all --workspace . --isolated --verify-hooks-behavior --fail-on-warn
+      - name: Run unified 5-layer eval loop, unit tests, audit, benchmark, ICM links, and monotonic ratchet
+        run: python3 evals/run_eval_loop.py run --mode ci --verify
 
-      - name: Run 7-suite deterministic benchmark
-        run: python3 benchmarks/run_max_agent_benchmark.py --verify
-
-      - name: Verify ICM links and graph integrity
-        run: python3 -I _tools/links.py
-
-      - name: Verify unified 5-layer eval loop and monotonic ratchet
-        run: python3 evals/run_eval_loop.py run --mode ci --verify --skip-tests
+      - name: Verify read-only eval run left clean working tree
+        run: git diff --exit-code

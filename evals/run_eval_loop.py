@@ -40,22 +40,31 @@ def _run_py(cmd: list[str], workspace: Path, env_extra: dict[str, str] | None = 
 def check_monotonic_ratchet(
     floors: dict[str, Any],
     metrics: dict[str, Any],
+    *,
+    skip_keys: set[str] | None = None,
 ) -> list[str]:
     failures: list[str] = []
     f = floors.get("floors", {})
+    allowed_skip = skip_keys or set()
 
     def _check_min(metric_key: str, floor_key: str) -> None:
-        val = metrics.get(metric_key)
         floor = f.get(floor_key)
-        if val is None or floor is None:
+        if floor is None or metric_key in allowed_skip:
+            return
+        val = metrics.get(metric_key)
+        if val is None:
+            failures.append(f"Ratchet missing required metric: {metric_key} (floor {floor_key}={floor})")
             return
         if float(val) < float(floor):
             failures.append(f"Ratchet regression: {metric_key}={val} < floor {floor_key}={floor}")
 
     def _check_max(metric_key: str, floor_key: str) -> None:
-        val = metrics.get(metric_key)
         floor = f.get(floor_key)
-        if val is None or floor is None:
+        if floor is None or metric_key in allowed_skip:
+            return
+        val = metrics.get(metric_key)
+        if val is None:
+            failures.append(f"Ratchet missing required metric: {metric_key} (cap {floor_key}={floor})")
             return
         if float(val) > float(floor):
             failures.append(f"Ratchet regression: {metric_key}={val} > cap {floor_key}={floor}")
@@ -72,7 +81,7 @@ def check_monotonic_ratchet(
     _check_max("icm_broken_links", "icm_broken_links_max")
     _check_min("corpus_dev_pass_rate", "corpus_dev_pass_rate_min")
     _check_min("corpus_holdout_pass_rate", "corpus_holdout_pass_rate_min")
-    if metrics.get("paper_present") and metrics.get("paper_citation_f1") is not None:
+    if metrics.get("paper_present"):
         _check_min("paper_citation_f1", "paper_citation_f1_min")
 
     return failures
@@ -137,6 +146,10 @@ def run_eval_loop(
         for w in sub.get("warnings", []):
             warnings.append(f"[{label}] {w}")
 
+    rc_fig, out_fig, err_fig = _run_py(["evals/render_figures.py", "--verify"], workspace)
+    if rc_fig != 0:
+        errors.append(f"[figures] render_figures --verify failed: {(out_fig + err_fig).strip()[:400]}")
+
     layers["layer1"] = {
         "provenance_ok": prov_res["ok"],
         "source_count": prov_res.get("source_count", 0),
@@ -144,6 +157,7 @@ def run_eval_loop(
         "metrics_sync_ok": metrics_res["ok"],
         "hygiene_ok": hygiene_res["ok"],
         "release_hygiene_ok": release_res["ok"],
+        "figures_ok": rc_fig == 0,
         "always_on_tokens": metrics_res.get("facts", {}).get("always_on_tokens"),
     }
 
@@ -245,7 +259,10 @@ def run_eval_loop(
     ratchet_failures: list[str] = []
     if floors_path.is_file():
         floors = json.loads(floors_path.read_text(encoding="utf-8"))
-        ratchet_failures = check_monotonic_ratchet(floors, observed_metrics)
+        skip_keys: set[str] = set()
+        if skip_tests or os.environ.get("MAX_AGENT_EVAL_SKIP_UNITTEST") == "1":
+            skip_keys.add("unit_tests_run")
+        ratchet_failures = check_monotonic_ratchet(floors, observed_metrics, skip_keys=skip_keys)
         errors.extend(ratchet_failures)
     layers["layer4_ratchet"] = {"ok": not ratchet_failures, "failures": ratchet_failures}
 
@@ -336,14 +353,15 @@ def main(argv: list[str] | None = None) -> int:
     p_run = sub.add_parser("run", help="Run evaluation layers")
     p_run.add_argument("--workspace", default=".")
     p_run.add_argument("--mode", choices=("ci", "deep"), default="ci")
-    p_run.add_argument("--verify", action="store_true")
+    p_run.add_argument("--verify", action="store_true", help="Read-only verification mode (does not mutate eval_latest.json unless --write-report is also passed)")
+    p_run.add_argument("--write-report", action="store_true", help="Write evaluation report JSON to --output even when --verify is set")
     p_run.add_argument("--prose-strict", action=argparse.BooleanOptionalAction, default=True)
     p_run.add_argument("--metrics-strict", action=argparse.BooleanOptionalAction, default=True)
     p_run.add_argument("--headlines-strict", action=argparse.BooleanOptionalAction, default=True)
     p_run.add_argument("--check-urls", action="store_true")
     p_run.add_argument("--fail-on-warn", action="store_true")
     p_run.add_argument("--skip-tests", action="store_true")
-    p_run.add_argument("--output", default="evals/results/eval_latest.json")
+    p_run.add_argument("--output", default=None, help="Output report JSON path (default: evals/results/eval_latest.json when not in --verify mode)")
     p_run.add_argument("--json", action="store_true")
 
     p_grad = sub.add_parser("graduate", help="Record or resolve an entry in evals/ledger.jsonl")
@@ -363,7 +381,13 @@ def main(argv: list[str] | None = None) -> int:
     workspace = Path(args.workspace).resolve()
 
     if args.cmd == "run":
-        out_path = (workspace / args.output) if not Path(args.output).is_absolute() else Path(args.output)
+        out_path: Path | None
+        if args.output is not None:
+            out_path = (workspace / args.output) if not Path(args.output).is_absolute() else Path(args.output)
+        elif args.verify and not args.write_report:
+            out_path = None
+        else:
+            out_path = workspace / "evals" / "results" / "eval_latest.json"
         res = run_eval_loop(
             workspace,
             mode=args.mode,

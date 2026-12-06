@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Max-Agent SessionStart pre-flight routing fence hook for Google Antigravity.
 
-Python 3.12 stdlib-only port of Burnrate's `session-fence.mjs`. Inspects
+Python 3.12 stdlib-only port of Burnrate `session-fence.mjs`. Inspects
 `modelName` and `lastUserInput` once at conversation startup (preserving prompt
 caching) and emits a single plain-string `ephemeralMessage` only when a likely
 quota leak is detected. Emits `{}` (0 injected tokens) for right-sized sessions,
@@ -48,11 +48,12 @@ TRIVIAL_TASK_RE = re.compile(
 
 TRIVIAL_OVERRIDE_RE = re.compile(
     r"(?:^\s*(?:rename|format\s+(?:the\s+|this\s+)?(?:code|file|files|doc|docs|markdown)\b|"
-    r"update\s+(?:button|padding|alignment|label|copy|whitespace)\b)"
-    r"|\b(?:fix\s+(?:a\s+|the\s+)?typos?|typos?|rename\s+(?:var|variable|helper|function|method|symbol|file|foo|bar)|"
-    r"commit\s+message|pr\s+description|changelog|gitignore|quick\s+question|one-liner|"
+    r"update\s+(?:button|padding|alignment|label|copy|whitespace)\b|"
+    r"(?:fix|correct)\s+(?:a\s+|the\s+|this\s+)?(?:typo|typos|spelling|whitespace)\b)"
+    r"|\b(?:fix\s+(?:a\s+|the\s+)?typos?|rename\s+(?:var|variable|helper|function|method|symbol|file|foo|bar)|"
+    r"commit\s+message|pr\s+description|update\s+changelog|edit\s+gitignore|quick\s+question|one-liner|"
     r"lint\s+fix|prettier|eslint|what\s+does|how\s+do\s+i|explain\s+this\s+line|"
-    r"syntax\s+check|check\s+syntax|spelling|whitespace)\b)",
+    r"syntax\s+check|check\s+syntax)\b)",
     re.IGNORECASE,
 )
 
@@ -82,7 +83,7 @@ def is_heavy_reasoning_prompt(prompt: str) -> bool:
 
 
 def _fence(message: str) -> dict[str, Any]:
-    """Return a plain-string ephemeralMessage step (never metadata.user_markdown)."""
+    """Return a plain-string ephemeralMessage step."""
     return {"injectSteps": [{"ephemeralMessage": message}]}
 
 
@@ -111,11 +112,16 @@ def evaluate_session(
     if not model_name:
         return {}
 
+    raw_effort = payload.get("thinkingEffort") or payload.get("effort")
+    effort = raw_effort.strip().lower() if isinstance(raw_effort, str) else ""
+    is_xhigh = bool(XHIGH_OR_MAX_RE.search(model_name)) or effort in ("xhigh", "extra-high", "extra_high", "max")
+    is_light_effort = effort in ("low", "medium")
+
     raw_prompt = payload.get("lastUserInput")
     prompt = raw_prompt.strip() if isinstance(raw_prompt, str) else ""
 
     # Already running Orchestrator, Hydrogen, Flash, or low/medium effort.
-    if LIGHT_OR_ORCHESTRATED_MODEL_RE.search(model_name) and not XHIGH_OR_MAX_RE.search(model_name):
+    if (LIGHT_OR_ORCHESTRATED_MODEL_RE.search(model_name) or is_light_effort) and not is_xhigh:
         return {}
 
     is_heavy_reasoning = is_heavy_reasoning_prompt(prompt)
@@ -129,9 +135,10 @@ def evaluate_session(
     )
 
     # Fence 1: xhigh / extra-high / max effort on non-heavy-reasoning tasks (+72% cost vs high).
-    if XHIGH_OR_MAX_RE.search(model_name) and not is_heavy_reasoning:
+    if is_xhigh and not is_heavy_reasoning:
+        label = f"{model_name} ({effort})" if effort and not XHIGH_OR_MAX_RE.search(model_name) else model_name
         return _fence(
-            f"[Max-Agent fence] Active model is `{model_name}` (+72% cost vs `high`). "
+            f"[Max-Agent fence] Active model is `{label}` (+72% cost vs `high`). "
             "If this task does not require deep architecture, science, or tricky root-cause reasoning, "
             "mention briefly that switching to `high` (`/effort high` or Model picker) saves ~42% quota, "
             "and offload read-only codebase scans to `@repo-scout` (flash) or diff checks to `@diff-reviewer` (flash)."
@@ -146,11 +153,11 @@ def evaluate_session(
             f"[Max-Agent fence] Active model is standalone `{model_name}` for a broad parallel sweep. "
             "Prefer `/run-workflow` with `flash`/`flash_lite` workers (or `@repo-scout` for read-only discovery) "
             "instead of scanning everything in one thread or spawning `/swarm`. "
-            'Apply "Files, not telephone": write long findings to disk and pass only file paths + compact summaries.'
+            "Apply \"Files, not telephone\": write long findings to disk and pass only file paths + compact summaries."
         )
 
     # Fence 3: Standalone frontier model on trivial/short one-shot work.
-    if is_trivial:
+    if is_trivial and not is_heavy_reasoning:
         return _fence(
             f"[Max-Agent fence] Active model is standalone `{model_name}` for a short/routine prompt. "
             "Answer directly in one pass without spawning subagents (avoid parent orchestration tax). "

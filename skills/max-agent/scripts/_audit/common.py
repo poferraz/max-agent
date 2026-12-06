@@ -643,20 +643,37 @@ def load_transcripts_once(
     extra_transcript_dirs: list[Path] | None = None,
     cache: dict[Path, dict[str, Any]] | None = None,
 ) -> tuple[list[Path], list[dict[str, Any]]]:
-    """Discover and parse transcript.jsonl files once, reusing an optional session cache."""
-    candidate_dirs = [d for d in [transcripts_dir, *(extra_transcript_dirs or [])] if d is not None]
-    existing_dirs = [d for d in candidate_dirs if d.exists() and d.is_dir()]
-    if not existing_dirs:
-        return [], []
-
+    """Discover and parse transcript.jsonl files once (or a single file path), reusing an optional session cache."""
+    candidate_paths = [d for d in [transcripts_dir, *(extra_transcript_dirs or [])] if d is not None]
+    existing_roots: list[Path] = []
     seen_transcripts: set[Path] = set()
     transcript_files: list[Path] = []
-    for root_dir in existing_dirs:
-        for t_path in sorted(root_dir.rglob("transcript.jsonl")):
-            resolved = t_path.resolve()
-            if resolved not in seen_transcripts:
-                seen_transcripts.add(resolved)
-                transcript_files.append(t_path)
+    for cand in candidate_paths:
+        try:
+            if not cand.exists():
+                continue
+            if cand.is_file():
+                existing_roots.append(cand)
+                resolved = cand.resolve()
+                if resolved not in seen_transcripts:
+                    seen_transcripts.add(resolved)
+                    transcript_files.append(cand)
+            elif cand.is_dir():
+                existing_roots.append(cand)
+                for t_path in sorted(cand.rglob("transcript.jsonl")):
+                    if not t_path.is_file():
+                        continue
+                    resolved = t_path.resolve()
+                    if resolved not in seen_transcripts:
+                        seen_transcripts.add(resolved)
+                        transcript_files.append(t_path)
+        except OSError:
+            continue
+
+    if not existing_roots:
+        return [], []
+    if not transcript_files:
+        return existing_roots, []
 
     loaded: list[dict[str, Any]] = []
     for t_path in transcript_files:
@@ -695,4 +712,4 @@ def load_transcripts_once(
         if parsed_records:
             loaded.append(entry)
 
-    return existing_dirs, loaded
+    return existing_roots, loaded

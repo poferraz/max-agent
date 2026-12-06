@@ -13,8 +13,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
@@ -23,6 +21,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,9 +31,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify figures and sync showcase assets
+      - name: Verify figures, release hygiene, and synced showcase assets
         run: |
           python3 evals/render_figures.py --verify
+          python3 evals/checks/release_hygiene.py --strict
           mkdir -p site/assets
           cp docs/assets/fig-*.svg site/assets/
           cp docs/assets/logo.svg site/assets/logo.svg
@@ -54,7 +54,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
