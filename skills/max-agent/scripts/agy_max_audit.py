@@ -77,6 +77,8 @@ from _audit.autofix import (  # noqa: E402, F401
     run_autofix,
 )
 from _audit.session_route import (  # noqa: E402, F401
+    compute_cost_trend,
+    format_cost_trend_report,
     run_route_audit,
     run_session_autopsy,
 )
@@ -127,6 +129,12 @@ def _add_common_flags(parser: argparse.ArgumentParser, use_suppress: bool) -> No
         type=int,
         default=_d(None),
         help="Limit transcript scans to the N most recently modified matching sessions",
+    )
+    parser.add_argument(
+        "--trend",
+        action="store_true",
+        default=_d(False),
+        help="Aggregate multi-session transcript metrics chronologically by UTC date (E3-model proxy units)",
     )
     parser.add_argument(
         "--prompt",
@@ -205,6 +213,7 @@ def build_parser() -> argparse.ArgumentParser:
         ("prompt-audit", "Audit always-on GEMINI.md/AGENTS.md, duplicate global files, rules, agents, skills, and MCP weight."),
         ("output-audit", "Audit test/hook/manifest configs for sub-threshold noisy test commands."),
         ("session-autopsy", "Inspect transcript.jsonl sessions for >30-turn bloat, large outputs, and swaps."),
+        ("cost-trend", "Aggregate multi-session transcript cache-hit %, ping-pong swap rate, and E3-model units by UTC date."),
         ("route-audit", "Audit pre-flight model/effort, agents/*.md tiers, and transcript routing/delegation leaks."),
         ("safety-audit", "Audit hooks.json parity, JSON-stdout contracts, Stop caps, reversibility gates, and plugin.json."),
         ("all", "Run prompt-audit, output-audit, session-autopsy, route-audit, and safety-audit (default)."),
@@ -263,6 +272,9 @@ def format_human_report(report: dict[str, Any]) -> str:
             f"[session-autopsy] transcripts_dir={sa['transcripts_dir']} | "
             f"sessions_scanned={sa['sessions_scanned']}"
         )
+
+    if "cost_trend" in report and report["cost_trend"] is not None:
+        lines.append(format_cost_trend_report(report["cost_trend"]))
 
     if "route_audit" in report and report["route_audit"] is not None:
         ra = report["route_audit"]
@@ -392,16 +404,28 @@ _STARTER_IGNORE = """# max-agent audit suppressions (.agyauditignore)
 """
 
 
+def _load_bundled_hooks_text() -> str:
+    hooks_src = _SCRIPT_DIR.parent / "assets" / "hooks.json"
+    if hooks_src.is_file():
+        return hooks_src.read_text(encoding="utf-8")
+    root_hooks = _SCRIPT_DIR.parent.parent.parent / "hooks.json"
+    if root_hooks.is_file():
+        return root_hooks.read_text(encoding="utf-8")
+    if _SCRIPT_DIR.is_file():
+        import zipfile
+
+        with zipfile.ZipFile(_SCRIPT_DIR, "r") as zf:
+            if "assets/hooks.json" in zf.namelist():
+                return zf.read("assets/hooks.json").decode("utf-8")
+    raise FileNotFoundError(f"Bundled hooks.json template not found near {_SCRIPT_DIR}")
+
+
 def run_init_workspace(workspace: Path, *, dry_run: bool = False, force: bool = False) -> dict[str, Any]:
     """Bootstrap .agents/hooks.json and starter .agyauditignore in target workspace."""
-    hooks_src = _SCRIPT_DIR.parent / "assets" / "hooks.json"
-    if not hooks_src.is_file():
-        hooks_src = _SCRIPT_DIR.parent.parent.parent / "hooks.json"
-    if not hooks_src.is_file():
-        raise FileNotFoundError(f"Bundled hooks.json template not found near {_SCRIPT_DIR}")
+    hooks_text = _load_bundled_hooks_text()
 
     targets = [
-        (workspace / ".agents" / "hooks.json", hooks_src.read_text(encoding="utf-8")),
+        (workspace / ".agents" / "hooks.json", hooks_text),
         (workspace / ".agyauditignore", _STARTER_IGNORE),
     ]
     actions: list[dict[str, str]] = []
@@ -430,6 +454,7 @@ def run_init_workspace(workspace: Path, *, dry_run: bool = False, force: bool = 
 
 def _run_audits(args: argparse.Namespace, workspace: Path, gemini_home: Path) -> dict[str, Any]:
     command = args.command or "all"
+    want_trend = bool(getattr(args, "trend", False) or command == "cost-trend")
     explicit_transcript_arg = args.transcript or args.transcripts
     if explicit_transcript_arg:
         transcripts_dir = Path(explicit_transcript_arg).expanduser().resolve()
@@ -456,7 +481,7 @@ def _run_audits(args: argparse.Namespace, workspace: Path, gemini_home: Path) ->
     if command in ("output-audit", "all"):
         output_res = run_output_audit(workspace)
         all_findings.extend(output_res["findings"])
-    if command in ("session-autopsy", "all"):
+    if command in ("session-autopsy", "cost-trend", "all"):
         autopsy_res = run_session_autopsy(
             transcripts_dir,
             extra_transcript_dirs=extra_transcript_dirs,
@@ -464,6 +489,7 @@ def _run_audits(args: argparse.Namespace, workspace: Path, gemini_home: Path) ->
             since_date=getattr(args, "since", None),
             session_filter=getattr(args, "session", None),
             limit=getattr(args, "limit", None),
+            include_trend=want_trend,
         )
         all_findings.extend(autopsy_res["findings"])
     if command in ("route-audit", "all"):
@@ -522,6 +548,8 @@ def _run_audits(args: argparse.Namespace, workspace: Path, gemini_home: Path) ->
         if args.isolated and not explicit_transcript_arg:
             autopsy_res["transcripts_dir"] = "<isolated>"
         report["session_autopsy"] = autopsy_res
+        if want_trend and "cost_trend" in autopsy_res:
+            report["cost_trend"] = autopsy_res["cost_trend"]
     if route_res is not None:
         if args.isolated and not explicit_transcript_arg:
             route_res["transcripts_dir"] = "<isolated>"

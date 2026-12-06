@@ -65,8 +65,8 @@ class AutofixTests(unittest.TestCase):
         # Two hooks files with parity drift
         canonical_hooks = json.dumps({"max-agent-post-edit": {"PostToolUse": []}}, indent=2) + "\n"
         drifted_hooks = json.dumps({"max-agent-post-edit": {"PostToolUse": [{"matcher": "old"}]}}, indent=2) + "\n"
-        (root / "hooks.json").write_text(canonical_hooks, encoding="utf-8")
-        (root / ".agents" / "hooks.json").write_text(drifted_hooks, encoding="utf-8")
+        (root / "hooks.json").write_text(canonical_hooks, encoding="utf-8", newline="\n")
+        (root / ".agents" / "hooks.json").write_text(drifted_hooks, encoding="utf-8", newline="\n")
 
         # Always-on AGENTS.md must NEVER be modified by autofix
         (root / "AGENTS.md").write_text("# Agents\nRun `pytest` carefully.\n", encoding="utf-8")
