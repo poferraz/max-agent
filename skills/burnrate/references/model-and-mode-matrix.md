@@ -72,7 +72,7 @@ These empirical results hold across Gemini, Claude, GPT, and open-weight models:
 
 - **Token cost ladder (Anthropic, Jun 2025):** Single agents burn **`~4x`** chat tokens; multi-agent systems burn **`~15x`** chat tokens (`~3.75x` a single agent). On BrowseComp, token usage explained **`80%`** of variance (`95%` with tool calls + model choice), while parallel fan-out cut wall-clock research time by **up to `90%`** (`+90.2%` gain).
 - **Parallel win vs. sequential penalty (Google Research & MIT, *Towards a Science of Scaling Agent Systems*, Dec 2025 / Jan 2026 — 180 configs):**
-  - Centralized lead+worker orchestration improved parallelizable tasks (Finance-Agent) by **`+80.9%`**.
+  - Centralized lead+worker orchestration improved parallelizable tasks (Finance-Agent) by **`+80.8%`**.
   - On strict sequential tasks (PlanCraft), **every multi-agent variant degraded performance by `-39%` to `-70%`** due to coordination fragmentation and tool-density tax (`16+` tools).
   - Uncoordinated parallel agents amplified errors **`17.2x`**, while centralized orchestration contained amplification to **`4.4x`**.
 - **Context Rot (Chroma Research, Jul 2025):** Across 18 frontier models, recall and reasoning accuracy degrade as input context grows—well before nominal limits. Clean-context subagents win by acting as **context-compression filters**.

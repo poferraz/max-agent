@@ -94,7 +94,8 @@
       "priority": "P0",
       "banned_from_headlines": false,
       "scoped_claims": [
-        "Positions Gemini 4 Hydrogen (Flash tier) as a fast, low-cost agentic model suited to bounded exploration, verification, and subagent delegation."
+        "Positions Gemini 4 Hydrogen (Flash tier) as a fast, low-cost agentic model suited to bounded exploration, verification, and subagent delegation.",
+        "Reports ~24% less quota usage and ~19% faster completion on Google's Carbon+Hydrogen Orchestrator benchmark when Hydrogen executes bounded multi-turn work."
       ],
       "limitations": [
         "Vendor announcement; real-world savings depend on keeping subagent contexts concise and scoped."
@@ -605,7 +606,8 @@
       "priority": "P0",
       "banned_from_headlines": false,
       "scoped_claims": [
-        "Provides empirical motivation for bounded orchestrator-subagent architectures, explicit effort/search budgets, and condensed subagent handoffs rather than unbounded fan-out."
+        "Provides empirical motivation for bounded orchestrator-subagent architectures, explicit effort/search budgets, and condensed subagent handoffs rather than unbounded fan-out.",
+        "Reports multi-agent research architectures consuming ~15x chat tokens versus ~4x for single-agent runs (3.75x fan-out ratio), motivating the 15x Gate before spawning parallel swarms."
       ],
       "limitations": [
         "Evaluated on open-ended web research tasks rather than tightly coupled local software edits."
@@ -710,7 +712,8 @@
       "priority": "P1",
       "banned_from_headlines": false,
       "scoped_claims": [
-        "Reports independent latency, throughput, and aggregate intelligence benchmarks for Gemini 4 Neon across reasoning settings."
+        "Reports independent latency, throughput, and aggregate intelligence benchmarks for Gemini 4 Neon across reasoning settings.",
+        "Provides independent API cost/effort sensitivity data motivating the relative effort scaling ladder (low 1x, medium 2.5x, high 5x, xhigh 8.6x = +72% vs high)."
       ],
       "limitations": [
         "Standardized benchmark suite averages can diverge from specialized repo-editing workflows."
@@ -836,7 +839,8 @@
       "priority": "P0",
       "banned_from_headlines": false,
       "scoped_claims": [
-        "Specifies uniform analytical pricing multipliers, warm TTL bounds, and R1-R7 sensitivity parameters yielding normalized relative_cost_vs_r6 ratios without unverified dollar or 5-hour quota claims."
+        "Specifies uniform analytical pricing multipliers, warm TTL bounds, and R1-R8 sensitivity parameters yielding normalized relative_cost_vs_r6 ratios without unverified dollar or 5-hour quota claims.",
+        "Parameterizes 0.05x primary / 0.10x conservative cache-read weights, 1.72x xhigh and 3.75x swarm multipliers, and analytical <120K healthy-burst versus >150K ping-pong swap sensitivity thresholds."
       ],
       "limitations": [
         "Analytical sensitivity model (E3-model); exact billing savings depend on provider cache discounts and real session turn distributions."

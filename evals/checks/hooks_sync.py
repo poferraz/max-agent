@@ -80,8 +80,6 @@ def load_hook_policy(policy_path: Path) -> dict[str, Any]:
 
 
 def build_hooks_dict(hooks_src_dir: Path = HOOKS_SRC_DIR, policy: dict[str, Any] | None = None) -> dict[str, Any]:
-    if "'" in POST_TOOL_USE_SRC:
-        raise ValueError("Built-in hook inline source must not contain single quotes")
     pol = policy or {}
     ws_root = hooks_src_dir.parent.parent
     session_fence_src = ws_root / "skills" / "max-agent" / "scripts" / "session_fence.py"
@@ -115,6 +113,13 @@ def build_hooks_dict(hooks_src_dir: Path = HOOKS_SRC_DIR, policy: dict[str, Any]
     session_cmd = _compile_inline_py(session_fence_src)
     pre_cmd = _compile_inline_py(hooks_src_dir / "pre_tool_cmd.py", pre_cmd_repl or None)
     pre_file = _compile_inline_py(hooks_src_dir / "pre_tool_file.py", pre_file_repl or None)
+    post_edit_src = hooks_src_dir / "post_tool_edit.py"
+    if post_edit_src.is_file():
+        post_cmd = _compile_inline_py(post_edit_src)
+    else:
+        if "'" in POST_TOOL_USE_SRC:
+            raise ValueError("Built-in hook inline source must not contain single quotes")
+        post_cmd = f"python3 -c '{POST_TOOL_USE_SRC}'"
     stop_cmd = _compile_inline_py(hooks_src_dir / "stop_hook.py", stop_repl or None)
 
     return {
@@ -158,7 +163,7 @@ def build_hooks_dict(hooks_src_dir: Path = HOOKS_SRC_DIR, policy: dict[str, Any]
                     "hooks": [
                         {
                             "type": "command",
-                            "command": f"python3 -c '{POST_TOOL_USE_SRC}'",
+                            "command": post_cmd,
                             "timeout": 15,
                         }
                     ],

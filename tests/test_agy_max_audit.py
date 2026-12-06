@@ -2954,6 +2954,46 @@ class TestAgyMaxAudit(unittest.TestCase):
             self.assertTrue(any(r["ruleId"] == "AGGRESSIVE_LEGACY_DIRECTIVES" for r in results))
             self.assertEqual(results[0]["locations"][0]["physicalLocation"]["artifactLocation"]["uri"], "AGENTS.md")
 
+    def test_post_tool_use_prefix_wipe_guard_and_kill_switch(self) -> None:
+        hooks = json.loads((REPO_ROOT / "hooks.json").read_text(encoding="utf-8"))
+        post_cmd = hooks["max-agent-post-edit"]["PostToolUse"][0]["hooks"][0]["command"]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "AGENTS.md").write_text("# Root instructions\n", encoding="utf-8")
+            (ws / "map").mkdir()
+            (ws / "map" / "AGENTS.md").write_text("# Nested ICM card\n", encoding="utf-8")
+            rules_dir = ws / ".agents" / "rules"
+            rules_dir.mkdir(parents=True)
+            (rules_dir / "scoped.md").write_text("---\ntrigger: model_decision\n---\nScoped.\n", encoding="utf-8")
+            (rules_dir / "always.md").write_text("---\ntrigger: always_on\n---\nAlways.\n", encoding="utf-8")
+
+            def invoke(target: str, env_override: dict[str, str] | None = None) -> tuple[dict, str]:
+                env = os.environ.copy()
+                env.pop("MAX_AGENT_DISABLE_HOOK", None)
+                env.pop("BURNRATE_DISABLE_HOOK", None)
+                if env_override:
+                    env.update(env_override)
+                payload = json.dumps({"cwd": str(ws), "toolCall": {"name": "replace_file_content", "args": {"TargetFile": target}}})
+                res = subprocess.run(post_cmd, shell=True, input=payload, capture_output=True, text=True, check=False, env=env)
+                self.assertEqual(res.returncode, 0, res.stderr + res.stdout)
+                self.assertNotIn("user_markdown", res.stdout)
+                return json.loads(res.stdout), res.stdout
+
+            self.assertEqual(invoke(str(ws / "mod.py"))[0], {})
+            self.assertEqual(invoke(str(ws / "map" / "AGENTS.md"))[0], {})
+            self.assertEqual(invoke(str(rules_dir / "scoped.md"))[0], {})
+
+            root_out, _ = invoke(str(ws / "AGENTS.md"))
+            self.assertIn("injectSteps", root_out)
+            self.assertIn("/compact", root_out["injectSteps"][0]["ephemeralMessage"])
+
+            always_out, _ = invoke(str(rules_dir / "always.md"))
+            self.assertIn("injectSteps", always_out)
+            self.assertIn("always.md", always_out["injectSteps"][0]["ephemeralMessage"])
+
+            self.assertEqual(invoke(str(ws / "AGENTS.md"), {"MAX_AGENT_DISABLE_HOOK": "1"})[0], {})
+
 
 if __name__ == "__main__":
     unittest.main()

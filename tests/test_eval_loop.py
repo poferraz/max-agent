@@ -344,6 +344,20 @@ class EvalLoopTests(unittest.TestCase):
             self.assertEqual(res_stop.returncode, 0, res_stop.stderr)
             self.assertEqual(json.loads(res_stop.stdout), {"decision": "stop"})
 
+    def test_registry_grounds_headline_thresholds_on_non_banned_sources(self) -> None:
+        registry = json.loads((REPO_ROOT / "sources" / "registry.json").read_text(encoding="utf-8"))
+        claims_blob = "\n".join(
+            claim
+            for src in registry.get("sources", [])
+            if not src.get("banned")
+            for claim in src.get("scoped_claims", [])
+        )
+        for token in ("120K", "150K", "15x", "24%", "19%", "8.6x", "0.05x", "80.8%"):
+            self.assertIn(token, claims_blob, f"Headline metric {token!r} missing from non-banned scoped_claims")
+
+        for md in (REPO_ROOT / "skills").rglob("*.md"):
+            self.assertNotIn("80.9%", md.read_text(encoding="utf-8"), f"Stale 80.9% typo in {md}")
+
 
 if __name__ == "__main__":
     unittest.main()
