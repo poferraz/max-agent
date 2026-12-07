@@ -6,7 +6,7 @@ cluster: plugin
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: aa1c56b
+verified_commit: 7186e6c
 entity: agents/repo-scout.md
 ---
 
@@ -26,7 +26,7 @@ Frontier sessions suffer Context Rot when absorbing raw search dumps and self-re
 - **`agents/provenance-reviewer.md` (`1-30`):** `model: flash`, `commandExecutionPolicy: off`, strictly read-only provenance, anti-slop, numeric-parity, and hygiene reviewer checking claims against evidence tiers (`sources/registry.json` when present).
 - **Audit & Suite 4 enforcement:** `agy_max_audit.py` inspects `agents/*.md` in `prompt-audit` (`_discover_agents` in `_audit/common.py`) and flags frontier models or file-write tools (`write_file`, `edit_file`, `replace_file_content`, `multi_replace_file_content`) via `AGENT_SUBAGENT_MODEL_BLOAT` in `route-audit` (`_audit/session_route.py`), mirrored in `run_suite_4_contracts`.
 
-Citations: `agents/repo-scout.md:1-33`, `agents/diff-reviewer.md:1-31`, `agents/quota-auditor.md:1-30`, `agents/provenance-reviewer.md:1-30`, `agents/CONTEXT.md:1-20`, `skills/max-agent/scripts/_audit/common.py:532-605`, `skills/max-agent/scripts/_audit/session_route.py:837-875`
+Citations: `agents/repo-scout.md:1-33`, `agents/diff-reviewer.md:1-31`, `agents/quota-auditor.md:1-30`, `agents/provenance-reviewer.md:1-30`, `agents/CONTEXT.md:1-20`, `skills/max-agent/scripts/_audit/common.py:573-644`, `skills/max-agent/scripts/_audit/session_route.py:1421-1500`
 
 ## Connected to
 
@@ -54,4 +54,3 @@ Citations: `agents/repo-scout.md:1-33`, `agents/diff-reviewer.md:1-31`, `agents/
 - Reviewer: [diff-reviewer.md](../../../agents/diff-reviewer.md)
 - Auditor: [quota-auditor.md](../../../agents/quota-auditor.md)
 - Provenance: [provenance-reviewer.md](../../../agents/provenance-reviewer.md)
-- Contract: [agents/CONTEXT.md](../../../agents/CONTEXT.md)

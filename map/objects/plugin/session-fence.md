@@ -6,7 +6,7 @@ cluster: plugin
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: 3a865e8
+verified_commit: 7186e6c
 entity: skills/max-agent/scripts/session_fence.py
 ---
 
@@ -20,16 +20,16 @@ Plugins cannot programmatically flip Antigravity's Model picker or `/effort`; in
 
 ## Shape
 
-- **Kill switches & fail-open (`89-120`, `172-192`):** Silences (`{}`) when `MAX_AGENT_DISABLE_HOOK` or `BURNRATE_DISABLE_HOOK` is `"1"`/`"true"`, when `modelName` is missing or light/orchestrated (`orchestrator`, `hydrogen`, `flash`, `lite`, `haiku`, `mini`, `nano`, `low`, `medium`), or on invalid/non-dict JSON stdin.
-- **Heavy-reasoning & inflections (`21-82`):** Matches `cryptograph[a-z]*` (`24`) and loop inflections (`36-41`), while `is_heavy_reasoning_prompt()` (`75-81`) applies `TRIVIAL_OVERRIDE_RE` (`49-57`) so mixed trivial/question prompts (`"Fix typo in our consensus architecture RFC"`) trigger Fence 1 (`+72%`) rather than false-exempting.
-- **4 plain-string `ephemeralMessage` fences (`131-169`):** Never emits `metadata.user_markdown`:
-  1. `xhigh` / `extra-high` / `max` (including `Claude Opus 5.5 (Max)`) on non-heavy-reasoning tasks -> `/effort high`, `@repo-scout`, `@diff-reviewer`.
+- **Kill switches & fail-open (`93-128`, `182-191`):** Silences (`{}`) when `MAX_AGENT_DISABLE_HOOK` or `BURNRATE_DISABLE_HOOK` is `"1"`/`"true"`, when `modelName` is missing or light/orchestrated (`orchestrator`, `hydrogen`, `flash`, `lite`, `haiku`, `mini`, `nano`, `low`, `medium`), or on invalid/non-dict JSON stdin.
+- **Heavy-reasoning & inflections (`21-85`):** Matches `cryptograph[a-z]*` (`24`) and loop inflections (`36-41`), while `is_heavy_reasoning_prompt()` (`79-85`) applies `TRIVIAL_OVERRIDE_RE` (`49-58`) so mixed trivial/question prompts (`"Fix typo in our consensus architecture RFC"`) trigger Fence 1 (`+72%`) rather than false-exempting.
+- **4 plain-string `ephemeralMessage` fences (`140-178`):** Never emits `metadata.user_markdown`:
+  1. `xhigh` / `extra-high` / `max` (including `Claude Opus 5.5 (Max)` and `gemini-4-pro-max`, while excluding `qwen-2.5-max`) on non-heavy-reasoning tasks -> `/effort high`, `@repo-scout`, `@diff-reviewer`.
   2. Standalone frontier (`neon`, `carbon`, `argon`, `opus`, `fable`, `mythos`, `pro`, `gpt-5`, `gpt-6`) on parallel sweeps -> `/run-workflow` (`flash`/`flash_lite`) + `Files, not telephone`.
   3. Standalone frontier on trivial/short (`<=90` chars) prompts -> one-pass direct reply without subagents, noting `Hydrogen` / `--effort low`.
   4. Standalone frontier on multi-file edit-test loops -> `@repo-scout`, `@diff-reviewer`, `Orchestrator (Neon)` (`<120K` `~24%` savings, warm `/compact` before `>120K-150K`).
 - **Shared heuristics (`_audit/common.py`, `_audit/session_route.py`):** `agy_max_audit.py` loads `session_fence.py` once via `@functools.lru_cache(maxsize=1)` and reuses patterns and `evaluate_session` for `route-audit` pre-flight checks.
 
-Citations: `skills/max-agent/scripts/session_fence.py:1-10`, `skills/max-agent/scripts/session_fence.py:21-82`, `skills/max-agent/scripts/session_fence.py:84-192`, `hooks.json:2-10`, `skills/max-agent/scripts/_audit/common.py:476-521`, `skills/max-agent/scripts/_audit/session_route.py:756-801`
+Citations: `skills/max-agent/scripts/session_fence.py:1-10`, `skills/max-agent/scripts/session_fence.py:21-85`, `skills/max-agent/scripts/session_fence.py:88-195`, `hooks.json:2-10`, `skills/max-agent/scripts/_audit/common.py:517-546`, `skills/max-agent/scripts/_audit/session_route.py:1375-1500`
 
 ## Connected to
 

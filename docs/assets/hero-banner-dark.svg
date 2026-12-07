@@ -16,7 +16,7 @@
   <text x="198" y="102" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="38" font-weight="600" letter-spacing="-0.8" fill="#E9EBDF">poferraz / max-agent</text>
   <rect x="646" y="70" width="114" height="34" rx="17" fill="#E9EBDF"/>
   <text x="703" y="92" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#151515">v3.3.0</text>
-  <text x="198" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15.5" fill="#B6B8AF">465t Prefix · Effort Routing · 4-Event Hooks · 5-Layer CI</text>
+  <text x="198" y="146" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15.5" fill="#B6B8AF">423t Prefix · Effort Routing · 4-Event Hooks · 5-Layer CI</text>
   <rect x="198" y="176" width="206" height="44" fill="#0E352C" stroke="#4DB89C" stroke-width="1"/>
   <text x="216" y="203" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#E9EBDF">E1: 157/157 HOOKS</text>
   <rect x="418" y="176" width="174" height="44" fill="#151515" stroke="#3F3F3D" stroke-width="1"/>
@@ -32,7 +32,7 @@
   <rect x="1046" y="96" width="52" height="32" fill="#DED2C0"/>
   <text x="1072" y="116" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#151515">QT</text>
   <rect x="1108" y="88" width="8" height="48" fill="#518DD2"/>
-  <text x="916" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#4DB89C">465t PACKED &lt;= 480t GUARD</text>
+  <text x="916" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#4DB89C">423t PACKED &lt;= 480t GUARD</text>
   <rect x="916" y="176" width="212" height="24" fill="#151515" stroke="#2E2F2D" stroke-width="1"/>
   <rect x="918" y="178" width="194" height="20" fill="#0E352C"/>
   <text x="926" y="192" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#E9EBDF">36 ICM ROUTES (&lt;8000t)</text>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>max-agent v3.3.0 | Context Budget Control, Execution Guardrails &amp; Reproducible Evaluation for Google Antigravity</title>
-  <meta name="description" content="Zero-dependency Python 3.12 plugin for Google Antigravity (agy): 465t always-on budget control, 157/157 compiled 4-event execution hooks, zero-E0 provenance across 47 sources, and a 5-layer continuous CI eval loop.">
+  <meta name="description" content="Zero-dependency Python 3.12 plugin for Google Antigravity (agy): 423t always-on budget control, 157/157 compiled 4-event execution hooks, zero-E0 provenance across 47 sources, and a 5-layer continuous CI eval loop.">
   <meta name="theme-color" content="#151515">
   <link rel="canonical" href="https://poferraz.github.io/max-agent/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
@@ -12,7 +12,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="poferraz/max-agent">
   <meta property="og:title" content="max-agent v3.3.0 | Bounded Context &amp; Verified Execution for Google Antigravity">
-  <meta property="og:description" content="465t always-on prefix ceiling, 1.0000 Rule F1 across 33 audit rules, 157/157 live execution hooks, 47 zero-E0 sources, and a 13-page technical report.">
+  <meta property="og:description" content="423t always-on prefix ceiling, 1.0000 Rule F1 across 33 audit rules, 157/157 live execution hooks, 47 zero-E0 sources, and a 15-page technical report.">
   <meta property="og:url" content="https://poferraz.github.io/max-agent/">
   <meta property="og:image" content="https://poferraz.github.io/max-agent/og-card.png">
   <meta property="og:image:width" content="1280">
@@ -43,7 +43,7 @@
         "@type": "ScholarlyArticle",
         "headline": "Max-Agent: Context Budget Control, Bounded Execution Guardrails, and Reproducible Evaluation for Agentic Coding",
         "author": { "@type": "Person", "name": "poferraz" },
-        "datePublished": "2026-12-05",
+        "datePublished": "2026-12-06",
         "url": "https://poferraz.github.io/max-agent/assets/max_agent_report.pdf"
       }
     ]
@@ -116,13 +116,13 @@
               <a class="btn btn-outline" href="#quickstart">
                 <span>30-SECOND QUICKSTART</span>
               </a>
-              <a id="read-paper-link" class="text-cta" href="#paper">Read 13-Page Paper &rarr;</a>
+              <a id="read-paper-link" class="text-cta" href="#paper">Read 15-Page Paper &rarr;</a>
             </div>
 
             <ul class="telemetry-line tabular" aria-label="Core verified metrics">
-              <li>465t Prefix</li>
+              <li>423t Prefix</li>
               <li>157/157 Hooks</li>
-              <li>150 Tests</li>
+              <li>198 Tests</li>
               <li>Zero Runtime Deps</li>
             </ul>
 
@@ -143,7 +143,7 @@
             <div class="topo-hud-bar" aria-hidden="true">
               <span id="hud-azimuth" class="hud-readout tabular">AZ 028°</span>
               <span id="hud-elevation" class="hud-readout tabular">EL 37°</span>
-              <span id="hud-route-pct" class="hud-readout tabular">PACKED 097%</span>
+              <span id="hud-route-pct" class="hud-readout tabular">PACKED 088%</span>
             </div>
 
             <div class="topo-canvas-wrap">
@@ -160,8 +160,8 @@
                   <span id="control-card-title" class="control-card-title">01 · Contiguous Prefix Heap</span>
                   <span id="control-card-tier" class="tier-chip" data-tier="E1">E1</span>
                 </div>
-                <p id="control-card-metric" class="control-card-meta tabular">465t / 480t Cap · 36 ICM Routes (&lt;8,000t)</p>
-                <p id="control-card-detail" class="control-card-meta">AGENTS.md and GEMINI.md pack flush inside 465 estimated tokens so prompt cache prefixes hold across long sessions.</p>
+                <p id="control-card-metric" class="control-card-meta tabular">423t / 480t Cap · 36 ICM Routes (&lt;8,000t)</p>
+                <p id="control-card-detail" class="control-card-meta">AGENTS.md and GEMINI.md pack flush inside 423 estimated tokens so prompt cache prefixes hold across long sessions.</p>
               </aside>
 
               <div id="topo-fallback" class="topo-fallback" hidden>
@@ -174,7 +174,7 @@
                   <rect x="362" y="156" width="80" height="98" fill="#DED2C0"/>
                   <rect x="456" y="128" width="12" height="126" fill="#518DD2"/>
                   <rect x="492" y="176" width="76" height="78" fill="#2B1516" stroke="#E05A58" stroke-dasharray="6 4"/>
-                  <text x="60" y="288" fill="#DED2C0" font-family="monospace" font-size="13.5">HEAP [0 .. 465t] &lt;= 480t GUARD · DRIFT PROBE QUARANTINED</text>
+                  <text x="60" y="288" fill="#DED2C0" font-family="monospace" font-size="13.5">HEAP [0 .. 423t] &lt;= 480t GUARD · DRIFT PROBE QUARANTINED</text>
                 </svg>
               </div>
             </div>
@@ -197,10 +197,10 @@
           <article class="survey-panel pillar-card" data-reveal style="--i: 0">
             <div class="pillar-top">
               <span class="pillar-num tabular">01</span>
-              <span class="tier-chip" data-tier="E1">465t / 480t</span>
+              <span class="tier-chip" data-tier="E1">423t / 480t</span>
             </div>
             <h3>Keep Prompt Caches Warm</h3>
-            <p>Always-on <code>AGENTS.md</code> and <code>GEMINI.md</code> files stay capped at <code>465</code> estimated tokens while workflows load lazily via <code>model_decision</code> rules (<code>&lt;600t</code> each) and quiet output discipline avoids log flood (<code>-16.1%</code> modeled cost in <code>R5</code>).</p>
+            <p>Always-on <code>AGENTS.md</code> and <code>GEMINI.md</code> files stay capped at <code>423</code> estimated tokens while workflows load lazily via <code>model_decision</code> rules (<code>&lt;600t</code> each) and quiet output discipline avoids log flood (<code>-16.1%</code> modeled cost in <code>R5</code>).</p>
           </article>
 
           <article class="survey-panel pillar-card" data-reveal style="--i: 1">
@@ -209,7 +209,7 @@
               <span class="tier-chip" data-tier="E1">157 / 157 LIVE</span>
             </div>
             <h3>Stop Hazardous Tool Calls Early</h3>
-            <p>Compiled 4-event handlers normalize nested shell wrappers (<code>env -S</code>, subshells), block <code>.env*</code> credential reads and forced <code>PLAN.md</code> commits at <code>65.54ms</code> median latency, and cap runaway <code>Stop</code> retries at <code>executionNum &gt;= 5</code>.</p>
+            <p>Compiled 4-event handlers normalize leading redirections and nested shell wrappers (<code>env -S</code>, <code>xargs -a</code>, <code>coproc</code>, stepped braces, heredocs), block <code>.env*</code> credential reads and forced <code>PLAN.md</code> commits at <code>109.82ms</code> mean latency (<code>129.96ms</code> p50 / <code>166.24ms</code> p95), and cap <code>Stop</code> retries at <code>executionNum &gt;= 5</code>.</p>
           </article>
 
           <article class="survey-panel pillar-card" data-reveal style="--i: 2">
@@ -218,7 +218,7 @@
               <span class="tier-chip" data-tier="E1">1.0000 RULE F1</span>
             </div>
             <h3>Ship Verified Repo Standards</h3>
-            <p><code>agy_max_audit.py</code> checks <code>33</code> static workspace rules in pure Python 3.12 stdlib (zero false positives across <code>50</code> repos), wired into <code>150</code> unit tests, <code>48</code> SHA-256 corpus traps, and automated SemVer release hygiene.</p>
+            <p><code>agy_max_audit.py</code> checks <code>33</code> static workspace rules in pure Python 3.12 stdlib (zero false positives across <code>50</code> repos), wired into <code>198</code> unit tests across <code>11</code> modules, <code>48</code> SHA-256 corpus traps, <code>1.0000</code> external <code>ood_public</code> F1, and automated SemVer release hygiene.</p>
           </article>
         </div>
       </div>
@@ -253,7 +253,7 @@
                 <span class="tier-chip" data-tier="E1">33 RULES</span>
               </div>
               <h3>max-agent CLI &amp; Telemetry</h3>
-              <p>Inspects workspace prompt prefixes, active MCP bloat, chatty test runners, and session swap patterns from <code>transcript.jsonl</code> at <code>4,642.6 turns/s</code>.</p>
+              <p>Inspects workspace prompt prefixes, active MCP bloat, chatty test runners, and session swap patterns from <code>transcript.jsonl</code> at <code>5,233.7 turns/s</code>.</p>
               <code class="reel-path">skills/max-agent/scripts/agy_max_audit.py</code>
             </li>
 
@@ -270,20 +270,20 @@
             <li class="reel-card">
               <div class="reel-card-head">
                 <span class="reel-idx tabular">03 · GUARDRAILS</span>
-                <span class="tier-chip" data-tier="E1">64,223 B PARITY</span>
+                <span class="tier-chip" data-tier="E1">60,947 B PARITY</span>
               </div>
               <h3>antigravity-optimizer Firewall</h3>
-              <p>Compiles readable Python modules into 3-way byte-identical <code>hooks.json</code> configs covering <code>SessionStart</code>, <code>PreToolUse</code>, <code>PostToolUse</code>, and <code>Stop</code>.</p>
+              <p>Compiles readable Python modules (with deterministic <code>zlib+base64</code> compression keeping <code>PreToolUse[0]</code> at <code>31,903 B</code> &lt; <code>32,767 B</code>) into 3-way byte-identical <code>hooks.json</code> configs covering all 4 lifecycle events.</p>
               <code class="reel-path">evals/hooks_src/ &rarr; hooks.json</code>
             </li>
 
             <li class="reel-card">
               <div class="reel-card-head">
                 <span class="reel-idx tabular">04 · CONTINUOUS CI</span>
-                <span class="tier-chip" data-tier="E1">150 TESTS</span>
+                <span class="tier-chip" data-tier="E1">198 TESTS</span>
               </div>
               <h3>5-Layer Eval &amp; Provenance Loop</h3>
-              <p>Enforces zero-<code>E0</code> provenance across <code>47</code> sources, <code>607</code> verified ICM graph links, anti-slop prose checks, and monotonic benchmark floor ratchets on every PR.</p>
+              <p>Enforces zero-<code>E0</code> provenance across <code>47</code> sources, <code>603</code> verified ICM link/input checks, anti-slop prose checks, and monotonic benchmark floor ratchets on every PR.</p>
               <code class="reel-path">evals/run_eval_loop.py run --mode ci --verify</code>
             </li>
           </ol>
@@ -308,7 +308,7 @@
           <div class="hook-console" aria-live="polite">
             <div class="hook-console-header">
               <span id="console-title" class="console-title">PreToolUse · pre_tool_cmd.py</span>
-              <span id="console-latency" class="console-latency tabular">DENY (exit 0) · 65.83 ms p50</span>
+              <span id="console-latency" class="console-latency tabular">DENY (exit 0) · 133.45 ms p50</span>
             </div>
             <div class="hook-console-body">
               <div class="console-pane">
@@ -369,10 +369,10 @@
 
         <div class="split-panels paper-top-grid" data-reveal style="--i: 1">
           <div class="survey-panel">
-            <h3>13-Page Technical Report (v3.3.0)</h3>
-            <p>Full publication covering bounded recursive shell normalization (Section 3.2), all <code>33</code> workspace audit rules, <code>5-layer</code> CI evaluation, and threats to validity. Stage 6 gate: <code>AgentReview 8.0/10 (Accept)</code>, <code>LitReviewQuality 83.95/100 (0 penalties)</code>, <code>Citation F1 = 1.0000</code>, dual-order debiased <code>SxS = +2</code>.</p>
+            <h3>15-Page Technical Report (v3.3.0)</h3>
+            <p>Full publication covering bounded recursive shell normalization (Section 3.2), all <code>33</code> workspace audit rules, <code>5-layer</code> CI evaluation, clean-room <code>ood_public</code> validation, and threats to validity. Stage 6 gate (Round-3 PaperOrchestra): <code>AgentReview 7/10 (Accept)</code>, <code>LitReviewQuality 79.70/100 (0 penalties)</code>, <code>Citation F1 = 1.0000</code>, dual-order debiased <code>SxS = +2</code>.</p>
             <div class="cta-row mt-20">
-              <a class="btn btn-primary" href="./assets/max_agent_report.pdf">OPEN PDF REPORT (13p)</a>
+              <a class="btn btn-primary" href="./assets/max_agent_report.pdf">OPEN PDF REPORT (15p)</a>
               <a class="btn btn-outline" href="https://github.com/poferraz/max-agent/blob/main/docs/benchmark-report.md" rel="noopener">BENCHMARK REPORT</a>
               <a class="text-cta" href="https://github.com/poferraz/max-agent/blob/main/SOURCES.md" rel="noopener">Browse 47 Sources &rarr;</a>
             </div>
@@ -438,42 +438,42 @@
                 <td><code>E1</code></td>
                 <td>35.0% (55/157)</td>
                 <td><strong>100.0% (157/157)</strong></td>
-                <td>25 SessionStart, 107 PreToolUse, 5 PostToolUse, 20 Stop (65.54 ms p50, 118.33 ms p95)</td>
+                <td>25 SessionStart, 107 PreToolUse, 5 PostToolUse, 20 Stop (129.96 ms p50, 166.24 ms p95, 109.82 ms mean; Stop 80.73 ms p50)</td>
               </tr>
               <tr>
                 <td><strong>Suite 4: Plugin Contracts</strong></td>
                 <td><code>E1</code></td>
                 <td><span class="muted-dash">&mdash;</span></td>
                 <td><strong>passed = true</strong> (0 fails)</td>
-                <td>manifest v3.3.0, 3 skills (231t), 4 Flash agents, 3 rules, 64,223 B 3-way parity</td>
+                <td>manifest v3.3.0, 3 skills (231t), 4 Flash agents, 3 rules, 60,947 B 3-way compressed parity (<code>PreToolUse[0]</code> 31,903 B <code>zlib+b64</code>)</td>
               </tr>
               <tr>
                 <td><strong>Suite 5: ICM Context Graph</strong></td>
                 <td><code>E1</code></td>
                 <td><span class="muted-dash">&mdash;</span></td>
                 <td><strong>passed = true</strong> (0 broken)</td>
-                <td>75 files, 607 links checked, 192 citation bounds, 36 routes (max 6,314t &lt; 8,000t)</td>
+                <td>75 files, 603 link/input checks, 228 citation bounds, 36 routes (max 4,776t &lt; 8,000t)</td>
               </tr>
               <tr>
                 <td><strong>Suite 6: Polyglot Fuzz</strong></td>
                 <td><code>E1</code></td>
                 <td><span class="muted-dash">&mdash;</span></td>
                 <td><strong>1.00 recall</strong>, 0 FP, 0 crashes</td>
-                <td>32 seeded multi-language repos across 7 mutation families</td>
+                <td>32 seeded multi-language repos (18 rule TPs across 17 traps + 15 clean TNs) across 7 families</td>
               </tr>
               <tr>
                 <td><strong>Suite 7: Dogfood &amp; Scale</strong></td>
                 <td><code>E1</code></td>
-                <td>282.32 ms (7,084.2 t/s)</td>
-                <td>430.79 ms (<strong>4,642.6 t/s</strong>)</td>
-                <td>5 isolated audits (0 warns); 100 skills, 2,000 turns, 5,050 JSONL lines</td>
+                <td>277.79 ms (7,199.7 t/s)</td>
+                <td>382.14 ms (<strong>5,233.7 t/s</strong>)</td>
+                <td>5 isolated audits (0 warns, 475.24 ms med.); 100 skills, 2,000 turns, 5,050 JSONL lines, 25,224 KB RSS</td>
               </tr>
               <tr>
-                <td><strong>Eval Loop &amp; SHA-256 Corpus</strong></td>
+                <td><strong>Eval Loop, OOD &amp; SHA-256 Corpus</strong></td>
                 <td><code>E1</code></td>
-                <td><span class="muted-dash">&mdash;</span></td>
-                <td><strong>150 tests</strong>, 48/48 corpus</td>
-                <td>25 dev + 23 locked holdout cases + monotonic floors (<code>evals/baseline_floors.json</code>)</td>
+                <td>0.7603 OOD F1 (10 corruptions)</td>
+                <td><strong>198 tests</strong>, 48/48 corpus, <strong>1.0000 OOD F1</strong></td>
+                <td>11 unittest modules, 25 dev + 23 locked holdout cases, 62 OOD TP + 15 TN (0 corruptions) + monotonic floors</td>
               </tr>
             </tbody>
           </table>

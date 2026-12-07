@@ -6,7 +6,7 @@ cluster: docs
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: d001591
+verified_commit: 7186e6c
 entity: README.md
 ---
 
@@ -20,11 +20,11 @@ Pairing deterministic Python-rendered vector SVG charts (`benchmarks/results/lat
 
 ## Shape
 
-- **Header, Badges & Core Principles (`README.md:1-46`):** Adaptive `<picture>` hero banner switcher, shields.io telemetry strip, quick-nav links to [`site/index.html`](../../../site/index.html), [`docs/paper/max_agent_report.pdf`](../../../docs/paper/max_agent_report.pdf), [`docs/benchmark-report.md`](../../../docs/benchmark-report.md), [`SOURCES.md`](../../../SOURCES.md), [`CHANGELOG.md`](../../../CHANGELOG.md), and Core Principles.
-- **Architecture & Vector Figures (`README.md:50-95`):** Mermaid flowchart, head-to-head `v1` (`ca6da4a`) vs `v3.3.0` (`HEAD`) results table (`E1` & `E3-model`), and harmonized vector SVGs [`fig-suite1-3-convergence.svg`](../../../docs/assets/fig-suite1-3-convergence.svg) and [`fig-suite2-sensitivity.svg`](../../../docs/assets/fig-suite2-sensitivity.svg).
-- **Quickstart, Citation & Governance (`README.md:97-195`):** CLI quickstart, install/uninstall flows, and full 7-gate CI commands, collapsible BibTeX `@techreport{poferraz2026maxagent}`, repository layout table (`site/CONTEXT.md` included), and links to [`DESIGN.md`](../../../DESIGN.md), [`CONTRIBUTING.md`](../../../CONTRIBUTING.md), [`SECURITY.md`](../../../SECURITY.md), [`CODE_OF_CONDUCT.md`](../../../CODE_OF_CONDUCT.md), and [`CHANGELOG.md`](../../../CHANGELOG.md).
+- **Header, Badges & Core Principles (`README.md:1-47`):** Adaptive `<picture>` hero banner switcher (`hero-banner-light.svg` / `hero-banner-dark.svg`), shields.io telemetry strip (`47` sources, zero-`E0`), quick-nav links to [`site/index.html`](../../../site/index.html), `15`-page [`docs/paper/max_agent_report.pdf`](../../../docs/paper/max_agent_report.pdf), [`docs/benchmark-report.md`](../../../docs/benchmark-report.md), [`SOURCES.md`](../../../SOURCES.md), [`CHANGELOG.md`](../../../CHANGELOG.md), and `## Core Principles` (`L39-45`: `423t <= 480t`, `60,947` B compressed hooks [`31,903` B `PreToolUse[0]` `zlib+b64`, `12,105` B `PreToolUse[1]`], `4` `flash` subagents, `198` unit tests across `11` modules incl. `tests/test_r4_remediation.py`).
+- **Architecture & Vector Figures (`README.md:49-91`):** `## Architecture` (`L49-60`) Mermaid flowchart + `plugin.json` `3.3.0` overview, and `## Benchmarks` (`L64-91`) head-to-head `v1` (`ca6da4a`) vs `v3.3.0` (`HEAD`) results table (`E1`, `E3-model`, `ood_public`) plus harmonized vector SVGs [`fig-suite1-3-convergence.svg`](../../../docs/assets/fig-suite1-3-convergence.svg) and [`fig-suite2-sensitivity.svg`](../../../docs/assets/fig-suite2-sensitivity.svg).
+- **Quickstart, Citation & Governance (`README.md:95-196`):** `## Quickstart` (`L95-131`, install/configure/uninstall + `action.yml`), `## Verification` (`L135-147`, 7-gate CI commands), `## Citation` (`L151-169`, BibTeX `@techreport{poferraz2026maxagent}`), `## Repository Layout` (`L173-188`), and `## Contributing, Security & License` (`L192-196`: [`DESIGN.md`](../../../DESIGN.md), [`CONTRIBUTING.md`](../../../CONTRIBUTING.md), [`SECURITY.md`](../../../SECURITY.md), [`CODE_OF_CONDUCT.md`](../../../CODE_OF_CONDUCT.md), [`CHANGELOG.md`](../../../CHANGELOG.md), MIT `LICENSE`).
 
-Citations: `README.md:1-195`, `docs/assets/hero-banner-light.svg:1-30`, `docs/assets/fig-suite1-3-convergence.svg:1-30`, `docs/CONTEXT.md:1-23`
+Citations: `README.md:1-196`, `docs/assets/hero-banner-light.svg:1-41`, `docs/assets/hero-banner-dark.svg:1-39`, `docs/assets/fig-suite1-3-convergence.svg:1-63`, `docs/assets/fig-suite2-sensitivity.svg:1-91`, `docs/CONTEXT.md:1-20`
 
 ## Connected to
 
@@ -49,4 +49,4 @@ Citations: `README.md:1-195`, `docs/assets/hero-banner-light.svg:1-30`, `docs/as
 ## See
 
 - Source: [README.md](../../../README.md)
-- Contract: [docs/CONTEXT.md](../../../docs/CONTEXT.md)
+- Visuals: [hero-banner-light.svg](../../../docs/assets/hero-banner-light.svg)

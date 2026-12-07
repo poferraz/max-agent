@@ -6,7 +6,7 @@ cluster: plugin
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: d001591
+verified_commit: 7186e6c
 entity: plugin.json
 ---
 
@@ -20,11 +20,11 @@ Publishing one canonical manifest eliminates installing three separate repos or 
 
 ## Shape
 
-- **Identity & metadata (`1-6`, `17-37`):** Declares `"$schema": "https://antigravity.google/schemas/v1/plugin.json"`, `"name": "max-agent"`, `"displayName": "Max-Agent"`, `"version": "3.3.0"`, zero-emoji unified description, `"author"` `poferraz`, `"license": "MIT"`, `5` `suggestedPrompts`, and `10` `keywords`.
+- **Identity & metadata (`1-6`, `11-37`):** Declares `"$schema": "https://antigravity.google/schemas/v1/plugin.json"`, `"name": "max-agent"`, `"displayName": "Max-Agent"`, `"version": "3.3.0"`, zero-emoji unified description, `"author"` `poferraz`, `"license": "MIT"`, `5` `suggestedPrompts`, and `10` `keywords`.
 - **Mounted bundles (`7-10`):** Points `"skills": "skills/"`, `"agents": "agents/"`, `"rules": "rules/"`, and `"hooks": "hooks.json"`.
 - **Audit hooks (`prompt-audit`, `safety-audit`, Suite 4):** Presence of `plugin.json` activates `rules/*.md` and manifest `agents` discovery (`_audit/common.py`, `_audit/prompt_output.py`) and triggers `PLUGIN_SCHEMA_INVALID` validation (`name`, `version`, `description`, existing relative paths with exact dir/file/md type enforcement in `_audit/safety_impact.py`, mirrored in `run_suite_4_contracts`).
 
-Citations: `plugin.json:1-37`, `skills/max-agent/scripts/_audit/common.py:532-605`, `skills/max-agent/scripts/_audit/prompt_output.py:190-262`, `skills/max-agent/scripts/_audit/safety_impact.py:530-615`, `benchmarks/run_max_agent_benchmark.py:2687-2722`
+Citations: `plugin.json:1-37`, `skills/max-agent/scripts/_audit/common.py:573-644`, `skills/max-agent/scripts/_audit/prompt_output.py:176-299`, `skills/max-agent/scripts/_audit/safety_impact.py:648-754`, `benchmarks/run_max_agent_benchmark.py:2690-2724`
 
 ## Connected to
 
@@ -49,4 +49,4 @@ Citations: `plugin.json:1-37`, `skills/max-agent/scripts/_audit/common.py:532-60
 ## See
 
 - Source: [plugin.json](../../../plugin.json)
-- Contracts: [agents/CONTEXT.md](../../../agents/CONTEXT.md), [rules/CONTEXT.md](../../../rules/CONTEXT.md)
+- Validator: [safety_impact.py](../../../skills/max-agent/scripts/_audit/safety_impact.py)

@@ -28,12 +28,17 @@ CITE_KEY_RE = re.compile(r"^[a-z][a-z0-9_]+$")
 LATEX_CITE_RE = re.compile(r"\\cite[pt]?(?:\[[^\]]*\]){0,2}\{([^}]+)\}")
 MD_SRC_REF_RE = re.compile(r"\b(SRC-\d{3})\b")
 E0_TOKEN_RE = re.compile(r"\bE0\b")
+_E0_TOK = r"(?:`?|<code>|\\texttt\{)E0(?:`?|</code>|\})"
 E0_SAFE_CONTEXT_RE = re.compile(
-    r"(?:zero[-\s]+`?E0`?|no\s+`?E0`?|ban(?:s|ned|ning)?(?:\s+\S+){0,2}\s+`?E0`?|banned|eliminat(?:ed|ing)|reject(?:s|ed)?|not\s+use\s+`?E0`?|"
-    r"flags?(?:\s+\S+){0,3}\s+`?E0`?|forbid(?:s|ding)?(?:\s+\S+){0,2}\s+`?E0`?|"
-    r"prohibit(?:s|ed|ing)?(?:\s+\S+){0,2}\s+`?E0`?|block(?:s|ed|ing)?(?:\s+\S+){0,2}\s+`?E0`?|"
-    r"prevent(?:s|ed|ing)?(?:\s+\S+){0,2}\s+`?E0`?|(?:ungrounded|unverified)\s+`?E0`?|without\s+`?E0`?|"
-    r"`?E0`?\s+(?:claims?\s+(?:banned|forbidden|prohibited|rejected|are\s+forbidden)|tier\s+is\s+(?:strictly\s+)?forbidden|is\s+banned|hype|slop|fabrication|fabricated))",
+    rf"(?:(?:(?:zero|no|not\s+(?:use|emit)|never|avoid|don['’]?t\b[^.!?\n]{{0,120}}?\b(?:emit|use|cite|make))[-\s]+"
+    rf"|(?:zero|no)[-\s]+(?:ungrounded|unverified)[-\s]+"
+    rf"|(?:ban(?:s|ned|ning)?|eliminat(?:e|ed|es|ing)|reject(?:s|ed|ing)?|flag(?:s|ged|ging)?|forbid(?:s|ding)?|"
+    rf"prohibit(?:s|ed|ing)?|block(?:s|ed|ing)?|prevent(?:s|ed|ing)?)(?:\s+(?:ungrounded|unverified))?[-\s]+)"
+    rf"(?:[\w-]+\s+){{0,2}}\(?{_E0_TOK}\)?|"
+    rf"(?:ban(?:s|ned|ning)?|eliminat(?:e|ed|es|ing)|reject(?:s|ed|ing)?|flag(?:s|ged|ging)?|forbid(?:s|ding)?|"
+    rf"prohibit(?:s|ed|ing)?|block(?:s|ed|ing)?|prevent(?:s|ed|ing)?)(?:\s+\S+){{0,2}}\s+\(?{_E0_TOK}\)?|"
+    rf"\(?{_E0_TOK}\)?\s+(?:claims?\s+(?:are\s+)?(?:banned|forbidden|prohibited|rejected)|"
+    rf"tier\s+is\s+(?:strictly\s+)?forbidden|(?:is|are)\s+(?:banned|forbidden|prohibited|rejected)))",
     re.IGNORECASE,
 )
 LIMITATION_SECTION_RE = re.compile(
@@ -323,7 +328,7 @@ def render_all(workspace: Path, data: dict[str, Any]) -> dict[Path, str]:
 
 def _iter_scan_files(workspace: Path) -> list[Path]:
     candidates: list[Path] = []
-    for rel in ("README.md", "SOURCES.md", "AGENTS.md", "CONTEXT.md"):
+    for rel in ("README.md", "PRODUCT.md", "DESIGN.md", "SOURCES.md", "AGENTS.md", "CONTEXT.md", "site/index.html", "site/llms.txt"):
         p = workspace / rel
         if p.is_file():
             candidates.append(p)
@@ -347,7 +352,7 @@ def _iter_scan_files(workspace: Path) -> list[Path]:
 
 def _iter_headline_files(workspace: Path) -> list[Path]:
     files: list[Path] = []
-    for rel in ("README.md", "docs/benchmark-report.md", "docs/hyperresearch-antigravity-adaptation.md"):
+    for rel in ("README.md", "PRODUCT.md", "site/index.html", "site/llms.txt", "docs/benchmark-report.md", "docs/hyperresearch-antigravity-adaptation.md"):
         p = workspace / rel
         if p.is_file():
             files.append(p)
@@ -364,7 +369,9 @@ def compute_paper_citation_metrics(workspace: Path, data: dict[str, Any]) -> dic
     p0_targets = {
         s["cite_key"]
         for s in data["sources"]
-        if s["priority"] == "P0" and "paper" in s.get("used_in", []) and not s.get("banned_from_headlines")
+        if s["priority"] == "P0"
+        and not s.get("banned_from_headlines")
+        and s.get("evidence_tier") not in ("E1", "E3-model")
     }
     if not tex_path.is_file():
         return {
@@ -483,23 +490,116 @@ def verify_provenance(
 
     by_id = {s["id"]: s for s in data["sources"]}
     by_key = {s["cite_key"]: s for s in data["sources"]}
+    valid_legacy_refs: set[int] = set()
+    for src in data["sources"]:
+        lref = src.get("legacy_ref")
+        if isinstance(lref, int):
+            valid_legacy_refs.add(lref)
+        elif isinstance(lref, str) and lref.strip().isdigit():
+            valid_legacy_refs.add(int(lref.strip()))
 
-    # 2. Scan repo docs for E0 claims and dangling SRC-NNN / LaTeX cite keys
+    max_legacy_ref = max(valid_legacy_refs) if valid_legacy_refs else 0
+
+    # 2. Scan repo docs for E0 claims and dangling SRC-NNN / LaTeX cite keys / unregistered [N]
     for path in _iter_scan_files(workspace):
         rel = path.relative_to(workspace).as_posix()
         lines = path.read_text(encoding="utf-8").splitlines()
         in_code_block = False
+        in_html_skip = False
+        fence_char = ""
         for lineno, line in enumerate(lines, start=1):
             stripped = line.strip()
-            if stripped.startswith("```"):
-                in_code_block = not in_code_block
-                continue
-            if not in_code_block and E0_TOKEN_RE.search(line) and not E0_SAFE_CONTEXT_RE.search(line):
-                errors.append(f"Unallowed E0 tier reference at {rel}:{lineno}")
+            if path.suffix == ".html":
+                low_line = stripped.lower()
+                if not in_html_skip and re.search(r"<(?:script|style)\b", low_line) and not re.search(r"</(?:script|style)>", low_line):
+                    in_html_skip = True
+                    continue
+                if in_html_skip:
+                    if re.search(r"</(?:script|style)>", low_line):
+                        in_html_skip = False
+                    continue
+            if stripped.startswith(("```", "~~~")):
+                fch = stripped[:3]
+                if not in_code_block:
+                    in_code_block = True
+                    fence_char = fch
+                    continue
+                if stripped.startswith(fence_char):
+                    in_code_block = False
+                    fence_char = ""
+                    continue
+            if not in_code_block and E0_TOKEN_RE.search(line):
+                safe_spans = [(sm.start(), sm.end()) for sm in E0_SAFE_CONTEXT_RE.finditer(line)]
+                is_agent_rubric_bullet = (
+                    rel.startswith("agents/")
+                    and bool(re.match(r"^\s*-\s+\*\*(?:Blocker|High|Critical|Medium):?\*\*:?", line))
+                    and any(
+                        "flag concrete issues" in lines[prev_i].lower()
+                        for prev_i in range(max(0, lineno - 5), lineno - 1)
+                    )
+                )
+                for m_e0 in E0_TOKEN_RE.finditer(line):
+                    if any(s0 <= m_e0.start() and m_e0.end() <= s1 for s0, s1 in safe_spans):
+                        continue
+                    if is_agent_rubric_bullet and re.search(
+                        r"\bunverified\s+`?E0`?\s+claim\b",
+                        line[max(0, m_e0.start() - 25) : m_e0.end() + 15],
+                    ):
+                        continue
+                    errors.append(f"Unallowed E0 tier reference at {rel}:{lineno}")
+                    break
             for m in MD_SRC_REF_RE.finditer(line):
                 sid = m.group(1)
                 if sid not in by_id:
                     errors.append(f"Dangling source ID {sid} at {rel}:{lineno}")
+            if not in_code_block and path.suffix in (".md", ".txt", ".html"):
+                cleaned = re.sub(r"`[^`]*`", " ", line)
+                if path.suffix == ".html":
+                    cleaned = re.sub(r"<(?:code|pre|script|style)\b[^>]*>.*?</(?:code|pre|script|style)>", " ", cleaned, flags=re.IGNORECASE)
+                    cleaned = re.sub(r"<[^>]+>", " ", cleaned)
+                cleaned = re.sub(r"^\s*\[[^\]]+\]:\s+\S.*$", " ", cleaned)
+                cleaned = re.sub(r"!?\[[^\]]*\]\([^)]*\)", " ", cleaned)
+
+                def _strip_valid_range(m_rng: re.Match[str]) -> str:
+                    lo, hi = int(m_rng.group(1)), int(m_rng.group(2))
+                    if (
+                        valid_legacy_refs
+                        and 1 <= lo <= hi <= max_legacy_ref
+                        and lo in valid_legacy_refs
+                        and hi in valid_legacy_refs
+                    ):
+                        return " "
+                    return m_rng.group(0)
+
+                cleaned = re.sub(r"\[(\d+)\]\s*[–—-]\s*\[(\d+)\]", _strip_valid_range, cleaned)
+                for m_num in re.finditer(r"(?<![A-Za-z0-9_\\])\[(\d+(?:\s*,\s*\d+)*)\]", cleaned):
+                    nums = [int(p.strip()) for p in m_num.group(1).split(",")]
+                    if rel == "docs/hyperresearch-antigravity-adaptation.md":
+                        bad_nums = [nv for nv in nums if nv not in valid_legacy_refs]
+                        if bad_nums:
+                            if len(nums) == 1:
+                                errors.append(
+                                    f"Unregistered numeric bracket citation [{bad_nums[0]}] at {rel}:{lineno} "
+                                    "(use registered legacy_ref or SRC-NNN)"
+                                )
+                            else:
+                                errors.append(
+                                    f"Unregistered numeric bracket citation [{m_num.group(1)}] "
+                                    f"(invalid: {', '.join(f'[{nv}]' for nv in bad_nums)}) at {rel}:{lineno} "
+                                    "(use registered legacy_ref or SRC-NNN)"
+                                )
+                    else:
+                        if len(nums) == 1:
+                            errors.append(
+                                f"Unregistered numeric bracket citation [{nums[0]}] at {rel}:{lineno} "
+                                "(use registered SRC-NNN citation)"
+                            )
+                        else:
+                            errors.append(
+                                f"Unregistered numeric bracket citation [{m_num.group(1)}] "
+                                f"(invalid: {', '.join(f'[{nv}]' for nv in nums)}) at {rel}:{lineno} "
+                                "(use registered SRC-NNN citation)"
+                            )
             if path.suffix == ".tex":
                 for m in LATEX_CITE_RE.finditer(line):
                     for part in m.group(1).split(","):

@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
 import re
-import tomllib
-from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +30,6 @@ from .common import (
     parse_frontmatter,
     safe_read_text,
 )
-from .shell_lex import split_shell_segments
 
 
 def _audit_always_on_files(
@@ -458,7 +456,7 @@ def _audit_skills_catalog(
         (gemini_home / "skills", False),
         (gemini_home / "config" / "skills", False),
     ]
-    scanned_skill_paths: set[Path] = set()
+    scanned_skill_paths: set[str] = set()
     skills_report: list[dict[str, Any]] = []
     active_skills_by_name: dict[str, dict[str, Any]] = {}
 
@@ -466,14 +464,14 @@ def _audit_skills_catalog(
         if not root.is_dir():
             continue
         for skill_md in sorted(root.glob("*/SKILL.md")):
-            resolved = skill_md.resolve()
-            if resolved in scanned_skill_paths:
+            resolved_str = os.path.realpath(str(skill_md))
+            if resolved_str in scanned_skill_paths:
                 continue
-            scanned_skill_paths.add(resolved)
+            scanned_skill_paths.add(resolved_str)
 
             raw = safe_read_text(skill_md)
             est_tokens = estimate_tokens(raw)
-            byte_len = len(raw.encode("utf-8"))
+            byte_len = len(raw) if raw.isascii() else len(raw.encode("utf-8"))
             fm, _body, has_fm = parse_frontmatter(raw)
             skill_name = str(fm.get("name") or skill_md.parent.name)
             description = str(fm.get("description") or "")
@@ -495,16 +493,14 @@ def _audit_skills_catalog(
                 file_names = [raw_file_names.strip()]
 
             missing_files: list[str] = []
-            skill_dir_resolved = skill_md.parent.resolve()
-            for rel in file_names:
-                candidate = (skill_md.parent / rel).resolve()
-                try:
-                    candidate.relative_to(skill_dir_resolved)
-                    in_skill_dir = True
-                except ValueError:
-                    in_skill_dir = False
-                if not in_skill_dir or not candidate.exists():
-                    missing_files.append(rel)
+            if file_names:
+                skill_dir_real = os.path.dirname(resolved_str)
+                skill_dir_prefix = skill_dir_real + os.sep
+                for rel in file_names:
+                    cand_real = os.path.realpath(os.path.join(skill_dir_real, rel))
+                    in_skill_dir = cand_real == skill_dir_real or cand_real.startswith(skill_dir_prefix)
+                    if not in_skill_dir or not os.path.exists(cand_real):
+                        missing_files.append(rel)
 
             skills_report.append(
                 {
@@ -813,103 +809,856 @@ def run_prompt_audit(workspace: Path, gemini_home: Path) -> dict[str, Any]:
         },
         "skills": skills_summary,
         "mcp": mcp_summary,
-        "findings": [asdict(f) for f in findings],
+        "findings": [f.to_dict() for f in findings],
     }
 
 
-def _check_single_command_segment(text: str, raw_command: str | None = None) -> list[dict[str, str]]:
-    """Return noisy test-command matches with quiet replacements for a single command segment."""
-    issues: list[dict[str, str]] = []
-    cmd_label = (raw_command or text).strip()
+SQ = chr(39)
+BT = chr(96)
 
-    if re.search(r"\bvitest\b", text):
-        if not re.search(r"--reporter(?:=|\s+)(?:dot|basic)\b|--silent\b", text):
+_WRAPPER_FLAGS_WITH_ARG: dict[str, set[str]] = {
+    "env": {"-u", "--unset", "-C", "--chdir", "--argv0", "-S", "--split-string"},
+    "exec": {"-a"},
+    "timeout": {"-k", "-s", "--kill-after", "--signal"},
+    "stdbuf": {"-i", "-o", "-e", "--input", "--output", "--error"},
+    "ionice": {"-c", "-n", "-p", "-P", "-u", "--class", "--classdata"},
+    "chrt": {"-p", "--pid"},
+    "nice": {"-n", "--adjustment"},
+    "sudo": {"-u", "-g", "-C", "-D", "-h", "-p", "-r", "-t", "-U"},
+    "xargs": {"-I", "-n", "-P", "-L", "-s", "-d", "-E", "-a", "--max-args", "--max-procs", "--max-lines", "--max-chars", "--delimiter", "--eof", "--arg-file"},
+    "watch": {"-n", "--interval", "-d", "--differences", "-w", "--equexit"},
+    "flock": {"-w", "--timeout", "-E", "--conflict-exit-code", "-c", "--command"},
+    "npx": {"-p", "--package", "-c", "--call", "--userconfig"},
+    "pnpx": {"-p", "--package"},
+    "bunx": {"-p", "--package"},
+    "uv": {"--directory", "--project", "--python", "-p", "--with", "--from"},
+    "dotenv": {"-e", "-f", "-v", "-c", "-p", "--"},
+    "dotenvx": {"-e", "-f", "--env-file", "-k", "--env-keys-file"},
+    "xvfb-run": {"-e", "--error-file", "-f", "--auth-file", "-n", "--server-num", "-p", "--xauth-protocol", "-s", "--server-args", "-w", "--wait"},
+    "conda": {"-n", "--name", "-p", "--prefix", "--cwd"},
+    "mamba": {"-n", "--name", "-p", "--prefix", "--cwd"},
+    "micromamba": {"-n", "--name", "-p", "--prefix", "--cwd"},
+    "pixi": {"-e", "--environment", "--manifest-path"},
+    "mise": {"-C", "--cd", "-e", "--env"},
+    "c8": {"-r", "--reporter", "-o", "--reports-dir", "--temp-directory", "-n", "--include", "-x", "--exclude"},
+    "nyc": {"-r", "--reporter", "--report-dir", "--temp-dir", "-n", "--include", "-x", "--exclude"},
+    "coverage": {"--rcfile", "--source", "--include", "--omit", "--data-file"},
+}
+
+_SIMPLE_WRAPPERS = frozenset(
+    {
+        "env",
+        "cross-env",
+        "dotenv",
+        "dotenvx",
+        "xvfb-run",
+        "c8",
+        "nyc",
+        "command",
+        "nohup",
+        "time",
+        "sudo",
+        "doas",
+        "pkexec",
+        "exec",
+        "stdbuf",
+        "ionice",
+        "chrt",
+        "nice",
+        "timeout",
+        "setsid",
+        "busybox",
+        "xargs",
+        "builtin",
+        "npx",
+        "pnpx",
+        "bunx",
+        "shell",
+    }
+)
+
+_SUBCMD_RUN_WRAPPERS = frozenset({"uv", "poetry", "pipenv", "pdm", "hatch", "conda", "mamba", "micromamba", "rye", "pixi", "mise", "direnv", "bundle", "coverage"})
+_JS_EXEC_WRAPPERS = frozenset({"npm", "pnpm", "yarn", "bun"})
+_SHELL_PREFIX_TOKENS = frozenset({"{", "}", "!", "@", "-", "+", "if", "then", "elif", "else", "fi", "do", "done", "while", "until", "coproc"})
+_TEST_TOOL_BASES = frozenset(
+    {
+        "vitest",
+        "vitest.mjs",
+        "vitest.js",
+        "jest",
+        "jest.js",
+        "pytest",
+        "py.test",
+        "go",
+        "cargo",
+        "playwright",
+        "playwright.js",
+        "mvn",
+        "mvnw",
+        "mvnw.cmd",
+        "gradle",
+        "gradlew",
+        "gradlew.bat",
+        "unittest",
+    }
+)
+_KNOWN_HEAD_TARGETS = _SIMPLE_WRAPPERS | _SUBCMD_RUN_WRAPPERS | _JS_EXEC_WRAPPERS | _TEST_TOOL_BASES | frozenset({"flock"})
+
+_VITEST_VALUE_FLAGS = frozenset(
+    {
+        "-c",
+        "--config",
+        "-r",
+        "--root",
+        "--dir",
+        "--mode",
+        "--environment",
+        "--reporter",
+        "--outputFile",
+        "--coverage.reporter",
+        "--project",
+        "--maxWorkers",
+        "--minWorkers",
+        "--testTimeout",
+        "--hookTimeout",
+        "-t",
+        "--testNamePattern",
+        "--shard",
+        "--pool",
+    }
+)
+_VITEST_NON_TEST_SUBCMDS = frozenset({"bench", "typecheck", "list", "inspect", "init"})
+_MAKEFILE_ASSIGN_OPS = frozenset({"=", ":=", "::=", "+=", "?=", "!="})
+_PY_HEAD_RE = re.compile(
+    r"^(?:python(?:\d+(?:\.\d+)?)?|py|\$(?:\([A-Za-z_]*PY(?:THON)?[A-Za-z0-9_]*\)|\{?[A-Za-z_]*PY(?:THON)?[A-Za-z0-9_]*\}?))$",
+    re.IGNORECASE,
+)
+
+
+def _tokenize_with_spans(seg: str) -> list[dict[str, Any]]:
+    """Tokenize a shell command segment while preserving exact (start, end) character offsets."""
+    tokens: list[dict[str, Any]] = []
+    i = 0
+    n = len(seg)
+    while i < n:
+        while i < n and seg[i].isspace():
+            i += 1
+        if i >= n:
+            break
+        start = i
+        buf: list[str] = []
+        quoted = False
+        in_s = False
+        in_d = False
+        in_as = False
+        in_bt = False
+        esc = False
+        while i < n:
+            ch = seg[i]
+            if in_as:
+                if esc:
+                    buf.append(ch)
+                    esc = False
+                elif ch == "\\":
+                    esc = True
+                elif ch == SQ:
+                    in_as = False
+                else:
+                    buf.append(ch)
+                i += 1
+                continue
+            if esc:
+                buf.append(ch)
+                esc = False
+                i += 1
+                continue
+            if in_bt:
+                if ch == "\\":
+                    esc = True
+                    i += 1
+                    continue
+                if ch == BT:
+                    in_bt = False
+                    i += 1
+                    continue
+                buf.append(ch)
+                i += 1
+                continue
+            if ch == "\\" and not in_s:
+                esc = True
+                i += 1
+                continue
+            if ch == "$" and not in_s and not in_d and i + 1 < n and seg[i + 1] == SQ:
+                in_as = True
+                quoted = True
+                i += 2
+                continue
+            if ch == SQ and not in_d:
+                in_s = not in_s
+                quoted = True
+                i += 1
+                continue
+            if ch == "\"" and not in_s:
+                in_d = not in_d
+                quoted = True
+                i += 1
+                continue
+            if ch == BT and not in_s:
+                in_bt = True
+                quoted = True
+                i += 1
+                continue
+            if not in_s and not in_d and ch.isspace():
+                break
+            buf.append(ch)
+            i += 1
+        tokens.append(
+            {
+                "raw": seg[start:i],
+                "val": "".join(buf),
+                "start": start,
+                "end": i,
+                "quoted": quoted,
+            }
+        )
+    return tokens
+
+
+def split_command_spans(command: str) -> list[tuple[str, int, int]]:
+    """Split a shell line into top-level command segments with exact character offsets."""
+    spans: list[tuple[str, int, int]] = []
+    in_s = False
+    in_d = False
+    in_as = False
+    esc = False
+    paren_keep = 0
+    ctx_stack: list[tuple[bool, int]] = []
+    seg_start = 0
+    i = 0
+    n = len(command)
+
+    def _emit_span(raw_start: int, raw_end: int) -> None:
+        s = raw_start
+        e = raw_end
+        while s < e and command[s].isspace():
+            s += 1
+        while e > s and command[e - 1].isspace():
+            e -= 1
+        while s < e and command[s] == "{":
+            if s + 1 < e and command[s + 1].isspace():
+                s += 1
+                while s < e and command[s].isspace():
+                    s += 1
+            else:
+                break
+        while e > s and command[e - 1] == "}":
+            if e - 2 >= s and command[e - 2].isspace():
+                e -= 1
+                while e > s and command[e - 1].isspace():
+                    e -= 1
+            else:
+                break
+        if s < e:
+            spans.append((command[s:e], s, e))
+
+    while i < n:
+        ch = command[i]
+        if in_as:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == SQ:
+                in_as = False
+            i += 1
+            continue
+        if esc:
+            esc = False
+            i += 1
+            continue
+        if ch == "\\" and not in_s:
+            esc = True
+            i += 1
+            continue
+        if ch == "$" and not in_s and not in_d and i + 1 < n and command[i + 1] == SQ:
+            in_as = True
+            i += 2
+            continue
+        if ch == SQ and not in_d:
+            in_s = not in_s
+            i += 1
+            continue
+        if ch == "\"" and not in_s:
+            in_d = not in_d
+            i += 1
+            continue
+        if not in_s:
+            if command[i : i + 2] == "$(" or (not in_d and command[i : i + 2] in ("<(", ">(", "=(")):
+                ctx_stack.append((in_d, paren_keep))
+                in_d = False
+                paren_keep = 1
+                i += 2
+                continue
+        if not in_s and not in_d:
+            if ch == "#" and (i == 0 or command[i - 1].isspace() or command[i - 1] in ";|&()\n<>"):
+                _emit_span(seg_start, i)
+                while i < n and command[i] != "\n":
+                    i += 1
+                seg_start = i + 1
+                i += 1
+                continue
+            if ch == "(" and paren_keep > 0:
+                paren_keep += 1
+                i += 1
+                continue
+            if ch == ")" and paren_keep > 0:
+                paren_keep -= 1
+                if paren_keep == 0 and ctx_stack:
+                    in_d, paren_keep = ctx_stack.pop()
+                i += 1
+                continue
+            if paren_keep == 0:
+                if command[i : i + 2] in ("&&", "||"):
+                    _emit_span(seg_start, i)
+                    i += 2
+                    seg_start = i
+                    continue
+                if ch in (";", "\n", "(", ")", "|"):
+                    _emit_span(seg_start, i)
+                    i += 1
+                    seg_start = i
+                    continue
+                if ch == "&" and (i == 0 or command[i - 1] not in "><") and (i + 1 >= n or command[i + 1] != ">"):
+                    _emit_span(seg_start, i)
+                    i += 1
+                    seg_start = i
+                    continue
+        i += 1
+
+    _emit_span(seg_start, n)
+    return spans
+
+
+def _advance_command_head(tokens: list[dict[str, Any]]) -> tuple[int, str]:
+    """Skip wrappers, Makefile recipe prefixes, and env assignments to return (head_idx, head_base)."""
+    idx = 0
+    n = len(tokens)
+    while idx < n:
+        tok = tokens[idx]
+        val = tok["val"]
+        if not val:
+            idx += 1
+            continue
+        # Strip Makefile recipe prefixes (@, -, +) or $(Q)/${Q} only when prefixing a known head
+        if not tok["quoted"] and not val.startswith("--"):
+            m_pref = re.match(r"^[@+-]+", val)
+            if m_pref:
+                pref_ch = m_pref.group(0)
+                rem_val = val[len(pref_ch) :]
+                rem_base = rem_val.rsplit("/", 1)[-1]
+                if rem_val and (
+                    rem_base in _KNOWN_HEAD_TARGETS
+                    or bool(_PY_HEAD_RE.fullmatch(rem_base))
+                    or re.match(r"^(?:\$\([A-Za-z0-9_]+\)|\$\{[A-Za-z0-9_]+\}).+", rem_val)
+                ):
+                    tok["start"] = tok["start"] + len(pref_ch)
+                    tok["val"] = rem_val
+                    val = rem_val
+            m_macro = re.match(r"^(?:\$\([A-Za-z0-9_]+\)|\$\{[A-Za-z0-9_]+\})+", val)
+            if m_macro:
+                pref = m_macro.group(0)
+                stripped_val = val[len(pref) :]
+                stripped_base = stripped_val.rsplit("/", 1)[-1]
+                if stripped_val and (
+                    stripped_base in _KNOWN_HEAD_TARGETS
+                    or bool(_PY_HEAD_RE.fullmatch(stripped_base))
+                ):
+                    tok["start"] = tok["start"] + len(pref)
+                    tok["val"] = stripped_val
+                    val = stripped_val
+
+        if not tok["quoted"] and val in _SHELL_PREFIX_TOKENS:
+            idx += 1
+            continue
+        if re.match(r"^[@+-]*[A-Za-z_][A-Za-z0-9_]*=", tok["raw"]):
+            idx += 1
+            continue
+
+        base = val.rsplit("/", 1)[-1]
+        if not tok["quoted"] and base in _SIMPLE_WRAPPERS:
+            idx += 1
+            if base in ("dotenv", "dotenvx") and idx < n and tokens[idx]["val"] == "run":
+                idx += 1
+            arg_flags = _WRAPPER_FLAGS_WITH_ARG.get(base, set())
+            while idx < n:
+                opt = tokens[idx]["val"]
+                if opt == "--":
+                    idx += 1
+                    break
+                if base in ("env", "cross-env") and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", tokens[idx]["raw"]):
+                    idx += 1
+                    continue
+                if opt in arg_flags and idx + 1 < n:
+                    idx += 2
+                    continue
+                if opt.startswith("-"):
+                    idx += 1
+                    continue
+                if base == "timeout":
+                    idx += 1
+                break
+            continue
+
+        if not tok["quoted"] and base == "flock":
+            idx += 1
+            arg_flags = _WRAPPER_FLAGS_WITH_ARG["flock"]
+            while idx < n:
+                opt = tokens[idx]["val"]
+                if opt == "--":
+                    idx += 1
+                    break
+                if opt in arg_flags and idx + 1 < n:
+                    idx += 2
+                    continue
+                if opt.startswith("-"):
+                    idx += 1
+                    continue
+                break
+            if idx < n:
+                idx += 1
+            continue
+
+        if not tok["quoted"] and base in _SUBCMD_RUN_WRAPPERS:
+            if idx + 1 < n and tokens[idx + 1]["val"] in ("run", "exec"):
+                idx += 2
+                arg_flags = _WRAPPER_FLAGS_WITH_ARG.get(base, set())
+                while idx < n:
+                    opt = tokens[idx]["val"]
+                    if opt == "--":
+                        idx += 1
+                        break
+                    if base == "coverage" and opt == "-m" and idx + 1 < n:
+                        idx += 1
+                        break
+                    if opt in arg_flags and idx + 1 < n:
+                        idx += 2
+                        continue
+                    if opt.startswith("-"):
+                        idx += 1
+                        continue
+                    if base == "direnv":
+                        idx += 1
+                    break
+                continue
+
+        if not tok["quoted"] and base in _JS_EXEC_WRAPPERS:
+            if idx + 1 < n:
+                nxt_val = tokens[idx + 1]["val"]
+                if nxt_val in ("exec", "x", "dlx"):
+                    idx += 2
+                    while idx < n and tokens[idx]["val"].startswith("-"):
+                        if tokens[idx]["val"] == "--":
+                            idx += 1
+                            break
+                        idx += 1
+                    continue
+                if base != "npm" and nxt_val.rsplit("/", 1)[-1] in _TEST_TOOL_BASES:
+                    idx += 1
+                    continue
+
+        if not tok["quoted"] and base in ("node", "nodejs"):
+            ni = idx + 1
+            unwrapped = False
+            while ni < n:
+                nv = tokens[ni]["val"]
+                if nv == "--":
+                    ni += 1
+                    break
+                if nv in ("-r", "--require", "--loader", "--import", "--env-file", "-e", "--eval") and ni + 1 < n:
+                    if nv in ("-e", "--eval"):
+                        break
+                    ni += 2
+                    continue
+                if nv.startswith("-"):
+                    ni += 1
+                    continue
+                nbase = nv.rsplit("/", 1)[-1]
+                if nbase in _TEST_TOOL_BASES:
+                    idx = ni
+                    unwrapped = True
+                break
+            if unwrapped:
+                continue
+            return idx, base
+
+        return idx, base
+    return n, ""
+
+
+def _delete_token_span(seg: str, tok: dict[str, Any]) -> tuple[int, int, str]:
+    s = tok["start"]
+    e = tok["end"]
+    if s > 0 and seg[s - 1].isspace():
+        s -= 1
+        while s > 0 and seg[s - 1].isspace():
+            s -= 1
+        return (s, e, "")
+    if e < len(seg) and seg[e].isspace():
+        e += 1
+        while e < len(seg) and seg[e].isspace():
+            e += 1
+    return (s, e, "")
+
+
+def analyze_command_segment(seg: str, raw_command: str | None = None, base_offset: int = 0) -> list[dict[str, Any]]:
+    """Analyze a single command segment by command head and return findings with exact edit spans."""
+    issues: list[dict[str, Any]] = []
+    cmd_label = (raw_command or seg).strip()
+    tokens = _tokenize_with_spans(seg)
+    if not tokens:
+        return issues
+
+    head_idx, head_base = _advance_command_head(tokens)
+    if head_idx >= len(tokens):
+        return issues
+
+    head_tok = tokens[head_idx]
+    args = tokens[head_idx + 1 :]
+
+    # Never treat Makefile variable assignments (e.g. `pytest := .venv/bin/pytest`) as command invocations
+    if args and not args[0]["quoted"] and args[0]["val"] in _MAKEFILE_ASSIGN_OPS:
+        return issues
+
+    # Also skip non-executable quoted head strings unless they look like an actual tool path
+    if head_tok["quoted"] and "/" not in head_tok["val"] and head_base not in _TEST_TOOL_BASES:
+        return issues
+
+    arg_vals = [a["val"] for a in args]
+
+    def _abs_edits(local_edits: list[tuple[int, int, str]]) -> list[tuple[int, int, str]]:
+        return [(s + base_offset, e + base_offset, r) for s, e, r in local_edits]
+
+    def _apply_local(local_edits: list[tuple[int, int, str]]) -> str:
+        res = seg
+        for s, e, r in sorted(local_edits, key=lambda item: (item[0], item[1]), reverse=True):
+            res = res[:s] + r + res[e:]
+        return res.strip()
+
+    if head_base in ("vitest", "vitest.mjs", "vitest.js"):
+        if any(v in ("--help", "-h", "--version", "-V") for v in arg_vals):
+            return issues
+        pos_args: list[dict[str, Any]] = []
+        vi = 0
+        while vi < len(args):
+            av = args[vi]["val"]
+            if av == "--":
+                pos_args.extend(args[vi + 1 :])
+                break
+            if av in _VITEST_VALUE_FLAGS and vi + 1 < len(args):
+                vi += 2
+                continue
+            if av.startswith("-"):
+                vi += 1
+                continue
+            pos_args.append(args[vi])
+            vi += 1
+        if pos_args and pos_args[0]["val"] in _VITEST_NON_TEST_SUBCMDS:
+            return issues
+        has_quiet = False
+        verbose_reps: list[tuple[str, dict[str, Any]]] = []
+        for vi2, a in enumerate(args):
+            av = a["val"]
+            if av in ("--silent", "--reporter=dot", "--reporter=basic"):
+                has_quiet = True
+            elif av == "--reporter" and vi2 + 1 < len(args) and args[vi2 + 1]["val"] in ("dot", "basic"):
+                has_quiet = True
+            elif not a["quoted"] and av in ("--reporter=verbose", "--reporter=default"):
+                verbose_reps.append(("eq", a))
+            elif not a["quoted"] and av == "--reporter" and vi2 + 1 < len(args) and args[vi2 + 1]["val"] in ("verbose", "default"):
+                verbose_reps.append(("val", args[vi2 + 1]))
+        if verbose_reps or not has_quiet:
+            edits: list[tuple[int, int, str]] = []
+            if pos_args and pos_args[0]["val"] == "run":
+                if verbose_reps:
+                    if has_quiet:
+                        for kind, tok_v in verbose_reps:
+                            if kind == "val":
+                                tidx = args.index(tok_v)
+                                edits.append(_delete_token_span(seg, args[tidx - 1]))
+                            edits.append(_delete_token_span(seg, tok_v))
+                    else:
+                        kind0, tok0 = verbose_reps[0]
+                        edits.append((tok0["start"], tok0["end"], "dot" if kind0 == "val" else "--reporter=dot"))
+                        for kind, tok_v in verbose_reps[1:]:
+                            if kind == "val":
+                                tidx = args.index(tok_v)
+                                edits.append(_delete_token_span(seg, args[tidx - 1]))
+                            edits.append(_delete_token_span(seg, tok_v))
+                else:
+                    edits = [(pos_args[0]["end"], pos_args[0]["end"], " --reporter=dot")]
+            else:
+                if verbose_reps:
+                    edits.append((head_tok["end"], head_tok["end"], " run"))
+                    if has_quiet:
+                        for kind, tok_v in verbose_reps:
+                            if kind == "val":
+                                tidx = args.index(tok_v)
+                                edits.append(_delete_token_span(seg, args[tidx - 1]))
+                            edits.append(_delete_token_span(seg, tok_v))
+                    else:
+                        kind0, tok0 = verbose_reps[0]
+                        edits.append((tok0["start"], tok0["end"], "dot" if kind0 == "val" else "--reporter=dot"))
+                        for kind, tok_v in verbose_reps[1:]:
+                            if kind == "val":
+                                tidx = args.index(tok_v)
+                                edits.append(_delete_token_span(seg, args[tidx - 1]))
+                            edits.append(_delete_token_span(seg, tok_v))
+                else:
+                    edits = [(head_tok["end"], head_tok["end"], " run --reporter=dot")]
             issues.append(
                 {
                     "tool": "vitest",
                     "command": cmd_label,
-                    "replacement": "vitest run --reporter=dot",
+                    "replacement": _apply_local(edits) or "vitest run --reporter=dot",
                     "reason": (
                         "`vitest` without `--reporter=dot` prints verbose per-file/per-test output "
                         "under the spill-to-disk threshold into every subsequent turn's prefix."
                     ),
+                    "edits": _abs_edits(edits),
                 }
             )
+        return issues
 
-    if re.search(r"\bjest\b", text):
-        if not re.search(r"--silent\b|--reporters(?:=|\s+)", text):
+    if head_base in ("jest", "jest.js"):
+        if any(v in ("--help", "-h", "--version", "-v") for v in arg_vals):
+            return issues
+        verbose_toks = [a for a in args if not a["quoted"] and a["val"] in ("--verbose", "--verbose=true")]
+        has_quiet = any(
+            v == "--silent" or v == "--reporters" or v.startswith("--reporters=")
+            for v in arg_vals
+        )
+        if verbose_toks or not has_quiet:
+            edits = [_delete_token_span(seg, vt) for vt in verbose_toks]
+            if not has_quiet:
+                edits.append((head_tok["end"], head_tok["end"], " --silent"))
             issues.append(
                 {
                     "tool": "jest",
                     "command": cmd_label,
-                    "replacement": "jest --silent",
+                    "replacement": _apply_local(edits) or "jest --silent",
                     "reason": (
                         "`jest` without `--silent` or quiet `--reporters` injects verbose passing "
                         "suites and console logs into the cached prefix."
                     ),
+                    "edits": _abs_edits(edits),
                 }
             )
+        return issues
 
-    if re.search(r"(?:\bpytest\b|python3?\s+-m\s+pytest\b)", text):
-        has_quiet = bool(re.search(r"(?:^|[\s`\"'(=|;&,])(?:-q+|--quiet)(?=$|\s|[`\"'),.;&|])", text))
-        has_tb_short = bool(re.search(r"--tb=(?:short|line|no)\b", text))
-        has_verbose = bool(re.search(r"(?:^|[\s`\"'(=|;&,])(?:-v{1,3}|--verbose)(?=$|\s|[`\"'),.;&|])", text))
-        if has_verbose or not (has_quiet or has_tb_short):
+    is_py_head = bool(_PY_HEAD_RE.fullmatch(head_base))
+    py_mod_name = ""
+    py_mod_tok: dict[str, Any] | None = None
+    py_mod_args: list[dict[str, Any]] = []
+    if is_py_head:
+        pi = 0
+        while pi < len(args):
+            av = args[pi]["val"]
+            if av == "-m" and pi + 1 < len(args):
+                py_mod_name = args[pi + 1]["val"]
+                py_mod_tok = args[pi + 1]
+                py_mod_args = args[pi + 2 :]
+                break
+            if av.startswith("-") and av != "-m":
+                if av in ("-W", "-X", "-Q") and pi + 1 < len(args):
+                    pi += 2
+                else:
+                    pi += 1
+                continue
+            break
+
+    if head_base in ("pytest", "py.test") or (is_py_head and py_mod_name in ("pytest", "py.test")):
+        p_args = py_mod_args if is_py_head else args
+        p_end_tok = py_mod_tok if (is_py_head and py_mod_tok is not None) else head_tok
+        p_vals = [a["val"] for a in p_args]
+        if any(v in ("--version", "-V", "--help", "-h", "--markers", "--fixtures") for v in p_vals):
+            return issues
+        verbose_toks = [a for a in p_args if not a["quoted"] and re.fullmatch(r"-(?:v{1,}|-verbose)", a["val"])]
+        has_quiet = any(not a["quoted"] and re.fullmatch(r"-(?:q+|-quiet)", a["val"]) for a in p_args)
+        has_tb_short = False
+        bad_tb_toks: list[tuple[str, dict[str, Any]]] = []
+        for ti, a in enumerate(p_args):
+            av = a["val"]
+            if re.fullmatch(r"--tb=(?:short|line|no)", av):
+                has_tb_short = True
+            elif av == "--tb" and ti + 1 < len(p_args) and p_args[ti + 1]["val"] in ("short", "line", "no"):
+                has_tb_short = True
+            elif not a["quoted"] and re.fullmatch(r"--tb=(?:long|native)", av):
+                bad_tb_toks.append(("eq", a))
+            elif not a["quoted"] and av == "--tb" and ti + 1 < len(p_args) and p_args[ti + 1]["val"] in ("long", "native"):
+                bad_tb_toks.append(("val", p_args[ti + 1]))
+        if verbose_toks or bad_tb_toks or not (has_quiet or has_tb_short):
+            edits = [_delete_token_span(seg, vt) for vt in verbose_toks]
+            if bad_tb_toks:
+                if has_tb_short:
+                    for kind, bt_tok in bad_tb_toks:
+                        if kind == "val":
+                            t_idx = p_args.index(bt_tok)
+                            edits.append(_delete_token_span(seg, p_args[t_idx - 1]))
+                        edits.append(_delete_token_span(seg, bt_tok))
+                else:
+                    kind0, bt0 = bad_tb_toks[0]
+                    edits.append((bt0["start"], bt0["end"], "short" if kind0 == "val" else "--tb=short"))
+                    for kind, bt_tok in bad_tb_toks[1:]:
+                        if kind == "val":
+                            t_idx = p_args.index(bt_tok)
+                            edits.append(_delete_token_span(seg, p_args[t_idx - 1]))
+                        edits.append(_delete_token_span(seg, bt_tok))
+                if not has_quiet:
+                    edits.append((p_end_tok["end"], p_end_tok["end"], " -q"))
+            elif not (has_quiet or has_tb_short):
+                edits.append((p_end_tok["end"], p_end_tok["end"], " -q --tb=short"))
             issues.append(
                 {
                     "tool": "pytest",
                     "command": cmd_label,
-                    "replacement": "pytest -q --tb=short",
+                    "replacement": _apply_local(edits) or "pytest -q --tb=short",
                     "reason": (
                         "Unquiet `pytest` dumps passing progress/headers and full tracebacks under "
                         "the spill-to-disk threshold; pass `-q --tb=short`."
                     ),
+                    "edits": _abs_edits(edits),
                 }
             )
+        return issues
 
-    if re.search(r"\bgo\s+test\b", text) and re.search(r"(?:^|[\s`\"'(=|;&])(?:-v)(?=$|\s|[`\"'),.;&|])", text):
-        issues.append(
-            {
-                "tool": "go test",
-                "command": cmd_label,
-                "replacement": re.sub(r"\s+-v(?=$|\s|[`\"'),.;&|])", "", cmd_label),
-                "reason": (
-                    "`go test -v` streams every passing subtest line into context; omit `-v` so "
-                    "`go test` prints only package summary lines unless a test fails."
-                ),
-            }
-        )
+    if head_base == "go":
+        gi = 0
+        while gi < len(args):
+            if args[gi]["val"] == "-C" and gi + 1 < len(args):
+                gi += 2
+                continue
+            break
+        if gi < len(args) and args[gi]["val"] == "test":
+            go_args = args[gi + 1 :]
+            verbose_toks: list[dict[str, Any]] = []
+            for a in go_args:
+                if a["val"] == "-args":
+                    break
+                if not a["quoted"] and a["val"] in ("-v", "-v=true"):
+                    verbose_toks.append(a)
+            if verbose_toks:
+                edits = [_delete_token_span(seg, vt) for vt in verbose_toks]
+                issues.append(
+                    {
+                        "tool": "go test",
+                        "command": cmd_label,
+                        "replacement": _apply_local(edits),
+                        "reason": (
+                            "`go test -v` streams every passing subtest line into context; omit `-v` so "
+                            "`go test` prints only package summary lines unless a test fails."
+                        ),
+                        "edits": _abs_edits(edits),
+                    }
+                )
+        return issues
 
-    if re.search(r"\bcargo\s+test\b", text):
-        if not re.search(r"(?:^|[\s`\"'(=|;&])(?:-q|--quiet)(?=$|\s|[`\"'),.;&|])", text):
-            issues.append(
-                {
-                    "tool": "cargo test",
-                    "command": cmd_label,
-                    "replacement": "cargo test -q",
-                    "reason": (
-                        "`cargo test` without `-q` prints `test ... ok` lines for every passing test; "
-                        "use `cargo test -q`."
-                    ),
-                }
-            )
+    if head_base == "cargo":
+        ci = 0
+        test_tok: dict[str, Any] | None = None
+        cargo_val_flags = {"-C", "--manifest-path", "--config", "--target-dir", "--color", "-Z"}
+        while ci < len(args):
+            av = args[ci]["val"]
+            if av == "--":
+                break
+            if av in cargo_val_flags and ci + 1 < len(args):
+                ci += 2
+                continue
+            if av.startswith("+") or av.startswith("-"):
+                ci += 1
+                continue
+            if av == "test":
+                test_tok = args[ci]
+            break
+        if test_tok is not None:
+            cargo_flags = []
+            for a in args:
+                if a["val"] == "--":
+                    break
+                cargo_flags.append(a)
+            has_quiet = any(not a["quoted"] and a["val"] in ("-q", "--quiet") for a in cargo_flags)
+            if not has_quiet:
+                edits = [(test_tok["end"], test_tok["end"], " -q")]
+                issues.append(
+                    {
+                        "tool": "cargo test",
+                        "command": cmd_label,
+                        "replacement": "cargo test -q",
+                        "reason": (
+                            "`cargo test` without `-q` prints `test ... ok` lines for every passing test; "
+                            "use `cargo test -q`."
+                        ),
+                        "edits": _abs_edits(edits),
+                    }
+                )
+        return issues
 
-    if re.search(r"\bplaywright\s+test\b", text):
-        if not re.search(r"--reporter(?:=|\s+)(?:dot|line|null|json)\b|--quiet\b", text):
+    if head_base in ("playwright", "playwright.js") and args and args[0]["val"] == "test":
+        pw_args = args[1:]
+        has_quiet = False
+        pw_bad_reps: list[tuple[str, dict[str, Any]]] = []
+        for pi2, a in enumerate(pw_args):
+            av = a["val"]
+            if av == "--quiet" or re.fullmatch(r"--reporter=(?:dot|line|null|json)", av):
+                has_quiet = True
+            elif av == "--reporter" and pi2 + 1 < len(pw_args) and pw_args[pi2 + 1]["val"] in ("dot", "line", "null", "json"):
+                has_quiet = True
+            elif not a["quoted"] and av in ("--reporter=list", "--reporter=verbose"):
+                pw_bad_reps.append(("eq", a))
+            elif not a["quoted"] and av == "--reporter" and pi2 + 1 < len(pw_args) and pw_args[pi2 + 1]["val"] in ("list", "verbose"):
+                pw_bad_reps.append(("val", pw_args[pi2 + 1]))
+        if pw_bad_reps or not has_quiet:
+            if pw_bad_reps:
+                edits = []
+                if has_quiet:
+                    for kind, bt_tok in pw_bad_reps:
+                        if kind == "val":
+                            tidx = pw_args.index(bt_tok)
+                            edits.append(_delete_token_span(seg, pw_args[tidx - 1]))
+                        edits.append(_delete_token_span(seg, bt_tok))
+                else:
+                    kind0, bt0 = pw_bad_reps[0]
+                    edits.append((bt0["start"], bt0["end"], "dot" if kind0 == "val" else "--reporter=dot"))
+                    for kind, bt_tok in pw_bad_reps[1:]:
+                        if kind == "val":
+                            tidx = pw_args.index(bt_tok)
+                            edits.append(_delete_token_span(seg, pw_args[tidx - 1]))
+                        edits.append(_delete_token_span(seg, bt_tok))
+            else:
+                edits = [(args[0]["end"], args[0]["end"], " --reporter=dot")]
             issues.append(
                 {
                     "tool": "playwright test",
                     "command": cmd_label,
-                    "replacement": "npx playwright test --reporter=dot",
+                    "replacement": _apply_local(edits) or "npx playwright test --reporter=dot",
                     "reason": (
                         "`playwright test` without `--reporter=dot` or `--quiet` prints verbose list/step "
                         "lines under the spill-to-disk threshold into every subsequent turn's prefix."
                     ),
+                    "edits": _abs_edits(edits),
                 }
             )
+        return issues
 
-    if re.search(r"\bmvn\b[^\n]*\btest\b", text):
-        if not re.search(r"(?:^|[\s`\"'(=|;&])(?:-q|--quiet)(?=$|\s|[`\"'),.;&|])", text):
+    if head_base in ("mvn", "mvnw", "mvnw.cmd") and any(
+        (a["val"] == "test" or a["val"].endswith(":test")) and not a["quoted"] for a in args
+    ):
+        has_quiet = any(
+            not a["quoted"]
+            and (a["val"] in ("-q", "--quiet") or (a["val"].startswith("-") and not a["val"].startswith("--") and "q" in a["val"][1:]))
+            for a in args
+        )
+        if not has_quiet:
+            edits = [(head_tok["end"], head_tok["end"], " -q")]
             issues.append(
                 {
                     "tool": "mvn test",
@@ -919,11 +1668,25 @@ def _check_single_command_segment(text: str, raw_command: str | None = None) -> 
                         "`mvn test` without `-q` emits verbose Maven reactor and progress logs into "
                         "the cached prompt prefix."
                     ),
+                    "edits": _abs_edits(edits),
                 }
             )
+        return issues
 
-    if re.search(r"(?:\./)?\bgradlew?\b[^\n]*\btest\b", text):
-        if not re.search(r"(?:^|[\s`\"'(=|;&])(?:-q|--quiet|--console=plain)(?=$|\s|[`\"'),.;&|])", text):
+    if head_base in ("gradle", "gradlew", "gradlew.bat") and any(
+        (a["val"] == "test" or a["val"].endswith(":test")) and not a["quoted"] for a in args
+    ):
+        has_quiet = False
+        for gi, a in enumerate(args):
+            av = a["val"]
+            if av in ("-q", "--quiet", "--console=plain") or (av.startswith("-") and not av.startswith("--") and "q" in av[1:]):
+                has_quiet = True
+                break
+            if av == "--console" and gi + 1 < len(args) and args[gi + 1]["val"] == "plain":
+                has_quiet = True
+                break
+        if not has_quiet:
+            edits = [(head_tok["end"], head_tok["end"], " -q")]
             issues.append(
                 {
                     "tool": "gradle test",
@@ -933,31 +1696,51 @@ def _check_single_command_segment(text: str, raw_command: str | None = None) -> 
                         "`gradle`/`gradlew test` without `-q`, `--quiet`, or `--console=plain` streams "
                         "dynamic progress/task output into the cached prompt prefix."
                     ),
+                    "edits": _abs_edits(edits),
                 }
             )
+        return issues
 
-    if re.search(r"\bunittest\b", text) and re.search(
-        r"(?:^|[\s`\"'(=|;&])(?:-v{1,3}|--verbose)(?=$|\s|[`\"'),.;&|])", text
-    ):
-        issues.append(
-            {
-                "tool": "unittest",
-                "command": cmd_label,
-                "replacement": re.sub(
-                    r"\s+(?:-v{1,3}|--verbose)(?=$|\s|[`\"'),.;&|])", "", cmd_label
-                ),
-                "reason": (
-                    "`unittest -v`/`--verbose` prints every passing test method into context; "
-                    "omit `-v` so `unittest` uses the compact dot reporter."
-                ),
-            }
-        )
+    if head_base == "unittest" or (is_py_head and py_mod_name == "unittest"):
+        u_args = py_mod_args if is_py_head else args
+        verbose_toks = [a for a in u_args if not a["quoted"] and re.fullmatch(r"-(?:v{1,}|-verbose)", a["val"])]
+        if verbose_toks:
+            edits = [_delete_token_span(seg, vt) for vt in verbose_toks]
+            issues.append(
+                {
+                    "tool": "unittest",
+                    "command": cmd_label,
+                    "replacement": _apply_local(edits),
+                    "reason": (
+                        "`unittest -v`/`--verbose` prints every passing test method into context; "
+                        "omit `-v` so `unittest` uses the compact dot reporter."
+                    ),
+                    "edits": _abs_edits(edits),
+                }
+            )
+        return issues
 
     return issues
 
 
+def _check_single_command_segment(text: str, raw_command: str | None = None) -> list[dict[str, str]]:
+    """Return noisy test-command matches with quiet replacements for a single command segment."""
+    hits = analyze_command_segment(text, raw_command=raw_command)
+    return [
+        {
+            "tool": h["tool"],
+            "command": h["command"],
+            "replacement": h["replacement"],
+            "reason": h["reason"],
+        }
+        for h in hits
+    ]
+
+
 def _split_shell_segments(text: str, depth: int = 0) -> list[str]:
     """Split a shell command line on unquoted &&, ||, ;, |, &, parens, newlines, substitutions, and sh -c args."""
+    from .shell_lex import split_shell_segments
+
     return split_shell_segments(text, depth=depth)
 
 
@@ -1006,25 +1789,69 @@ def _has_trailing_line_continuation(line: str) -> bool:
     return (count % 2) == 1
 
 
+_MAKEFILE_VAR_RE = re.compile(r"^([A-Za-z0-9_.-]+)\s*(::=|[:+?!=]?=)\s*(.*)$")
+_MAKEFILE_TOOL_NAMES = frozenset(
+    {"pytest", "py.test", "jest", "vitest", "go", "cargo", "mvn", "mvnw", "gradle", "gradlew", "playwright", "unittest", "python", "python3"}
+)
+
+
+def _is_makefile_path_or_tool_var(lhs: str, rhs: str) -> bool:
+    if lhs.strip().lower() in _MAKEFILE_TOOL_NAMES:
+        return True
+    rhs_clean = rhs.strip().strip("\"'")
+    if not rhs_clean:
+        return True
+    parts = rhs_clean.split()
+    if len(parts) == 1 and ("/" in parts[0] or "\\" in parts[0] or parts[0].startswith("$")):
+        return True
+    return False
+
+
 def _iter_makefile_logical_lines(raw: str) -> list[tuple[int, str]]:
-    """Join Makefile backslash line continuations into (start_lineno, logical_line) pairs."""
+    """Join Makefile recipe backslash line continuations into (start_lineno, logical_line) pairs."""
     logical: list[tuple[int, str]] = []
     buf: list[str] = []
     start_lineno = 1
+    skip_cont = False
 
     for lineno, ln in enumerate(raw.splitlines(), start=1):
+        if skip_cont:
+            if not _has_trailing_line_continuation(ln):
+                skip_cont = False
+            continue
         if not buf:
             stripped = ln.strip()
             if not stripped or stripped.startswith("#"):
                 continue
+            if not ln.startswith("\t"):
+                m_var = _MAKEFILE_VAR_RE.match(stripped)
+                if m_var:
+                    lhs, _op, rhs = m_var.group(1), m_var.group(2), m_var.group(3)
+                    if _is_makefile_path_or_tool_var(lhs, rhs):
+                        if _has_trailing_line_continuation(ln):
+                            skip_cont = True
+                        continue
+                    ln = "\t" + rhs
+                elif ":" in stripped and not stripped.startswith(";"):
+                    if ";" in stripped:
+                        after_semi = stripped.split(";", 1)[1].strip()
+                        if not after_semi:
+                            if _has_trailing_line_continuation(ln):
+                                skip_cont = True
+                            continue
+                        ln = "\t" + after_semi
+                    else:
+                        if _has_trailing_line_continuation(ln):
+                            skip_cont = True
+                        continue
             start_lineno = lineno
         if _has_trailing_line_continuation(ln):
             chunk = ln.rstrip("\r\n")[:-1].strip()
-            if chunk:
+            if chunk and not chunk.startswith("#"):
                 buf.append(chunk)
             continue
         chunk = ln.strip()
-        if chunk:
+        if chunk and not chunk.startswith("#"):
             buf.append(chunk)
         combined = " ".join(buf).strip()
         buf = []
@@ -1124,6 +1951,7 @@ def _extract_workflow_run_blocks(raw: str) -> list[tuple[int, str]]:
     commands: list[tuple[int, str]] = []
     lines = raw.splitlines()
     i = 0
+    with_indent: int | None = None
     while i < len(lines):
         ln = lines[i]
         stripped = ln.strip()
@@ -1131,8 +1959,41 @@ def _extract_workflow_run_blocks(raw: str) -> list[tuple[int, str]]:
             i += 1
             continue
 
+        cur_indent = len(ln) - len(ln.lstrip(" "))
+        if with_indent is not None:
+            if cur_indent <= with_indent:
+                with_indent = None
+            else:
+                i += 1
+                continue
+
+        if re.match(r"^\s*(?:-\s*)?with\s*:\s*(?:#.*)?$", ln):
+            with_indent = cur_indent
+            i += 1
+            continue
+
         m = re.match(r"^(\s*)(?:-\s*)?run\s*:\s*(.*)$", ln)
         if not m:
+            m_other_blk = re.match(r"^(\s*)(?:-\s*)?[\w.-]+\s*:\s*[|>][+-]?\d*(?:\s+#.*)?$", ln)
+            if m_other_blk:
+                blk_base = len(m_other_blk.group(1))
+                j = i + 1
+                blk_ind: int | None = None
+                while j < len(lines):
+                    nxt = lines[j]
+                    if not nxt.strip():
+                        j += 1
+                        continue
+                    nxt_ind = len(nxt) - len(nxt.lstrip(" "))
+                    if blk_ind is None:
+                        if nxt_ind <= blk_base:
+                            break
+                        blk_ind = nxt_ind
+                    elif nxt_ind < blk_ind:
+                        break
+                    j += 1
+                i = j
+                continue
             i += 1
             continue
 
@@ -1162,13 +2023,34 @@ def _extract_workflow_run_blocks(raw: str) -> list[tuple[int, str]]:
                 j += 1
 
             if style == ">":
-                folded = " ".join(
-                    _strip_yaml_inline_comment(part.rstrip("\\")).strip()
-                    for _ln_no, part in block_lines
-                    if part.strip() and not part.lstrip().startswith("#")
-                ).strip()
-                if folded:
-                    commands.append((i + 1, folded))
+                para: list[tuple[int, str]] = []
+
+                def _flush_folded_para() -> None:
+                    if not para:
+                        return
+                    folded = " ".join(
+                        _strip_yaml_inline_comment(p_txt.rstrip("\\")).strip()
+                        for _p_ln, p_txt in para
+                        if p_txt.strip() and not p_txt.lstrip().startswith("#")
+                    ).strip()
+                    if folded:
+                        commands.append((para[0][0], folded))
+                    para.clear()
+
+                for ln_no, part in block_lines:
+                    if not part.strip():
+                        _flush_folded_para()
+                        continue
+                    if part[0].isspace():
+                        _flush_folded_para()
+                        ind_clean = _strip_yaml_inline_comment(part.rstrip("\\")).strip()
+                        if ind_clean and not ind_clean.startswith("#"):
+                            commands.append((ln_no, ind_clean))
+                        continue
+                    if part.lstrip().startswith("#"):
+                        continue
+                    para.append((ln_no, part))
+                _flush_folded_para()
             else:
                 buf: list[str] = []
                 start_ln = i + 1
@@ -1233,6 +2115,77 @@ def _extract_workflow_run_blocks(raw: str) -> list[tuple[int, str]]:
     return commands
 
 
+_SUBPKG_SKIP_DIRS = frozenset(
+    {
+        "node_modules",
+        "__pycache__",
+        "dist",
+        "build",
+        "target",
+        "coverage",
+        "out",
+        "tmp",
+        "vendor",
+        "venv",
+        "env",
+    }
+)
+_SUBPKG_MANIFEST_NAMES = ("package.json", "pyproject.toml", "pytest.ini", "Makefile")
+
+
+def _discover_subpackage_manifests(workspace: Path, max_depth: int = 4, max_dirs: int = 2000) -> list[Path]:
+    """Bounded walk for nested subpackage manifest files (skipping dot-dirs, node_modules, venv, build, etc.)."""
+    found: list[Path] = []
+    if not workspace.is_dir():
+        return found
+    ws_str = os.path.normpath(str(workspace))
+    prefix_len = len(ws_str) if ws_str == os.sep else len(ws_str) + 1
+    dirs_seen = 0
+    for root_str, dirnames, filenames in os.walk(ws_str, topdown=True, followlinks=False):
+        dirs_seen += 1
+        if dirs_seen > max_dirs:
+            dirnames[:] = []
+            break
+        if root_str == ws_str:
+            depth = 0
+        else:
+            rel_str = root_str[prefix_len:]
+            depth = rel_str.count(os.sep) + 1
+        fname_set = set(filenames)
+        if depth > 0:
+            for mname in _SUBPKG_MANIFEST_NAMES:
+                if mname in fname_set:
+                    found.append(Path(root_str) / mname)
+        if depth >= max_depth or (depth > 0 and "SKILL.md" in fname_set):
+            dirnames[:] = []
+        else:
+            dirnames[:] = sorted(
+                d for d in dirnames if not d.startswith(".") and d not in _SUBPKG_SKIP_DIRS
+            )
+    return sorted(found, key=lambda p: p.as_posix())
+
+
+def _split_ini_inline_comment(text: str) -> tuple[str, str]:
+    in_s = False
+    in_d = False
+    esc = False
+    for idx, ch in enumerate(text):
+        if esc:
+            esc = False
+            continue
+        if ch == "\\" and (in_s or in_d):
+            esc = True
+            continue
+        if ch == "'" and not in_d:
+            in_s = not in_s
+        elif ch == '"' and not in_s:
+            in_d = not in_d
+        elif ch in ("#", ";") and not in_s and not in_d:
+            if idx == 0 or text[idx - 1].isspace():
+                return text[:idx].rstrip(), text[idx:].strip()
+    return text.rstrip(), ""
+
+
 def run_output_audit(workspace: Path) -> dict[str, Any]:
     findings: list[Finding] = []
     files_checked: list[str] = []
@@ -1271,14 +2224,22 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
         )
         target_files.extend(workflow_files)
 
+    target_files.extend(_discover_subpackage_manifests(workspace))
+
+    seen_paths: set[Path] = set()
     for path in target_files:
         if not path.is_file():
             continue
+        resolved_p = path.resolve()
+        if resolved_p in seen_paths:
+            continue
+        seen_paths.add(resolved_p)
         files_checked.append(str(path))
         rel_name = path.relative_to(workspace).as_posix()
+        base_name = path.name
         raw = safe_read_text(path)
 
-        if rel_name == "package.json":
+        if base_name == "package.json":
             try:
                 pkg = json.loads(raw)
             except json.JSONDecodeError:
@@ -1295,7 +2256,7 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                                 severity="warn",
                                 file=str(path),
                                 message=(
-                                    f"Noisy `{hit['tool']}` command in `package.json` script "
+                                    f"Noisy `{hit['tool']}` command in `{rel_name}` script "
                                     f"`{script_name}`: `{hit['command']}`. {hit['reason']}"
                                 ),
                                 recommendation=f"Update `scripts.{script_name}` to use `{hit['replacement']}`.",
@@ -1304,7 +2265,9 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                         )
             continue
 
-        if rel_name == "pyproject.toml":
+        if base_name == "pyproject.toml":
+            import tomllib
+
             try:
                 toml_data = tomllib.loads(raw)
             except tomllib.TOMLDecodeError:
@@ -1325,8 +2288,9 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                             addopts_str = str(addopts_val)
                         has_q = bool(re.search(r"(?:^|\s)(?:-q+|--quiet)(?:\s|$)", addopts_str))
                         has_tb = bool(re.search(r"--tb=(?:short|line|no)\b", addopts_str))
-                        has_v = bool(re.search(r"(?:^|\s)(?:-v{1,3}|--verbose)(?:\s|$)", addopts_str))
-                        if has_v or not (has_q or has_tb):
+                        has_bad_tb = bool(re.search(r"--tb(?:=|\s+)(?:long|native)\b", addopts_str))
+                        has_v = bool(re.search(r"(?:^|\s)(?:-v{1,}|--verbose)(?:\s|$)", addopts_str))
+                        if has_v or has_bad_tb or not (has_q or has_tb):
                             findings.append(
                                 Finding(
                                     id="NOISY_COMMAND_OUTPUT",
@@ -1334,7 +2298,7 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                                     severity="warn",
                                     file=str(path),
                                     message=(
-                                        "`[tool.pytest.ini_options]` in `pyproject.toml` lacks quiet "
+                                        f"`[tool.pytest.ini_options]` in `{rel_name}` lacks quiet "
                                         f"`addopts` (`{addopts_str or '<empty>'}`)."
                                     ),
                                     recommendation='Set `addopts = "-q --tb=short"` under `[tool.pytest.ini_options]`.',
@@ -1365,7 +2329,7 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                                         severity="warn",
                                         file=str(path),
                                         message=(
-                                            f"Noisy `{hit['tool']}` command in `pyproject.toml` ({key_path}): "
+                                            f"Noisy `{hit['tool']}` command in `{rel_name}` ({key_path}): "
                                             f"`{hit['command']}`. {hit['reason']}"
                                         ),
                                         recommendation=f"Replace with `{hit['replacement']}`.",
@@ -1376,26 +2340,55 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                     _scan_toml_values(tool_cfg, "tool")
             continue
 
-        if rel_name == "pytest.ini":
+        if base_name == "pytest.ini":
             has_pytest_section = False
+            saw_pytest_section = False
             saw_addopts = False
-            for lineno, ln in enumerate(raw.splitlines(), start=1):
+            ini_lines = raw.splitlines()
+            idx_ini = 0
+            while idx_ini < len(ini_lines):
+                ln = ini_lines[idx_ini]
                 stripped = ln.strip()
                 if not stripped or stripped.startswith(("#", ";")):
+                    idx_ini += 1
                     continue
-                if stripped.lower() == "[pytest]":
+                sec_hdr = re.sub(r"(\])\s*[#;].*$", r"\1", stripped)
+                if sec_hdr.lower() == "[pytest]":
                     has_pytest_section = True
+                    saw_pytest_section = True
+                    idx_ini += 1
                     continue
-                if stripped.startswith("["):
+                if sec_hdr.startswith("["):
                     has_pytest_section = False
+                    idx_ini += 1
                     continue
                 if has_pytest_section and re.match(r"^addopts\s*=", stripped, re.IGNORECASE):
                     saw_addopts = True
-                    val = stripped.split("=", 1)[1].strip()
+                    lineno = idx_ini + 1
+                    base_ind = len(ln) - len(ln.lstrip(" \t"))
+                    val_parts = [_split_ini_inline_comment(stripped.split("=", 1)[1].strip())[0].strip()]
+                    j_ini = idx_ini + 1
+                    while j_ini < len(ini_lines):
+                        nxt_ln = ini_lines[j_ini]
+                        nxt_stripped = nxt_ln.strip()
+                        if not nxt_stripped or nxt_stripped.startswith(("#", ";")):
+                            j_ini += 1
+                            continue
+                        if nxt_stripped.startswith("["):
+                            break
+                        nxt_ind = len(nxt_ln) - len(nxt_ln.lstrip(" \t"))
+                        if nxt_ind > base_ind:
+                            val_parts.append(_split_ini_inline_comment(nxt_stripped)[0].strip())
+                            idx_ini = j_ini
+                            j_ini += 1
+                        else:
+                            break
+                    val = " ".join(p for p in val_parts if p).strip()
                     has_q = bool(re.search(r"(?:^|\s)(?:-q+|--quiet)(?:\s|$)", val))
                     has_tb = bool(re.search(r"--tb=(?:short|line|no)\b", val))
-                    has_v = bool(re.search(r"(?:^|\s)(?:-v{1,3}|--verbose)(?:\s|$)", val))
-                    if has_v or not (has_q or has_tb):
+                    has_bad_tb = bool(re.search(r"--tb(?:=|\s+)(?:long|native)\b", val))
+                    has_v = bool(re.search(r"(?:^|\s)(?:-v{1,}|--verbose)(?:\s|$)", val))
+                    if has_v or has_bad_tb or not (has_q or has_tb):
                         findings.append(
                             Finding(
                                 id="NOISY_COMMAND_OUTPUT",
@@ -1403,26 +2396,27 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                                 severity="warn",
                                 file=str(path),
                                 message=(
-                                    f"Noisy `pytest.ini` `addopts` on line {lineno}: `{val}`. "
+                                    f"Noisy `{rel_name}` `addopts` on line {lineno}: `{val}`. "
                                     "Unquiet pytest output bloats subsequent turns."
                                 ),
-                                recommendation="Set `addopts = -q --tb=short` in `pytest.ini`.",
+                                recommendation=f"Set `addopts = -q --tb=short` in `{rel_name}`.",
                                 metrics={
                                     "tool": "pytest",
                                     "line": lineno,
-                                    "command": stripped,
+                                    "command": f"addopts = {val}".strip(),
                                     "replacement": "addopts = -q --tb=short",
                                 },
                             )
                         )
-            if "[pytest]" in raw.lower() and not saw_addopts:
+                idx_ini += 1
+            if saw_pytest_section and not saw_addopts:
                 findings.append(
                     Finding(
                         id="NOISY_COMMAND_OUTPUT",
                         section="output-audit",
                         severity="warn",
                         file=str(path),
-                        message="`pytest.ini` defines `[pytest]` without quiet `addopts`.",
+                        message=f"`{rel_name}` defines `[pytest]` without quiet `addopts`.",
                         recommendation="Add `addopts = -q --tb=short` under `[pytest]`.",
                         metrics={
                             "tool": "pytest",
@@ -1457,7 +2451,7 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                         )
             continue
 
-        if rel_name == "Makefile":
+        if base_name == "Makefile":
             line_pairs = _iter_makefile_logical_lines(raw)
         elif rel_name in ("AGENTS.md", "GEMINI.md"):
             line_pairs = _iter_scannable_markdown_lines(raw)
@@ -1490,5 +2484,5 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
     return {
         "files_checked": files_checked,
         "noisy_commands_count": len(findings),
-        "findings": [asdict(f) for f in findings],
+        "findings": [f.to_dict() for f in findings],
     }

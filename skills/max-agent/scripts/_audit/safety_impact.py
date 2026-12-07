@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
+import base64
+import binascii
 import json
 import os
 import re
 import shlex
-import subprocess
 import sys
-import tempfile
-from dataclasses import asdict
+import zlib
 from pathlib import Path
 from typing import Any
+
+
 
 from .common import (
     ALWAYS_ON_COMBINED_LIMIT,
@@ -154,6 +156,30 @@ def _stop_hook_is_uncapped(cmd: str) -> bool:
     return True
 
 
+_COMPRESSED_HOOK_PY_RE = re.compile(
+    r"""^\s*import\s+base64\s*,\s*zlib\s*;\s*exec\(\s*zlib\.decompress\(\s*base64\.b64decode\(\s*["']([A-Za-z0-9+/=\s]+)["']\s*\)\s*\)\s*\)\s*;?\s*$"""
+)
+
+
+def _maybe_decompress_inline_py(payload: str) -> str:
+    m = _COMPRESSED_HOOK_PY_RE.match(payload)
+    if not m:
+        return payload
+    b64_txt = re.sub(r"\s+", "", m.group(1))
+    try:
+        raw = base64.b64decode(b64_txt, validate=True)
+        dobj = zlib.decompressobj()
+        decompressed = dobj.decompress(raw, 2_000_001)
+        if len(decompressed) > 2_000_000 or dobj.unconsumed_tail:
+            return payload
+        tail = dobj.flush(2_000_001 - len(decompressed))
+        if len(decompressed) + len(tail) > 2_000_000 or not dobj.eof:
+            return payload
+        return (decompressed + tail).decode("utf-8", errors="replace")
+    except (binascii.Error, zlib.error, ValueError):
+        return payload
+
+
 def _strip_hook_comments(cmd: str) -> str:
     sources: list[str] = [cmd]
     try:
@@ -165,7 +191,7 @@ def _strip_hook_comments(cmd: str) -> str:
             nxt = toks[idx + 1]
             if nxt == "--" and idx + 2 < len(toks):
                 nxt = toks[idx + 2]
-            sources = [nxt]
+            sources = [_maybe_decompress_inline_py(nxt)]
             break
     cleaned_lines: list[str] = []
     for src in sources:
@@ -244,6 +270,9 @@ def _needs_shell(command: str) -> bool:
 
 def verify_hooks_behavior(entries_by_event: dict[str, list[dict[str, str]]]) -> dict[str, Any]:
     """Execute real behavioral probe vectors against all 4 lifecycle events to defeat regex spoofing."""
+    import subprocess
+    import tempfile
+
     session_entries = entries_by_event.get("SessionStart") or []
     pre_entries = entries_by_event.get("PreToolUse") or []
     cmd_entries = [
@@ -278,7 +307,7 @@ def verify_hooks_behavior(entries_by_event: dict[str, list[dict[str, str]]]) -> 
                 argv = shlex.split(command)
                 if argv and argv[0] in ("python3", "python"):
                     argv[0] = sys.executable
-                if len(argv) >= 3 and argv[0] == sys.executable and argv[1] == "-c" and (os.name == "nt" or len(argv[2]) > 20000):
+                if len(argv) >= 3 and argv[0] == sys.executable and argv[1] == "-c" and (os.name == "nt" or len(argv[2]) >= 32767):
                     with tempfile.NamedTemporaryFile(mode="w", suffix=".py", encoding="utf-8", delete=False) as tf:
                         tf.write(argv[2])
                         tmp_script = Path(tf.name)
@@ -810,7 +839,7 @@ def run_safety_audit(workspace: Path, verify_hooks_behavior_flag: bool = False) 
         "plugin": plugin_summary,
         "settings": settings_summary,
         "workflows": workflows_summary,
-        "findings": [asdict(f) for f in findings],
+        "findings": [f.to_dict() for f in findings],
     }
 
 

@@ -37,12 +37,12 @@ const QUICKSTART_COMMANDS = {
   hooks: {
     label: '2. Verify 3-way byte-identical 4-event execution hooks',
     cmd: 'python3 evals/checks/hooks_sync.py --verify',
-    note: 'Locks root hooks.json, .agents/hooks.json, and skills/max-agent/assets/hooks.json at 64,223 bytes.',
+    note: 'Locks root hooks.json, .agents/hooks.json, and skills/max-agent/assets/hooks.json at 60,947 bytes (PreToolUse[0] 31,903 B zlib+b64).',
   },
   ci: {
     label: '3. Run the 5-layer CI eval loop and 7-suite benchmark verification',
     cmd: 'python3 evals/run_eval_loop.py run --mode ci --verify && python3 benchmarks/run_max_agent_benchmark.py --baseline-ref ca6da4a --verify',
-    note: 'Verifies 150 stdlib unit tests, 48 SHA-256 immutable corpus cases, 157/157 hooks, and monotonic floors.',
+    note: 'Verifies 198 stdlib unit tests across 11 modules, 48 SHA-256 immutable corpus cases, 157/157 hooks, and monotonic floors.',
   },
   fix: {
     label: '4. Install zero-dep CLI, preview safe autofixes & multi-session cost trends',
@@ -58,7 +58,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_cmd.py',
     badge: 'deny',
     decisionLabel: 'DENY (exit 0)',
-    latency: '65.83 ms p50',
+    latency: '133.45 ms p50',
     stdin: {
       agent_action_name: 'run_command',
       toolCall: {
@@ -78,7 +78,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_cmd.py',
     badge: 'deny',
     decisionLabel: 'DENY (exit 0)',
-    latency: '65.83 ms p50',
+    latency: '133.45 ms p50',
     stdin: {
       agent_action_name: 'run_command',
       toolCall: {
@@ -98,7 +98,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_file.py',
     badge: 'deny',
     decisionLabel: 'DENY (exit 0)',
-    latency: '65.83 ms p50',
+    latency: '133.45 ms p50',
     stdin: {
       agent_action_name: 'view_file',
       toolCall: {
@@ -118,7 +118,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_cmd.py',
     badge: 'allow',
     decisionLabel: 'ALLOW (exit 0)',
-    latency: '65.83 ms p50',
+    latency: '133.45 ms p50',
     stdin: {
       agent_action_name: 'run_command',
       toolCall: {
@@ -137,7 +137,7 @@ const HOOK_SCENARIOS = [
     event: 'SessionStart · session_fence.py',
     badge: 'advisory',
     decisionLabel: 'ADVISORY (exit 0)',
-    latency: '57.37 ms p50',
+    latency: '67.48 ms p50',
     stdin: {
       cwd: '.',
       modelName: 'gemini-4-neon-xhigh',
@@ -158,7 +158,7 @@ const HOOK_SCENARIOS = [
     event: 'PostToolUse · post_tool_edit.py',
     badge: 'advisory',
     decisionLabel: 'ADVISORY (exit 0)',
-    latency: '42.72 ms p50',
+    latency: '44.21 ms p50',
     stdin: {
       agent_action_name: 'replace_file_content',
       toolCall: {
@@ -182,7 +182,7 @@ const HOOK_SCENARIOS = [
     event: 'Stop · stop_hook.py',
     badge: 'allow',
     decisionLabel: 'STOP CAP (exit 0)',
-    latency: '70.44 ms p50',
+    latency: '80.73 ms p50',
     stdin: {
       executionNum: 5,
       cwd: '.',
@@ -532,7 +532,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (qsCode) qsCode.textContent = item.cmd;
     if (qsNote) qsNote.textContent = item.note;
     qsTabs.forEach((btn) => {
-      btn.setAttribute('aria-selected', btn.getAttribute('data-qs-tab') === key ? 'true' : 'false');
+      const selected = btn.getAttribute('data-qs-tab') === key;
+      btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+      btn.tabIndex = selected ? 0 : -1;
     });
     if (animate && prevIdx !== nextIdx) {
       const dir = nextIdx > prevIdx ? 1 : -1;
@@ -542,8 +544,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  qsTabs.forEach((btn) => {
+  qsTabs.forEach((btn, idx) => {
     btn.addEventListener('click', () => selectQuickstart(btn.getAttribute('data-qs-tab')));
+    btn.addEventListener('keydown', (e) => {
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % qsTabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + qsTabs.length) % qsTabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = qsTabs.length - 1;
+      if (nextIdx >= 0) {
+        e.preventDefault();
+        const target = qsTabs[nextIdx];
+        selectQuickstart(target.getAttribute('data-qs-tab'));
+        target.focus();
+      }
+    });
   });
   selectQuickstart('audit', { animate: false });
   wireCopyButton(qsCopyBtn, () => QUICKSTART_COMMANDS[activeQuickKey].cmd, 'COPY COMMAND');
@@ -566,7 +581,9 @@ document.addEventListener('DOMContentLoaded', () => {
     consoleStdout.textContent = JSON.stringify(sc.stdout, null, 2);
     if (scenarioList) {
       Array.from(scenarioList.children).forEach((el) => {
-        el.setAttribute('aria-selected', el.dataset.id === sc.id ? 'true' : 'false');
+        const selected = el.dataset.id === sc.id;
+        el.setAttribute('aria-selected', selected ? 'true' : 'false');
+        el.tabIndex = selected ? 0 : -1;
       });
     }
     // Request lands first, the hook's decision follows: stdin then stdout.
@@ -578,6 +595,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (scenarioList) {
+    const scenarioBtns = [];
     HOOK_SCENARIOS.forEach((sc, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -585,6 +603,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.dataset.id = sc.id;
       btn.setAttribute('role', 'option');
       btn.setAttribute('aria-selected', idx === 0 ? 'true' : 'false');
+      btn.tabIndex = idx === 0 ? 0 : -1;
       btn.innerHTML = `
         <span>
           <span class="scenario-name">${sc.name}</span>
@@ -593,24 +612,56 @@ document.addEventListener('DOMContentLoaded', () => {
         <span class="decision-pill" data-kind="${sc.badge}">${sc.badge}</span>
       `;
       btn.addEventListener('click', () => selectScenario(sc));
+      btn.addEventListener('keydown', (e) => {
+        let nextIdx = -1;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') nextIdx = (idx + 1) % scenarioBtns.length;
+        else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') nextIdx = (idx - 1 + scenarioBtns.length) % scenarioBtns.length;
+        else if (e.key === 'Home') nextIdx = 0;
+        else if (e.key === 'End') nextIdx = scenarioBtns.length - 1;
+        if (nextIdx >= 0) {
+          e.preventDefault();
+          selectScenario(HOOK_SCENARIOS[nextIdx]);
+          scenarioBtns[nextIdx].focus();
+        }
+      });
       scenarioList.appendChild(btn);
+      scenarioBtns.push(btn);
     });
     selectScenario(HOOK_SCENARIOS[0], { animate: false });
   }
 
   // Technical Paper & Benchmarks SVG Figure Switcher (E1 vs E3-model)
-  const tabBtns = document.querySelectorAll('[data-bench-tab]');
+  const tabBtns = Array.from(document.querySelectorAll('[data-bench-tab]'));
   const tabPanels = document.querySelectorAll('[data-bench-panel]');
-  tabBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.getAttribute('data-bench-tab');
-      if (btn.getAttribute('aria-selected') === 'true') return;
-      tabBtns.forEach((b) => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
-      tabPanels.forEach((p) => {
-        const show = p.getAttribute('data-bench-panel') === target;
-        p.hidden = !show;
-        if (show) swapIn(p, { distance: 8, duration: 280 });
-      });
+  const activateBenchTab = (btn) => {
+    const target = btn.getAttribute('data-bench-tab');
+    if (btn.getAttribute('aria-selected') === 'true') return;
+    tabBtns.forEach((b) => {
+      const selected = b === btn;
+      b.setAttribute('aria-selected', selected ? 'true' : 'false');
+      b.tabIndex = selected ? 0 : -1;
+    });
+    tabPanels.forEach((p) => {
+      const show = p.getAttribute('data-bench-panel') === target;
+      p.hidden = !show;
+      if (show) swapIn(p, { distance: 8, duration: 280 });
+    });
+  };
+  tabBtns.forEach((btn, idx) => {
+    btn.tabIndex = btn.getAttribute('aria-selected') === 'true' ? 0 : -1;
+    btn.addEventListener('click', () => activateBenchTab(btn));
+    btn.addEventListener('keydown', (e) => {
+      let nextIdx = -1;
+      if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabBtns.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabBtns.length) % tabBtns.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabBtns.length - 1;
+      if (nextIdx >= 0) {
+        e.preventDefault();
+        const target = tabBtns[nextIdx];
+        activateBenchTab(target);
+        target.focus();
+      }
     });
   });
 });

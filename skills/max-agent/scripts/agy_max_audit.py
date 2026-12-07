@@ -13,7 +13,6 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -71,16 +70,12 @@ from _audit.safety_impact import (  # noqa: E402, F401
     run_safety_audit,
     verify_hooks_behavior,
 )
-from _audit.autofix import (  # noqa: E402, F401
-    AUTOFIX_CATEGORIES,
-    format_autofix_report,
-    run_autofix,
-)
 from _audit.session_route import (  # noqa: E402, F401
     compute_cost_trend,
     format_cost_trend_report,
     run_route_audit,
     run_session_autopsy,
+    run_session_autopsy_and_route,
 )
 
 
@@ -352,11 +347,28 @@ def format_sarif_report(report: dict[str, Any], workspace: Path) -> dict[str, An
             }
 
         raw_file = str(f.get("file", "."))
-        uri = raw_file.replace("\\", "/")
+        slash_file = raw_file.replace("\\", "/")
+        uri = slash_file
         try:
-            p_obj = Path(raw_file)
-            if p_obj.is_absolute():
-                uri = p_obj.resolve().relative_to(ws_resolved).as_posix()
+            import re as _re
+            from urllib.parse import quote as _url_quote
+
+            if raw_file.startswith("\\\\") or (
+                slash_file.startswith("//")
+                and not slash_file.startswith("///")
+                and len(slash_file) > 2
+                and "/" in slash_file[2:]
+            ):
+                uri = "file://" + _url_quote(slash_file[2:], safe="/:")
+            else:
+                p_obj = Path(raw_file)
+                if p_obj.is_absolute():
+                    try:
+                        uri = p_obj.resolve().relative_to(ws_resolved).as_posix()
+                    except ValueError:
+                        uri = p_obj.resolve().as_uri()
+                elif _re.match(r"^[A-Za-z]:/", slash_file):
+                    uri = "file:///" + _url_quote(slash_file, safe="/:")
         except Exception:
             pass
         if not uri:
@@ -481,7 +493,22 @@ def _run_audits(args: argparse.Namespace, workspace: Path, gemini_home: Path) ->
     if command in ("output-audit", "all"):
         output_res = run_output_audit(workspace)
         all_findings.extend(output_res["findings"])
-    if command in ("session-autopsy", "cost-trend", "all"):
+    if command == "all":
+        autopsy_res, route_res = run_session_autopsy_and_route(
+            workspace,
+            transcripts_dir,
+            extra_transcript_dirs=extra_transcript_dirs,
+            prompt_text=args.prompt,
+            model_name=args.model,
+            transcript_cache=transcript_cache,
+            since_date=getattr(args, "since", None),
+            session_filter=getattr(args, "session", None),
+            limit=getattr(args, "limit", None),
+            include_trend=want_trend,
+        )
+        all_findings.extend(autopsy_res["findings"])
+        all_findings.extend(route_res["findings"])
+    elif command in ("session-autopsy", "cost-trend"):
         autopsy_res = run_session_autopsy(
             transcripts_dir,
             extra_transcript_dirs=extra_transcript_dirs,
@@ -492,7 +519,7 @@ def _run_audits(args: argparse.Namespace, workspace: Path, gemini_home: Path) ->
             include_trend=want_trend,
         )
         all_findings.extend(autopsy_res["findings"])
-    if command in ("route-audit", "all"):
+    elif command == "route-audit":
         route_res = run_route_audit(
             workspace,
             transcripts_dir,
@@ -584,6 +611,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if args.command == "fix" or bool(getattr(args, "fix", False)):
+        from _audit.autofix import AUTOFIX_CATEGORIES, format_autofix_report, run_autofix
+
         raw_only = getattr(args, "only", None)
         categories: list[str] | None = None
         if raw_only:
@@ -616,6 +645,8 @@ def main(argv: list[str] | None = None) -> int:
             return 2
 
     if args.isolated:
+        import tempfile
+
         with tempfile.TemporaryDirectory(prefix="agy_isolated_home_") as tmp_gem:
             report = _run_audits(args, workspace, Path(tmp_gem).resolve())
     else:

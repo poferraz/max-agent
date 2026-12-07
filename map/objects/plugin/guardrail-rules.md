@@ -6,7 +6,7 @@ cluster: plugin
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: aa1c56b
+verified_commit: 7186e6c
 entity: rules/quota-guardrails.md
 ---
 
@@ -23,9 +23,9 @@ Using `trigger: model_decision` keeps all three files out of the `480`-token `al
 - **`rules/quota-guardrails.md` (`1-9`):** Encodes the Two-Tier Routing Fence (`@repo-scout`/`@diff-reviewer`/`@quota-auditor`), `high` (`5x`) vs `xhigh` (`8.6x`) effort gate, `<120K`/`>150K` `Orchestrator (Neon)` lock, `/run-workflow` preference, the **15x Gate**, and `Files, not telephone` + quiet test runners.
 - **`rules/reversibility-guardrails.md` (`1-8`):** Encodes the Reversibility Test and `Deny > Ask > Allow` rules, local Terminal sandbox vs Remote `Turbo` hardening, the 4-event JSON-stdout `.agents/hooks.json` contract, and PR CI + `0 / 1 / 2` risk-tiered review.
 - **`rules/provenance-and-hygiene-guardrails.md` (`1-12`):** Encodes zero unverified `E0` evidence tiers (`sources/registry.json` when present), anti-slop prose restraint, local-path/UUID/secret hygiene, and pre-commit verification.
-- **Audit & Suite 4 discovery (`skills/max-agent/scripts/_audit/prompt_output.py:190-262`):** When `plugin.json` exists, `run_prompt_audit` scans `rules/*.md` alongside `.agents/rules/*.md` while skipping `CONTEXT.md` and `_index.md` (`tests/test_agy_max_audit.py:1133-1172`), mirrored by `run_suite_4_contracts`.
+- **Audit & Suite 4 discovery (`skills/max-agent/scripts/_audit/prompt_output.py:176-299`):** When `plugin.json` exists, `run_prompt_audit` scans `rules/*.md` alongside `.agents/rules/*.md` while skipping `CONTEXT.md` and `_index.md` (`tests/test_agy_max_audit.py:1158-1197`), mirrored by `run_suite_4_contracts`.
 
-Citations: `rules/quota-guardrails.md:1-9`, `rules/reversibility-guardrails.md:1-8`, `rules/provenance-and-hygiene-guardrails.md:1-12`, `rules/CONTEXT.md:1-20`, `skills/max-agent/scripts/_audit/prompt_output.py:190-262`, `tests/test_agy_max_audit.py:1133-1172`
+Citations: `rules/quota-guardrails.md:1-9`, `rules/reversibility-guardrails.md:1-8`, `rules/provenance-and-hygiene-guardrails.md:1-12`, `rules/CONTEXT.md:1-19`, `skills/max-agent/scripts/_audit/prompt_output.py:176-299`, `tests/test_agy_max_audit.py:1158-1197`
 
 ## Connected to
 
@@ -52,4 +52,3 @@ Citations: `rules/quota-guardrails.md:1-9`, `rules/reversibility-guardrails.md:1
 - Quota rule: [quota-guardrails.md](../../../rules/quota-guardrails.md)
 - Reversibility rule: [reversibility-guardrails.md](../../../rules/reversibility-guardrails.md)
 - Provenance rule: [provenance-and-hygiene-guardrails.md](../../../rules/provenance-and-hygiene-guardrails.md)
-- Contract: [rules/CONTEXT.md](../../../rules/CONTEXT.md)

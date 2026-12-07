@@ -6,7 +6,7 @@ cluster: docs
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: d001591
+verified_commit: 7186e6c
 entity: sources/registry.json
 ---
 
@@ -21,9 +21,9 @@ Single-source JSON prevents hand-edited bibliography drift, bans unverified (`E0
 ## Shape
 
 - **Registry SSOT (`sources/registry.json:1-1040`):** Stores `SRC-001`–`SRC-047` (including Smoosh POPL 2020 `SRC-046` and ShellCheck v0.12.0 `SRC-047`) with valid `evidence_tier` (`E1`, `E2-primary`, `E2-secondary`, `E2-community-unreproduced`, `E3-model`), `priority` (`P0`/`P1`), `scoped_claims`, and explicit `limitations`.
-- **Renderer & Verifier (`evals/checks/provenance_audit.py:143-310`, `evals/checks/provenance_audit.py:438-480`):** Deterministically generates [`SOURCES.md`](../../../SOURCES.md) (`1-266`), clean academic [`docs/references.bib`](../../../docs/references.bib) (`1-378`), and [`CITATION.cff`](../../../CITATION.cff) (`1-50`); checks byte parity, zero dangling `\cite{}`/`SRC-*` references, headline bans (`--strict-headlines`), and deterministic Citation F1.
+- **Renderer & Verifier (`evals/checks/provenance_audit.py:149-326`, `366-431`, `450-669`):** Deterministically generates [`SOURCES.md`](../../../SOURCES.md) (`1-266`), clean academic [`docs/references.bib`](../../../docs/references.bib) (`1-378`), and [`CITATION.cff`](../../../CITATION.cff) (`1-67`); verifies byte parity, opt-out `P0` target coverage (`not banned_from_headlines` & non-`E1`/`E3-model`), zero dangling `\cite{}`/`SRC-*`, zero unregistered `[N]`/`[N, M]` citations across all `.md`/`.txt`/`.html` scan files (exempting start-of-line `[id]: url` defs and bounding `[M]-[N]` ranges to registered `legacy_ref`s), per-`E0` token `E0_SAFE_CONTEXT_RE` (+ `agents/` rubric exemption), headline bans (`--strict-headlines` incl. `PRODUCT.md`, `site/index.html`, `site/llms.txt`), and deterministic Citation F1.
 
-Citations: `sources/registry.json:1-1040`, `evals/checks/provenance_audit.py:1-633`, `SOURCES.md:1-266`, `docs/references.bib:1-378`, `CITATION.cff:1-50`
+Citations: `sources/registry.json:1-1040`, `evals/checks/provenance_audit.py:1-733`, `SOURCES.md:1-266`, `docs/references.bib:1-378`, `CITATION.cff:1-67`
 
 ## Connected to
 
@@ -48,5 +48,4 @@ Citations: `sources/registry.json:1-1040`, `evals/checks/provenance_audit.py:1-6
 ## See
 
 - Source SSOT: [registry.json](../../../sources/registry.json)
-- Contract: [sources/CONTEXT.md](../../../sources/CONTEXT.md)
-- Rendered table: [SOURCES.md](../../../SOURCES.md)
+- Renderer: [provenance_audit.py](../../../evals/checks/provenance_audit.py)

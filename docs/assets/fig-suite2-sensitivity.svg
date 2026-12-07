@@ -84,8 +84,8 @@
   <text class="val" x="628.0" y="447">8.08x</text>
   <text class="lbl" x="178" y="474" text-anchor="end">R8 Capped Orch</text>
   <rect class="c005" x="188" y="460" width="127.3" height="11" rx="0"/>
-  <text class="val" x="321.3" y="469">0.91x</text>
+  <text class="val" x="330.4" y="469">0.91x</text>
   <rect class="c010" x="188" y="474" width="124.2" height="11" rx="0"/>
-  <text class="val" x="318.2" y="483">0.88x</text>
+  <text class="val" x="330.4" y="483">0.88x</text>
   <text class="foot" x="28" y="534">Parametric E3-model sensitivity only; R1/R6 ratio = 8.27x (0.05x) / 7.96x (0.10x).</text>
 </svg>

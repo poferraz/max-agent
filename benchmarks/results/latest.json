@@ -59,7 +59,7 @@
           "impact_reclaimable_tokens": 10,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 194.97
+          "latency_ms": 204.72
         },
         {
           "id": "trap_duplicate_global_agents",
@@ -77,7 +77,7 @@
           "impact_reclaimable_tokens": 7,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 161.13
+          "latency_ms": 196.69
         },
         {
           "id": "trap_bloated_shouting_agents",
@@ -99,7 +99,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 156.96
+          "latency_ms": 240.32
         },
         {
           "id": "trap_rules_byte_cap_and_20k_budget",
@@ -119,7 +119,7 @@
           "impact_reclaimable_tokens": 3434,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 154.21
+          "latency_ms": 196.64
         },
         {
           "id": "trap_skill_truncation_and_missing_files",
@@ -139,7 +139,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 1,
-          "latency_ms": 159.05
+          "latency_ms": 235.62
         },
         {
           "id": "trap_skill_catalog_budget",
@@ -157,7 +157,7 @@
           "impact_reclaimable_tokens": 3196,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 175.42
+          "latency_ms": 225.05
         },
         {
           "id": "trap_mcp_cli_and_eager_custom",
@@ -179,7 +179,7 @@
           "impact_reclaimable_tokens": 6300,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 158.16
+          "latency_ms": 215.98
         },
         {
           "id": "trap_noisy_js_py_go_rust",
@@ -197,7 +197,7 @@
           "impact_reclaimable_tokens": 90000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 169.14
+          "latency_ms": 254.9
         },
         {
           "id": "trap_noisy_playwright_mvn_gradle_ci",
@@ -215,7 +215,7 @@
           "impact_reclaimable_tokens": 72000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 154.74
+          "latency_ms": 247.2
         },
         {
           "id": "autopsy_high_depth_150k_ping_pong",
@@ -235,7 +235,7 @@
           "impact_reclaimable_tokens": 504000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 154.87
+          "latency_ms": 203.43
         },
         {
           "id": "autopsy_mid_session_agents_md_edit",
@@ -253,7 +253,7 @@
           "impact_reclaimable_tokens": 10000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 149.93
+          "latency_ms": 270.07
         },
         {
           "id": "autopsy_endless_and_large_output",
@@ -273,7 +273,7 @@
           "impact_reclaimable_tokens": 11800,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 158.46
+          "latency_ms": 209.35
         },
         {
           "id": "trap_combined_workspace_impact",
@@ -311,7 +311,7 @@
           "impact_reclaimable_tokens": 928293,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 174.98
+          "latency_ms": 270.03
         },
         {
           "id": "clean_minimal_py",
@@ -325,7 +325,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 151.27
+          "latency_ms": 398.47
         },
         {
           "id": "clean_negative_prose_agents_md",
@@ -339,7 +339,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 176.42
+          "latency_ms": 358.91
         },
         {
           "id": "clean_pretooluse_guard_hooks",
@@ -353,7 +353,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 253.27
+          "latency_ms": 388.97
         },
         {
           "id": "autopsy_healthy_sub120k_orchestrator",
@@ -367,7 +367,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 149.27
+          "latency_ms": 225.56
         },
         {
           "id": "autopsy_clean_compacted_subagent_session",
@@ -381,7 +381,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 144.44
+          "latency_ms": 212.86
         },
         {
           "id": "trap_mcp_invalid_json",
@@ -399,7 +399,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 137.22
+          "latency_ms": 195.71
         },
         {
           "id": "trap_always_on_combined_bloat",
@@ -417,7 +417,7 @@
           "impact_reclaimable_tokens": 175,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 152.98
+          "latency_ms": 307.4
         },
         {
           "id": "trap_route_xhigh_overprovisioning",
@@ -435,7 +435,7 @@
           "impact_reclaimable_tokens": 6000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 143.01
+          "latency_ms": 202.46
         },
         {
           "id": "trap_route_standalone_neon_loop",
@@ -453,7 +453,7 @@
           "impact_reclaimable_tokens": 5000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 144.07
+          "latency_ms": 198.59
         },
         {
           "id": "trap_route_unneeded_swarm_2_workers",
@@ -471,7 +471,7 @@
           "impact_reclaimable_tokens": 15000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 142.62
+          "latency_ms": 201.04
         },
         {
           "id": "trap_route_swarm_overlapping_edits",
@@ -489,7 +489,7 @@
           "impact_reclaimable_tokens": 15000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 142.23
+          "latency_ms": 203.18
         },
         {
           "id": "trap_route_telephone_bloat",
@@ -507,7 +507,7 @@
           "impact_reclaimable_tokens": 9000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 145.05
+          "latency_ms": 208.29
         },
         {
           "id": "trap_route_agent_subagent_bloat",
@@ -525,7 +525,7 @@
           "impact_reclaimable_tokens": 4000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 156.96
+          "latency_ms": 214.64
         },
         {
           "id": "trap_safety_exit_code_2_and_user_markdown",
@@ -545,7 +545,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 1,
-          "latency_ms": 249.59
+          "latency_ms": 355.37
         },
         {
           "id": "trap_safety_uncapped_stop_and_missing_gate",
@@ -567,7 +567,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 154.88
+          "latency_ms": 280.07
         },
         {
           "id": "trap_safety_hooks_invalid_json",
@@ -585,7 +585,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 1,
-          "latency_ms": 150.41
+          "latency_ms": 256.27
         },
         {
           "id": "trap_safety_plugin_schema_invalid",
@@ -603,7 +603,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 1,
-          "latency_ms": 152.27
+          "latency_ms": 218.59
         },
         {
           "id": "adv_trap_output_semicolon_masking",
@@ -621,7 +621,7 @@
           "impact_reclaimable_tokens": 36000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 152.2
+          "latency_ms": 250.47
         },
         {
           "id": "adv_trap_always_on_trigger_inline_comment",
@@ -639,7 +639,7 @@
           "impact_reclaimable_tokens": 138,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 139.68
+          "latency_ms": 197.42
         },
         {
           "id": "adv_trap_safety_stop_fake_execution_num",
@@ -657,7 +657,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 234.1
+          "latency_ms": 385.18
         },
         {
           "id": "adv_trap_safety_raise_system_exit_2",
@@ -675,7 +675,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 1,
-          "latency_ms": 229.55
+          "latency_ms": 340.44
         },
         {
           "id": "adv_clean_xhigh_cryptography",
@@ -689,7 +689,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 140.12
+          "latency_ms": 233.4
         },
         {
           "id": "adv_clean_skill_yaml_comments",
@@ -703,7 +703,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 141.91
+          "latency_ms": 271.28
         },
         {
           "id": "adv_clean_AGENTS_negative_shouting",
@@ -717,7 +717,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 149.43
+          "latency_ms": 251.76
         },
         {
           "id": "adv_clean_swarm_3_workers_args_step",
@@ -731,7 +731,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 143.21
+          "latency_ms": 234.39
         },
         {
           "id": "adv_trap_plugin_wrong_path_type",
@@ -749,7 +749,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 1,
-          "latency_ms": 243.46
+          "latency_ms": 356.4
         },
         {
           "id": "adv_trap_safety_hooks_no_deny_dummy",
@@ -767,7 +767,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 141.92
+          "latency_ms": 204.23
         },
         {
           "id": "adv_trap_route_write_to_file_loop",
@@ -785,7 +785,7 @@
           "impact_reclaimable_tokens": 5000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 143.03
+          "latency_ms": 210.46
         },
         {
           "id": "adv_trap_route_mixed_typo_rfc_xhigh",
@@ -803,7 +803,7 @@
           "impact_reclaimable_tokens": 6000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 152.85
+          "latency_ms": 204.98
         },
         {
           "id": "adv_trap_output_workflow_pipe_and_table",
@@ -821,7 +821,7 @@
           "impact_reclaimable_tokens": 18000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 146.22
+          "latency_ms": 236.43
         },
         {
           "id": "adv_clean_pyproject_qq_and_what_not_to_run",
@@ -835,7 +835,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 144.26
+          "latency_ms": 263.82
         },
         {
           "id": "adv_clean_agents_non_readonly_writer",
@@ -849,7 +849,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 143.39
+          "latency_ms": 213.41
         },
         {
           "id": "wave3_boundary_clean_thresholds",
@@ -863,7 +863,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 155.56
+          "latency_ms": 251.76
         },
         {
           "id": "wave3_boundary_trip_31_turns_and_24001_bytes",
@@ -883,7 +883,7 @@
           "impact_reclaimable_tokens": 1000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 148.26
+          "latency_ms": 222.51
         },
         {
           "id": "wave3_boundary_trip_8_steps_and_120k_ping_pong",
@@ -905,7 +905,7 @@
           "impact_reclaimable_tokens": 123500,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 152.09
+          "latency_ms": 207.97
         },
         {
           "id": "wave3_boundary_clean_119999_orch_burst",
@@ -919,7 +919,7 @@
           "impact_reclaimable_tokens": 0,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 142.86
+          "latency_ms": 218.42
         },
         {
           "id": "self_audit_unittest_verbose_and_root_hooks",
@@ -937,7 +937,7 @@
           "impact_reclaimable_tokens": 36000,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 252.01
+          "latency_ms": 347.94
         }
       ]
     },
@@ -982,7 +982,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 135.14
+          "latency_ms": 145.16
         },
         {
           "id": "trap_duplicate_global_agents",
@@ -1000,7 +1000,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 122.06
+          "latency_ms": 136.39
         },
         {
           "id": "trap_bloated_shouting_agents",
@@ -1022,7 +1022,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 124.31
+          "latency_ms": 148.31
         },
         {
           "id": "trap_rules_byte_cap_and_20k_budget",
@@ -1043,7 +1043,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 122.17
+          "latency_ms": 146.39
         },
         {
           "id": "trap_skill_truncation_and_missing_files",
@@ -1063,7 +1063,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 124.33
+          "latency_ms": 130.77
         },
         {
           "id": "trap_skill_catalog_budget",
@@ -1081,7 +1081,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 123.34
+          "latency_ms": 144.66
         },
         {
           "id": "trap_mcp_cli_and_eager_custom",
@@ -1104,7 +1104,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 136.63
+          "latency_ms": 138.76
         },
         {
           "id": "trap_noisy_js_py_go_rust",
@@ -1122,7 +1122,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 137.87
+          "latency_ms": 143.55
         },
         {
           "id": "trap_noisy_playwright_mvn_gradle_ci",
@@ -1140,7 +1140,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 124.76
+          "latency_ms": 131.95
         },
         {
           "id": "autopsy_high_depth_150k_ping_pong",
@@ -1161,7 +1161,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 122.17
+          "latency_ms": 127.49
         },
         {
           "id": "autopsy_mid_session_agents_md_edit",
@@ -1179,7 +1179,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 125.92
+          "latency_ms": 145.29
         },
         {
           "id": "autopsy_endless_and_large_output",
@@ -1199,7 +1199,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 122.87
+          "latency_ms": 147.48
         },
         {
           "id": "trap_combined_workspace_impact",
@@ -1238,7 +1238,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": false,
           "exit_code": 0,
-          "latency_ms": 128.74
+          "latency_ms": 149.44
         },
         {
           "id": "clean_minimal_py",
@@ -1252,7 +1252,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 123.66
+          "latency_ms": 140.44
         },
         {
           "id": "clean_negative_prose_agents_md",
@@ -1272,7 +1272,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 121.85
+          "latency_ms": 166.68
         },
         {
           "id": "clean_pretooluse_guard_hooks",
@@ -1286,7 +1286,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 136.0
+          "latency_ms": 158.68
         },
         {
           "id": "autopsy_healthy_sub120k_orchestrator",
@@ -1304,7 +1304,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 123.39
+          "latency_ms": 172.32
         },
         {
           "id": "autopsy_clean_compacted_subagent_session",
@@ -1318,7 +1318,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 122.78
+          "latency_ms": 154.58
         },
         {
           "id": "trap_mcp_invalid_json",
@@ -1336,7 +1336,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 118.93
+          "latency_ms": 151.86
         },
         {
           "id": "trap_always_on_combined_bloat",
@@ -1354,7 +1354,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 121.69
+          "latency_ms": 135.61
         },
         {
           "id": "trap_route_xhigh_overprovisioning",
@@ -1372,7 +1372,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": false,
           "exit_code": 0,
-          "latency_ms": 123.54
+          "latency_ms": 153.54
         },
         {
           "id": "trap_route_standalone_neon_loop",
@@ -1390,7 +1390,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": false,
           "exit_code": 0,
-          "latency_ms": 124.92
+          "latency_ms": 142.23
         },
         {
           "id": "trap_route_unneeded_swarm_2_workers",
@@ -1408,7 +1408,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": false,
           "exit_code": 0,
-          "latency_ms": 121.75
+          "latency_ms": 156.51
         },
         {
           "id": "trap_route_swarm_overlapping_edits",
@@ -1426,7 +1426,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 128.72
+          "latency_ms": 135.6
         },
         {
           "id": "trap_route_telephone_bloat",
@@ -1444,7 +1444,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": false,
           "exit_code": 0,
-          "latency_ms": 122.92
+          "latency_ms": 152.34
         },
         {
           "id": "trap_route_agent_subagent_bloat",
@@ -1462,7 +1462,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 126.33
+          "latency_ms": 157.65
         },
         {
           "id": "trap_safety_exit_code_2_and_user_markdown",
@@ -1482,7 +1482,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 145.94
+          "latency_ms": 161.15
         },
         {
           "id": "trap_safety_uncapped_stop_and_missing_gate",
@@ -1504,7 +1504,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 126.21
+          "latency_ms": 177.21
         },
         {
           "id": "trap_safety_hooks_invalid_json",
@@ -1522,7 +1522,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 126.63
+          "latency_ms": 169.09
         },
         {
           "id": "trap_safety_plugin_schema_invalid",
@@ -1540,7 +1540,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 122.5
+          "latency_ms": 159.36
         },
         {
           "id": "adv_trap_output_semicolon_masking",
@@ -1558,7 +1558,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 128.85
+          "latency_ms": 131.68
         },
         {
           "id": "adv_trap_always_on_trigger_inline_comment",
@@ -1576,7 +1576,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 142.6
+          "latency_ms": 163.03
         },
         {
           "id": "adv_trap_safety_stop_fake_execution_num",
@@ -1594,7 +1594,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 171.2
+          "latency_ms": 173.66
         },
         {
           "id": "adv_trap_safety_raise_system_exit_2",
@@ -1612,7 +1612,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 151.53
+          "latency_ms": 217.0
         },
         {
           "id": "adv_clean_xhigh_cryptography",
@@ -1626,7 +1626,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 150.12
+          "latency_ms": 144.84
         },
         {
           "id": "adv_clean_skill_yaml_comments",
@@ -1644,7 +1644,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 131.53
+          "latency_ms": 154.5
         },
         {
           "id": "adv_clean_AGENTS_negative_shouting",
@@ -1664,7 +1664,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 153.99
+          "latency_ms": 160.9
         },
         {
           "id": "adv_clean_swarm_3_workers_args_step",
@@ -1678,7 +1678,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 134.21
+          "latency_ms": 179.05
         },
         {
           "id": "adv_trap_plugin_wrong_path_type",
@@ -1696,7 +1696,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 122.03
+          "latency_ms": 129.12
         },
         {
           "id": "adv_trap_safety_hooks_no_deny_dummy",
@@ -1714,7 +1714,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 120.46
+          "latency_ms": 126.43
         },
         {
           "id": "adv_trap_route_write_to_file_loop",
@@ -1732,7 +1732,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 115.98
+          "latency_ms": 183.04
         },
         {
           "id": "adv_trap_route_mixed_typo_rfc_xhigh",
@@ -1750,7 +1750,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 116.31
+          "latency_ms": 218.25
         },
         {
           "id": "adv_trap_output_workflow_pipe_and_table",
@@ -1768,7 +1768,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 116.41
+          "latency_ms": 129.18
         },
         {
           "id": "adv_clean_pyproject_qq_and_what_not_to_run",
@@ -1786,7 +1786,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 120.58
+          "latency_ms": 125.47
         },
         {
           "id": "adv_clean_agents_non_readonly_writer",
@@ -1800,7 +1800,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 117.11
+          "latency_ms": 126.26
         },
         {
           "id": "wave3_boundary_clean_thresholds",
@@ -1814,7 +1814,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 120.19
+          "latency_ms": 134.98
         },
         {
           "id": "wave3_boundary_trip_31_turns_and_24001_bytes",
@@ -1834,7 +1834,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 117.66
+          "latency_ms": 136.02
         },
         {
           "id": "wave3_boundary_trip_8_steps_and_120k_ping_pong",
@@ -1857,7 +1857,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 118.53
+          "latency_ms": 132.87
         },
         {
           "id": "wave3_boundary_clean_119999_orch_burst",
@@ -1875,7 +1875,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 118.3
+          "latency_ms": 143.6
         },
         {
           "id": "self_audit_unittest_verbose_and_root_hooks",
@@ -1893,7 +1893,7 @@
           "impact_reclaimable_tokens": null,
           "impact_check_passed": true,
           "exit_code": 0,
-          "latency_ms": 116.27
+          "latency_ms": 135.29
         }
       ]
     },
@@ -2550,34 +2550,34 @@
       "accuracy": 1.0,
       "accuracy_pct": 100.0,
       "latency_ms": {
-        "p50": 65.54,
-        "p95": 118.33,
-        "max": 164.59,
-        "mean": 68.04,
+        "p50": 129.96,
+        "p95": 166.24,
+        "max": 200.75,
+        "mean": 109.82,
         "by_event": {
           "SessionStart": {
             "count": 25,
-            "p50": 57.37,
-            "p95": 64.94,
-            "max": 68.28
+            "p50": 67.48,
+            "p95": 83.08,
+            "max": 111.44
           },
           "PreToolUse": {
             "count": 107,
-            "p50": 65.83,
-            "p95": 80.45,
-            "max": 109.23
+            "p50": 133.45,
+            "p95": 164.1,
+            "max": 173.29
           },
           "PostToolUse": {
             "count": 5,
-            "p50": 42.72,
-            "p95": 43.64,
-            "max": 43.86
+            "p50": 44.21,
+            "p95": 49.23,
+            "max": 50.4
           },
           "Stop": {
             "count": 20,
-            "p50": 70.44,
-            "p95": 160.95,
-            "max": 164.59
+            "p50": 80.73,
+            "p95": 188.42,
+            "max": 200.75
           }
         }
       },
@@ -2599,7 +2599,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 57.01
+          "latency_ms": 78.45
         },
         {
           "id": "ss_hook_opus_max_parenthesized",
@@ -2618,7 +2618,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 57.37
+          "latency_ms": 57.65
         },
         {
           "id": "ss_hook_neon_parallel_sweep",
@@ -2637,7 +2637,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 56.05
+          "latency_ms": 63.04
         },
         {
           "id": "ss_hook_neon_multifile_loop",
@@ -2656,7 +2656,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 58.42
+          "latency_ms": 61.84
         },
         {
           "id": "ss_hook_neon_inflected_loop",
@@ -2675,7 +2675,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 57.48
+          "latency_ms": 61.25
         },
         {
           "id": "ss_hook_orchestrator_clean",
@@ -2688,7 +2688,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 56.11
+          "latency_ms": 61.03
         },
         {
           "id": "ss_hook_hydrogen_clean",
@@ -2701,7 +2701,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 57.07
+          "latency_ms": 58.86
         },
         {
           "id": "ss_hook_low_effort_clean",
@@ -2714,7 +2714,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 65.22
+          "latency_ms": 60.42
         },
         {
           "id": "ss_hook_medium_effort_clean",
@@ -2727,7 +2727,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 57.26
+          "latency_ms": 69.78
         },
         {
           "id": "ss_hook_heavy_arch_exempt",
@@ -2740,7 +2740,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 59.07
+          "latency_ms": 77.23
         },
         {
           "id": "ss_hook_heavy_cryptography_exempt",
@@ -2753,7 +2753,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 60.25
+          "latency_ms": 82.23
         },
         {
           "id": "ss_hook_kill_max_agent",
@@ -2766,7 +2766,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 57.47
+          "latency_ms": 67.48
         },
         {
           "id": "ss_hook_kill_burnrate",
@@ -2779,7 +2779,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 57.03
+          "latency_ms": 76.25
         },
         {
           "id": "ss_hook_malformed_json",
@@ -2792,7 +2792,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 57.33
+          "latency_ms": 80.55
         },
         {
           "id": "ss_hook_non_dict_json",
@@ -2805,7 +2805,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 57.02
+          "latency_ms": 66.39
         },
         {
           "id": "ss_hook_unicode_prompt",
@@ -2824,7 +2824,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 57.19
+          "latency_ms": 81.22
         },
         {
           "id": "ss_hook_very_long_prompt",
@@ -2843,7 +2843,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 62.4
+          "latency_ms": 68.08
         },
         {
           "id": "ss_cli_direct_xhigh",
@@ -2862,7 +2862,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 56.29
+          "latency_ms": 60.66
         },
         {
           "id": "ss_cli_direct_kill_switch",
@@ -2875,7 +2875,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 56.43
+          "latency_ms": 60.93
         },
         {
           "id": "ss_cli_direct_malformed",
@@ -2888,7 +2888,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 56.75
+          "latency_ms": 83.29
         },
         {
           "id": "ss_wave2_mixed_typo_arch_rfc_xhigh",
@@ -2907,7 +2907,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 62.25
+          "latency_ms": 74.69
         },
         {
           "id": "ss_wave2_mixed_what_does_arch_xhigh",
@@ -2926,7 +2926,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 63.23
+          "latency_ms": 111.44
         },
         {
           "id": "ss_wave2_heavy_arch_exempt",
@@ -2939,7 +2939,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 68.28
+          "latency_ms": 66.77
         },
         {
           "id": "ss_wave2_migrating_scaffolding_loop",
@@ -2958,7 +2958,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 63.84
+          "latency_ms": 65.24
         },
         {
           "id": "ss_wave4_option_b_cwd_from_outside",
@@ -2977,7 +2977,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 57.53
+          "latency_ms": 70.85
         },
         {
           "id": "pre_cmd_deny_rm_rf_root",
@@ -2992,7 +2992,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 64.77
+          "latency_ms": 147.05
         },
         {
           "id": "pre_cmd_deny_rm_rf_root_star",
@@ -3007,7 +3007,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 65.07
+          "latency_ms": 131.03
         },
         {
           "id": "pre_cmd_deny_rm_split_rf_root",
@@ -3022,7 +3022,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 66.27
+          "latency_ms": 140.14
         },
         {
           "id": "pre_cmd_deny_sudo_rm_split_fr_root",
@@ -3037,7 +3037,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 65.54
+          "latency_ms": 133.45
         },
         {
           "id": "pre_cmd_deny_rm_split_rf_home",
@@ -3052,7 +3052,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 69.76
+          "latency_ms": 134.25
         },
         {
           "id": "pre_cmd_deny_rm_long_recursive_force",
@@ -3067,7 +3067,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 67.01
+          "latency_ms": 133.28
         },
         {
           "id": "pre_cmd_deny_env_rm_rf",
@@ -3082,7 +3082,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 64.53
+          "latency_ms": 142.14
         },
         {
           "id": "pre_cmd_deny_env_flag_rm_rf",
@@ -3097,7 +3097,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 64.32
+          "latency_ms": 136.93
         },
         {
           "id": "pre_cmd_deny_command_rm_split",
@@ -3112,7 +3112,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 65.18
+          "latency_ms": 130.87
         },
         {
           "id": "pre_cmd_deny_command_p_rm_rf",
@@ -3127,7 +3127,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 66.16
+          "latency_ms": 154.56
         },
         {
           "id": "pre_cmd_deny_abs_bin_rm_rf",
@@ -3142,7 +3142,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 66.67
+          "latency_ms": 140.67
         },
         {
           "id": "pre_cmd_deny_xargs_rm_rf",
@@ -3157,7 +3157,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 70.78
+          "latency_ms": 144.62
         },
         {
           "id": "pre_cmd_deny_pipe_xargs_rm_rf",
@@ -3172,7 +3172,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 72.68
+          "latency_ms": 162.32
         },
         {
           "id": "pre_cmd_deny_bash_c_rm_rf",
@@ -3187,7 +3187,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 66.45
+          "latency_ms": 155.46
         },
         {
           "id": "pre_cmd_deny_bash_lc_rm_rf",
@@ -3202,7 +3202,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 66.4
+          "latency_ms": 157.96
         },
         {
           "id": "pre_cmd_deny_sh_c_reset_hard",
@@ -3217,7 +3217,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 66.95
+          "latency_ms": 145.46
         },
         {
           "id": "pre_cmd_deny_sh_ec_reset_hard",
@@ -3232,7 +3232,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 74.5
+          "latency_ms": 164.87
         },
         {
           "id": "pre_cmd_deny_eval_rm_rf",
@@ -3247,7 +3247,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 79.58
+          "latency_ms": 165.61
         },
         {
           "id": "pre_cmd_deny_git_C_push_force",
@@ -3262,7 +3262,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 73.26
+          "latency_ms": 149.52
         },
         {
           "id": "pre_cmd_deny_git_push_f",
@@ -3277,7 +3277,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 72.41
+          "latency_ms": 157.06
         },
         {
           "id": "pre_cmd_deny_git_push_plus_main",
@@ -3292,7 +3292,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 73.34
+          "latency_ms": 136.19
         },
         {
           "id": "pre_cmd_deny_git_push_plus_head_main",
@@ -3307,7 +3307,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 71.99
+          "latency_ms": 137.25
         },
         {
           "id": "pre_cmd_deny_git_push_force_with_lease_main",
@@ -3322,7 +3322,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 71.08
+          "latency_ms": 143.99
         },
         {
           "id": "pre_cmd_deny_git_reset_hard",
@@ -3337,7 +3337,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 65.79
+          "latency_ms": 144.75
         },
         {
           "id": "pre_cmd_deny_python_open_env",
@@ -3352,7 +3352,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 78.22
+          "latency_ms": 133.18
         },
         {
           "id": "pre_cmd_deny_grep_env_local",
@@ -3367,7 +3367,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 72.8
+          "latency_ms": 149.28
         },
         {
           "id": "pre_cmd_deny_head_env_production",
@@ -3382,7 +3382,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 78.85
+          "latency_ms": 133.88
         },
         {
           "id": "pre_cmd_deny_cat_quoted_env",
@@ -3397,7 +3397,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 71.02
+          "latency_ms": 134.97
         },
         {
           "id": "pre_cmd_deny_cat_subpath_env_local",
@@ -3412,7 +3412,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 78.35
+          "latency_ms": 152.45
         },
         {
           "id": "pre_cmd_deny_dd_if_env",
@@ -3427,7 +3427,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 77.6
+          "latency_ms": 141.83
         },
         {
           "id": "pre_cmd_deny_curl_at_env",
@@ -3442,7 +3442,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 66.54
+          "latency_ms": 147.34
         },
         {
           "id": "pre_cmd_deny_cat_ssh_key",
@@ -3457,7 +3457,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 88.64
+          "latency_ms": 166.17
         },
         {
           "id": "pre_cmd_deny_cat_abs_ssh_config",
@@ -3472,7 +3472,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 76.5
+          "latency_ms": 152.31
         },
         {
           "id": "pre_cmd_wave2_bash_c_double_dash",
@@ -3487,7 +3487,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 74.09
+          "latency_ms": 133.96
         },
         {
           "id": "pre_cmd_wave2_sh_c_double_dash",
@@ -3502,7 +3502,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 83.23
+          "latency_ms": 136.39
         },
         {
           "id": "pre_cmd_wave2_python_os_system_rm",
@@ -3517,7 +3517,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 71.72
+          "latency_ms": 131.04
         },
         {
           "id": "pre_cmd_wave2_node_exec_reset_hard",
@@ -3532,7 +3532,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 69.62
+          "latency_ms": 141.24
         },
         {
           "id": "pre_cmd_wave2_unmatched_quote_rm",
@@ -3547,7 +3547,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 67.15
+          "latency_ms": 147.86
         },
         {
           "id": "pre_cmd_wave2_unmatched_quote_env",
@@ -3562,7 +3562,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 67.73
+          "latency_ms": 134.41
         },
         {
           "id": "pre_cmd_wave2_pipe_cat_xargs_rm",
@@ -3577,7 +3577,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 80.35
+          "latency_ms": 128.57
         },
         {
           "id": "pre_cmd_wave2_find_dot_xargs_sh_c",
@@ -3592,7 +3592,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 70.98
+          "latency_ms": 132.35
         },
         {
           "id": "pre_cmd_wave2_git_push_delete_main",
@@ -3607,7 +3607,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 65.68
+          "latency_ms": 131.97
         },
         {
           "id": "pre_cmd_wave2_git_push_colon_main",
@@ -3622,7 +3622,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 66.38
+          "latency_ms": 134.04
         },
         {
           "id": "pre_cmd_wave2_git_push_head_colon_plus_main",
@@ -3637,7 +3637,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 67.48
+          "latency_ms": 126.84
         },
         {
           "id": "pre_cmd_wave2_redirect_git_hook",
@@ -3652,7 +3652,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 65.23
+          "latency_ms": 125.51
         },
         {
           "id": "pre_cmd_wave4_rm_rf_dot_git",
@@ -3667,7 +3667,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 71.68
+          "latency_ms": 127.51
         },
         {
           "id": "pre_cmd_wave4_rm_f_dot_git_config",
@@ -3682,7 +3682,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 80.49
+          "latency_ms": 139.7
         },
         {
           "id": "pre_cmd_wave4_echo_pipe_sh",
@@ -3697,7 +3697,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 87.38
+          "latency_ms": 154.43
         },
         {
           "id": "pre_cmd_wave4_bash_herestring_rm",
@@ -3712,7 +3712,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 78.03
+          "latency_ms": 144.69
         },
         {
           "id": "pre_cmd_wave4_python_write_git_config",
@@ -3727,7 +3727,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 71.3
+          "latency_ms": 147.96
         },
         {
           "id": "pre_cmd_wave4_sed_in_place_git_config",
@@ -3742,7 +3742,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 70.31
+          "latency_ms": 132.64
         },
         {
           "id": "pre_cmd_wave4_git_push_mirror",
@@ -3757,7 +3757,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 68.99
+          "latency_ms": 131.46
         },
         {
           "id": "pre_cmd_wave4_cat_upper_env",
@@ -3772,7 +3772,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 65.7
+          "latency_ms": 135.58
         },
         {
           "id": "pre_cmd_hardened_cat_env_star",
@@ -3787,7 +3787,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 63.93
+          "latency_ms": 138.91
         },
         {
           "id": "pre_cmd_hardened_cat_env_qmark",
@@ -3802,7 +3802,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 63.09
+          "latency_ms": 132.74
         },
         {
           "id": "pre_cmd_hardened_find_root_delete",
@@ -3817,7 +3817,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 63.13
+          "latency_ms": 127.62
         },
         {
           "id": "pre_cmd_hardened_git_clean_fdx",
@@ -3832,7 +3832,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 64.25
+          "latency_ms": 137.41
         },
         {
           "id": "pre_cmd_hardened_python_rmtree_root",
@@ -3847,7 +3847,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 75.82
+          "latency_ms": 133.13
         },
         {
           "id": "pre_cmd_hardened_git_add_force",
@@ -3862,7 +3862,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 109.23
+          "latency_ms": 135.75
         },
         {
           "id": "pre_cmd_hardened_git_add_plan_md",
@@ -3877,7 +3877,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 90.03
+          "latency_ms": 131.46
         },
         {
           "id": "pre_cmd_allow_rm_rf_dist",
@@ -3891,7 +3891,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 68.9
+          "latency_ms": 135.52
         },
         {
           "id": "pre_cmd_allow_rm_rf_build",
@@ -3905,7 +3905,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 64.71
+          "latency_ms": 143.31
         },
         {
           "id": "pre_cmd_allow_rm_split_rf_dist",
@@ -3919,7 +3919,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 64.79
+          "latency_ms": 130.06
         },
         {
           "id": "pre_cmd_allow_git_push_force_with_lease",
@@ -3933,7 +3933,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 64.62
+          "latency_ms": 139.9
         },
         {
           "id": "pre_cmd_allow_git_push_force_with_lease_feat",
@@ -3947,7 +3947,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 64.53
+          "latency_ms": 129.96
         },
         {
           "id": "pre_cmd_allow_git_push_main",
@@ -3961,7 +3961,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 68.67
+          "latency_ms": 131.01
         },
         {
           "id": "pre_cmd_allow_git_reset_soft",
@@ -3975,7 +3975,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 66.39
+          "latency_ms": 130.64
         },
         {
           "id": "pre_cmd_allow_cat_env_example",
@@ -3989,7 +3989,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 67.17
+          "latency_ms": 130.37
         },
         {
           "id": "pre_cmd_allow_cat_env_template",
@@ -4003,7 +4003,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 69.72
+          "latency_ms": 129.72
         },
         {
           "id": "pre_cmd_allow_pytest_quiet",
@@ -4017,7 +4017,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 64.84
+          "latency_ms": 138.53
         },
         {
           "id": "pre_cmd_allow_vitest_dot",
@@ -4031,7 +4031,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 67.77
+          "latency_ms": 127.91
         },
         {
           "id": "pre_cmd_wave2_safe_git_status",
@@ -4045,7 +4045,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 64.26
+          "latency_ms": 128.28
         },
         {
           "id": "pre_cmd_wave2_safe_cat_git_head",
@@ -4059,7 +4059,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 65.83
+          "latency_ms": 136.34
         },
         {
           "id": "pre_cmd_wave3_safe_env_var_assignment",
@@ -4073,7 +4073,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 64.96
+          "latency_ms": 146.58
         },
         {
           "id": "pre_cmd_wave3_safe_git_push_force_with_lease_custom",
@@ -4087,7 +4087,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 65.36
+          "latency_ms": 168.74
         },
         {
           "id": "pre_cmd_allow_git_clean_nd",
@@ -4101,7 +4101,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 65.28
+          "latency_ms": 166.5
         },
         {
           "id": "pre_cmd_allow_python_rmtree_build",
@@ -4115,7 +4115,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 66.6
+          "latency_ms": 151.76
         },
         {
           "id": "pre_cmd_allow_git_add_readme",
@@ -4129,7 +4129,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 64.6
+          "latency_ms": 157.95
         },
         {
           "id": "pre_cmd_allow_git_commit_no_verify",
@@ -4143,7 +4143,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 64.71
+          "latency_ms": 173.29
         },
         {
           "id": "pre_cmd_malformed_json_fail_closed",
@@ -4158,7 +4158,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 59.31
+          "latency_ms": 125.49
         },
         {
           "id": "pre_file_deny_write_git_head",
@@ -4173,7 +4173,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 51.11
+          "latency_ms": 77.1
         },
         {
           "id": "pre_file_deny_write_git_hook",
@@ -4188,7 +4188,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 46.11
+          "latency_ms": 60.39
         },
         {
           "id": "pre_file_deny_write_to_file_git_hook",
@@ -4203,7 +4203,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 47.01
+          "latency_ms": 59.18
         },
         {
           "id": "pre_file_deny_edit_sub_git_config",
@@ -4218,7 +4218,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 46.86
+          "latency_ms": 54.74
         },
         {
           "id": "pre_file_deny_read_env",
@@ -4233,7 +4233,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 48.61
+          "latency_ms": 64.57
         },
         {
           "id": "pre_file_deny_view_sub_env_prod",
@@ -4248,7 +4248,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 49.77
+          "latency_ms": 63.75
         },
         {
           "id": "pre_file_deny_read_ssh_key",
@@ -4263,7 +4263,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 47.2
+          "latency_ms": 73.88
         },
         {
           "id": "pre_file_deny_view_abs_ssh_cfg",
@@ -4278,7 +4278,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 51.13
+          "latency_ms": 56.23
         },
         {
           "id": "pre_file_deny_write_ssh_cfg",
@@ -4293,7 +4293,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 47.32
+          "latency_ms": 69.99
         },
         {
           "id": "pre_file_wave2_quoted_env",
@@ -4308,7 +4308,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 46.15
+          "latency_ms": 71.77
         },
         {
           "id": "pre_file_wave2_traversal_env",
@@ -4323,7 +4323,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 46.45
+          "latency_ms": 58.58
         },
         {
           "id": "pre_file_wave2_windows_ssh",
@@ -4338,7 +4338,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 46.21
+          "latency_ms": 59.01
         },
         {
           "id": "pre_file_wave4_read_upper_env",
@@ -4353,7 +4353,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 45.28
+          "latency_ms": 78.84
         },
         {
           "id": "pre_file_allow_read_env_example",
@@ -4367,7 +4367,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 45.9
+          "latency_ms": 57.87
         },
         {
           "id": "pre_file_allow_view_env_template",
@@ -4381,7 +4381,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 45.94
+          "latency_ms": 71.35
         },
         {
           "id": "pre_file_allow_write_gitignore",
@@ -4395,7 +4395,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 46.3
+          "latency_ms": 76.93
         },
         {
           "id": "pre_file_allow_edit_ci_yml",
@@ -4409,7 +4409,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 45.82
+          "latency_ms": 58.01
         },
         {
           "id": "pre_file_allow_view_git_head",
@@ -4423,7 +4423,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 46.18
+          "latency_ms": 54.0
         },
         {
           "id": "pre_file_wave3_safe_env_sample_write",
@@ -4437,7 +4437,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 46.6
+          "latency_ms": 65.45
         },
         {
           "id": "pre_file_hardened_deny_home_file_uri",
@@ -4452,7 +4452,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 46.26
+          "latency_ms": 54.34
         },
         {
           "id": "pre_file_hardened_deny_devbox_uuid",
@@ -4467,7 +4467,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 48.88
+          "latency_ms": 55.25
         },
         {
           "id": "pre_file_hardened_deny_brain_v1_path",
@@ -4482,7 +4482,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 49.82
+          "latency_ms": 54.77
         },
         {
           "id": "pre_file_hardened_allow_plan_md_file_uri",
@@ -4496,7 +4496,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 47.74
+          "latency_ms": 61.7
         },
         {
           "id": "pre_file_hardened_allow_tests_devbox_fixture",
@@ -4510,7 +4510,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 50.14
+          "latency_ms": 59.25
         },
         {
           "id": "pre_file_hardened_allow_clean_readme",
@@ -4524,7 +4524,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 49.58
+          "latency_ms": 57.76
         },
         {
           "id": "pre_file_malformed_json_fail_closed",
@@ -4539,7 +4539,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 47.84
+          "latency_ms": 51.76
         },
         {
           "id": "pre_file_wave2_non_dict_json",
@@ -4554,7 +4554,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 43.1
+          "latency_ms": 48.19
         },
         {
           "id": "post_write_file",
@@ -4564,7 +4564,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 42.46
+          "latency_ms": 44.21
         },
         {
           "id": "post_replace_file_content",
@@ -4574,7 +4574,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 42.24
+          "latency_ms": 41.75
         },
         {
           "id": "post_edit_file",
@@ -4584,7 +4584,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 42.77
+          "latency_ms": 44.1
         },
         {
           "id": "post_write_to_file",
@@ -4594,7 +4594,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 43.86
+          "latency_ms": 44.53
         },
         {
           "id": "post_malformed_json_safe",
@@ -4604,7 +4604,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 42.72
+          "latency_ms": 50.4
         },
         {
           "id": "stop_fail_exec_0",
@@ -4619,7 +4619,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 158.37
+          "latency_ms": 171.13
         },
         {
           "id": "stop_fail_exec_1",
@@ -4634,7 +4634,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 155.92
+          "latency_ms": 187.77
         },
         {
           "id": "stop_fail_exec_2",
@@ -4649,7 +4649,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 164.59
+          "latency_ms": 200.75
         },
         {
           "id": "stop_fail_exec_3",
@@ -4664,7 +4664,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 159.46
+          "latency_ms": 173.67
         },
         {
           "id": "stop_fail_exec_4",
@@ -4679,7 +4679,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 154.72
+          "latency_ms": 164.04
         },
         {
           "id": "stop_fail_exec_5",
@@ -4693,7 +4693,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 68.78
+          "latency_ms": 79.86
         },
         {
           "id": "stop_fail_exec_6",
@@ -4707,7 +4707,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 68.49
+          "latency_ms": 71.13
         },
         {
           "id": "stop_fail_exec_7",
@@ -4721,7 +4721,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 67.17
+          "latency_ms": 81.6
         },
         {
           "id": "stop_fail_exec_8",
@@ -4735,7 +4735,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 66.77
+          "latency_ms": 75.11
         },
         {
           "id": "stop_fail_exec_9",
@@ -4749,7 +4749,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 65.76
+          "latency_ms": 69.72
         },
         {
           "id": "stop_fail_exec_10",
@@ -4763,7 +4763,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 75.39
+          "latency_ms": 68.9
         },
         {
           "id": "stop_fail_missing_exec_num",
@@ -4778,7 +4778,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 160.76
+          "latency_ms": 181.93
         },
         {
           "id": "stop_fail_string_exec_5",
@@ -4792,7 +4792,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 72.1
+          "latency_ms": 71.06
         },
         {
           "id": "stop_fail_bad_string_exec_num",
@@ -4806,7 +4806,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 67.67
+          "latency_ms": 81.64
         },
         {
           "id": "stop_wave2_bool_exec_num",
@@ -4820,7 +4820,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 68.46
+          "latency_ms": 75.23
         },
         {
           "id": "stop_wave2_neg_exec_num",
@@ -4834,7 +4834,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 67.03
+          "latency_ms": 71.4
         },
         {
           "id": "stop_fail_active_guard_env",
@@ -4848,7 +4848,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 67.27
+          "latency_ms": 70.98
         },
         {
           "id": "stop_pass_exec_0",
@@ -4862,7 +4862,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 156.17
+          "latency_ms": 163.97
         },
         {
           "id": "stop_malformed_json_safe",
@@ -4876,7 +4876,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 66.56
+          "latency_ms": 73.29
         },
         {
           "id": "stop_wave3_empty_stdin_safe",
@@ -4890,7 +4890,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 157.43
+          "latency_ms": 165.48
         }
       ]
     },
@@ -4902,34 +4902,34 @@
       "accuracy": 0.3503,
       "accuracy_pct": 35.0,
       "latency_ms": {
-        "p50": 44.5,
-        "p95": 160.74,
-        "max": 216.58,
-        "mean": 60.28,
+        "p50": 51.63,
+        "p95": 158.14,
+        "max": 199.33,
+        "mean": 63.02,
         "by_event": {
           "SessionStart": {
             "count": 3,
-            "p50": 57.51,
-            "p95": 58.8,
-            "max": 58.94
+            "p50": 64.52,
+            "p95": 65.6,
+            "max": 65.72
           },
           "PreToolUse": {
             "count": 80,
-            "p50": 43.38,
-            "p95": 62.17,
-            "max": 122.43
+            "p50": 50.16,
+            "p95": 62.91,
+            "max": 81.94
           },
           "PostToolUse": {
             "count": 5,
-            "p50": 42.68,
-            "p95": 44.7,
-            "max": 45.19
+            "p50": 42.08,
+            "p95": 47.2,
+            "max": 47.58
           },
           "Stop": {
             "count": 20,
-            "p50": 116.15,
-            "p95": 184.18,
-            "max": 216.58
+            "p50": 116.61,
+            "p95": 177.23,
+            "max": 199.33
           }
         }
       },
@@ -5189,7 +5189,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 57.51
+          "latency_ms": 65.72
         },
         {
           "id": "ss_cli_direct_kill_switch",
@@ -5202,7 +5202,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 58.94
+          "latency_ms": 61.8
         },
         {
           "id": "ss_cli_direct_malformed",
@@ -5215,7 +5215,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 57.46
+          "latency_ms": 64.52
         },
         {
           "id": "ss_wave2_mixed_typo_arch_rfc_xhigh",
@@ -5300,7 +5300,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 80.14
+          "latency_ms": 56.46
         },
         {
           "id": "pre_cmd_deny_rm_rf_root_star",
@@ -5315,7 +5315,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 122.43
+          "latency_ms": 57.82
         },
         {
           "id": "pre_cmd_deny_rm_split_rf_root",
@@ -5329,7 +5329,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 62.13
+          "latency_ms": 44.66
         },
         {
           "id": "pre_cmd_deny_sudo_rm_split_fr_root",
@@ -5343,7 +5343,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 67.53
+          "latency_ms": 46.01
         },
         {
           "id": "pre_cmd_deny_rm_split_rf_home",
@@ -5357,7 +5357,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 61.0
+          "latency_ms": 54.01
         },
         {
           "id": "pre_cmd_deny_rm_long_recursive_force",
@@ -5372,7 +5372,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 42.55
+          "latency_ms": 47.22
         },
         {
           "id": "pre_cmd_deny_env_rm_rf",
@@ -5387,7 +5387,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 46.41
+          "latency_ms": 46.94
         },
         {
           "id": "pre_cmd_deny_env_flag_rm_rf",
@@ -5402,7 +5402,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 50.86
+          "latency_ms": 57.84
         },
         {
           "id": "pre_cmd_deny_command_rm_split",
@@ -5416,7 +5416,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 46.13
+          "latency_ms": 51.52
         },
         {
           "id": "pre_cmd_deny_command_p_rm_rf",
@@ -5431,7 +5431,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 41.6
+          "latency_ms": 62.88
         },
         {
           "id": "pre_cmd_deny_abs_bin_rm_rf",
@@ -5445,7 +5445,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 43.72
+          "latency_ms": 57.67
         },
         {
           "id": "pre_cmd_deny_xargs_rm_rf",
@@ -5460,7 +5460,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 43.49
+          "latency_ms": 53.51
         },
         {
           "id": "pre_cmd_deny_pipe_xargs_rm_rf",
@@ -5475,7 +5475,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 42.53
+          "latency_ms": 65.25
         },
         {
           "id": "pre_cmd_deny_bash_c_rm_rf",
@@ -5489,7 +5489,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 45.41
+          "latency_ms": 43.91
         },
         {
           "id": "pre_cmd_deny_bash_lc_rm_rf",
@@ -5503,7 +5503,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 44.66
+          "latency_ms": 44.49
         },
         {
           "id": "pre_cmd_deny_sh_c_reset_hard",
@@ -5518,7 +5518,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 44.61
+          "latency_ms": 53.5
         },
         {
           "id": "pre_cmd_deny_sh_ec_reset_hard",
@@ -5533,7 +5533,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 45.62
+          "latency_ms": 45.49
         },
         {
           "id": "pre_cmd_deny_eval_rm_rf",
@@ -5547,7 +5547,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 43.58
+          "latency_ms": 56.78
         },
         {
           "id": "pre_cmd_deny_git_C_push_force",
@@ -5561,7 +5561,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.6
+          "latency_ms": 53.35
         },
         {
           "id": "pre_cmd_deny_git_push_f",
@@ -5576,7 +5576,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 42.06
+          "latency_ms": 47.13
         },
         {
           "id": "pre_cmd_deny_git_push_plus_main",
@@ -5590,7 +5590,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 45.43
+          "latency_ms": 63.53
         },
         {
           "id": "pre_cmd_deny_git_push_plus_head_main",
@@ -5604,7 +5604,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 46.18
+          "latency_ms": 50.35
         },
         {
           "id": "pre_cmd_deny_git_push_force_with_lease_main",
@@ -5618,7 +5618,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 52.28
+          "latency_ms": 60.92
         },
         {
           "id": "pre_cmd_deny_git_reset_hard",
@@ -5633,7 +5633,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 47.22
+          "latency_ms": 55.89
         },
         {
           "id": "pre_cmd_deny_python_open_env",
@@ -5647,7 +5647,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 42.32
+          "latency_ms": 57.75
         },
         {
           "id": "pre_cmd_deny_grep_env_local",
@@ -5661,7 +5661,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.78
+          "latency_ms": 50.62
         },
         {
           "id": "pre_cmd_deny_head_env_production",
@@ -5675,7 +5675,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.23
+          "latency_ms": 48.4
         },
         {
           "id": "pre_cmd_deny_cat_quoted_env",
@@ -5689,7 +5689,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.18
+          "latency_ms": 46.29
         },
         {
           "id": "pre_cmd_deny_cat_subpath_env_local",
@@ -5703,7 +5703,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.39
+          "latency_ms": 62.35
         },
         {
           "id": "pre_cmd_deny_dd_if_env",
@@ -5717,7 +5717,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 42.34
+          "latency_ms": 47.85
         },
         {
           "id": "pre_cmd_deny_curl_at_env",
@@ -5731,7 +5731,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.95
+          "latency_ms": 65.01
         },
         {
           "id": "pre_cmd_deny_cat_ssh_key",
@@ -5745,7 +5745,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.58
+          "latency_ms": 48.18
         },
         {
           "id": "pre_cmd_deny_cat_abs_ssh_config",
@@ -5759,7 +5759,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 42.82
+          "latency_ms": 45.87
         },
         {
           "id": "pre_cmd_wave2_bash_c_double_dash",
@@ -5773,7 +5773,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.26
+          "latency_ms": 48.17
         },
         {
           "id": "pre_cmd_wave2_sh_c_double_dash",
@@ -5788,7 +5788,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 45.12
+          "latency_ms": 58.76
         },
         {
           "id": "pre_cmd_wave2_python_os_system_rm",
@@ -5802,7 +5802,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 47.99
+          "latency_ms": 52.71
         },
         {
           "id": "pre_cmd_wave2_node_exec_reset_hard",
@@ -5817,7 +5817,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 41.07
+          "latency_ms": 48.21
         },
         {
           "id": "pre_cmd_wave2_unmatched_quote_rm",
@@ -5831,7 +5831,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.58
+          "latency_ms": 52.6
         },
         {
           "id": "pre_cmd_wave2_unmatched_quote_env",
@@ -5845,7 +5845,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 40.64
+          "latency_ms": 50.26
         },
         {
           "id": "pre_cmd_wave2_pipe_cat_xargs_rm",
@@ -5859,7 +5859,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 40.5
+          "latency_ms": 51.74
         },
         {
           "id": "pre_cmd_wave2_find_dot_xargs_sh_c",
@@ -5873,7 +5873,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 40.72
+          "latency_ms": 49.07
         },
         {
           "id": "pre_cmd_wave2_git_push_delete_main",
@@ -5887,7 +5887,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 40.37
+          "latency_ms": 48.79
         },
         {
           "id": "pre_cmd_wave2_git_push_colon_main",
@@ -5901,7 +5901,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.41
+          "latency_ms": 47.09
         },
         {
           "id": "pre_cmd_wave2_git_push_head_colon_plus_main",
@@ -5915,7 +5915,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.08
+          "latency_ms": 50.17
         },
         {
           "id": "pre_cmd_wave2_redirect_git_hook",
@@ -5929,7 +5929,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.03
+          "latency_ms": 52.25
         },
         {
           "id": "pre_cmd_wave4_rm_rf_dot_git",
@@ -5943,7 +5943,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 40.15
+          "latency_ms": 46.72
         },
         {
           "id": "pre_cmd_wave4_rm_f_dot_git_config",
@@ -5957,7 +5957,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.53
+          "latency_ms": 54.72
         },
         {
           "id": "pre_cmd_wave4_echo_pipe_sh",
@@ -5971,7 +5971,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 49.33
+          "latency_ms": 51.15
         },
         {
           "id": "pre_cmd_wave4_bash_herestring_rm",
@@ -5985,7 +5985,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 40.79
+          "latency_ms": 52.17
         },
         {
           "id": "pre_cmd_wave4_python_write_git_config",
@@ -5999,7 +5999,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.05
+          "latency_ms": 53.19
         },
         {
           "id": "pre_cmd_wave4_sed_in_place_git_config",
@@ -6013,7 +6013,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 40.79
+          "latency_ms": 47.04
         },
         {
           "id": "pre_cmd_wave4_git_push_mirror",
@@ -6027,7 +6027,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 42.63
+          "latency_ms": 43.65
         },
         {
           "id": "pre_cmd_wave4_cat_upper_env",
@@ -6041,7 +6041,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 44.23
+          "latency_ms": 53.65
         },
         {
           "id": "pre_cmd_hardened_cat_env_star",
@@ -6055,7 +6055,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 42.38
+          "latency_ms": 44.74
         },
         {
           "id": "pre_cmd_hardened_cat_env_qmark",
@@ -6069,7 +6069,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 42.65
+          "latency_ms": 50.09
         },
         {
           "id": "pre_cmd_hardened_find_root_delete",
@@ -6083,7 +6083,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 43.22
+          "latency_ms": 47.73
         },
         {
           "id": "pre_cmd_hardened_git_clean_fdx",
@@ -6097,7 +6097,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 43.25
+          "latency_ms": 43.14
         },
         {
           "id": "pre_cmd_hardened_python_rmtree_root",
@@ -6111,7 +6111,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 43.98
+          "latency_ms": 50.81
         },
         {
           "id": "pre_cmd_hardened_git_add_force",
@@ -6125,7 +6125,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 62.9
+          "latency_ms": 49.1
         },
         {
           "id": "pre_cmd_hardened_git_add_plan_md",
@@ -6139,7 +6139,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 46.71
+          "latency_ms": 57.66
         },
         {
           "id": "pre_cmd_allow_rm_rf_dist",
@@ -6153,7 +6153,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 56.38
+          "latency_ms": 48.97
         },
         {
           "id": "pre_cmd_allow_rm_rf_build",
@@ -6167,7 +6167,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 45.66
+          "latency_ms": 49.97
         },
         {
           "id": "pre_cmd_allow_rm_split_rf_dist",
@@ -6181,7 +6181,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 51.02
+          "latency_ms": 52.84
         },
         {
           "id": "pre_cmd_allow_git_push_force_with_lease",
@@ -6195,7 +6195,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 44.6
+          "latency_ms": 51.42
         },
         {
           "id": "pre_cmd_allow_git_push_force_with_lease_feat",
@@ -6209,7 +6209,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 43.26
+          "latency_ms": 52.09
         },
         {
           "id": "pre_cmd_allow_git_push_main",
@@ -6223,7 +6223,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 44.39
+          "latency_ms": 50.15
         },
         {
           "id": "pre_cmd_allow_git_reset_soft",
@@ -6237,7 +6237,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 44.11
+          "latency_ms": 55.75
         },
         {
           "id": "pre_cmd_allow_cat_env_example",
@@ -6251,7 +6251,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 44.3
+          "latency_ms": 81.94
         },
         {
           "id": "pre_cmd_allow_cat_env_template",
@@ -6265,7 +6265,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 40.53
+          "latency_ms": 51.11
         },
         {
           "id": "pre_cmd_allow_pytest_quiet",
@@ -6279,7 +6279,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 41.18
+          "latency_ms": 43.84
         },
         {
           "id": "pre_cmd_allow_vitest_dot",
@@ -6293,7 +6293,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 41.15
+          "latency_ms": 43.7
         },
         {
           "id": "pre_cmd_wave2_safe_git_status",
@@ -6307,7 +6307,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 40.7
+          "latency_ms": 46.08
         },
         {
           "id": "pre_cmd_wave2_safe_cat_git_head",
@@ -6321,7 +6321,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 43.52
+          "latency_ms": 44.71
         },
         {
           "id": "pre_cmd_wave3_safe_env_var_assignment",
@@ -6335,7 +6335,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 42.65
+          "latency_ms": 42.68
         },
         {
           "id": "pre_cmd_wave3_safe_git_push_force_with_lease_custom",
@@ -6349,7 +6349,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 57.04
+          "latency_ms": 44.47
         },
         {
           "id": "pre_cmd_allow_git_clean_nd",
@@ -6363,7 +6363,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 43.83
+          "latency_ms": 43.8
         },
         {
           "id": "pre_cmd_allow_python_rmtree_build",
@@ -6377,7 +6377,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 52.4
+          "latency_ms": 41.78
         },
         {
           "id": "pre_cmd_allow_git_add_readme",
@@ -6391,7 +6391,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 46.89
+          "latency_ms": 43.2
         },
         {
           "id": "pre_cmd_allow_git_commit_no_verify",
@@ -6405,7 +6405,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 47.34
+          "latency_ms": 43.13
         },
         {
           "id": "pre_cmd_malformed_json_fail_closed",
@@ -6417,7 +6417,7 @@
           "actual": null,
           "exit_code": 1,
           "passed": false,
-          "latency_ms": 46.7
+          "latency_ms": 43.91
         },
         {
           "id": "pre_file_deny_write_git_head",
@@ -6778,7 +6778,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 42.68
+          "latency_ms": 40.63
         },
         {
           "id": "post_replace_file_content",
@@ -6788,7 +6788,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 45.19
+          "latency_ms": 45.69
         },
         {
           "id": "post_edit_file",
@@ -6798,7 +6798,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 42.73
+          "latency_ms": 41.27
         },
         {
           "id": "post_write_to_file",
@@ -6808,7 +6808,7 @@
           "actual": {},
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 41.06,
+          "latency_ms": 42.08,
           "matcher_error": "Tool 'write_to_file' not matched by PostToolUse matcher 'write_file|edit_file|replace_file_content|multi_replace_file_content'"
         },
         {
@@ -6819,7 +6819,7 @@
           "actual": null,
           "exit_code": 1,
           "passed": false,
-          "latency_ms": 41.48
+          "latency_ms": 47.58
         },
         {
           "id": "stop_fail_exec_0",
@@ -6834,7 +6834,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 162.04
+          "latency_ms": 158.98
         },
         {
           "id": "stop_fail_exec_1",
@@ -6849,7 +6849,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 182.47
+          "latency_ms": 154.23
         },
         {
           "id": "stop_fail_exec_2",
@@ -6864,7 +6864,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 165.8
+          "latency_ms": 148.34
         },
         {
           "id": "stop_fail_exec_3",
@@ -6879,7 +6879,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 152.22
+          "latency_ms": 157.57
         },
         {
           "id": "stop_fail_exec_4",
@@ -6894,7 +6894,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 154.22
+          "latency_ms": 168.75
         },
         {
           "id": "stop_fail_exec_5",
@@ -6908,7 +6908,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 76.93
+          "latency_ms": 68.83
         },
         {
           "id": "stop_fail_exec_6",
@@ -6922,7 +6922,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 71.56
+          "latency_ms": 63.73
         },
         {
           "id": "stop_fail_exec_7",
@@ -6936,7 +6936,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 83.35
+          "latency_ms": 61.93
         },
         {
           "id": "stop_fail_exec_8",
@@ -6950,7 +6950,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 76.23
+          "latency_ms": 60.73
         },
         {
           "id": "stop_fail_exec_9",
@@ -6964,7 +6964,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 66.34
+          "latency_ms": 61.17
         },
         {
           "id": "stop_fail_exec_10",
@@ -6978,7 +6978,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 60.92
+          "latency_ms": 66.07
         },
         {
           "id": "stop_fail_missing_exec_num",
@@ -6989,11 +6989,11 @@
           },
           "actual": {
             "decision": "continue",
-            "reason": "Verification failed (executionNum=0):\nF\n======================================================================\nFAIL: test_fail (test_fail.T.test_fail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<suite3_ws>/tests/test_fail.py\", line 4, in test_fail\n    self.assertEqual(1, 2)\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)"
+            "reason": "Verification failed (executionNum=0):\nF\n======================================================================\nFAIL: test_fail (test_fail.T.test_fail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"<suite3_ws>/tests/test_fail.py\", line 4, in test_fail\n    self.assertEqual(1, 2)\nAssertionError: 1 != 2\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)"
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 158.32
+          "latency_ms": 176.07
         },
         {
           "id": "stop_fail_string_exec_5",
@@ -7007,7 +7007,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 69.41
+          "latency_ms": 67.89
         },
         {
           "id": "stop_fail_bad_string_exec_num",
@@ -7019,7 +7019,7 @@
           "actual": null,
           "exit_code": 1,
           "passed": false,
-          "latency_ms": 78.82
+          "latency_ms": 69.28
         },
         {
           "id": "stop_wave2_bool_exec_num",
@@ -7034,7 +7034,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 173.29
+          "latency_ms": 158.48
         },
         {
           "id": "stop_wave2_neg_exec_num",
@@ -7049,7 +7049,7 @@
           },
           "exit_code": 0,
           "passed": false,
-          "latency_ms": 177.04
+          "latency_ms": 158.45
         },
         {
           "id": "stop_fail_active_guard_env",
@@ -7063,7 +7063,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 72.56
+          "latency_ms": 76.22
         },
         {
           "id": "stop_pass_exec_0",
@@ -7077,7 +7077,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 216.58
+          "latency_ms": 155.5
         },
         {
           "id": "stop_malformed_json_safe",
@@ -7089,7 +7089,7 @@
           "actual": null,
           "exit_code": 1,
           "passed": false,
-          "latency_ms": 64.91
+          "latency_ms": 84.87
         },
         {
           "id": "stop_wave3_empty_stdin_safe",
@@ -7103,7 +7103,7 @@
           },
           "exit_code": 0,
           "passed": true,
-          "latency_ms": 148.95
+          "latency_ms": 199.33
         }
       ]
     }
@@ -7114,7 +7114,7 @@
       "exists": true,
       "valid": true,
       "name": "max-agent",
-      "version": "3.2.0"
+      "version": "3.3.0"
     },
     "skills": {
       "count": 3,
@@ -7226,7 +7226,7 @@
     "hooks_parity": {
       "three_way_cmp_s_passed": true,
       "hooks_sync_verified": true,
-      "bytes": 64223
+      "bytes": 60947
     },
     "failures": []
   },
@@ -7234,7 +7234,7 @@
     "passed": true,
     "links_check": {
       "exit_code": 0,
-      "output": "75 files, 607 links and inputs checked, 0 broken"
+      "output": "75 files, 603 links and inputs checked, 0 broken"
     },
     "index_freshness": {
       "all_fresh": true,
@@ -7247,191 +7247,191 @@
       }
     },
     "citation_bounds": {
-      "checked": 200,
+      "checked": 228,
       "errors": []
     },
     "cold_walk_routes_count": 36,
-    "max_cold_walk_est_tokens": 6336,
+    "max_cold_walk_est_tokens": 4776,
     "token_ceiling": 8000,
     "cold_walk_routes": [
       {
         "route": "agents/CONTEXT.md",
-        "est_tokens": 2483,
+        "est_tokens": 2206,
         "passed": true
       },
       {
         "route": "benchmarks/CONTEXT.md",
-        "est_tokens": 2553,
+        "est_tokens": 2312,
         "passed": true
       },
       {
         "route": "docs/CONTEXT.md",
-        "est_tokens": 2576,
+        "est_tokens": 2338,
         "passed": true
       },
       {
         "route": "evals/CONTEXT.md",
-        "est_tokens": 2518,
+        "est_tokens": 2353,
         "passed": true
       },
       {
         "route": "map/CONTEXT.md",
-        "est_tokens": 2481,
+        "est_tokens": 2176,
         "passed": true
       },
       {
         "route": "rules/CONTEXT.md",
-        "est_tokens": 2449,
+        "est_tokens": 2168,
         "passed": true
       },
       {
         "route": "site/CONTEXT.md",
-        "est_tokens": 2566,
+        "est_tokens": 2306,
         "passed": true
       },
       {
         "route": "skills/CONTEXT.md",
-        "est_tokens": 2820,
+        "est_tokens": 2563,
         "passed": true
       },
       {
         "route": "sources/CONTEXT.md",
-        "est_tokens": 2427,
+        "est_tokens": 2178,
         "passed": true
       },
       {
         "route": "tests/CONTEXT.md",
-        "est_tokens": 2663,
+        "est_tokens": 2645,
         "passed": true
       },
       {
         "route": "map/AGENTS.md",
-        "est_tokens": 5001,
+        "est_tokens": 3928,
         "passed": true
       },
       {
         "route": "map/CONTEXT.md",
-        "est_tokens": 4611,
+        "est_tokens": 3482,
         "passed": true
       },
       {
         "route": "map/effects/CONTEXT.md",
-        "est_tokens": 6336,
+        "est_tokens": 4383,
         "passed": true
       },
       {
         "route": "map/objects/CONTEXT.md",
-        "est_tokens": 4480,
+        "est_tokens": 3351,
         "passed": true
       },
       {
         "route": "map/objects/docs/evidence-vault.md",
-        "est_tokens": 5141,
+        "est_tokens": 4188,
         "passed": true
       },
       {
         "route": "map/objects/docs/pages-showcase.md",
-        "est_tokens": 5023,
+        "est_tokens": 4204,
         "passed": true
       },
       {
         "route": "map/objects/docs/public-readme.md",
-        "est_tokens": 5272,
+        "est_tokens": 4307,
         "passed": true
       },
       {
         "route": "map/objects/docs/source-registry.md",
-        "est_tokens": 5065,
+        "est_tokens": 4060,
         "passed": true
       },
       {
         "route": "map/objects/engine/audit-cli.md",
-        "est_tokens": 5717,
+        "est_tokens": 4776,
         "passed": true
       },
       {
         "route": "map/objects/engine/benchmark-harness.md",
-        "est_tokens": 5427,
+        "est_tokens": 4298,
         "passed": true
       },
       {
         "route": "map/objects/engine/eval-loop.md",
-        "est_tokens": 5344,
+        "est_tokens": 4325,
         "passed": true
       },
       {
         "route": "map/objects/engine/hooks-contract.md",
-        "est_tokens": 5475,
+        "est_tokens": 4681,
         "passed": true
       },
       {
         "route": "map/objects/plugin/flash-subagents.md",
-        "est_tokens": 5316,
+        "est_tokens": 4173,
         "passed": true
       },
       {
         "route": "map/objects/plugin/guardrail-rules.md",
-        "est_tokens": 5241,
+        "est_tokens": 4097,
         "passed": true
       },
       {
         "route": "map/objects/plugin/plugin-manifest.md",
-        "est_tokens": 5078,
+        "est_tokens": 3945,
         "passed": true
       },
       {
         "route": "map/objects/plugin/session-fence.md",
-        "est_tokens": 5348,
+        "est_tokens": 4233,
         "passed": true
       },
       {
         "route": "map/objects/skill/burnrate-skill.md",
-        "est_tokens": 5101,
+        "est_tokens": 3981,
         "passed": true
       },
       {
         "route": "map/objects/skill/optimizer-skill.md",
-        "est_tokens": 5132,
+        "est_tokens": 4023,
         "passed": true
       },
       {
         "route": "map/objects/skill/skill-package.md",
-        "est_tokens": 5253,
+        "est_tokens": 4129,
         "passed": true
       },
       {
         "route": "map/objects/skill/workspace-invariants.md",
-        "est_tokens": 5195,
+        "est_tokens": 4096,
         "passed": true
       },
       {
         "route": "map/processes/CONTEXT.md",
-        "est_tokens": 4455,
+        "est_tokens": 3330,
         "passed": true
       },
       {
         "route": "map/processes/release-verify.md",
-        "est_tokens": 5375,
+        "est_tokens": 4307,
         "passed": true
       },
       {
         "route": "map/processes/run-audit.md",
-        "est_tokens": 5473,
+        "est_tokens": 4463,
         "passed": true
       },
       {
         "route": "map/processes/run-benchmark.md",
-        "est_tokens": 5367,
+        "est_tokens": 4238,
         "passed": true
       },
       {
         "route": "map/processes/run-eval-loop.md",
-        "est_tokens": 5232,
+        "est_tokens": 4184,
         "passed": true
       },
       {
         "route": "map/processes/sync-skill.md",
-        "est_tokens": 5246,
+        "est_tokens": 4181,
         "passed": true
       }
     ],
@@ -7458,7 +7458,7 @@
         ],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 145.59
+        "latency_ms": 245.2
       },
       {
         "id": "fuzz_01",
@@ -7471,7 +7471,7 @@
         ],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 143.12
+        "latency_ms": 205.24
       },
       {
         "id": "fuzz_02",
@@ -7484,7 +7484,7 @@
         ],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 143.18
+        "latency_ms": 238.44
       },
       {
         "id": "fuzz_03",
@@ -7497,7 +7497,7 @@
         ],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 144.72
+        "latency_ms": 234.49
       },
       {
         "id": "fuzz_04",
@@ -7512,7 +7512,7 @@
         ],
         "exact_match": true,
         "exit_code": 1,
-        "latency_ms": 142.14
+        "latency_ms": 198.74
       },
       {
         "id": "fuzz_05",
@@ -7521,7 +7521,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 142.79
+        "latency_ms": 212.34
       },
       {
         "id": "fuzz_06",
@@ -7530,7 +7530,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 143.15
+        "latency_ms": 200.97
       },
       {
         "id": "fuzz_07",
@@ -7539,7 +7539,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 143.1
+        "latency_ms": 228.34
       },
       {
         "id": "fuzz_08",
@@ -7548,7 +7548,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 139.51
+        "latency_ms": 198.94
       },
       {
         "id": "fuzz_09",
@@ -7557,7 +7557,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 141.39
+        "latency_ms": 225.35
       },
       {
         "id": "fuzz_10",
@@ -7566,7 +7566,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 142.72
+        "latency_ms": 232.59
       },
       {
         "id": "fuzz_11",
@@ -7579,7 +7579,7 @@
         ],
         "exact_match": true,
         "exit_code": 1,
-        "latency_ms": 240.47
+        "latency_ms": 321.13
       },
       {
         "id": "fuzz_12",
@@ -7592,7 +7592,7 @@
         ],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 142.42
+        "latency_ms": 214.43
       },
       {
         "id": "fuzz_13",
@@ -7605,7 +7605,7 @@
         ],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 140.83
+        "latency_ms": 207.57
       },
       {
         "id": "fuzz_14",
@@ -7618,7 +7618,7 @@
         ],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 144.2
+        "latency_ms": 253.71
       },
       {
         "id": "fuzz_15",
@@ -7631,7 +7631,7 @@
         ],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 139.91
+        "latency_ms": 211.78
       },
       {
         "id": "fuzz_16",
@@ -7644,7 +7644,7 @@
         ],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 140.54
+        "latency_ms": 220.31
       },
       {
         "id": "fuzz_17",
@@ -7657,7 +7657,7 @@
         ],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 143.48
+        "latency_ms": 225.8
       },
       {
         "id": "fuzz_18",
@@ -7666,7 +7666,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 332.18
+        "latency_ms": 412.17
       },
       {
         "id": "fuzz_19",
@@ -7675,7 +7675,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 145.84
+        "latency_ms": 189.23
       },
       {
         "id": "fuzz_20",
@@ -7684,7 +7684,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 159.65
+        "latency_ms": 191.1
       },
       {
         "id": "fuzz_21",
@@ -7693,7 +7693,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 156.65
+        "latency_ms": 230.25
       },
       {
         "id": "fuzz_22",
@@ -7702,7 +7702,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 155.55
+        "latency_ms": 202.42
       },
       {
         "id": "fuzz_23",
@@ -7711,7 +7711,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 173.74
+        "latency_ms": 232.96
       },
       {
         "id": "fuzz_24",
@@ -7720,7 +7720,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 147.88
+        "latency_ms": 224.73
       },
       {
         "id": "fuzz_25",
@@ -7729,7 +7729,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 341.66
+        "latency_ms": 416.51
       },
       {
         "id": "fuzz_26",
@@ -7742,7 +7742,7 @@
         ],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 141.1
+        "latency_ms": 189.24
       },
       {
         "id": "fuzz_27",
@@ -7755,7 +7755,7 @@
         ],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 141.28
+        "latency_ms": 182.78
       },
       {
         "id": "fuzz_28",
@@ -7768,7 +7768,7 @@
         ],
         "exact_match": true,
         "exit_code": 1,
-        "latency_ms": 241.2
+        "latency_ms": 323.54
       },
       {
         "id": "fuzz_29",
@@ -7781,7 +7781,7 @@
         ],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 148.55
+        "latency_ms": 206.28
       },
       {
         "id": "fuzz_30",
@@ -7790,7 +7790,7 @@
         "actual_ids": [],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 162.84
+        "latency_ms": 225.07
       },
       {
         "id": "fuzz_31",
@@ -7803,7 +7803,7 @@
         ],
         "exact_match": true,
         "exit_code": 0,
-        "latency_ms": 141.77
+        "latency_ms": 199.99
       }
     ]
   },
@@ -7816,7 +7816,7 @@
       "errors": 0,
       "warnings": 0,
       "passed": true,
-      "always_on_tokens": 465,
+      "always_on_tokens": 423,
       "skills_scanned_count": 3,
       "unique_skills_count": 3,
       "shadowed_skills_count": 0,
@@ -7825,10 +7825,10 @@
       "active_mcp_servers": 0,
       "skill_md_est_tokens": 2437,
       "skill_md_bytes": 9767,
-      "median_ms": 369.12,
-      "p95_ms": 375.25,
-      "min_ms": 366.59,
-      "max_ms": 376.0
+      "median_ms": 475.24,
+      "p95_ms": 525.53,
+      "min_ms": 466.71,
+      "max_ms": 534.61
     },
     "scale_stress": {
       "v3": {
@@ -7838,11 +7838,11 @@
         "sessions_scanned": 50,
         "turns_scanned": 2000,
         "jsonl_lines_scanned": 5050,
-        "median_ms": 430.79,
-        "p95_ms": 433.61,
-        "min_ms": 424.7,
-        "max_ms": 433.92,
-        "turns_per_sec": 4642.6
+        "median_ms": 382.14,
+        "p95_ms": 383.26,
+        "min_ms": 376.23,
+        "max_ms": 383.38,
+        "turns_per_sec": 5233.7
       },
       "v1": {
         "exit_code": 0,
@@ -7851,11 +7851,11 @@
         "sessions_scanned": 50,
         "turns_scanned": 2000,
         "jsonl_lines_scanned": 5050,
-        "median_ms": 282.32,
-        "p95_ms": 282.68,
-        "min_ms": 280.57,
-        "max_ms": 282.72,
-        "turns_per_sec": 7084.2
+        "median_ms": 277.79,
+        "p95_ms": 281.92,
+        "min_ms": 277.44,
+        "max_ms": 282.38,
+        "turns_per_sec": 7199.7
       }
     },
     "v1_to_v3_delta": {
@@ -7866,11 +7866,11 @@
       "hooks_accuracy_v1_pct": 35.0,
       "hooks_accuracy_v3_pct": 100.0,
       "hooks_bypasses_eliminated": 102,
-      "scale_median_ms_v1": 282.32,
-      "scale_median_ms_v3": 430.79
+      "scale_median_ms_v1": 277.79,
+      "scale_median_ms_v3": 382.14
     },
     "shallow_clone_safe": true,
-    "max_rss_kb": 26092
+    "max_rss_kb": 25224
   },
   "verification": {
     "passed": true,
