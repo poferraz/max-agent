@@ -63,6 +63,18 @@ class ShellLexParityTests(unittest.TestCase):
             "if true; then rm -rf ~; fi",
             "! rm -rf /",
             "echo a &&& echo b",
+            "echo $'\\''; rm -rf /; echo $'\\''",
+            "git status # don't break\nrm -rf /",
+            "r\\\nm -rf /",
+            "echo \"$(case x in x) rm -rf / ;; esac)\"",
+            "echo \"$(case x in x) echo ok ;& y) rm -rf / ;; esac)\"",
+            "echo \"$(case x in x) echo ok ;;& *) rm -rf / ;; esac)\"",
+            "echo \"$(echo \"'\")\"; rm -rf /",
+            "cat <<EOF\n'\nEOF\nrm -rf /",
+            "cat <<'EOF'\n'\nEOF\nrm -rf /",
+            "cat <<-EOF\n\t'\n\tEOF\nrm -rf /",
+            "(echo 'rm -rf /') | sh",
+            "ls # .env",
             "",
         ]
         for sample in corpus:
@@ -88,6 +100,15 @@ class ShellLexParityTests(unittest.TestCase):
             "echo $(unterminated cmd",
             "echo `unterminated backtick",
             "echo \\$(escaped_dollar)",
+            "echo \"$(case x in x) rm -rf / ;; esac)\"",
+            "echo \"$(case x in x) echo ok ;& y) rm -rf / ;; esac)\"",
+            "echo \"$(case x in x) echo ok ;;& *) rm -rf / ;; esac)\"",
+            "echo \"$(echo \"'\")\" && echo \"$(rm -rf /)\"",
+            "cat <<EOF\n'\nEOF\n$(rm -rf /)",
+            "cat <<'EOF'\n$(not_executed)\nEOF\n$(rm -rf /)",
+            "ls # $(rm -rf /)",
+            "echo $'\\'$(rm -rf /)'",
+            "echo $\\\n(rm -rf /)",
         ]
         for sample in corpus:
             with self.subTest(sample=sample):

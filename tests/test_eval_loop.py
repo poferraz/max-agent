@@ -385,6 +385,95 @@ class EvalLoopTests(unittest.TestCase):
         self.assertTrue(site_pdf.is_file())
         self.assertEqual(paper_pdf.read_bytes(), site_pdf.read_bytes(), "site/assets/max_agent_report.pdf drifted from docs/paper/max_agent_report.pdf")
 
+    def test_provenance_p0_opt_out_includes_uncited_p0_without_paper_tag(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            (ws / "docs" / "paper").mkdir(parents=True)
+            (ws / "docs" / "paper" / "max_agent_report.tex").write_text(
+                "\\documentclass{article}\n\\begin{document}\n\\cite{src_p0_cited}\n\\end{document}\n",
+                encoding="utf-8",
+            )
+            reg = {
+                "sources": [
+                    {
+                        "id": "SRC-001",
+                        "cite_key": "src_p0_cited",
+                        "priority": "P0",
+                        "evidence_tier": "E2-primary",
+                        "banned_from_headlines": False,
+                        "used_in": ["paper"],
+                    },
+                    {
+                        "id": "SRC-002",
+                        "cite_key": "src_p0_omitted_paper_tag",
+                        "priority": "P0",
+                        "evidence_tier": "E2-primary",
+                        "banned_from_headlines": False,
+                        "used_in": ["skills"],
+                    },
+                    {
+                        "id": "SRC-003",
+                        "cite_key": "src_p0_e1",
+                        "priority": "P0",
+                        "evidence_tier": "E1",
+                        "banned_from_headlines": False,
+                        "used_in": ["evals"],
+                    },
+                    {
+                        "id": "SRC-004",
+                        "cite_key": "src_p0_e3",
+                        "priority": "P0",
+                        "evidence_tier": "E3-model",
+                        "banned_from_headlines": False,
+                        "used_in": ["evals"],
+                    },
+                    {
+                        "id": "SRC-005",
+                        "cite_key": "src_p0_banned",
+                        "priority": "P0",
+                        "evidence_tier": "E2-secondary",
+                        "banned_from_headlines": True,
+                        "used_in": ["skills"],
+                    },
+                ]
+            }
+            metrics = provenance_audit.compute_paper_citation_metrics(ws, reg)
+            self.assertEqual(metrics["missing_p0_keys"], ["src_p0_omitted_paper_tag"])
+            self.assertEqual(metrics["recall"], 0.5)
+
+    def test_provenance_flags_unregistered_numeric_brackets_in_hyperresearch(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            shutil.copytree(REPO_ROOT / "sources", ws / "sources")
+            shutil.copytree(REPO_ROOT / "docs", ws / "docs")
+            shutil.copy2(REPO_ROOT / "SOURCES.md", ws / "SOURCES.md")
+            shutil.copy2(REPO_ROOT / "CITATION.cff", ws / "CITATION.cff")
+
+            # Live copy must pass cleanly (handles `[1]`-`[27]` range text and valid legacy_refs)
+            clean_res = provenance_audit.verify_provenance(ws, strict_headlines=True)
+            self.assertTrue(clean_res["ok"], clean_res["errors"])
+
+            hr_path = ws / "docs" / "hyperresearch-antigravity-adaptation.md"
+            base_hr = hr_path.read_text(encoding="utf-8")
+
+            # Unregistered [99] inside markdown link, code fence, and [1]-[27] range text must remain allowed
+            hr_path.write_text(
+                base_hr
+                + "\nSee [99](https://example.com) and range [1]\u2013[27] and `PreToolUse[99]`.\n"
+                + "```text\n[99]\n```\n",
+                encoding="utf-8",
+            )
+            ok_ign = provenance_audit.verify_provenance(ws, strict_headlines=True)
+            self.assertTrue(ok_ign["ok"], ok_ign["errors"])
+
+            # Unregistered [10] / [99] outside links/fences/ranges must fail
+            hr_path.write_text(base_hr + "\nUnsupported claim [10] and [99].\n", encoding="utf-8")
+            bad_res = provenance_audit.verify_provenance(ws, strict_headlines=True)
+            self.assertFalse(bad_res["ok"])
+            joined = "\n".join(bad_res["errors"])
+            self.assertIn("[10]", joined)
+            self.assertIn("[99]", joined)
+
 
 if __name__ == "__main__":
     unittest.main()

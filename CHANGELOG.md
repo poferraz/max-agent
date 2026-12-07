@@ -6,7 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) (`1.
 
 ## [Unreleased]
 
-_No unreleased changes yet._
+### Security
+- Hardened `PreToolUse` shell and file gates (`evals/hooks_src/{pre_tool_cmd,pre_tool_file}.py`, `shell_lex.py`) across Rounds 1–4 (`EV-012`, `EV-016`, `EV-019`, `EV-021`): added ANSI-C escape and NUL-byte decoding, arithmetic `$((...))` vs `=`/FD-prefixed heredocs, `time`/`coproc`/`function case` fallthroughs, leading unquoted redirection stripping, `{ (( 1 << 2 )); }` grouping, `xargs -a`/`--arg-file` and `strace` long value flags, depth-24/prefix-DP and 3-part stepped braces `{start..end..step}`, `*[.]env*`/`rg --type-add`/Git `<rev>:<path>` and `:(magic)`/`:/` pathspec secret checks, and prefixed/triple-quoted Python, Ruby `mode:`, and Perl pipe `open`/indirect `system` inspection while preserving `157/157` live hook compliance and `1.0000` clean-room `ood_public` F1 (`62 TP, 15 TN`).
+- Added deterministic `zlib+base64` inline compression in `evals/checks/hooks_sync.py` when bodies exceed `24,000` B (`PreToolUse[0]` `138,260` B raw -> `31,903` B `< 32,767` B direct `execve`; 3-way `hooks.json` byte parity `60,947` B; `PreToolUse[1]` `12,105` B) paired with bounded `<= 2,000,000`-B static decompression in `skills/max-agent/scripts/_audit/safety_impact.py`.
+
+### Changed
+- Tightened always-on instructions (`AGENTS.md` + `GEMINI.md`) from `465t` to `423t` (`<= 480t`) and pruned L2 ICM routes to `4,776t` max cold walk (`<= 8,000t`) across `75` files and `603` link/input checks (`228` citation bounds, `0` broken, `EV-014`/`EV-018`/`EV-020`).
+- Improved `agy_max_audit.py` throughput (`__slots__`-backed `Finding`, single-pass session autopsy/route caching: `5,233.7` turns/s, `382.14` ms scale median, `475.24` ms dogfood median) and autofix precision (span-preserving quiet-runner diffs, quote-aware `pytest.ini` `#` hoisting and multiline `addopts`, multiline TOML/YAML `>` paragraph handling, BOM/CRLF rules, `0` corruptions).
+- Expanded provenance (`evals/checks/provenance_audit.py` opt-out `P0`, safe-span `E0` checks, `[M]-[N]`/`[N, M]`/link-def rules) and aligned the `15`-page PaperOrchestra technical report (`docs/paper/max_agent_report.{tex,pdf}`, Stage 6 `AgentReview 7/10`, `LitReviewQuality 79.70/100`), deterministic SVGs/TikZ, social cards, and `site/` showcase (`198` stdlib unit tests across `11` modules including `tests/test_r1_remediation.py`–`tests/test_r4_remediation.py`, ratcheting `evals/baseline_floors.json` `unit_tests_min = 198`).
 
 ## [3.3.0] - 2026-12-06
 

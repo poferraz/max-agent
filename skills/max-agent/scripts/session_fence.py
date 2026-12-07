@@ -63,7 +63,10 @@ LIGHT_OR_ORCHESTRATED_MODEL_RE = re.compile(
 )
 
 XHIGH_OR_MAX_RE = re.compile(
-    r"(?:^|[-_/\s.()])(xhigh|extra[-_ ]?high|max)(?:$|[-_/\s.()])",
+    r"(?:^|[-_/\s.()])(xhigh|extra[-_ ]?high)(?:$|[-_/\s.()])"
+    r"|^\s*max\s*$"
+    r"|\(\s*max\s*\)"
+    r"|(?:^|[-_/\s.()])(?:neon|carbon|argon|opus|fable|mythos|pro|gpt-5|gpt-6)\b[^()]*[-_\s]max(?:$|[-_/\s.()])",
     re.IGNORECASE,
 )
 

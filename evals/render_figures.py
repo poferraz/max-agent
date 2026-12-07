@@ -243,17 +243,24 @@ def render_suite2_svg(
         lines.append(f'  <line class="{cls}" x1="{tx:.1f}" y1="{margin_t - 6}" x2="{tx:.1f}" y2="{y_bot}"/>')
         lines.append(f'  <text class="axis" x="{tx:.1f}" y="{y_bot + 16}" text-anchor="middle">{t:g}x</text>')
 
+    ref_x = margin_l + _scale(1.0, chart_w)
     for idx, r in enumerate(regimes):
         y0 = margin_t + idx * row_h
         r005 = float(r["relative_cost_vs_r6_005x"])
         r010 = float(r["relative_cost_vs_r6_010x"])
         w005 = max(2.0, _scale(r005, chart_w))
         w010 = max(2.0, _scale(r010, chart_w))
+        x005_lbl = margin_l + w005 + 6.0
+        if (margin_l + w005) <= ref_x and (ref_x - (margin_l + w005)) < 20.0:
+            x005_lbl = max(x005_lbl, ref_x + 6.0)
+        x010_lbl = margin_l + w010 + 6.0
+        if (margin_l + w010) <= ref_x and (ref_x - (margin_l + w010)) < 20.0:
+            x010_lbl = max(x010_lbl, ref_x + 6.0)
         lines.append(f'  <text class="lbl" x="{margin_l - 10}" y="{y0 + 18}" text-anchor="end">{_esc(_short_regime_label(r["regime_id"]))}</text>')
         lines.append(f'  <rect class="c005" x="{margin_l}" y="{y0 + 4}" width="{w005:.1f}" height="11" rx="0"/>')
-        lines.append(f'  <text class="val" x="{margin_l + w005 + 6:.1f}" y="{y0 + 13}">{r005:.2f}x</text>')
+        lines.append(f'  <text class="val" x="{x005_lbl:.1f}" y="{y0 + 13}">{r005:.2f}x</text>')
         lines.append(f'  <rect class="c010" x="{margin_l}" y="{y0 + 18}" width="{w010:.1f}" height="11" rx="0"/>')
-        lines.append(f'  <text class="val" x="{margin_l + w010 + 6:.1f}" y="{y0 + 27}">{r010:.2f}x</text>')
+        lines.append(f'  <text class="val" x="{x010_lbl:.1f}" y="{y0 + 27}">{r010:.2f}x</text>')
 
     lines.append(
         f'  <text class="foot" x="28" y="{h - 14}">'
@@ -342,9 +349,15 @@ def render_suite2_tikz(bench: dict[str, Any]) -> str:
         lines.append(f"  \\node[anchor=east,font=\\scriptsize] at (-0.15,{y_row:.2f}) {{{lbl}}};")
         lines.append(f"  \\fill[blue!70!black] (0,{y_row + 0.04:.2f}) rectangle ({x005:.2f},{y_row + 0.34:.2f});")
         lines.append(f"  \\fill[orange!85!black] (0,{y_row - 0.32:.2f}) rectangle ({x010:.2f},{y_row - 0.02:.2f});")
+        max_x = max(x005, x010)
+        lbl_text = f"{v005:.2f}x / {v010:.2f}x"
+        lbl_x = max_x + 0.12
+        est_lbl_cm = len(lbl_text) * 0.11 + 0.16
+        if max_x <= ref_x and (lbl_x + est_lbl_cm) >= (ref_x - 0.08):
+            lbl_x = max(lbl_x, ref_x + 0.12)
         lines.append(
-            f"  \\node[anchor=west,font=\\tiny,fill=white,inner sep=1.2pt] at ({max(x005, x010) + 0.12:.2f},{y_row:.2f}) "
-            f"{{{v005:.2f}x / {v010:.2f}x}};"
+            f"  \\node[anchor=west,font=\\tiny,fill=white,inner sep=1.2pt] at ({lbl_x:.2f},{y_row:.2f}) "
+            f"{{{lbl_text}}};"
         )
 
     lines.extend(
@@ -375,6 +388,7 @@ def render_all(workspace: Path) -> dict[Path, str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Render deterministic SVG & TikZ figures from latest.json.")
     parser.add_argument("--workspace", default=".", help="Workspace root directory")
+    parser.add_argument("--render", action="store_true", help="Render figures (default when --verify is omitted)")
     parser.add_argument("--verify", action="store_true", help="Verify existing figures match byte-for-byte")
     args = parser.parse_args(argv)
 

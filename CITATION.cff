@@ -25,13 +25,30 @@ references:
       - name: "Tomas Pfister"
       - name: "Jinsung Yoon"
     year: 2026
-    url: "https://github.com/google-research/paper-orchestra"
+    url: "https://arxiv.org/abs/2604.05018"
   - type: article
     title: "Towards a Science of Scaling Agent Systems"
     authors:
       - name: "Yubin Kim"
       - name: "Ken Gu"
       - name: "Chanwoo Park"
+      - name: "Chunjong Park"
+      - name: "Samuel Schmidgall"
+      - name: "A. Ali Heydari"
+      - name: "Yao Yan"
+      - name: "Zhihan Zhang"
+      - name: "Yuchen Zhuang"
+      - name: "Yun Liu"
+      - name: "Mark Malhotra"
+      - name: "Paul Pu Liang"
+      - name: "Hae Won Park"
+      - name: "Yuzhe Yang"
+      - name: "Xuhai Xu"
+      - name: "Yilun Du"
+      - name: "Shwetak Patel"
+      - name: "Tim Althoff"
+      - name: "Daniel McDuff"
+      - name: "Xin Liu"
     year: 2025
     url: "https://arxiv.org/abs/2512.08296"
   - type: article

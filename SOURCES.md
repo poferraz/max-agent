@@ -12,7 +12,7 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 | `E2-primary` | 34 | Primary vendor documentation, engineering report, peer-reviewed or arXiv preprint, or official engineering forum statement. |
 | `E2-secondary` | 9 | Independent third-party benchmark or reproducible technical analysis with documented methodology. |
 | `E2-community-unreproduced` | 1 | Unreproduced community or social-media dataset lacking raw public transcripts; banned from product headlines and valid only in explicit Limitations or methodological discussion. |
-| `E3-model` | 1 | Explicitly parameterized analytical sensitivity model or token heuristic (len//4) with documented assumptions; never presented as measured dollar or quota savings. |
+| `E3-model` | 1 | Explicitly parameterized analytical sensitivity model or token heuristic max(floor(|x|/4), floor(1.3 * w(x))) with documented assumptions; never presented as measured dollar or quota savings. |
 
 ## Registered Sources
 
@@ -20,7 +20,7 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 |---|---|---|---|---|---|
 | `SRC-001` | `src_hallie_2025` | `E2-primary` | `P0` | Lydia Hallie — [Maximizing Value from Claude Code](https://anthropic.ondemand.goldcast.io/on-demand/5ca27c0b-2eab-45d5-bded-b18e6a2f0d7c) | Anthropic On-Demand Webinar (Goldcast) (2025) |
 | `SRC-002` | `src_agy_models` | `E2-primary` | `P0` | Google Antigravity Docs — [Choose a model](https://antigravity.google/docs/models/) | Google Antigravity Documentation (2026) |
-| `SRC-003` | `src_agy_neon` | `E2-primary` | `P0` | Google Antigravity Blog — [Gemini 4 Neon in Google Antigravity](https://antigravity.google/blog/gemini-4-neon-in-google-antigravity/) | Google Antigravity Blog (2026) |
+| `SRC-003` | `src_agy_neon` | `E2-primary` | `P1` | Google Antigravity Blog — [Gemini 4 Neon in Google Antigravity](https://antigravity.google/blog/gemini-4-neon-in-google-antigravity/) | Google Antigravity Blog (2026) |
 | `SRC-004` | `src_google_hydrogen` | `E2-primary` | `P0` | Google DeepMind — [Introducing Gemini 4 Hydrogen for Agentic Workflows](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/) | Google Keyword Blog (2026) |
 | `SRC-005` | `src_balaman_orchestrator` | `E2-secondary` | `P1` | Ahmet Balaman — [What Is Antigravity Orchestrator? Neon, Carbon and Hydrogen](https://ahmetbalaman.com/en/blog/what-is-antigravity-orchestrator-carbon-hydrogen-en/) | Technical Blog (2026) |
 | `SRC-006` | `src_carson_cacheonomics` | `E2-secondary` | `P0` | Jordan Carson — [Harnesses Part 2: Cacheonomics](https://pub.towardsai.net/harnesses-part-2-cacheonomics-af9e6b92139e) | Towards AI (2026) |
@@ -30,7 +30,7 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 | `SRC-010` | `src_tokensavings_guide` | `E2-secondary` | `P1` | TokenSavings.dev — [Google Antigravity Token Saving & 429 Quota Guide](https://tokensavings.dev/antigravity-token-saving) | Technical Guide (2026) |
 | `SRC-011` | `src_coderefer_acp_4x` | `E2-secondary` | `P1` | Coderefer — [Google Antigravity Custom Agents Burned 4x Quota: What Happened and How to Check Yours](https://coderefer.com/blog/antigravity-custom-agent-quota-4x) | Technical Blog (2026) |
 | `SRC-012` | `src_apidog_acp_4x` | `E2-secondary` | `P1` | Apidog — [Antigravity Quota: Why ACP Custom Agents Burn 4x Per Token](https://apidog.com/blog/antigravity-acp-custom-agent-quota/) | Technical Blog (2026) |
-| `SRC-013` | `src_agy_cli_best_practices` | `E2-primary` | `P0` | Google Antigravity Docs — [CLI best practices](https://antigravity.google/docs/cli/best-practices/) | Google Antigravity Documentation (2026) |
+| `SRC-013` | `src_agy_cli_best_practices` | `E2-primary` | `P1` | Google Antigravity Docs — [CLI best practices](https://antigravity.google/docs/cli/best-practices/) | Google Antigravity Documentation (2026) |
 | `SRC-014` | `src_agy_hooks` | `E2-primary` | `P0` | Google Antigravity Docs — [Hooks](https://antigravity.google/docs/hooks/) | Google Antigravity Documentation (2026) |
 | `SRC-015` | `src_agy_forum_hooks_bug_209526` | `E2-primary` | `P1` | Google AI Developers Forum — [[Bug] Hooks returning systemMessage.metadata.user_markdown panic in utils.ScrubInternalFields (proto_utils.go:33-34) and drop all injectSteps (v2.35.2-v2.38.0)](https://discuss.ai.google.dev/t/bug-hooks-returning-systemmessage-metadata-user-markdown-panic-in-utils-scrubinternalfields-proto-utils-go-33-34-and-drop-all-injectsteps-v2-35-2-v2-38-0/209526) | Google AI Developers Forum (2026) |
 | `SRC-016` | `src_agy_compact` | `E2-primary` | `P1` | Google Antigravity Docs — [Compact command (/compact)](https://antigravity.google/docs/commands/compact/) | Google Antigravity Documentation (2026) |
@@ -43,9 +43,9 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 | `SRC-023` | `src_agy_enterprise` | `E2-primary` | `P1` | Google Antigravity Docs — [Enterprise](https://antigravity.google/docs/enterprise/) | Google Antigravity Documentation (2026) |
 | `SRC-024` | `src_agy_remote_agents` | `E2-primary` | `P1` | Google Antigravity Docs — [Remote Agents](https://antigravity.google/docs/remote-agents/) | Google Antigravity Documentation (2026) |
 | `SRC-025` | `src_agy_settings` | `E2-primary` | `P1` | Google Antigravity Docs — [Settings](https://antigravity.google/docs/settings/) | Google Antigravity Documentation (2026) |
-| `SRC-026` | `src_song_2026_paper_orchestra` | `E2-primary` | `P0` | Yiwen Song, Yale Song, Tomas Pfister, Jinsung Yoon — [PaperOrchestra: A Multi-Agent Framework for Automated AI Research Paper Writing](https://github.com/google-research/paper-orchestra) | arXiv:2604.05018 (Google Cloud AI Research) (2026) |
+| `SRC-026` | `src_song_2026_paper_orchestra` | `E2-primary` | `P0` | Yiwen Song, Yale Song, Tomas Pfister, Jinsung Yoon — [PaperOrchestra: A Multi-Agent Framework for Automated AI Research Paper Writing](https://arxiv.org/abs/2604.05018) | arXiv:2604.05018 (Google Cloud AI Research) (2026) |
 | `SRC-027` | `src_anthropic_2025_multi_agent` | `E2-primary` | `P0` | Anthropic Engineering — [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) | Anthropic Research Blog (2025) |
-| `SRC-028` | `src_kim_2025_scaling_agents` | `E2-primary` | `P0` | Yubin Kim, Ken Gu, Chanwoo Park, et al. — [Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296) | arXiv:2512.08296 (Google Research and MIT) (2025) |
+| `SRC-028` | `src_kim_2025_scaling_agents` | `E2-primary` | `P0` | Yubin Kim, Ken Gu, Chanwoo Park, Chunjong Park, Samuel Schmidgall, A. Ali Heydari, Yao Yan, Zhihan Zhang, Yuchen Zhuang, Yun Liu, Mark Malhotra, Paul Pu Liang, Hae Won Park, Yuzhe Yang, Xuhai Xu, Yilun Du, Shwetak Patel, Tim Althoff, Daniel McDuff, Xin Liu — [Towards a Science of Scaling Agent Systems](https://arxiv.org/abs/2512.08296) | arXiv:2512.08296 (Google Research and MIT) (2025) |
 | `SRC-029` | `src_hong_2025_context_rot` | `E2-primary` | `P0` | Kelly Hong, Anton Troynikov, Jeff Huber — [Context Rot: How Increasing Input Tokens Impacts LLM Performance](https://www.trychroma.com/research/context-rot) | Chroma Technical Report (2025) |
 | `SRC-030` | `src_yan_2025_dont_build_multi` | `E2-primary` | `P0` | Walden Yan — [Don't Build Multi-Agents](https://cognition.com/blog/dont-build-multi-agents) | Cognition Engineering Blog (2025) |
 | `SRC-031` | `src_yan_2026_multi_agents_working` | `E2-primary` | `P1` | Walden Yan — [Multi-Agents: What's Actually Working](https://cognition.com/blog/multi-agents-working) | Cognition Engineering Blog (2026) |
@@ -57,11 +57,11 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 | `SRC-037` | `src_max_agent_benchmark_e1` | `E1` | `P0` | poferraz — [7-Suite Deterministic Benchmark Harness and ca6da4a Baseline Comparison](benchmarks/run_max_agent_benchmark.py) | poferraz/max-agent E1 Executable Artifact (2026) |
 | `SRC-038` | `src_max_agent_model_constants_e3` | `E3-model` | `P0` | poferraz — [Parameterized Cacheonomics and Impact Sensitivity Model (evals/model_constants.json)](evals/model_constants.json) | poferraz/max-agent E3-model Parameterization (2026) |
 | `SRC-039` | `src_yang_2024_swe_agent` | `E2-primary` | `P0` | John Yang, Carlos E. Jimenez, Alexander Wettig, Kilian Lieret, Shunyu Yao, Karthik Narasimhan, Ofir Press — [SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering](https://arxiv.org/abs/2405.15793) | NeurIPS 2024 (arXiv:2405.15793) (2024) |
-| `SRC-040` | `src_wang_2025_openhands` | `E2-primary` | `P0` | Xingyao Wang, Boxuan Li, Yufan Song, Frank F. Xu, Xiangru Tang, et al. — [OpenHands: An Open Platform for AI Software Developers as Generalist Agents](https://arxiv.org/abs/2407.16741) | ICLR 2025 (arXiv:2407.16741) (2025) |
+| `SRC-040` | `src_wang_2025_openhands` | `E2-primary` | `P0` | Xingyao Wang, Boxuan Li, Yufan Song, Frank F. Xu, Xiangru Tang, Mingchen Zhuge, Jiayi Pan, Yueqi Song, Bowen Li, Jaskirat Singh, Hoang H. Tran, Fuqiang Li, Ren Ma, Mingzhang Zheng, Bill Qian, Yanjun Shao, Niklas Muennighoff, Yizhe Zhang, Binyuan Hui, Junyang Lin, Robert Brennan, Hao Peng, Heng Ji, Graham Neubig — [OpenHands: An Open Platform for AI Software Developers as Generalist Agents](https://arxiv.org/abs/2407.16741) | ICLR 2025 (arXiv:2407.16741) (2025) |
 | `SRC-041` | `src_jimenez_2024_swebench` | `E2-primary` | `P0` | Carlos E. Jimenez, John Yang, Alexander Wettig, Shunyu Yao, Kexin Pei, Ofir Press, Karthik R. Narasimhan — [SWE-bench: Can Language Models Resolve Real-World GitHub Issues?](https://arxiv.org/abs/2310.06770) | ICLR 2024 (arXiv:2310.06770) (2024) |
 | `SRC-042` | `src_liu_2024_lost_in_middle` | `E2-primary` | `P0` | Nelson F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, Percy Liang — [Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172) | Transactions of the Association for Computational Linguistics (TACL), 12:157-173 (arXiv:2307.03172) (2024) |
 | `SRC-043` | `src_gim_2024_prompt_cache` | `E2-primary` | `P0` | In Gim, Guojun Chen, Seung-seob Lee, Nikhil Sarda, Anurag Khandelwal, Lin Zhong — [Prompt Cache: Modular Attention Reuse for Low-Latency Inference](https://arxiv.org/abs/2311.04934) | MLSys 2024 (arXiv:2311.04934) (2024) |
-| `SRC-044` | `src_ruan_2024_toolemu` | `E2-primary` | `P0` | Yangjun Ruan, Honghua Dong, Andrew Wang, Silviu Pitis, Yongchao Zhou, et al. — [Identifying the Risks of LM Agents with an LM-Emulated Sandbox](https://arxiv.org/abs/2309.15817) | ICLR 2024 (arXiv:2309.15817) (2024) |
+| `SRC-044` | `src_ruan_2024_toolemu` | `E2-primary` | `P0` | Yangjun Ruan, Honghua Dong, Andrew Wang, Silviu Pitis, Yongchao Zhou, Jimmy Ba, Yann Dubois, Chris J. Maddison, Tatsunori Hashimoto — [Identifying the Risks of LM Agents with an LM-Emulated Sandbox](https://arxiv.org/abs/2309.15817) | ICLR 2024 (arXiv:2309.15817) (2024) |
 | `SRC-045` | `src_debenedetti_2024_agentdojo` | `E2-primary` | `P0` | Edoardo Debenedetti, Jie Zhang, Mislav Balunovic, Luca Beurer-Kellner, Marc Fischer, Florian Tramer — [AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents](https://arxiv.org/abs/2406.13352) | NeurIPS 2024 (arXiv:2406.13352) (2024) |
 | `SRC-046` | `src_greenberg_2020_smoosh` | `E2-primary` | `P0` | Michael Greenberg, Austin J. Blatt — [Executable Formal Semantics for the POSIX Shell](https://doi.org/10.1145/3371111) | Proceedings of the ACM on Programming Languages (POPL 2020), Vol. 4, Article 43 (2020) |
 | `SRC-047` | `src_holen_shellcheck` | `E2-primary` | `P1` | Vidar Holen — [ShellCheck: A Static Analysis Tool for Shell Scripts](https://github.com/koalaman/shellcheck) | GitHub Repository (v0.12.0) (2026) |
@@ -78,7 +78,7 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 - **Claim:** Establishes effort-level selection guidance and enterprise model-pairing constraints.
 - **Limitation:** Does not expose closed-source backend billing multipliers or per-organization rate-limit quotas.
 
-### SRC-003 (`src_agy_neon`, `E2-primary`, `P0`)
+### SRC-003 (`src_agy_neon`, `E2-primary`, `P1`)
 - **Claim:** Introduces Gemini 4 Neon inside Antigravity workflows and positions effort levels (low to xhigh) for coding and deep reasoning workloads.
 - **Limitation:** Vendor launch post; independent task-level accuracy tradeoffs across effort levels require external benchmarks such as Artificial Analysis.
 
@@ -121,7 +121,7 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 - **Claim:** Explains how launching Frontier-tier ACP custom agents multiplies token burn compared to delegating bounded read-only scouting to Flash.
 - **Limitation:** Secondary explainer; exact per-model multipliers depend on Antigravity pricing schedules.
 
-### SRC-013 (`src_agy_cli_best_practices`, `E2-primary`, `P0`)
+### SRC-013 (`src_agy_cli_best_practices`, `E2-primary`, `P1`)
 - **Claim:** Recommends concise CLI test/build flags, targeted context loading, and clean session hygiene in Antigravity CLI workflows.
 - **Limitation:** Operational guidance rather than controlled experimental evaluation.
 
@@ -217,11 +217,11 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 - **Limitation:** Designed for sequential human-reviewed workflows; multi-writer concurrency still requires explicit isolation.
 
 ### SRC-036 (`src_max_agent_audit_e1`, `E1`, `P0`)
-- **Claim:** Measures always-on token counts (460t across AGENTS.md+GEMINI.md), model_decision rule budgets, Flash subagent tool boundaries, compiled 3-way hooks behavior, and workspace hygiene deterministically.
-- **Limitation:** Reports heuristic len//4 token counts flagged explicitly as [E3-model heuristic]; runtime provider billing telemetry is out of local offline scope.
+- **Claim:** Measures always-on token counts (423t across AGENTS.md+GEMINI.md, ceiling 480t), model_decision rule budgets, Flash subagent tool boundaries, compiled 3-way compressed hooks behavior (60,947 B; PreToolUse[0] 138,260 B raw compressed to 31,903 B zlib+base64), 198 stdlib unit tests across 11 modules, and workspace hygiene deterministically.
+- **Limitation:** Reports heuristic max(floor(|x|/4), floor(1.3 * w(x))) token counts flagged explicitly as [E3-model heuristic]; runtime provider billing telemetry is out of local offline scope.
 
 ### SRC-037 (`src_max_agent_benchmark_e1`, `E1`, `P0`)
-- **Claim:** Reproducibly evaluates baseline ca6da4a vs converged HEAD across 7 suites: rule/context overhead & routing P/R, parameterized Cacheonomics, 157 hook assertions, 32-round adversarial fuzzing, 430+ ICM link checks, self-audit, and 2,000-turn throughput.
+- **Claim:** Reproducibly evaluates baseline ca6da4a vs converged HEAD across 7 suites: rule/context overhead & routing P/R, parameterized Cacheonomics, 157 hook assertions, 32-round adversarial fuzzing, 603 ICM link/input checks across 75 files (228 citation bounds), self-audit, and 2,000-turn throughput.
 - **Limitation:** Measures deterministic repository artifacts and synthetic workloads rather than live multi-user production traffic.
 
 ### SRC-038 (`src_max_agent_model_constants_e3`, `E3-model`, `P0`)
@@ -259,7 +259,7 @@ Canonical machine-readable provenance SSOT: [`sources/registry.json`](sources/re
 
 ### SRC-046 (`src_greenberg_2020_smoosh`, `E2-primary`, `P0`)
 - **Claim:** Defines Smoosh, a mechanized executable small-step semantics for the POSIX shell parameterized over OS state, documenting 70 unspecified and 17 undefined POSIX.1-2017 constructs alongside mutually recursive four-stage word expansion.
-- **Limitation:** Targets full POSIX shell conformance and symbolic stepping rather than sub-100ms Python stdlib pre-execution policy hooks for coding agents.
+- **Limitation:** Targets full POSIX shell conformance and symbolic stepping rather than low-latency Python stdlib pre-execution policy hooks for coding agents.
 
 ### SRC-047 (`src_holen_shellcheck`, `E2-primary`, `P1`)
 - **Claim:** Provides AST-based static syntax and semantic linting for sh, bash, dash, and ksh scripts to detect quoting pitfalls, portability errors, and corner-case shell bugs.

@@ -6,7 +6,7 @@ cluster: skill
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: c9159c8
+verified_commit: 7186e6c
 entity: skills/antigravity-optimizer/SKILL.md
 ---
 
@@ -49,4 +49,4 @@ Citations: `skills/antigravity-optimizer/SKILL.md:1-8`, `skills/antigravity-opti
 ## See
 
 - Source: [SKILL.md](../../../skills/antigravity-optimizer/SKILL.md)
-- Contract: [skills/CONTEXT.md](../../../skills/CONTEXT.md)
+- Reversibility guide: [permissions-and-reversibility.md](../../../skills/antigravity-optimizer/references/permissions-and-reversibility.md)

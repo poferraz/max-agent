@@ -8,7 +8,7 @@
     "E2-primary": "Primary vendor documentation, engineering report, peer-reviewed or arXiv preprint, or official engineering forum statement.",
     "E2-secondary": "Independent third-party benchmark or reproducible technical analysis with documented methodology.",
     "E2-community-unreproduced": "Unreproduced community or social-media dataset lacking raw public transcripts; banned from product headlines and valid only in explicit Limitations or methodological discussion.",
-    "E3-model": "Explicitly parameterized analytical sensitivity model or token heuristic (len//4) with documented assumptions; never presented as measured dollar or quota savings."
+    "E3-model": "Explicitly parameterized analytical sensitivity model or token heuristic max(floor(|x|/4), floor(1.3 * w(x))) with documented assumptions; never presented as measured dollar or quota savings."
   },
   "sources": [
     {
@@ -69,7 +69,7 @@
       "url": "https://antigravity.google/blog/gemini-4-neon-in-google-antigravity/",
       "bibtex_type": "misc",
       "evidence_tier": "E2-primary",
-      "priority": "P0",
+      "priority": "P1",
       "banned_from_headlines": false,
       "scoped_claims": [
         "Introduces Gemini 4 Neon inside Antigravity workflows and positions effort levels (low to xhigh) for coding and deep reasoning workloads."
@@ -216,7 +216,7 @@
       "limitations": [
         "Poorly triggered or missing descriptions still degrade routing precision."
       ],
-      "used_in": ["hyperresearch", "skills"]
+      "used_in": ["paper", "hyperresearch", "skills"]
     },
     {
       "id": "SRC-010",
@@ -296,7 +296,7 @@
       "url": "https://antigravity.google/docs/cli/best-practices/",
       "bibtex_type": "misc",
       "evidence_tier": "E2-primary",
-      "priority": "P0",
+      "priority": "P1",
       "banned_from_headlines": false,
       "scoped_claims": [
         "Recommends concise CLI test/build flags, targeted context loading, and clean session hygiene in Antigravity CLI workflows."
@@ -480,7 +480,7 @@
       "limitations": [
         "Subagent invocation incurs separate prompt initialization unless bounded concisely."
       ],
-      "used_in": ["hyperresearch", "skills"]
+      "used_in": ["paper", "hyperresearch", "skills"]
     },
     {
       "id": "SRC-022",
@@ -578,7 +578,7 @@
       "year": 2026,
       "date": "2026-04-06",
       "venue": "arXiv:2604.05018 (Google Cloud AI Research)",
-      "url": "https://github.com/google-research/paper-orchestra",
+      "url": "https://arxiv.org/abs/2604.05018",
       "bibtex_type": "article",
       "evidence_tier": "E2-primary",
       "priority": "P0",
@@ -618,7 +618,7 @@
       "id": "SRC-028",
       "cite_key": "src_kim_2025_scaling_agents",
       "title": "Towards a Science of Scaling Agent Systems",
-      "authors": ["Yubin Kim", "Ken Gu", "Chanwoo Park", "et al."],
+      "authors": ["Yubin Kim", "Ken Gu", "Chanwoo Park", "Chunjong Park", "Samuel Schmidgall", "A. Ali Heydari", "Yao Yan", "Zhihan Zhang", "Yuchen Zhuang", "Yun Liu", "Mark Malhotra", "Paul Pu Liang", "Hae Won Park", "Yuzhe Yang", "Xuhai Xu", "Yilun Du", "Shwetak Patel", "Tim Althoff", "Daniel McDuff", "Xin Liu"],
       "year": 2025,
       "date": "2025-12",
       "venue": "arXiv:2512.08296 (Google Research and MIT)",
@@ -789,7 +789,7 @@
       "title": "In-Repo Executable Audit CLI and Stdlib Unit Suite (agy_max_audit.py, tests/)",
       "authors": ["poferraz"],
       "year": 2026,
-      "date": "2026-12-05",
+      "date": "2026-12-06",
       "venue": "poferraz/max-agent E1 Executable Artifact",
       "url": "skills/max-agent/scripts/agy_max_audit.py",
       "bibtex_type": "software",
@@ -797,12 +797,12 @@
       "priority": "P0",
       "banned_from_headlines": false,
       "scoped_claims": [
-        "Measures always-on token counts (460t across AGENTS.md+GEMINI.md), model_decision rule budgets, Flash subagent tool boundaries, compiled 3-way hooks behavior, and workspace hygiene deterministically."
+        "Measures always-on token counts (423t across AGENTS.md+GEMINI.md, ceiling 480t), model_decision rule budgets, Flash subagent tool boundaries, compiled 3-way compressed hooks behavior (60,947 B; PreToolUse[0] 138,260 B raw compressed to 31,903 B zlib+base64), 198 stdlib unit tests across 11 modules, and workspace hygiene deterministically."
       ],
       "limitations": [
-        "Reports heuristic len//4 token counts flagged explicitly as [E3-model heuristic]; runtime provider billing telemetry is out of local offline scope."
+        "Reports heuristic max(floor(|x|/4), floor(1.3 * w(x))) token counts flagged explicitly as [E3-model heuristic]; runtime provider billing telemetry is out of local offline scope."
       ],
-      "used_in": ["readme", "benchmark-report", "evals"]
+      "used_in": ["readme", "benchmark-report", "evals", "hyperresearch"]
     },
     {
       "id": "SRC-037",
@@ -810,7 +810,7 @@
       "title": "7-Suite Deterministic Benchmark Harness and ca6da4a Baseline Comparison",
       "authors": ["poferraz"],
       "year": 2026,
-      "date": "2026-12-05",
+      "date": "2026-12-06",
       "venue": "poferraz/max-agent E1 Executable Artifact",
       "url": "benchmarks/run_max_agent_benchmark.py",
       "bibtex_type": "software",
@@ -818,12 +818,12 @@
       "priority": "P0",
       "banned_from_headlines": false,
       "scoped_claims": [
-        "Reproducibly evaluates baseline ca6da4a vs converged HEAD across 7 suites: rule/context overhead & routing P/R, parameterized Cacheonomics, 157 hook assertions, 32-round adversarial fuzzing, 430+ ICM link checks, self-audit, and 2,000-turn throughput."
+        "Reproducibly evaluates baseline ca6da4a vs converged HEAD across 7 suites: rule/context overhead & routing P/R, parameterized Cacheonomics, 157 hook assertions, 32-round adversarial fuzzing, 603 ICM link/input checks across 75 files (228 citation bounds), self-audit, and 2,000-turn throughput."
       ],
       "limitations": [
         "Measures deterministic repository artifacts and synthetic workloads rather than live multi-user production traffic."
       ],
-      "used_in": ["readme", "benchmark-report", "evals"]
+      "used_in": ["readme", "benchmark-report", "evals", "hyperresearch"]
     },
     {
       "id": "SRC-038",
@@ -831,7 +831,7 @@
       "title": "Parameterized Cacheonomics and Impact Sensitivity Model (evals/model_constants.json)",
       "authors": ["poferraz"],
       "year": 2026,
-      "date": "2026-12-05",
+      "date": "2026-12-06",
       "venue": "poferraz/max-agent E3-model Parameterization",
       "url": "evals/model_constants.json",
       "bibtex_type": "misc",
@@ -845,7 +845,7 @@
       "limitations": [
         "Analytical sensitivity model (E3-model); exact billing savings depend on provider cache discounts and real session turn distributions."
       ],
-      "used_in": ["readme", "benchmark-report", "evals"]
+      "used_in": ["readme", "benchmark-report", "evals", "hyperresearch"]
     },
     {
       "id": "SRC-039",
@@ -872,7 +872,7 @@
       "id": "SRC-040",
       "cite_key": "src_wang_2025_openhands",
       "title": "OpenHands: An Open Platform for AI Software Developers as Generalist Agents",
-      "authors": ["Xingyao Wang", "Boxuan Li", "Yufan Song", "Frank F. Xu", "Xiangru Tang", "et al."],
+      "authors": ["Xingyao Wang", "Boxuan Li", "Yufan Song", "Frank F. Xu", "Xiangru Tang", "Mingchen Zhuge", "Jiayi Pan", "Yueqi Song", "Bowen Li", "Jaskirat Singh", "Hoang H. Tran", "Fuqiang Li", "Ren Ma", "Mingzhang Zheng", "Bill Qian", "Yanjun Shao", "Niklas Muennighoff", "Yizhe Zhang", "Binyuan Hui", "Junyang Lin", "Robert Brennan", "Hao Peng", "Heng Ji", "Graham Neubig"],
       "year": 2025,
       "date": "2025-04-18",
       "venue": "ICLR 2025 (arXiv:2407.16741)",
@@ -956,7 +956,7 @@
       "id": "SRC-044",
       "cite_key": "src_ruan_2024_toolemu",
       "title": "Identifying the Risks of LM Agents with an LM-Emulated Sandbox",
-      "authors": ["Yangjun Ruan", "Honghua Dong", "Andrew Wang", "Silviu Pitis", "Yongchao Zhou", "et al."],
+      "authors": ["Yangjun Ruan", "Honghua Dong", "Andrew Wang", "Silviu Pitis", "Yongchao Zhou", "Jimmy Ba", "Yann Dubois", "Chris J. Maddison", "Tatsunori Hashimoto"],
       "year": 2024,
       "date": "2024-01-16",
       "venue": "ICLR 2024 (arXiv:2309.15817)",
@@ -1011,7 +1011,7 @@
         "Defines Smoosh, a mechanized executable small-step semantics for the POSIX shell parameterized over OS state, documenting 70 unspecified and 17 undefined POSIX.1-2017 constructs alongside mutually recursive four-stage word expansion."
       ],
       "limitations": [
-        "Targets full POSIX shell conformance and symbolic stepping rather than sub-100ms Python stdlib pre-execution policy hooks for coding agents."
+        "Targets full POSIX shell conformance and symbolic stepping rather than low-latency Python stdlib pre-execution policy hooks for coding agents."
       ],
       "used_in": ["paper"]
     },

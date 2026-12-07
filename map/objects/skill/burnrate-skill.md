@@ -6,7 +6,7 @@ cluster: skill
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: c9159c8
+verified_commit: 7186e6c
 entity: skills/burnrate/SKILL.md
 ---
 
@@ -16,7 +16,7 @@ entity: skills/burnrate/SKILL.md
 
 ## Why this shape
 
-Separating model/effort multipliers and the `/swarm` **15x Gate** out of `max-agent` keeps `SKILL.md` at `1,966` est. tokens (`63` lines, `7,907` bytes, `76` catalog description tokens) well below `24,000`-byte bottom-truncation while preserving single-home facts with zero Node/`.mjs` assumptions.
+Separating model/effort multipliers and the `/swarm` **15x Gate** out of `max-agent` keeps `SKILL.md` at `1,977` est. tokens (`63` lines, `7,952` bytes, `76` catalog description tokens) well below `24,000`-byte bottom-truncation while preserving single-home facts with zero Node/`.mjs` assumptions.
 
 ## Shape
 
@@ -49,4 +49,4 @@ Citations: `skills/burnrate/SKILL.md:1-8`, `skills/burnrate/SKILL.md:15-63`, `sk
 ## See
 
 - Source: [SKILL.md](../../../skills/burnrate/SKILL.md)
-- Contract: [skills/CONTEXT.md](../../../skills/CONTEXT.md)
+- Matrix: [model-and-mode-matrix.md](../../../skills/burnrate/references/model-and-mode-matrix.md)

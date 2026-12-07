@@ -6,7 +6,7 @@ cluster: engine
 universe: live
 status: verified
 verified_date: 2026-12-06
-verified_commit: 3a865e8
+verified_commit: 7186e6c
 entity: benchmarks/run_max_agent_benchmark.py
 ---
 
@@ -20,14 +20,14 @@ Separating `--verify` (candidate-only, shallow-clone safe for CI) from `--baseli
 
 ## Shape
 
-- **Suite 1 (`50` workspaces, `33` rules, `270-1349`):** `37` trap + `13` clean fixtures measuring case/rule P/R/F1 (`ALL_RULE_IDS`, `57-91`, `1,650` evaluations) and `impact_estimate > 0`.
-- **Suite 2 (`8` regimes / `11` rows, `1350-2099`, `E3-model`):** Loads `evals/model_constants.json` (`94-109`), fixes `R7` double-counting (`r7_output_tokens_per_turn=280`), and reports normalized `modeled_cost_units_005x/010x` and `relative_cost_vs_r6_005x/010x` without synthetic quota-window denominators.
-- **Suite 3 (live hook payloads, `2100-2686`):** Subprocess-tests `SessionStart`, `PreToolUse[0]` (`.env*`/`.env?`, `find / -delete`, `git clean -fdx`, `shutil.rmtree("/")`, `git add -f`/`PLAN.md`), `PreToolUse[1]` (local `file:///home/<user>/...`, devbox `<uuid>`, `.gemini/jetski/brain/v1/<id>` leak checks), `PostToolUse`, and `Stop` (`100.0%` accuracy).
-- **Suite 4–5 (Contracts & ICM Cold-Walk, `2687-2980`):** `run_suite_4_contracts` checks `plugin.json`, `>=3` skills `<2,500`t, `4` read-only `flash` agents, `3` `model_decision` rules `<600`t, 3-way `cmp -s` hooks parity, and `hooks_sync.py --verify`; `run_suite_5_icm` verifies `_tools/links.py`, `_tools/index.py` freshness, `map/` `path:line` bounds, and `<8,000`-token cold-walk routes.
-- **Suite 6–7 (Polyglot Fuzz & Dogfood/Scale/Memory, `2981-3513`):** `run_suite_6_polyglot_fuzz` tests `32` seeded polyglot repos (`crashes=0`, `trap_recall=1.0`, `fp=0`); `run_suite_7` runs `5` isolated `--isolated` dogfood self-audits, `100` skills / `50` sessions x `40` turns (`2,000` turns), `max_rss_kb`, and missing-ref `shallow_clone_safe=true`.
-- **Gate & snapshots (`3514-3895`):** `verify_report` checks `7/7` suites; `latest.json` (`schema_version: "max-agent-benchmark-v3"`) records `verification.passed: true`; `_update_loop_history` preserves historical rounds in `loop-history.json`.
+- **Suite 1 (`50` workspaces, `33` rules, `273-1348`):** `37` trap + `13` clean fixtures measuring case/rule P/R/F1 (`ALL_RULE_IDS`, `60-94`, `1,650` evaluations) and `impact_estimate > 0`.
+- **Suite 2 (`8` regimes / `11` rows, `1353-2098`, `E3-model`):** Loads `evals/model_constants.json` (`97-111`), fixes `R7` double-counting (`r7_output_tokens_per_turn=280`), and reports normalized `modeled_cost_units_005x/010x` and `relative_cost_vs_r6_005x/010x` without synthetic quota-window denominators.
+- **Suite 3 (live hook payloads, `2103-2685`):** Subprocess-tests `SessionStart`, `PreToolUse[0]` (`.env*`/`.env?`, `find / -delete`, `git clean -fdx`, `shutil.rmtree("/")`, `git add -f`/`PLAN.md`), `PreToolUse[1]` (local `file:///home/<user>/...`, devbox `<uuid>`, `.gemini/jetski/brain/v1/<id>` leak checks), `PostToolUse`, and `Stop` (`100.0%` accuracy).
+- **Suite 4–5 (Contracts & ICM Cold-Walk, `2690-2976`):** `run_suite_4_contracts` checks `plugin.json`, `>=3` skills `<2,500`t, `4` read-only `flash` agents, `3` `model_decision` rules `<600`t, 3-way `cmp -s` hooks parity, and `hooks_sync.py --verify`; `run_suite_5_icm` verifies `_tools/links.py`, `_tools/index.py` freshness, `map/` `path:line` bounds, and `<8,000`-token cold-walk routes.
+- **Suite 6–7 (Polyglot Fuzz & Dogfood/Scale/Memory, `2984-3513`):** `run_suite_6_polyglot_fuzz` tests `32` seeded polyglot repos (`crashes=0`, `trap_recall=1.0`, `fp=0`); `run_suite_7` runs `5` isolated `--isolated` dogfood self-audits, `100` skills / `50` sessions x `40` turns (`2,000` turns), `max_rss_kb`, and missing-ref `shallow_clone_safe=true`.
+- **Gate & snapshots (`3521-3895`):** `verify_report` checks `7/7` suites; `latest.json` (`schema_version: "max-agent-benchmark-v3"`) records `verification.passed: true`; `_update_loop_history` preserves historical rounds in `loop-history.json`.
 
-Citations: `benchmarks/run_max_agent_benchmark.py:57-109`, `benchmarks/run_max_agent_benchmark.py:187-259`, `benchmarks/run_max_agent_benchmark.py:270-1349`, `benchmarks/run_max_agent_benchmark.py:1350-2099`, `benchmarks/run_max_agent_benchmark.py:2100-2686`, `benchmarks/run_max_agent_benchmark.py:2687-2980`, `benchmarks/run_max_agent_benchmark.py:2981-3513`, `benchmarks/run_max_agent_benchmark.py:3514-3895`, `evals/model_constants.json:1-38`, `benchmarks/results/latest.json:1-44`, `benchmarks/results/loop-history.json:1-10`
+Citations: `benchmarks/run_max_agent_benchmark.py:60-111`, `benchmarks/run_max_agent_benchmark.py:190-260`, `benchmarks/run_max_agent_benchmark.py:273-1348`, `benchmarks/run_max_agent_benchmark.py:1353-2098`, `benchmarks/run_max_agent_benchmark.py:2103-2685`, `benchmarks/run_max_agent_benchmark.py:2690-2976`, `benchmarks/run_max_agent_benchmark.py:2984-3513`, `benchmarks/run_max_agent_benchmark.py:3521-3895`, `evals/model_constants.json:1-38`, `benchmarks/results/latest.json:1-44`, `benchmarks/results/loop-history.json:1-10`
 
 ## Connected to
 

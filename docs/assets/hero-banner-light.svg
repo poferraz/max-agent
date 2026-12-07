@@ -18,7 +18,7 @@
   <text x="198" y="114" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="36" font-weight="600" letter-spacing="-0.8" fill="#151515">poferraz / max-agent</text>
   <rect x="646" y="84" width="114" height="34" rx="17" fill="#151515"/>
   <text x="703" y="106" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#E9EBDF">v3.3.0</text>
-  <text x="198" y="156" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15.5" fill="#3F3F3D">465t Prefix · Effort Routing · 4-Event Hooks · 5-Layer CI</text>
+  <text x="198" y="156" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15.5" fill="#3F3F3D">423t Prefix · Effort Routing · 4-Event Hooks · 5-Layer CI</text>
   <rect x="198" y="182" width="206" height="44" fill="#0E352C"/>
   <text x="216" y="209" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" font-weight="700" fill="#E9EBDF">E1: 157/157 HOOKS</text>
   <rect x="418" y="182" width="174" height="44" fill="#E9EBDF" stroke="#8B867F" stroke-width="1"/>
@@ -34,7 +34,7 @@
   <rect x="1046" y="118" width="52" height="30" fill="#D8E6F3" stroke="#518DD2" stroke-width="1"/>
   <text x="1072" y="137" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#151515">QT</text>
   <rect x="1108" y="112" width="8" height="42" fill="#518DD2"/>
-  <text x="916" y="176" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#0E352C">465t PACKED &lt;= 480t GUARD</text>
+  <text x="916" y="176" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" fill="#0E352C">423t PACKED &lt;= 480t GUARD</text>
   <rect x="916" y="190" width="212" height="24" fill="#F7F8F4" stroke="#8B867F" stroke-width="1"/>
   <rect x="918" y="192" width="194" height="20" fill="#0E352C"/>
   <text x="926" y="206" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#E9EBDF">36 ICM ROUTES (&lt;8000t)</text>

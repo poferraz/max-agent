@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import sys
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -41,6 +43,10 @@ def _compile_inline_py(src_path: Path, replacements: dict[str, str] | None = Non
                 body = body.replace(old, new, 1)
     if "'" in body:
         raise ValueError(f"{src_path} contains raw single quote (must use chr(39) or double quotes)")
+    raw_bytes = body.encode("utf-8")
+    if len(raw_bytes) > 24000:
+        comp = base64.b64encode(zlib.compress(raw_bytes, 9)).decode("ascii")
+        return f"python3 -c 'import base64,zlib;exec(zlib.decompress(base64.b64decode(\"{comp}\")))'"
     return f"python3 -c '{body}'"
 
 

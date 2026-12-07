@@ -5,8 +5,8 @@ from __future__ import annotations
 import functools
 import importlib.util
 import json
+import os
 import re
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -121,7 +121,10 @@ FALLBACK_LIGHT_OR_ORCHESTRATED_MODEL_RE = re.compile(
     re.IGNORECASE,
 )
 FALLBACK_XHIGH_OR_MAX_RE = re.compile(
-    r"(?:^|[-_/\s.()])(xhigh|extra[-_ ]?high|max)(?:$|[-_/\s.()])",
+    r"(?:^|[-_/\s.()])(xhigh|extra[-_ ]?high)(?:$|[-_/\s.()])"
+    r"|^\s*max\s*$"
+    r"|\(\s*max\s*\)"
+    r"|(?:^|[-_/\s.()])(?:neon|carbon|argon|opus|fable|mythos|pro|gpt-5|gpt-6)\b[^()]*[-_\s]max(?:$|[-_/\s.()])",
     re.IGNORECASE,
 )
 FALLBACK_HEAVY_STANDALONE_RE = re.compile(
@@ -238,19 +241,57 @@ TOOL_RESULT_TYPES = {
 COMPACTION_RESET_TYPES = {"CHECKPOINT", "COMPACT", "CLEAR", "SESSION_RESET"}
 
 
-@dataclass
 class Finding:
-    id: str
-    section: str
-    severity: str
-    file: str
-    message: str
-    recommendation: str
-    metrics: dict[str, Any] = None  # type: ignore[assignment]
+    __slots__ = ("id", "section", "severity", "file", "message", "recommendation", "metrics")
 
-    def __post_init__(self) -> None:
-        if self.metrics is None:
-            self.metrics = {}
+    def __init__(
+        self,
+        id: str,
+        section: str,
+        severity: str,
+        file: str,
+        message: str,
+        recommendation: str,
+        metrics: dict[str, Any] | None = None,
+    ) -> None:
+        self.id = id
+        self.section = section
+        self.severity = severity
+        self.file = file
+        self.message = message
+        self.recommendation = recommendation
+        self.metrics: dict[str, Any] = {} if metrics is None else metrics
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "section": self.section,
+            "severity": self.severity,
+            "file": self.file,
+            "message": self.message,
+            "recommendation": self.recommendation,
+            "metrics": dict(self.metrics) if isinstance(self.metrics, dict) else self.metrics,
+        }
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Finding):
+            return NotImplemented
+        return (
+            self.id == other.id
+            and self.section == other.section
+            and self.severity == other.severity
+            and self.file == other.file
+            and self.message == other.message
+            and self.recommendation == other.recommendation
+            and self.metrics == other.metrics
+        )
+
+    def __repr__(self) -> str:
+        return (
+            f"Finding(id={self.id!r}, section={self.section!r}, severity={self.severity!r}, "
+            f"file={self.file!r}, message={self.message!r}, recommendation={self.recommendation!r}, "
+            f"metrics={self.metrics!r})"
+        )
 
 
 def estimate_tokens(text: str) -> int:
@@ -625,8 +666,9 @@ def _load_full_content_map(transcript_path: Path) -> dict[int, str]:
     return mapping
 
 
-def _infer_session_id(transcript_path: Path, records: list[dict[str, Any]]) -> str:
-    for rec in records:
+def _infer_session_id(transcript_path: Path, records: list[tuple[int, dict[str, Any]]] | list[dict[str, Any]]) -> str:
+    for item in records:
+        rec = item[1] if isinstance(item, tuple) else item
         cid = rec.get("conversationId") or rec.get("session_id")
         if isinstance(cid, str) and cid.strip():
             return cid.strip()
@@ -651,27 +693,32 @@ def load_transcripts_once(
 
     candidate_paths = [d for d in [transcripts_dir, *(extra_transcript_dirs or [])] if d is not None]
     existing_roots: list[Path] = []
-    seen_transcripts: set[Path] = set()
-    transcript_files: list[Path] = []
+    seen_transcripts: set[str] = set()
+    transcript_files: list[tuple[Path, Path]] = []
     for cand in candidate_paths:
         try:
             if not cand.exists():
                 continue
             if cand.is_file():
                 existing_roots.append(cand)
-                resolved = cand.resolve()
-                if resolved not in seen_transcripts:
-                    seen_transcripts.add(resolved)
-                    transcript_files.append(cand)
+                resolved_str = os.path.realpath(str(cand))
+                if resolved_str not in seen_transcripts:
+                    seen_transcripts.add(resolved_str)
+                    transcript_files.append((cand, Path(resolved_str)))
             elif cand.is_dir():
                 existing_roots.append(cand)
-                for t_path in sorted(cand.rglob("transcript.jsonl")):
+                found_in_dir: list[Path] = []
+                for root_str, _dirnames, filenames in os.walk(str(cand), topdown=True, followlinks=False):
+                    if "transcript.jsonl" in filenames:
+                        found_in_dir.append(Path(root_str) / "transcript.jsonl")
+                found_in_dir.sort()
+                for t_path in found_in_dir:
                     if not t_path.is_file():
                         continue
-                    resolved = t_path.resolve()
-                    if resolved not in seen_transcripts:
-                        seen_transcripts.add(resolved)
-                        transcript_files.append(t_path)
+                    resolved_str = os.path.realpath(str(t_path))
+                    if resolved_str not in seen_transcripts:
+                        seen_transcripts.add(resolved_str)
+                        transcript_files.append((t_path, Path(resolved_str)))
         except OSError:
             continue
 
@@ -687,8 +734,9 @@ def load_transcripts_once(
         except ValueError:
             since_cutoff = None
 
+    json_loads = json.loads
     loaded: list[dict[str, Any]] = []
-    for t_path in transcript_files:
+    for t_path, resolved in transcript_files:
         if since_cutoff is not None:
             try:
                 mtime_date = dt.datetime.fromtimestamp(t_path.stat().st_mtime, tz=dt.timezone.utc).date()
@@ -697,24 +745,27 @@ def load_transcripts_once(
             except OSError:
                 continue
 
-        resolved = t_path.resolve()
         if cache is not None and resolved in cache:
             entry = cache[resolved]
         else:
-            raw_lines = safe_read_text(t_path).splitlines()
             parsed_records: list[tuple[int, dict[str, Any]]] = []
             malformed_lines = 0
-            for raw_ln in raw_lines:
-                stripped = raw_ln.strip()
-                if not stripped:
-                    continue
-                try:
-                    rec = json.loads(stripped)
-                except json.JSONDecodeError:
-                    malformed_lines += 1
-                    continue
-                if isinstance(rec, dict):
-                    parsed_records.append((len(stripped.encode("utf-8")), rec))
+            try:
+                with t_path.open("r", encoding="utf-8", errors="replace") as fh:
+                    for raw_ln in fh:
+                        stripped = raw_ln.strip()
+                        if not stripped:
+                            continue
+                        try:
+                            rec = json_loads(stripped)
+                        except json.JSONDecodeError:
+                            malformed_lines += 1
+                            continue
+                        if isinstance(rec, dict):
+                            b_len = len(stripped) if stripped.isascii() else len(stripped.encode("utf-8"))
+                            parsed_records.append((b_len, rec))
+            except OSError:
+                pass
 
             try:
                 mtime_val = t_path.stat().st_mtime
@@ -728,7 +779,7 @@ def load_transcripts_once(
                 "parsed_records": parsed_records,
                 "malformed_lines": malformed_lines,
                 "full_map": _load_full_content_map(t_path) if parsed_records else {},
-                "session_id": _infer_session_id(t_path, [r for _, r in parsed_records]) if parsed_records else "",
+                "session_id": _infer_session_id(t_path, parsed_records) if parsed_records else "",
             }
             if cache is not None:
                 cache[resolved] = entry

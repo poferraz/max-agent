@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "mode": "ci",
   "workspace": ".",
-  "generated_at": "2026-12-06T09:55:02+00:00",
+  "generated_at": "2026-12-07T06:53:35+00:00",
   "ok": true,
   "strict_flags": {
     "prose_strict": true,
@@ -10,15 +10,15 @@
     "headlines_strict": true
   },
   "observed_metrics": {
-    "unit_tests_run": 115,
+    "unit_tests_run": 198,
     "s1_rule_precision": 1.0,
     "s1_rule_recall": 1.0,
     "s3_hook_accuracy": 1.0,
     "s3_hook_cases": 157,
     "s6_fuzz_recall": 1.0,
     "s6_fuzz_fp": 0,
-    "s7_throughput_turns_per_sec": 4907.3,
-    "always_on_tokens": 465,
+    "s7_throughput_turns_per_sec": 4983.6,
+    "always_on_tokens": 423,
     "icm_broken_links": 0,
     "corpus_dev_pass_rate": 1.0,
     "corpus_holdout_pass_rate": 1.0,
@@ -28,23 +28,24 @@
   "layers": {
     "layer0": {
       "hooks_sync_ok": true,
-      "unit_tests_run": 115
+      "unit_tests_run": 198
     },
     "layer1": {
       "provenance_ok": true,
-      "source_count": 45,
+      "source_count": 47,
       "prose_ok": true,
       "metrics_sync_ok": true,
       "hygiene_ok": true,
       "release_hygiene_ok": true,
-      "always_on_tokens": 465
+      "figures_ok": true,
+      "always_on_tokens": 423
     },
     "layer2_corpus": {
       "ok": true,
       "dev_pass_rate": 1.0,
       "holdout_pass_rate": 1.0,
-      "dev_cases": 18,
-      "holdout_cases": 15
+      "dev_cases": 25,
+      "holdout_cases": 23
     },
     "layer3_behavioral": {
       "audit_ok": true,
@@ -56,7 +57,7 @@
       "s3_hook_accuracy": 1.0,
       "s6_fuzz_recall": 1.0,
       "s6_fuzz_fp": 0,
-      "s7_throughput_turns_per_sec": 4907.3,
+      "s7_throughput_turns_per_sec": 4983.6,
       "icm_broken_links": 0
     },
     "layer4_ratchet": {

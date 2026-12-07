@@ -15,6 +15,12 @@ folder named with --skip:
     since this run's output may not be made yet.
 Fenced code blocks are skipped.
 
+--check-staleness checks map/ cards' `verified_commit` against committed git history
+(`verified_commit..HEAD -- <entity>`). Committed-history checks stay default so pre-commit
+co-edits of an entity and its card do not self-fail before commit (Suite 5 verifies live
+`path:line` bounds on disk). Pass --include-dirty alongside --check-staleness to flag
+uncommitted working-tree edits on `entity:` or cited files as well.
+
 --graph FILE also writes the graph it walked, one JSON object per line: first the root (relative
 to FILE), then each file (path, type, title, description, tags) and each link between .md files.
 viz.py draws it.
@@ -80,7 +86,7 @@ def looks_like_path(s):
     return "/" in s or bool(re.search(r"\.\w{1,5}$", s))
 
 
-def _check_map_staleness(root, files):
+def _check_map_staleness(root, files, include_dirty=False):
     import subprocess
 
     shallow_proc = subprocess.run(
@@ -97,7 +103,7 @@ def _check_map_staleness(root, files):
         rel = f.relative_to(root).as_posix()
         if not rel.startswith("map/"):
             continue
-        front, _ = front_matter(f.read_text(encoding="utf-8-sig", errors="replace"))
+        front, body = front_matter(f.read_text(encoding="utf-8-sig", errors="replace"))
         vcommit = field(front, "verified_commit")
         entity = field(front, "entity")
         if not vcommit or not entity:
@@ -122,11 +128,26 @@ def _check_map_staleness(root, files):
             behind = int((proc.stdout or "0").strip() or "0")
             if behind > 0:
                 stale.append(f"{rel}: entity `{entity}` has {behind} commit(s) since {vcommit}")
+        if include_dirty:
+            targets = [entity]
+            for target_rel, _, _ in re.findall(r"([A-Za-z0-9_./-]+\.[A-Za-z0-9]+):(\d+)(?:-(\d+))?", body):
+                if target_rel not in targets and (root / target_rel).exists():
+                    targets.append(target_rel)
+            dirty_proc = subprocess.run(
+                ["git", "status", "--porcelain", "--", *targets],
+                cwd=str(root),
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            if dirty_proc.returncode == 0 and (dirty_proc.stdout or "").strip():
+                dirty_paths = [line[3:].strip() for line in dirty_proc.stdout.splitlines() if len(line) > 3]
+                stale.append(f"{rel}: uncommitted changes in {', '.join(dirty_paths)}")
     return stale
 
 
 def main():
-    args, skip, graph_out, check_staleness = sys.argv[1:], set(SKIP), None, False
+    args, skip, graph_out, check_staleness, include_dirty = sys.argv[1:], set(SKIP), None, False, False
     while "--skip" in args:
         i = args.index("--skip")
         skip.add(args[i + 1])
@@ -138,6 +159,9 @@ def main():
     if "--check-staleness" in args:
         check_staleness = True
         args.remove("--check-staleness")
+    if "--include-dirty" in args:
+        include_dirty = True
+        args.remove("--include-dirty")
     root = Path(args[0]).resolve() if args else Path(__file__).resolve().parent.parent
 
     files = sorted(f for f in root.rglob("*.md")
@@ -206,7 +230,7 @@ def main():
             for a, b in dict.fromkeys(edges):
                 out.write(json.dumps({"edge": [a, b]}, ensure_ascii=False) + "\n")
 
-    stale = _check_map_staleness(root, files) if check_staleness else []
+    stale = _check_map_staleness(root, files, include_dirty=include_dirty) if check_staleness else []
     for b in broken:
         print(b)
     for s in stale:

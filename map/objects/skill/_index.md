@@ -4,4 +4,4 @@
 - [Burnrate Skill](burnrate-skill.md) - Antigravity model, thinking effort, /run-workflow vs /swarm 15x Gate, and quota audit skill. (verified)
 - [Optimizer Skill](optimizer-skill.md) - Antigravity Auto/Sandbox permissions, Reversibility Deny rules, 4-event hooks, and CI scaling skill. (verified)
 - [Skill Package](skill-package.md) - Antigravity max-agent SKILL.md entrypoint, references, hooks asset, and Python CLI scripts. (verified)
-- [Workspace Invariants](workspace-invariants.md) - Always-on AGENTS.md/GEMINI.md pointer, root CONTEXT.md, and eight L2 folder contracts. (verified)
+- [Workspace Invariants](workspace-invariants.md) - Always-on AGENTS.md/GEMINI.md pointer, root CONTEXT.md, and nine L2 folder contracts. (verified)
