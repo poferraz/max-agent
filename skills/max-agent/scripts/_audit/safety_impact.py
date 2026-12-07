@@ -292,17 +292,15 @@ def verify_hooks_behavior(entries_by_event: dict[str, list[dict[str, str]]]) -> 
     stop_failures: list[str] = []
 
     def _run_probe(command: str, payload: dict[str, Any] | str, cwd: Path) -> dict[str, Any] | None:
-        env = {
-            k: v
-            for k, v in os.environ.items()
-            if k not in ("AGY_STOP_HOOK_ACTIVE", "MAX_AGENT_DISABLE_HOOK", "BURNRATE_DISABLE_HOOK")
-        }
+        env = dict(os.environ)
+        for k in ("AGY_STOP_HOOK_ACTIVE", "MAX_AGENT_DISABLE_HOOK", "BURNRATE_DISABLE_HOOK"):
+            env.pop(k, None)
         stdin_str = payload if isinstance(payload, str) else json.dumps(payload)
         tmp_script: Path | None = None
         try:
             use_shell = _needs_shell(command)
             if use_shell:
-                run_target: str | list[str] = command
+                run_target: str | list[str] = ["cmd", "/c", command] if os.name == "nt" else ["/bin/sh", "-c", command]
             else:
                 argv = shlex.split(command)
                 if argv and argv[0] in ("python3", "python"):
@@ -315,7 +313,7 @@ def verify_hooks_behavior(entries_by_event: dict[str, list[dict[str, str]]]) -> 
                 run_target = argv
             proc = subprocess.run(
                 run_target,
-                shell=use_shell,
+                shell=False,
                 input=stdin_str,
                 cwd=str(cwd),
                 env=env,

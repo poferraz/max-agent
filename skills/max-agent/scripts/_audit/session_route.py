@@ -42,6 +42,11 @@ from .common import (
 
 _USER_MODEL_SEL_RE = re.compile(r"Model\s+Selection\s*[:=]\s*([^\n<]+)", re.IGNORECASE)
 _USER_EFFORT_SEL_RE = re.compile(r"(?:Thinking\s+)?Effort\s*[:=]\s*([^\n<]+)", re.IGNORECASE)
+_VALID_EFFORT_RE = re.compile(
+    r"^(?:low|medium|high|xhigh|max|extra[-_ ]?high|default|minimal|none)$",
+    re.IGNORECASE,
+)
+_SETTINGS_CONTENT_TYPES = frozenset({"", "SYSTEM", "SETTINGS"})
 _USER_REQ_TAG_RE = re.compile(r"</?USER_REQUEST>")
 _SWARM_SLASH_RE = re.compile(r"^/swarm\b", re.IGNORECASE)
 _ORCH_HYDRO_RE = re.compile(r"orchestrator|hydrogen", re.IGNORECASE)
@@ -77,13 +82,19 @@ def _extract_model_and_effort(record: dict[str, Any], rec_type: str | None = Non
 
     rt = rec_type if rec_type is not None else str(rget("type", "")).upper()
     content = rget("content")
-    if isinstance(content, str) and (rt == "USER_SETTINGS_CHANGE" or "USER_SETTINGS_CHANGE" in content):
+    if isinstance(content, str) and (
+        rt == "USER_SETTINGS_CHANGE" or (rt in _SETTINGS_CONTENT_TYPES and "USER_SETTINGS_CHANGE" in content)
+    ):
         m_match = _USER_MODEL_SEL_RE.search(content)
         if m_match:
-            model = m_match.group(1).strip()
+            m_cand = m_match.group(1).strip()
+            if m_cand and not any(ch in m_cand for ch in '();="\''):
+                model = m_cand
         e_match = _USER_EFFORT_SEL_RE.search(content)
         if e_match:
-            effort = e_match.group(1).strip()
+            e_cand = e_match.group(1).strip()
+            if _VALID_EFFORT_RE.match(e_cand):
+                effort = e_cand
     return model, effort
 
 
@@ -345,7 +356,8 @@ def _emit_session_autopsy_findings(
                 file=str(t_path),
                 message=(
                     f"Session `{session_id}` hit {ping_pong_swaps} high-depth (`>=120K` context, `<=3`-turn) "
-                    f"ping-pong model swap(s) (peak swap context: {peak_swap_context_tokens:,} tokens; "
+                    f"ping-pong model swap(s) (including Plan-Execute or Orchestrator hand-backs; "
+                    f"peak swap context: {peak_swap_context_tokens:,} tokens; "
                     f"uncached spike ratio: {uncached_spike_ratio}x)."
                 ),
                 recommendation=(
@@ -885,18 +897,20 @@ def _scan_transcript_combined(
                 out_text = full_map[step_idx]
             out_chars = len(out_text)
             clipped = bool(rget("truncated_fields"))
+            clipped_large = clipped and (out_chars == 0 or out_chars >= LARGE_TOOL_OUTPUT_CHAR_LIMIT)
+            clipped_route = clipped and (out_chars == 0 or out_chars >= ROUTE_TELEPHONE_CHAR_LIMIT)
             need_autopsy_large = do_autopsy and (
-                out_chars > LARGE_TOOL_OUTPUT_CHAR_LIMIT or clipped or out_chars >= LARGE_TOOL_OUTPUT_TOKEN_LIMIT * 2
+                out_chars > LARGE_TOOL_OUTPUT_CHAR_LIMIT or clipped_large or out_chars >= LARGE_TOOL_OUTPUT_TOKEN_LIMIT * 2
             )
             need_route_large = do_route and (
                 rec_type in BROAD_READ_TOOL_TYPES or tool_name.strip().lower() in BROAD_READ_TOOL_NAMES
-            ) and (out_chars > ROUTE_TELEPHONE_CHAR_LIMIT or clipped)
+            ) and (out_chars > ROUTE_TELEPHONE_CHAR_LIMIT or clipped_route)
             if need_autopsy_large or need_route_large:
                 out_tokens = estimate_tokens(out_text)
                 if do_autopsy and (
                     out_chars > LARGE_TOOL_OUTPUT_CHAR_LIMIT
                     or out_tokens > LARGE_TOOL_OUTPUT_TOKEN_LIMIT
-                    or clipped
+                    or clipped_large
                 ):
                     large_tool_outputs.append(
                         {

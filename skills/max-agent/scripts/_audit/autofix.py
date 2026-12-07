@@ -26,6 +26,7 @@ from .prompt_output import (
     _discover_subpackage_manifests,
     _has_trailing_line_continuation,
     _is_makefile_path_or_tool_var,
+    _is_watch_or_interactive_script,
     _split_ini_inline_comment,
     analyze_command_segment,
     split_command_spans,
@@ -155,7 +156,7 @@ def _plan_package_json_fix(path: Path) -> tuple[str, str] | None:
     changed_keys: list[str] = []
     scripts = dict(pkg["scripts"])
     for key, val in list(scripts.items()):
-        if not isinstance(val, str):
+        if not isinstance(val, str) or _is_watch_or_interactive_script(str(key), val):
             continue
         rewritten = rewrite_noisy_command(val)
         if rewritten != val:

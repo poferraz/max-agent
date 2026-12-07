@@ -37,7 +37,7 @@ Classifiers and `Auto` are probabilistic—enforce deterministic boundaries:
   - `command(git reset --hard*)` & `command(sudo)` — uncommitted work & privilege escalation
   - `write_file(.git/)`, `read_file(.env*)`, `write_file(~/.ssh)` — Git internals, secrets, SSH keys
 - **Local Terminal Sandbox vs. Remote Agents:**
-  - **Terminal sandbox** (auto in `Default`/`Auto`; `agy --sandbox` / `"enableTerminalSandbox": true`): OS-level isolation (Linux namespaces, macOS `sandbox-exec`, Windows 11 24H2+) across commands and child processes, blocking network (except allowlisted `read_url`) and `~/.ssh`/`.env`.
+  - **Terminal sandbox** (auto in `Default`/`Auto`; `agy --sandbox` / `"enableTerminalSandbox": true`): OS-level isolation (Linux namespaces, macOS `sandbox-exec`, Windows 11 24H2+) isolating parent/host filesystem access, `~/.ssh`, and `.git/` writes; pair with `PreToolUse` / `Deny` rules to block workspace-local `.env*` secret reads and tighten network controls (`allowed_hosts` / `read_url`).
   - **Remote Agents:** Disposable cloud Linux VM with a fresh clone—zero local `.env`, `~/.ssh`, or host FS; proxied plugin tokens in `/opt/antigravity/tokens`; traffic outside `Turbo` limited to plugin hosts and `allowed_hosts`. **Defaults to `always-proceed (turbo)`**: harden with Remote `/permissions` and committed `.agents/hooks.json`.
 
 See [references/permissions-and-reversibility.md](references/permissions-and-reversibility.md).

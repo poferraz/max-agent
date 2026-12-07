@@ -20,7 +20,7 @@ file_names:
 
 Stretch 5-hour/weekly quotas and cut wasted prefill by protecting the KV-cache prefix, shrinking Turn-1 overhead, silencing sub-threshold output noise, and auditing local `transcript.jsonl` trajectories.
 
-**Companion skills:** Pair with [burnrate](../burnrate/SKILL.md) for effort multipliers (`low` `1x`, `medium` `2.5x`, `high` `5x`, `xhigh` `8.6x`), `/run-workflow` vs `/swarm` (**15x Gate**), and Flash subagents (`@repo-scout`, `@diff-reviewer`, `@quota-auditor`), and with [antigravity-optimizer](../antigravity-optimizer/SKILL.md) for `Auto`/Terminal sandbox permissions, Reversibility Test `Deny` rules, and `agy -p` CI pipelines.
+**Companion skills:** Pair with `burnrate` for effort multipliers (`low` `1x`, `medium` `2.5x`, `high` `5x`, `xhigh` `8.6x`), `/run-workflow` vs `/swarm` (**15x Gate**), and Flash subagents (`@repo-scout`, `@diff-reviewer`, `@quota-auditor`), and with `antigravity-optimizer` for `Auto`/Terminal sandbox permissions, Reversibility Test `Deny` rules, and `agy -p` CI pipelines.
 
 ---
 

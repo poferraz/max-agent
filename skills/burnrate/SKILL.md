@@ -10,7 +10,7 @@ file_names:
 
 Route Google Antigravity tasks to the right model, thinking effort, and execution mode to stretch 5-hour and weekly quotas without losing code quality.
 
-**Companion skills:** See `max-agent` (`skills/max-agent/SKILL.md`, `references/cacheonomics-and-prefix-mechanics.md`) for KV-cache prefix rules, the `>120K–150K` `Orchestrator` ping-pong cliff, cold-start pruning, quiet test flags, and `session-autopsy`. See `antigravity-optimizer` (`skills/antigravity-optimizer/SKILL.md`, `references/permissions-and-reversibility.md`, `references/hooks-and-verification-loops.md`) for `Auto`/Reversibility `Deny` rules, Terminal/Remote sandboxes, `.agents/hooks.json`, and `agy -p` CI review tiers.
+**Companion skills:** Pair with `max-agent` (KV-cache prefix rules, `>120K–150K` `Orchestrator` swap cliff, cold-start pruning, quiet test flags, `session-autopsy`) and `antigravity-optimizer` (`Auto`/Reversibility `Deny` rules, Terminal/Remote sandboxes, `.agents/hooks.json`, `agy -p` CI tiers).
 
 ## Quick Decision Tree
 
@@ -55,6 +55,12 @@ Route Google Antigravity tasks to the right model, thinking effort, and executio
 - **`/swarm` workers pause on quota exhaustion:** Each worker draws from your pool and pauses instead of auto-retrying after reset.
 - **Browser subagents default to Flash:** Avoid overriding to Neon unless complex visual reasoning is strictly required.
 - **Free & Google AI Plus plans:** Lack Neon and `Orchestrator (Neon)`; use Hydrogen + `/run-workflow` (`flash`/`flash_lite`) + Flash subagents + `/compact` / `/btw`.
+
+## Examples
+
+- *"Rename variable `foo` across one file"* -> **`Hydrogen` (`low`)** direct edit (`1x`); skip subagents/workflows.
+- *"Audit every module across `src/`"* -> **`/run-workflow`** with `flash` workers + `Files, not telephone` summaries.
+- *"Refactor auth across 6 files (under 120K)"* -> **`Orchestrator (Neon)`** (`~24%` saved); reserve **`Neon (xhigh)`** for deep architecture or race conditions.
 
 ## References
 

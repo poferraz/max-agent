@@ -26,6 +26,7 @@ from .common import (
     _filter_section_for_situational_check,
     _split_sections,
     _strip_yaml_inline_comment,
+    estimate_gemini_tokens,
     estimate_tokens,
     parse_frontmatter,
     safe_read_text,
@@ -66,6 +67,7 @@ def _audit_always_on_files(
                 "chars": len(text),
                 "bytes": byte_len,
                 "est_tokens": tokens,
+                "est_gemini_tokens": estimate_gemini_tokens(text, content_kind="prose") if exists else 0,
             }
         )
         if exists and non_empty:
@@ -1024,6 +1026,21 @@ def _tokenize_with_spans(seg: str) -> list[dict[str, Any]]:
     return tokens
 
 
+_WATCH_SCRIPT_NAME_RE = re.compile(
+    r"(?:^|[:_.-])(?:watch|ui|dev|serve|repl|interactive)(?:$|[:_.-])",
+    re.IGNORECASE,
+)
+_WATCH_CMD_RE = re.compile(
+    r"(?:^|\s)(?:--watch(?:All)?\b|--ui\b|vitest\s+watch\b)",
+    re.IGNORECASE,
+)
+
+
+def _is_watch_or_interactive_script(script_name: str, script_cmd: str) -> bool:
+    """Return True when an npm/manifest script is an interactive/watch dev server rather than CI test."""
+    return bool(_WATCH_SCRIPT_NAME_RE.search(script_name) or _WATCH_CMD_RE.search(script_cmd))
+
+
 def split_command_spans(command: str) -> list[tuple[str, int, int]]:
     """Split a shell line into top-level command segments with exact character offsets."""
     spans: list[tuple[str, int, int]] = []
@@ -1080,6 +1097,11 @@ def split_command_spans(command: str) -> list[tuple[str, int, int]]:
             esc = True
             i += 1
             continue
+        if not in_s and command[i : i + 3] == "${{":
+            close_expr = command.find("}}", i + 3)
+            if close_expr != -1:
+                i = close_expr + 2
+                continue
         if ch == "$" and not in_s and not in_d and i + 1 < n and command[i + 1] == SQ:
             in_as = True
             i += 2
@@ -1585,6 +1607,8 @@ def analyze_command_segment(seg: str, raw_command: str | None = None, base_offse
                 if a["val"] == "--":
                     break
                 cargo_flags.append(a)
+            if any(not a["quoted"] and a["val"] in ("--no-run", "--list") for a in cargo_flags):
+                return issues
             has_quiet = any(not a["quoted"] and a["val"] in ("-q", "--quiet") for a in cargo_flags)
             if not has_quiet:
                 edits = [(test_tok["end"], test_tok["end"], " -q")]
@@ -2246,7 +2270,7 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                 pkg = None
             if isinstance(pkg, dict) and isinstance(pkg.get("scripts"), dict):
                 for script_name, script_cmd in pkg["scripts"].items():
-                    if not isinstance(script_cmd, str):
+                    if not isinstance(script_cmd, str) or _is_watch_or_interactive_script(str(script_name), script_cmd):
                         continue
                     for hit in _check_noisy_command_line(script_cmd):
                         findings.append(
@@ -2311,9 +2335,36 @@ def run_output_audit(workspace: Path) -> dict[str, Any]:
                                 )
                             )
 
+                    _TOML_META_KEYS = frozenset(
+                        {
+                            "description",
+                            "help",
+                            "summary",
+                            "doc",
+                            "docs",
+                            "readme",
+                            "comment",
+                            "comments",
+                            "title",
+                            "label",
+                            "note",
+                            "notes",
+                            "authors",
+                            "keywords",
+                            "classifiers",
+                            "urls",
+                            "homepage",
+                            "repository",
+                            "documentation",
+                            "changelog",
+                        }
+                    )
+
                     def _scan_toml_values(node: Any, key_path: str) -> None:
                         if isinstance(node, dict):
                             for k, v in node.items():
+                                if str(k).strip().lower() in _TOML_META_KEYS:
+                                    continue
                                 if key_path == "tool.pytest.ini_options" and k == "addopts":
                                     continue
                                 _scan_toml_values(v, f"{key_path}.{k}" if key_path else str(k))

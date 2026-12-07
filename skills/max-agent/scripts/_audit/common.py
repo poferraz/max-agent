@@ -294,12 +294,28 @@ class Finding:
         )
 
 
+GEMINI_CHARS_PER_TOKEN: dict[str, float] = {
+    "json": 3.46,
+    "prose": 3.03,
+    "code": 2.63,
+    "table": 2.14,
+}
+
+
 def estimate_tokens(text: str) -> int:
-    """Estimate token weight using max(chars // 4, int(words * 1.3))."""
+    """Estimate audit-unit tokens using max(chars // 4, int(words * 1.3)); see estimate_gemini_tokens() for Gemini 4 calibration."""
     if not text:
         return 0
     words = len(text.split())
     return max(len(text) // 4, int(words * 1.3))
+
+
+def estimate_gemini_tokens(text: str, *, content_kind: str = "prose") -> int:
+    """Estimate real Gemini 4 input tokens using M2-calibrated chars/token ratios (2.14-3.46)."""
+    if not text:
+        return 0
+    divisor = GEMINI_CHARS_PER_TOKEN.get(content_kind, 3.03)
+    return max(1, round(len(text) / divisor))
 
 
 def safe_read_text(path: Path) -> str:
