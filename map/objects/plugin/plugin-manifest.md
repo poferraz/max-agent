@@ -20,15 +20,15 @@ Publishing one canonical manifest eliminates installing three separate repos or 
 
 ## Shape
 
-- **Identity & metadata (`1-6`, `11-37`):** Declares `"$schema": "https://antigravity.google/schemas/v1/plugin.json"`, `"name": "max-agent"`, `"displayName": "Max-Agent"`, `"version": "3.3.0"`, zero-emoji unified description, `"author"` `poferraz`, `"license": "MIT"`, `5` `suggestedPrompts`, and `10` `keywords`.
-- **Mounted bundles (`7-10`):** Points `"skills": "skills/"`, `"agents": "agents/"`, `"rules": "rules/"`, and `"hooks": "hooks.json"`.
+- **Identity & metadata (`1-6`, `8-33`):** Declares `"$schema": "https://antigravity.google/schemas/v1/plugin.json"`, `"name": "max-agent"`, `"displayName": "Max-Agent"`, `"version": "3.3.0"`, zero-emoji unified description, `"logo": "docs/assets/logo.svg"`, `"author"` `poferraz`, `"license": "MIT"`, `3` `suggestedPrompts`, and `10` `keywords`.
+- **Mounted bundles (`7`):** Points `"skills": "skills/"` while Antigravity discovers `agents/`, `rules/`, and `hooks.json` natively without non-standard manifest fields.
 - **Audit hooks (`prompt-audit`, `safety-audit`, Suite 4):** Presence of `plugin.json` activates `rules/*.md` and manifest `agents` discovery (`_audit/common.py`, `_audit/prompt_output.py`) and triggers `PLUGIN_SCHEMA_INVALID` validation (`name`, `version`, `description`, existing relative paths with exact dir/file/md type enforcement in `_audit/safety_impact.py`, mirrored in `run_suite_4_contracts`).
 
-Citations: `plugin.json:1-37`, `skills/max-agent/scripts/_audit/common.py:573-644`, `skills/max-agent/scripts/_audit/prompt_output.py:176-299`, `skills/max-agent/scripts/_audit/safety_impact.py:648-754`, `benchmarks/run_max_agent_benchmark.py:2690-2724`
+Citations: `plugin.json:1-33`, `skills/max-agent/scripts/_audit/common.py:573-644`, `skills/max-agent/scripts/_audit/prompt_output.py:176-299`, `skills/max-agent/scripts/_audit/safety_impact.py:648-754`, `benchmarks/run_max_agent_benchmark.py:2690-2731`
 
 ## Connected to
 
-- **owns:** root `"skills"` / `"agents"` / `"rules"` / `"hooks"` mount table (`plugin.json:7-10`)
+- **owns:** root `"skills"` mount (`plugin.json:7`) and conventional `agents/` / `rules/` / `hooks.json` discovery
 - **owned-by:** repository root (`poferraz/max-agent`)
 - **joins:** [Hooks Contract](../engine/hooks-contract.md), [Flash Subagents](flash-subagents.md), [Guardrail Rules](guardrail-rules.md), [Skill Package](../skill/skill-package.md), [Burnrate Skill](../skill/burnrate-skill.md), [Optimizer Skill](../skill/optimizer-skill.md), [Audit CLI](../engine/audit-cli.md)
 - **looks-like-but-is-not:** `.agents/settings.json` (workspace settings/MCP config rather than distributable plugin manifest)

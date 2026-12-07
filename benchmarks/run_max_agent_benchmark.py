@@ -2704,10 +2704,17 @@ def run_suite_4_contracts(workspace: Path) -> dict[str, Any]:
                 missing = [k for k in ("name", "version", "description") if not isinstance(pdata.get(k), str) or not pdata[k].strip()]
                 if missing:
                     failures.append(f"plugin.json missing required fields: {missing}")
-                for key, expect_dir in (("skills", True), ("agents", True), ("rules", True), ("hooks", False)):
+                for key, default_rel, expect_dir in (
+                    ("skills", "skills", True),
+                    ("agents", "agents", True),
+                    ("rules", "rules", True),
+                    ("hooks", "hooks.json", False),
+                ):
                     rel = pdata.get(key)
-                    if not isinstance(rel, str) or not rel.strip():
-                        failures.append(f"plugin.json missing path {key}")
+                    if rel is None:
+                        rel = default_rel
+                    elif not isinstance(rel, str) or not rel.strip():
+                        failures.append(f"plugin.json invalid path {key}")
                         continue
                     target = (workspace / rel).resolve()
                     try:

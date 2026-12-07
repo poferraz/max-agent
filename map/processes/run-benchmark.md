@@ -23,11 +23,11 @@ Decoupling `--verify` (candidate-only, shallow-clone safe) from `--baseline-ref 
 
 ## Steps
 
-1. Resolve `v3` CLI/fence/hooks paths (`benchmarks/run_max_agent_benchmark.py:3795-3801`) and optionally extract `v1` baseline artifacts via `git show` (`benchmarks/run_max_agent_benchmark.py:190-260`).
+1. Resolve `v3` CLI/fence/hooks paths (`benchmarks/run_max_agent_benchmark.py:3802-3808`) and optionally extract `v1` baseline artifacts via `git show` (`benchmarks/run_max_agent_benchmark.py:190-260`).
 2. Run Suite 1 (`run_suite_1`) over 50 temporary workspaces across `ALL_RULE_IDS` (`benchmarks/run_max_agent_benchmark.py:60-94`, `273-1348`) and Suite 2 (`run_suite_2`, `E3-model` via `evals/model_constants.json`) across 8 regimes / 11 rows invoking `agy_max_audit.py` (`benchmarks/run_max_agent_benchmark.py:1353-2098`).
-3. Run Suite 3 (`run_suite_3`) over live hook stdin payloads (`hooks.json` + `session_fence.py`, `benchmarks/run_max_agent_benchmark.py:2103-2685`), Suite 4 (`run_suite_4_contracts`, `benchmarks/run_max_agent_benchmark.py:2690-2865`), and Suite 5 (`run_suite_5_icm`, `benchmarks/run_max_agent_benchmark.py:2873-2976`).
-4. Run Suite 6 (`run_suite_6_polyglot_fuzz`, `32` seeded repos, `benchmarks/run_max_agent_benchmark.py:2984-3318`) and Suite 7 (`run_suite_7`, isolated dogfood + `100`-skill/`2,000`-turn scale + RSS + missing-ref probe, `benchmarks/run_max_agent_benchmark.py:3323-3513`).
-5. Run `verify_report` (`benchmarks/run_max_agent_benchmark.py:3521-3601`), optionally record `--round <N> --record-round` into `loop-history.json` (`benchmarks/run_max_agent_benchmark.py:3669-3691`, `3858-3863`) or write `latest.json` (`benchmarks/run_max_agent_benchmark.py:3865-3868`), and sync metrics into `docs/benchmark-report.md` and `README.md` (`benchmarks/CONTEXT.md:12-14`).
+3. Run Suite 3 (`run_suite_3`) over live hook stdin payloads (`hooks.json` + `session_fence.py`, `benchmarks/run_max_agent_benchmark.py:2103-2685`), Suite 4 (`run_suite_4_contracts`, `benchmarks/run_max_agent_benchmark.py:2690-2872`), and Suite 5 (`run_suite_5_icm`, `benchmarks/run_max_agent_benchmark.py:2880-2983`).
+4. Run Suite 6 (`run_suite_6_polyglot_fuzz`, `32` seeded repos, `benchmarks/run_max_agent_benchmark.py:2991-3325`) and Suite 7 (`run_suite_7`, isolated dogfood + `100`-skill/`2,000`-turn scale + RSS + missing-ref probe, `benchmarks/run_max_agent_benchmark.py:3330-3520`).
+5. Run `verify_report` (`benchmarks/run_max_agent_benchmark.py:3528-3608`), optionally record `--round <N> --record-round` into `loop-history.json` (`benchmarks/run_max_agent_benchmark.py:3676-3698`, `3865-3870`) or write `latest.json` (`benchmarks/run_max_agent_benchmark.py:3872-3875`), and sync metrics into `docs/benchmark-report.md` and `README.md` (`benchmarks/CONTEXT.md:12-14`).
 
 ## If you change this
 

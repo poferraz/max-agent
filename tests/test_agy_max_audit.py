@@ -1846,11 +1846,17 @@ class TestAgyMaxAudit(unittest.TestCase):
 
     def test_route_audit_prompt_effort_xhigh_flag_without_model(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            ws = Path(tmp)
+            root = Path(tmp)
+            ws = root / "workspace"
+            gem = root / ".gemini"
+            ws.mkdir()
+            gem.mkdir()
             res_bad = run_cli(
                 "route-audit",
                 "--workspace",
                 str(ws),
+                "--gemini-home",
+                str(gem),
                 "--prompt",
                 "/effort xhigh fix typo in README",
                 "--json",
@@ -1862,6 +1868,8 @@ class TestAgyMaxAudit(unittest.TestCase):
                 "route-audit",
                 "--workspace",
                 str(ws),
+                "--gemini-home",
+                str(gem),
                 "--prompt",
                 "/effort xhigh design formal proof and architecture RFC",
                 "--json",
@@ -2449,11 +2457,17 @@ class TestAgyMaxAudit(unittest.TestCase):
 
     def test_route_audit_preflight_mixed_intent_flags_xhigh(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            ws = Path(tmp)
+            root = Path(tmp)
+            ws = root / "workspace"
+            gem = root / ".gemini"
+            ws.mkdir()
+            gem.mkdir()
             res = run_cli(
                 "route-audit",
                 "--workspace",
                 str(ws),
+                "--gemini-home",
+                str(gem),
                 "--model",
                 "Claude Opus 5.5 (Max)",
                 "--prompt",
