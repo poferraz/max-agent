@@ -1,6 +1,6 @@
 # benchmarks - measure v1 vs v3 performance
 
-One job: maintain the 7-suite empirical benchmark harness (`run_max_agent_benchmark.py`, factory) and emit verified product snapshots (`results/latest.json`, `results/loop-history.json`).
+One job: maintain the 7-suite empirical benchmark harness (`run_max_agent_benchmark.py`, factory), the headless paired ablation harness ([live_ablation/runner.py](live_ablation/runner.py)), and emit verified product snapshots (`results/latest.json`, `results/loop-history.json`).
 
 ## Inputs
 - Working (this run): target suite slice in `run_max_agent_benchmark.py` (Suites 1–7) or `results/loop-history.json`
