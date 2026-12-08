@@ -4,7 +4,7 @@ Zero-dependency Python 3.12 Antigravity plugin uniting KV-cache prefix budget co
 
 - Homepage: https://poferraz.github.io/max-agent/
 - Repository: https://github.com/poferraz/max-agent
-- Technical Paper (15p PDF): https://poferraz.github.io/max-agent/assets/max_agent_report.pdf
+- Technical Paper (18p PDF): https://poferraz.github.io/max-agent/assets/max_agent_report.pdf
 - Source Registry (49 sources, zero E0): https://github.com/poferraz/max-agent/blob/main/SOURCES.md
 - 7-Suite Benchmark Report: https://github.com/poferraz/max-agent/blob/main/docs/benchmark-report.md
 - License: MIT (`python >= 3.12`, stdlib-only)

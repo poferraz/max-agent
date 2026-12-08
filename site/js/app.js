@@ -37,12 +37,12 @@ const QUICKSTART_COMMANDS = {
   hooks: {
     label: '2. Verify 3-way byte-identical 4-event execution hooks',
     cmd: 'python3 evals/checks/hooks_sync.py --verify',
-    note: 'Locks root hooks.json, .agents/hooks.json, and skills/max-agent/assets/hooks.json at 60,947 bytes (PreToolUse[0] 31,903 B zlib+b64).',
+    note: 'Locks root hooks.json, .agents/hooks.json, and skills/max-agent/assets/hooks.json at 61,318 bytes (PreToolUse[0] 31,903 B zlib+b64).',
   },
   ci: {
     label: '3. Run the 5-layer CI eval loop and 7-suite benchmark verification',
     cmd: 'python3 evals/run_eval_loop.py run --mode ci --verify && python3 benchmarks/run_max_agent_benchmark.py --baseline-ref ca6da4a --verify',
-    note: 'Verifies 198 stdlib unit tests across 11 modules, 48 SHA-256 immutable corpus cases, 157/157 hooks, and monotonic floors.',
+    note: 'Verifies 214 stdlib unit tests across 14 modules, 48 SHA-256 immutable corpus cases, 157/157 hooks, and monotonic floors.',
   },
   fix: {
     label: '4. Install zero-dep CLI, preview safe autofixes & multi-session cost trends',
@@ -58,7 +58,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_cmd.py',
     badge: 'deny',
     decisionLabel: 'DENY (exit 0)',
-    latency: '133.45 ms p50',
+    latency: '87.58 ms p50',
     stdin: {
       agent_action_name: 'run_command',
       toolCall: {
@@ -78,7 +78,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_cmd.py',
     badge: 'deny',
     decisionLabel: 'DENY (exit 0)',
-    latency: '133.45 ms p50',
+    latency: '87.58 ms p50',
     stdin: {
       agent_action_name: 'run_command',
       toolCall: {
@@ -98,7 +98,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_file.py',
     badge: 'deny',
     decisionLabel: 'DENY (exit 0)',
-    latency: '133.45 ms p50',
+    latency: '87.58 ms p50',
     stdin: {
       agent_action_name: 'view_file',
       toolCall: {
@@ -118,7 +118,7 @@ const HOOK_SCENARIOS = [
     event: 'PreToolUse · pre_tool_cmd.py',
     badge: 'allow',
     decisionLabel: 'ALLOW (exit 0)',
-    latency: '133.45 ms p50',
+    latency: '87.58 ms p50',
     stdin: {
       agent_action_name: 'run_command',
       toolCall: {
@@ -137,7 +137,7 @@ const HOOK_SCENARIOS = [
     event: 'SessionStart · session_fence.py',
     badge: 'advisory',
     decisionLabel: 'ADVISORY (exit 0)',
-    latency: '67.48 ms p50',
+    latency: '55.56 ms p50',
     stdin: {
       cwd: '.',
       modelName: 'gemini-4-neon-xhigh',
@@ -158,7 +158,7 @@ const HOOK_SCENARIOS = [
     event: 'PostToolUse · post_tool_edit.py',
     badge: 'advisory',
     decisionLabel: 'ADVISORY (exit 0)',
-    latency: '44.21 ms p50',
+    latency: '43.78 ms p50',
     stdin: {
       agent_action_name: 'replace_file_content',
       toolCall: {
@@ -182,7 +182,7 @@ const HOOK_SCENARIOS = [
     event: 'Stop · stop_hook.py',
     badge: 'allow',
     decisionLabel: 'STOP CAP (exit 0)',
-    latency: '80.73 ms p50',
+    latency: '61.34 ms p50',
     stdin: {
       executionNum: 5,
       cwd: '.',
@@ -198,7 +198,7 @@ const BIBTEX_SNIPPET = `@techreport{poferraz2026maxagent,
   author = {poferraz},
   year   = {2026},
   month  = {December},
-  version = {3.3.0},
+  version = {4.0.0},
   url    = {https://github.com/poferraz/max-agent}
 }`;
 

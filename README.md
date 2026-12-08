@@ -20,7 +20,7 @@
 **Context budget control, compiled 4-event execution guardrails with a `<4 KB` lean profile, zero-`E0` source provenance, and headless `agy -p` paired trajectory validation for Google Antigravity (`agy`).**
 
 [Live Interactive Showcase](https://poferraz.github.io/max-agent/) ·
-[15-Page Report (PDF)](docs/paper/max_agent_report.pdf) ·
+[18-Page Report (PDF)](docs/paper/max_agent_report.pdf) ·
 [Benchmark Report](docs/benchmark-report.md) ·
 [Source Registry (49)](SOURCES.md) ·
 [Changelog](CHANGELOG.md)

@@ -12,7 +12,7 @@ entity: sources/registry.json
 
 # Source Registry (`sources/registry.json`)
 
-Tracks every primary, secondary, modeled, and excluded external citation in [registry.json](../../../sources/registry.json) (`47` entries) and verifies strict provenance across documentation and PaperOrchestra outputs via [provenance_audit.py](../../../evals/checks/provenance_audit.py).
+Tracks every primary, secondary, modeled, and excluded external citation in [registry.json](../../../sources/registry.json) (`49` entries) and verifies strict provenance across documentation and PaperOrchestra outputs via [provenance_audit.py](../../../evals/checks/provenance_audit.py).
 
 ## Why this shape
 
@@ -20,10 +20,10 @@ Single-source JSON prevents hand-edited bibliography drift, bans unverified (`E0
 
 ## Shape
 
-- **Registry SSOT (`sources/registry.json:1-1040`):** Stores `SRC-001`–`SRC-047` (including Smoosh POPL 2020 `SRC-046` and ShellCheck v0.12.0 `SRC-047`) with valid `evidence_tier` (`E1`, `E2-primary`, `E2-secondary`, `E2-community-unreproduced`, `E3-model`), `priority` (`P0`/`P1`), `scoped_claims`, and explicit `limitations`.
-- **Renderer & Verifier (`evals/checks/provenance_audit.py:149-326`, `366-431`, `450-669`):** Deterministically generates [`SOURCES.md`](../../../SOURCES.md) (`1-266`), clean academic [`docs/references.bib`](../../../docs/references.bib) (`1-378`), and [`CITATION.cff`](../../../CITATION.cff) (`1-67`); verifies byte parity, opt-out `P0` target coverage (`not banned_from_headlines` & non-`E1`/`E3-model`), zero dangling `\cite{}`/`SRC-*`, zero unregistered `[N]`/`[N, M]` citations across all `.md`/`.txt`/`.html` scan files (exempting start-of-line `[id]: url` defs and bounding `[M]-[N]` ranges to registered `legacy_ref`s), per-`E0` token `E0_SAFE_CONTEXT_RE` (+ `agents/` rubric exemption), headline bans (`--strict-headlines` incl. `PRODUCT.md`, `site/index.html`, `site/llms.txt`), and deterministic Citation F1.
+- **Registry SSOT (`sources/registry.json:1-1095`):** Stores `SRC-001`–`SRC-049` (including Smoosh POPL 2020 `SRC-046`, ShellCheck v0.12.0 `SRC-047`, Freehand `SRC-048`, and M9 live ablation `SRC-049`) with valid `evidence_tier` (`E1`, `E2-primary`, `E2-secondary`, `E2-community-unreproduced`, `E3-model`), `priority` (`P0`/`P1`), `scoped_claims`, and explicit `limitations`.
+- **Renderer & Verifier (`evals/checks/provenance_audit.py:149-326`, `366-431`, `450-669`):** Deterministically generates [`SOURCES.md`](../../../SOURCES.md) (`1-278`), clean academic [`docs/references.bib`](../../../docs/references.bib) (`1-394`), and [`CITATION.cff`](../../../CITATION.cff) (`1-67`); verifies byte parity, opt-out `P0` target coverage (`not banned_from_headlines` & non-`E1`/`E3-model`), zero dangling `\cite{}`/`SRC-*`, zero unregistered `[N]`/`[N, M]` citations across all `.md`/`.txt`/`.html` scan files (exempting start-of-line `[id]: url` defs and bounding `[M]-[N]` ranges to registered `legacy_ref`s), per-`E0` token `E0_SAFE_CONTEXT_RE` (+ `agents/` rubric exemption), headline bans (`--strict-headlines` incl. `PRODUCT.md`, `site/index.html`, `site/llms.txt`), and deterministic Citation F1.
 
-Citations: `sources/registry.json:1-1040`, `evals/checks/provenance_audit.py:1-733`, `SOURCES.md:1-266`, `docs/references.bib:1-378`, `CITATION.cff:1-67`
+Citations: `sources/registry.json:1-1095`, `evals/checks/provenance_audit.py:1-733`, `SOURCES.md:1-278`, `docs/references.bib:1-394`, `CITATION.cff:1-67`
 
 ## Connected to
 
