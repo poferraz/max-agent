@@ -15,7 +15,7 @@ Synchronizes 3-way `hooks.json` parity (`hooks.json`, `.agents/hooks.json`, and 
 
 ## Input → Movement → Output
 
-Inputs are edited files inside `skills/max-agent/`, `skills/burnrate/`, and `skills/antigravity-optimizer/` (`SKILL.md`, `references/*.md`, `scripts/{agy_max_audit.py,session_fence.py}`, `_audit/*.py`) plus `evals/hooks_src/*.py`. Rebuilding via `evals/checks/hooks_sync.py --build` syncs byte-identical `hooks.json`, `.agents/hooks.json`, and `skills/max-agent/assets/hooks.json` (`60,947` B; `PreToolUse[0]` `138,260 -> 31,903` B `zlib+b64`, `PreToolUse[1]` `12,105` B), and each bundle deploys to `~/.gemini/skills/<name>` via `save_skill` or `cp -R`. Output is verified 3-way hooks parity plus clean `agy_max_audit.py all --workspace . --isolated --verify-hooks-behavior --fail-on-warn`.
+Inputs are edited files inside `skills/max-agent/`, `skills/burnrate/`, and `skills/antigravity-optimizer/` (`SKILL.md`, `references/*.md`, `scripts/{agy_max_audit.py,session_fence.py}`, `_audit/*.py`) plus `evals/hooks_src/*.py`. Rebuilding via `evals/checks/hooks_sync.py --build` syncs byte-identical `hooks.json`, `.agents/hooks.json`, and `skills/max-agent/assets/hooks.json` (`61,318` B; `PreToolUse[0]` `138,260 -> 31,903` B `zlib+b64`, `PreToolUse[1]` `12,105` B; `--profile lean` compiles `lean_pre_tool_cmd.py` `<4 KB` uncompressed), and each bundle deploys to `~/.gemini/skills/<name>` via `save_skill` or `cp -R`. Output is verified 3-way hooks parity plus clean `agy_max_audit.py all --workspace . --isolated --verify-hooks-behavior --fail-on-warn`.
 
 ## Why this shape
 

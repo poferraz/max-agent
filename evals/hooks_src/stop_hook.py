@@ -25,6 +25,14 @@ if not isinstance(wd_raw, str) or not wd_raw.strip():
     wps = d.get("workspacePaths")
     wd_raw = wps[0] if isinstance(wps, list) and wps and isinstance(wps[0], str) else "."
 wd = pathlib.Path(wd_raw or ".")
+if (wd / ".git").exists() and shutil.which("git"):
+    try:
+        gst = subprocess.run(["git", "status", "--porcelain"], cwd=str(wd), capture_output=True, text=True, timeout=3)
+        if gst.returncode == 0 and not gst.stdout.strip():
+            print(json.dumps({"decision": "stop"}))
+            sys.exit(0)
+    except Exception:
+        pass
 env = {**os.environ, "AGY_STOP_HOOK_ACTIVE": "1"}
 cmds = []
 has_pytest = False

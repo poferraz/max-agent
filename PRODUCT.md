@@ -16,11 +16,11 @@ Software engineers, developer-platform leads, and AI-coding power users running 
 
 ## Product Purpose
 
-`poferraz/max-agent` (`v3.3.0`) is a zero-dependency Python 3.12 plugin for Google Antigravity that unifies KV-cache prefix discipline and workspace auditing (`max-agent`), model-tier and effort routing (`burnrate`), and reversibility hooks and sandboxing (`antigravity-optimizer`). Success means a visiting engineer immediately verifies real engineering proof within seconds, installs or audits a workspace in one command, cites or reads the 15-page technical report, and trusts the project's continuous verification and release discipline.
+`poferraz/max-agent` (`v4.0.0`) is a zero-dependency Python 3.12 plugin for Google Antigravity that unifies KV-cache prefix discipline and workspace auditing (`max-agent`), model-tier and effort routing (`burnrate`), and reversibility hooks and sandboxing (`antigravity-optimizer`). Success means a visiting engineer immediately verifies real engineering proof within seconds, installs or audits a workspace in one command, cites or reads the technical report, and trusts the project's continuous verification and release discipline.
 
 ## Positioning
 
-Unlike generic prompt packs or unverified AI tooling repos, every claim in `max-agent` is backed by a zero-`E0` provenance registry (`sources/registry.json`, `47` entries), a deterministic 7-suite benchmark comparing baseline `ca6da4a` against converged `v3.3.0`, `157/157` live subprocess hook assertions, `198` stdlib unit tests across `11` modules, a 5-layer continuous eval loop with monotonic ratchet floors (`unit_tests_min = 198`), and a 15-page PaperOrchestra-iterated technical report (`docs/paper/max_agent_report.pdf`) — all enforced in CI with zero third-party Python runtime dependencies.
+Unlike generic prompt packs or unverified AI tooling repos, every claim in `max-agent` is backed by a zero-`E0` provenance registry (`sources/registry.json`, `49` entries), a deterministic 7-suite benchmark comparing baseline `ca6da4a` against `v4.0.0`, `157/157` live subprocess hook assertions, `108` paired live `agy -p` ablation trials, `214` stdlib unit tests across `14` modules, a 5-layer continuous eval loop with monotonic ratchet floors (`unit_tests_min = 198`), and a PaperOrchestra-iterated technical report (`docs/paper/max_agent_report.{tex,pdf}`) — all enforced in CI with zero third-party Python runtime dependencies.
 
 ## Operating Context
 
@@ -31,8 +31,8 @@ Unlike generic prompt packs or unverified AI tooling repos, every claim in `max-
 ## Capabilities and Constraints
 
 - **Runtime invariant:** Python 3.12 stdlib-only across `skills/`, `benchmarks/`, `evals/`, `_tools/`, and `tests/`.
-- **Always-on budget ceiling:** `AGENTS.md` + `GEMINI.md` strictly `<= 480` estimated tokens (currently `423`t).
-- **3-way hooks parity:** `hooks.json`, `.agents/hooks.json`, and `skills/max-agent/assets/hooks.json` compiled byte-identically (`60,947` bytes via deterministic `zlib+base64` compression shrinking `PreToolUse[0]` `138,260` B -> `31,903` B `< 32,767` B with bounded static decompression in `safety_impact.py`) from `evals/hooks_src/*.py` and `skills/max-agent/scripts/session_fence.py`.
+- **Always-on budget ceiling:** `AGENTS.md` + `GEMINI.md` strictly `<= 480` estimated tokens (currently `357`t).
+- **3-way hooks parity:** `hooks.json`, `.agents/hooks.json`, and `skills/max-agent/assets/hooks.json` compiled byte-identically (`61,318` bytes via deterministic `zlib+base64` compression shrinking `PreToolUse[0]` `138,260` B -> `31,903` B `< 32,767` B, plus `--profile lean` `<4 KB` uncompressed option) from `evals/hooks_src/*.py` and `skills/max-agent/scripts/session_fence.py`.
 - **Zero-slop & zero-`E0` invariant:** Every marketing surface must pass `evals/checks/prose_audit.py --strict`, `evals/checks/metrics_sync.py --strict`, `evals/checks/provenance_audit.py --strict-headlines`, `evals/checks/hygiene_audit.py`, and `_tools/links.py` (no hype superlatives, no clickbait star CTAs, no decorative hype emojis, no `SRC-007` in headlines, no invented testimonials or billing claims).
 - **ICM conformance:** All L0–L2 `CONTEXT.md` contracts, `map/` object/process schemas, and `tests/test_icm_tools.py` invariants must stay green (`36` cold-walk routes `<= 4,776t < 8,000t`).
 - **Live GitHub updates approved by user:** Updating repo metadata/topics/homepage and creating `v3.3.0` annotated tag/release as part of the full marketing & release package.
@@ -45,7 +45,7 @@ Unlike generic prompt packs or unverified AI tooling repos, every claim in `max-
 ## Evidence on Hand
 
 - Executable benchmarks: [benchmarks/results/latest.json](benchmarks/results/latest.json) (`Suite 1` rule F1 `0.5918 -> 1.0000` across `50` in-repo fixture repos / `33` rules; `Suite 3` live hooks `35.0% -> 100.0%` on `157/157` payloads, `129.96` ms p50 / `166.24` ms p95 / `200.75` ms max / `109.82` ms mean / `Stop` `80.73` ms p50; `Suite 5` ICM `75` files / `603` link/input checks `0` broken, `228` citation bounds, `<= 4,776`t max cold walk across `36` routes; `Suite 6` `32` polyglot fuzz repos [`18` rule TPs across `17` traps + `15` clean TNs] `1.00` recall / `0` FP / `0` crashes; `Suite 7` `5,233.7` turns/s / `382.14` ms median / `25,224` KB RSS and `475.24` ms dogfood median; Round-1 `ood_public` `0.7603 -> 1.0000` F1 [`62 TP, 15 TN, 0 corruptions`]; `Suite 2` `E3-model` parameterized via [evals/model_constants.json](evals/model_constants.json)).
-- Source registry & bibliography: [sources/registry.json](sources/registry.json) (`47` sources, zero `E0`), [SOURCES.md](SOURCES.md), [docs/references.bib](docs/references.bib), [CITATION.cff](CITATION.cff).
+- Source registry & bibliography: [sources/registry.json](sources/registry.json) (`49` sources, zero `E0`), [SOURCES.md](SOURCES.md), [docs/references.bib](docs/references.bib), [CITATION.cff](CITATION.cff).
 - Technical report & deterministic SVGs: [docs/paper/max_agent_report.pdf](docs/paper/max_agent_report.pdf) (`15` pages), [docs/benchmark-report.md](docs/benchmark-report.md), [docs/assets/fig-suite1-3-convergence.svg](docs/assets/fig-suite1-3-convergence.svg), [docs/assets/fig-suite2-sensitivity.svg](docs/assets/fig-suite2-sensitivity.svg).
 - Explicit absences (must not fabricate): no third-party customer logos, no fabricated user testimonials, no unverified subscription dollar savings, and no live SWE-bench trajectory scores.
 

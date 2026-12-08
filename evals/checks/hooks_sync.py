@@ -85,9 +85,42 @@ def load_hook_policy(policy_path: Path) -> dict[str, Any]:
     return out
 
 
-def build_hooks_dict(hooks_src_dir: Path = HOOKS_SRC_DIR, policy: dict[str, Any] | None = None) -> dict[str, Any]:
+def build_hooks_dict(
+    hooks_src_dir: Path = HOOKS_SRC_DIR,
+    policy: dict[str, Any] | None = None,
+    profile: str = "full",
+) -> dict[str, Any]:
+    if profile not in ("full", "lean"):
+        raise ValueError(f"Unsupported hook profile {profile!r}; expected 'full' or 'lean'")
     pol = policy or {}
     ws_root = hooks_src_dir.parent.parent
+    if profile == "lean":
+        lean_src = hooks_src_dir / "lean_pre_tool_cmd.py"
+        if not lean_src.is_file():
+            lean_src = REPO_ROOT / "evals" / "hooks_src" / "lean_pre_tool_cmd.py"
+        pre_cmd_repl_lean: dict[str, str] = {}
+        if pol.get("extra_env_exempt"):
+            base_ex = [".env.example", ".env.sample", ".env.template"]
+            merged_ex = sorted(set(base_ex + [x.lower() for x in pol["extra_env_exempt"]]))
+            lit = "{" + ", ".join(json.dumps(x) for x in merged_ex) + "}"
+            pre_cmd_repl_lean['EX={".env.example",".env.sample",".env.template"}'] = f"EX={lit}"
+        lean_cmd = _compile_inline_py(lean_src, pre_cmd_repl_lean or None)
+        return {
+            "max-agent-safety-gate": {
+                "PreToolUse": [
+                    {
+                        "matcher": "run_command",
+                        "hooks": [
+                            {
+                                "type": "command",
+                                "command": lean_cmd,
+                                "timeout": 10,
+                            }
+                        ],
+                    }
+                ]
+            }
+        }
     session_fence_src = ws_root / "skills" / "max-agent" / "scripts" / "session_fence.py"
     if not session_fence_src.is_file():
         session_fence_src = REPO_ROOT / "skills" / "max-agent" / "scripts" / "session_fence.py"
@@ -195,6 +228,12 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--verify", action="store_true", help="Verify all 3 hooks.json copies match compiled output")
     parser.add_argument("--workspace", default=str(REPO_ROOT), help="Workspace root")
     parser.add_argument("--policy", default=None, help="Optional .agents/max-agent.toml policy override file")
+    parser.add_argument(
+        "--profile",
+        choices=("full", "lean"),
+        default="full",
+        help="Hook profile to build/verify: 'full' (default 4-event suite) or 'lean' (<4 KB PreToolUse[0] only)",
+    )
     args = parser.parse_args(argv)
 
     ws = Path(args.workspace).expanduser().resolve()
@@ -206,7 +245,7 @@ def main(argv: list[str] | None = None) -> int:
         ws / "skills" / "max-agent" / "assets" / "hooks.json",
     )
 
-    rendered = json.dumps(build_hooks_dict(src_dir, policy=policy), indent=2) + "\n"
+    rendered = json.dumps(build_hooks_dict(src_dir, policy=policy, profile=args.profile), indent=2) + "\n"
     if args.build:
         for t in targets:
             t.parent.mkdir(parents=True, exist_ok=True)

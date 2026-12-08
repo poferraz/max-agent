@@ -6,7 +6,7 @@ Antigravity plugin (`max-agent`, `burnrate`, `antigravity-optimizer`): Flash age
 
 | Path | Holds |
 |---|---|
-| `plugin.json`, `hooks.json` | v3.3.0 manifest & hooks |
+| `plugin.json`, `hooks.json` | v4.0.0 manifest & hooks |
 | `skills/`, `agents/`, `rules/` | 3 skills, 4 `flash` agents, 3 rules |
 | `map/`, `sources/`, `evals/` | System Map, registry, evals |
 | `tests/`, `benchmarks/` | `unittest` & 7 benchmarks |

@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "max-agent",
   "displayName": "Max-Agent",
-  "version": "3.3.0",
+  "version": "4.0.0",
   "description": "Unified Antigravity optimizer covering KV-cache prefix reuse, cold-start pruning, quiet test runners, and transcript autopsies (max-agent); effort multipliers, Orchestrator <120K routing, Flash subagents, /run-workflow, and the /swarm 15x gate (burnrate); and Auto/Terminal sandbox permissions, Reversibility Test Deny rules, and 4-event JSON-stdout verification hooks (antigravity-optimizer).",
   "skills": "skills/",
   "logo": "docs/assets/logo.svg",

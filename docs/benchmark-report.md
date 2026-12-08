@@ -1,6 +1,6 @@
-# `max-agent` v3.3.0 Benchmark & Evaluation Report
+# `max-agent` v4.0.0 Benchmark & Evaluation Report
 
-Head-to-head verification comparing baseline commit [`ca6da4a`](https://github.com/poferraz/max-agent/commit/ca6da4a61d584284b93b79cc5c370e00ba9c82c4) (`v1`) against converged `v3.3.0` (`HEAD`) using Python 3.12 (`benchmarks/results/latest.json`, `shallow_clone_safe = true`).
+Head-to-head verification comparing baseline commit [`ca6da4a`](https://github.com/poferraz/max-agent/commit/ca6da4a61d584284b93b79cc5c370e00ba9c82c4) (`v1`) against `v4.0.0` (`HEAD`) using Python 3.12 (`benchmarks/results/latest.json` and `benchmarks/results/live_ablation_m9.json`, `shallow_clone_safe = true`).
 
 All executable assertions carry tier `E1`. Synthetic session cost comparisons in Suite 2 carry explicit parametric tier `E3-model` parameterized in [`evals/model_constants.json`](../evals/model_constants.json) (`SOURCES.md` [`SRC-037`](../SOURCES.md#src-037-src_max_agent_benchmark_e1-e1-p0), [`SRC-038`](../SOURCES.md#src-038-src_max_agent_model_constants_e3-e3-model-p0)).
 
@@ -10,16 +10,17 @@ All executable assertions carry tier `E1`. Synthetic session cost comparisons in
 
 ## Executive Summary (`E1` & `E3-model`)
 
-| Suite | Evidence Tier | `v1` (`ca6da4a`) | `v3.3.0` (`HEAD`) | Verified Outcome |
+| Suite | Evidence Tier | `v1` (`ca6da4a`) | `v4.0.0` (`HEAD`) | Verified Outcome |
 |---|---|---|---|---|
 | **Suite 1 — Workspace & Config Detection** | `E1` | Rule P `0.7838` / R `0.4754` / F1 `0.5918` (`8` FP, `32` FN) | Rule P **`1.0000`** / R **`1.0000`** / F1 **`1.0000`** (`0` FP, `0` FN) | `50` fixtures (`37` traps, `13` clean), `33` rules, `1,650` checks |
 | **Suite 2 — Cacheonomics Sensitivity** | `E3-model` | `R1` unoptimized = `8.27x` vs `R6` (`0.05x` read) | `R6` managed stack = **`1.00x`** reference (`87.9%` reduction vs `R1`) | `11` regime runs; uniform `r7_output_tokens_per_turn = 280` |
-| **Suite 3 — Live Hook Subprocess Execution** | `E1` | `35.0%` (`55/157`), `51.63` ms p50 / `158.14` ms p95 | **`100.0%` (`157/157`)**, **`129.96` ms p50 / `166.24` ms p95** (`+5.1%` p95) | `102` bypassed/failing payloads eliminated (`109.82` ms mean, `Stop` p50 `80.73` ms) |
-| **Suite 4 — Plugin, Agent, Rule & Parity** | `E1` | N/A | `passed = true` (`0` failures) | `plugin.json` `3.3.0`, `3` skills, `4` `flash` agents, `3` rules, `60,947`-B 3-way compressed hooks |
-| **Suite 5 — ICM System Map & Links** | `E1` | N/A | `passed = true` (`0` broken) | `75` files, `603` link/input checks, `228` bounds, max cold walk `4,776`t (`< 8,000`t) across `36` routes |
+| **Suite 3 — Live Hook Subprocess Execution** | `E1` | `35.0%` (`55/157`), `43.73` ms p50 / `124.30` ms p95 | **`100.0%` (`157/157`)**, **`86.53` ms p50 / `130.13` ms p95** | `102` bypassed/failing payloads eliminated (`76.81` ms mean, `Stop` p50 `61.34` ms) |
+| **Suite 4 — Plugin, Agent, Rule & Parity** | `E1` | N/A | `passed = true` (`0` failures) | `plugin.json` `4.0.0`, `3` skills, `4` `flash` agents, `3` rules, `61,318`-B 3-way compressed hooks |
+| **Suite 5 — ICM System Map & Links** | `E1` | N/A | `passed = true` (`0` broken) | `75` files, `602` link/input checks, `228` bounds, max cold walk `4,710`t (`< 8,000`t) across `36` routes |
 | **Suite 6 — Seeded Polyglot Fuzz** | `E1` | N/A | **`1.00` trap recall**, **`0` FP**, **`0` crashes** | `32` seeded workspaces (`18` rule-level TPs across `17` traps + `15` clean TNs) across `7` families |
-| **Suite 7 — Dogfood & Scale Stress** | `E1` | `277.79` ms (`7,199.7` turns/s) | `382.14` ms (**`5,233.7` turns/s**) | `5` `--isolated` dogfood audits (`423`t always-on, `0` warns, `475.24` ms med.); `100` skills, `2,000` turns, `25,224` KB RSS |
-| **External OOD (`ood_public`, Round 1)** | `E1` | `P=0.7797 / R=0.7419 / F1=0.7603` (`10` corruptions) | **`P=1.0000 / R=1.0000 / F1=1.0000`** (`0` corruptions) | `5` unseen polyglot repos (`29`), `autofix` (`9`), `30` live hook probes, `6` transcripts (`9`), `198` unit tests (`11` modules) |
+| **Suite 7 — Dogfood & Scale Stress** | `E1` | `148.97` ms (`13,425.5` turns/s) | `176.98` ms (**`11,300.7` turns/s**) | `5` `--isolated` dogfood audits (`357`t always-on, `0` warns, `239.48` ms med.); `100` skills, `2,000` turns, `41,184` KB RSS |
+| **External OOD (`ood_public`, Round 1)** | `E1` | `P=0.7797 / R=0.7419 / F1=0.7603` (`10` corruptions) | **`P=1.0000 / R=1.0000 / F1=1.0000`** (`0` corruptions) | `5` unseen polyglot repos (`29`), `autofix` (`9`), `30` live hook probes, `6` transcripts (`9`), `214` unit tests (`14` modules) |
+| **Live Trajectory Study (`live_ablation_m9`)** | `E1` | `79,626.1` billed (`vanilla` Neon) | **`58,339.5` billed** (`lean` Neon, **`-26.7%`**, `p=0.0078`) | `108` paired `agy -p` trials across Hydrogen & Neon; DiD `lean` vs `vanilla` `-16,333.5`t (`p=0.03125`); `v4` Track 2 `Stop` fix `-25.0%` |
 
 ---
 
@@ -30,8 +31,8 @@ Evaluated across `50` synthetic workspaces (`37` planted trap configurations + `
 | Arm (`E1`) | Case P / R / F1 | Case Accuracy | Rule P / R / F1 | Rule FP / FN |
 |---|---|---|---|---|
 | **`v1` Baseline (`ca6da4a`)** | `0.6250 / 0.2703 / 0.3774` | `34.0%` (`10 TP, 6 FP, 27 FN, 7 TN`) | `0.7838 / 0.4754 / 0.5918` | `8 FP / 32 FN` |
-| **`v3.3.0` (`HEAD`)** | **`1.0000 / 1.0000 / 1.0000`** | **`100.0%` (`37 TP, 0 FP, 0 FN, 13 TN`)** | **`1.0000 / 1.0000 / 1.0000`** | **`0 FP / 0 FN`** |
-| **Delta (`v1 -> v3.3.0`)** | `+0.3750 P / +0.7297 R / +0.6226 F1` | `+66.0` pp | `+0.2162 P / +0.5246 R / +0.4082 F1` | `-8 FP / -32 FN` |
+| **`v4.0.0` (`HEAD`)** | **`1.0000 / 1.0000 / 1.0000`** | **`100.0%` (`37 TP, 0 FP, 0 FN, 13 TN`)** | **`1.0000 / 1.0000 / 1.0000`** | **`0 FP / 0 FN`** |
+| **Delta (`v1 -> v4.0.0`)** | `+0.3750 P / +0.7297 R / +0.6226 F1` | `+66.0` pp | `+0.2162 P / +0.5246 R / +0.4082 F1` | `-8 FP / -32 FN` |
 
 ---
 
@@ -69,19 +70,24 @@ Key pairwise contrasts (`E3-model`, primary `0.05x` read assumption):
 
 All `157` payloads execute directly against compiled `hooks.json` handlers via isolated `subprocess` pipes (`SessionStart` `25`, `PreToolUse` `107`, `PostToolUse` `5`, `Stop` `20`):
 
-- **`v1` (`ca6da4a`):** `55/157` passed (`35.0%`), `102` failed/bypassed (`p50 = 51.63` ms, `p95 = 158.14` ms, `max = 199.33` ms, `mean = 63.02` ms; `SessionStart` p50 `64.52` ms, `PreToolUse` p50 `50.16` ms, `PostToolUse` p50 `42.08` ms, `Stop` p50 `116.61` ms).
-- **`v3.3.0` (`HEAD`):** **`157/157` passed (`100.0%`)**, `0` failed (`p50 = 129.96` ms, `p95 = 166.24` ms [`+5.1%` / `+8.10` ms vs `v1`], `max = 200.75` ms, `mean = 109.82` ms; `SessionStart` p50 `67.48` ms / p95 `83.08` ms, `PreToolUse` p50 `133.45` ms / p95 `164.10` ms, `PostToolUse` p50 `44.21` ms / p95 `49.23` ms, `Stop` p50 `80.73` ms / p95 `188.42` ms).
+- **`v1` (`ca6da4a`):** `55/157` passed (`35.0%`), `102` failed/bypassed (`p50 = 43.73` ms, `p95 = 124.30` ms, `max = 132.88` ms, `mean = 53.25` ms; `SessionStart` p50 `48.34` ms, `PreToolUse` p50 `43.33` ms, `PostToolUse` p50 `43.05` ms, `Stop` p50 `98.83` ms).
+- **`v4.0.0` (`HEAD`):** **`157/157` passed (`100.0%`)**, `0` failed (`p50 = 86.53` ms, `p95 = 130.13` ms, `max = 142.51` ms, `mean = 76.81` ms; `SessionStart` p50 `55.56` ms / p95 `56.94` ms, `PreToolUse` p50 `87.58` ms / p95 `95.98` ms, `PostToolUse` p50 `43.78` ms / p95 `45.06` ms, `Stop` p50 `61.34` ms / p95 `132.33` ms).
 - Covered security gates include leading unquoted redirections (`2>/dev/null rm -rf /`, `bash -- <<EOF`), `.env*`/`.env?`/`*.env*`/`*[.]env*` secret reads/writes/globs, Git `<rev>:<path>` and `:(magic)`/`:/` pathspec secrets (`git show HEAD:.env`, `:0:.env`), `rm -rf`/`find / -delete`/`git clean -fdx`/`shutil.rmtree("/")`, `git push --force`/`+main`/`--force -- main`, `git add -f PLAN.md`, nested `$(...)` quote contexts, arithmetic `$((...))` (`{ (( 1 << 2 )); }`) vs. `=`/FD-prefixed heredocs (`<<=EOF`, `0<<EOF`, `0<<<`), `time`/`coproc`/`function` `case` fallthroughs, ANSI-C NUL-byte concatenation, combined/`--` wrapper flags (`exec -ca`, `env -iu`, `xargs -0n` and `-a .env`/`--arg-file`, `nohup`/`builtin`/`time`/`command`, `strace -U`/long value flags), deep and 3-part stepped brace expansion (`{start..end..step}`, depth cap `24` + prefix-DP witnesses), `awk`/`gawk`/`mawk`/`nawk`/`ruby` (`mode: "w"`)/`perl` (pipe `open`, indirect `system`) prefixed/triple-quoted literal & paren-less inline payloads, `grep`/`rg` `--include`/`--exclude-from`/`-g`/`--ignore-file*`/`--type-add` flags (without blocking benign `git grep`/`git log -S` literals), `file:///home/<user>/...`, `.gemini/jetski/brain/` / devbox UUID leak payloads in non-exempt doc/code edits, fail-open `SessionStart`, `{}` `PostToolUse`, and `Stop` loop capping at `executionNum >= 5`. Deterministic `zlib+base64` compression in `hooks_sync.py` (`> 24,000` B raw threshold) shrinks `PreToolUse[0]` from `138,260` B raw stripped source to **`31,903` B** (`argv[2]` `31,890` B, `864` B below the `32,767`-char `CreateProcessW` limit and well below Linux `MAX_ARG_STRLEN`) for direct `python3 -c` `execve` without temp-file fallback, while `PreToolUse[1]` (`12,105` B / `12,092` B raw) stays uncompressed and `safety_impact.py` runs bounded static decompression (`<= 2,000,000` B cap). Intentional boundary: decoded streams such as `base64 | sh` remain `wontfix_boundary` under OS Terminal Sandbox.
 
 ---
 
 ## Suites 4–7 & Round-1 External OOD Battery (`E1`)
 
-- **Suite 4 (`passed = true`):** Validates `plugin.json` (`3.3.0`), `3` skills (`231`t combined descriptions; `SKILL.md` = `2,437`t / `9,767` B; zero missing `file_names`), `4` `flash` subagents (`0` unsafe write tools; `repo-scout` and `provenance-reviewer` omit `run_command`, while `diff-reviewer` and `quota-auditor` retain sandboxed `run_command` strictly for read-only inspection), `3` `model_decision` rules (`498`t, `588`t, `556`t = `1,642`t combined — all `< 600`t), and 3-way compiled `hooks.json` byte parity (**`60,947` B**, `hooks_sync.py --verify`).
-- **Suite 5 (`passed = true`):** Confirms `0` broken ICM links (`75` files, `603` link/input checks), fresh generated `_index.md` files, `228` valid `path:line` citations (`0` OOB errors), and `36/36` cold-walk routes strictly under `8,000`t (max `4,776`t).
+- **Suite 4 (`passed = true`):** Validates `plugin.json` (`4.0.0`), `3` skills (`231`t combined descriptions; `SKILL.md` = `2,423`t / `9,710` B; zero missing `file_names`), `4` `flash` subagents (`0` unsafe write tools; `repo-scout` and `provenance-reviewer` omit `run_command`, while `diff-reviewer` and `quota-auditor` retain sandboxed `run_command` strictly for read-only inspection), `3` `model_decision` rules (`498`t, `588`t, `556`t = `1,642`t combined — all `< 600`t), and 3-way compiled `hooks.json` byte parity (**`61,318` B**, `hooks_sync.py --verify`; `--profile lean` `<4 KB` option also available).
+- **Suite 5 (`passed = true`):** Confirms `0` broken ICM links (`75` files, `602` link/input checks), fresh generated `_index.md` files, `228` valid `path:line` citations (`0` OOB errors), and `36/36` cold-walk routes strictly under `8,000`t (max `4,710`t).
 - **Suite 6 (`passed = true`):** Tests `32` seeded polyglot workspaces (`Node`, `Python`, `Go/Rust/Maven`, `Rust/Gradle`, broken JSON/TOML, rule bloat, corrupt `transcript.jsonl`) with `0` crashes, `1.00` trap recall (**`18` rule-level TPs across `17` mutated trap workspaces**, where `fuzz_04` triggers both `HOOKS_INVALID_JSON` and `MCP_CONFIG_INVALID_JSON`), `0 FP`, `0 FN`, and **`15` clean TN workspaces**.
-- **Suite 7 (`passed = true`):** Executes `5` isolated self-audits (`agy_max_audit.py --isolated`: `0` errors, `0` warnings, `423`t always-on [`420+3`], **`475.24` ms median**, `525.53` ms p95) plus a `100`-skill / `2,000`-turn transcript benchmark (`v1` `277.79` ms / `7,199.7` turns/s vs `HEAD` **`382.14` ms** / `383.26` ms p95 / **`5,233.7` turns/s**, **`25,224` KB** max RSS, `shallow_clone_safe = true` — restored via `__slots__` on `Finding` + single-pass `run_session_autopsy_and_route`), paired with **`198` stdlib `unittest` checks** across `11` modules (including `test_r2_remediation.py`, `test_r3_remediation.py`, and `test_r4_remediation.py` [`12/12`], closing `10/10` `EV-021` shell, quote-aware `pytest.ini`/TOML/YAML `>` autofix, and strict multi-file provenance checks).
+- **Suite 7 (`passed = true`):** Executes `5` isolated self-audits (`agy_max_audit.py --isolated`: `0` errors, `0` warnings, `357`t always-on [`354+3`], **`239.48` ms median**, `243.22` ms p95) plus a `100`-skill / `2,000`-turn transcript benchmark (`v1` `148.97` ms / `13,425.5` turns/s vs `HEAD` **`176.98` ms** / `179.25` ms p95 / **`11,300.7` turns/s**, **`41,184` KB** max RSS, `shallow_clone_safe = true`), paired with **`214` stdlib `unittest` checks** across `14` modules (including `test_r1..r4_remediation.py`, `test_m6_regressions.py`, `test_live_ablation.py`, and `test_m9_v4_pruning.py`).
 - **External OOD Battery (`ood_public`, `E1`, `score_public.py`):** Evaluates `5` unseen polyglot repos (`29` audit targets), safe `autofix` (`9` targets + JSON/TOML/INI syntax checks), `30` live `PreToolUse[0..1]` hook probes (`15` deny, `15` allow), and `6` multi-swap/multi-day transcripts (`9` targets). Pre-remediation (`7186e6c`): `P=0.7797, R=0.7419, F1=0.7603` (`TP=46, FP=13, FN=16, TN=13`, `10` autofix syntax corruptions, `0` crashes). Post-remediation (`HEAD`): **`P=1.0000, R=1.0000, F1=1.0000` (`TP=62, FP=0, FN=0, TN=15`, `0` autofix syntax corruptions, `0` dry-run mutations, `0` crashes)**.
+- **M9 Headless Live Ablation (`benchmarks/results/live_ablation_m9.json`, `E1`):** `108` paired `agy -p --sandbox` trials (`9` tasks × `2` rounds × `3` arms across `gemini-4-hydrogen-low` and `gemini-4-neon-high`, `100%` pass rate across all arms):
+  - **`gemini-4-hydrogen-low` (`54` trials):** `vanilla` `64,271.7` billed (`25.88` s), `lean` `59,318.6` (`-4,953.1`t, `24.31` s, perm `p=0.0039`), `full` `v3.3.0` `72,234.8` (`+12,916.2`t vs `lean`, `p=0.0039`).
+  - **`gemini-4-neon-high` (`54` trials):** `vanilla` `79,626.1` billed (`107.80` s), `lean` `58,339.5` (`-21,286.6`t / `-26.7%` vs `vanilla`, perm `p=0.0078`), `full` `v3.3.0` `118,085.3` (`+59,745.8`t vs `lean`, perm `p=0.0195`).
+  - **Capability × Harness DiD (`Neon - Hydrogen`):** `lean_vs_vanilla` `-16,333.5` tokens (`95% CI [-28,842.5, -1,451.7]`, `p=0.03125`); `full_vs_lean` `+46,829.6` tokens (`95% CI [5,632.0, 105,127.8]`, `p=0.03125`).
+  - **`v4.0.0` Clean-Worktree `Stop` Verification (`6` Neon Track 2 trials):** Mean billed tokens drop `-25.0%` (`251,668.5 -> 188,677.5`), while `--profile lean` (`88,367.8` Track 2 Neon mean) avoids the residual `+100,309.7` full-plugin context overhead when OS sandboxing is active.
 
 ---
 

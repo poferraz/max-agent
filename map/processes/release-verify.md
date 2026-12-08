@@ -11,7 +11,7 @@ produces: []
 
 # release-verify
 
-Executes the deterministic pre-commit and CI verification gates across 3-way compiled hooks parity (`hooks_sync.py --verify`, `60,947` B `zlib+base64`), `198` unit/hook/ICM/eval/release tests across `11` modules, v3 self-audit (`0` warnings), `7`-suite benchmark invariants, ICM link/schema resolution, release/SemVer/SEO parity (`release_hygiene.py --strict`), 5-layer strict eval loop + ratchet, and `.gitignore` tracking cleanliness.
+Executes the deterministic pre-commit and CI verification gates across 3-way compiled hooks parity (`hooks_sync.py --verify`, `61,318` B `zlib+base64` plus `--profile lean`), `214` unit/hook/ICM/eval/release tests across `14` modules, v4 self-audit (`0` warnings), `7`-suite benchmark invariants, ICM link/schema resolution, release/SemVer/SEO parity (`release_hygiene.py --strict`), 5-layer strict eval loop + ratchet, and `.gitignore` tracking cleanliness.
 
 ## Input → Movement → Output
 
@@ -19,7 +19,7 @@ Inputs are the working repository tree, regenerated `map/**/_index.md` files, `s
 
 ## Why this shape
 
-Combining 3-way parity checks (`hooks_sync.py --verify`), fast unit/subprocess tests (`test_agy_max_audit.py`, `test_session_fence.py`, `test_icm_tools.py`, `test_eval_loop.py`, `test_autofix.py`, `test_shell_lex_parity.py`, `test_wave2d_trend_packaging.py`, `test_r1_remediation.py`, `test_r2_remediation.py`, `test_r3_remediation.py`, `test_r4_remediation.py`), live `agy_max_audit.py` v3 self-auditing, empirical `--verify` invariants, `_tools/links.py`, `release_hygiene.py --strict`, strict `evals/run_eval_loop.py` checks, and `git check-ignore` guards prevents drift or leaks across code, provenance, paper, `site/`, `CHANGELOG.md`, and `map/` before commits land.
+Combining 3-way parity checks (`hooks_sync.py --verify`), fast unit/subprocess tests (`test_agy_max_audit.py`, `test_session_fence.py`, `test_icm_tools.py`, `test_eval_loop.py`, `test_autofix.py`, `test_shell_lex_parity.py`, `test_wave2d_trend_packaging.py`, `test_r1..r4_remediation.py`, `test_m6_regressions.py`, `test_live_ablation.py`, `test_m9_v4_pruning.py`), live `agy_max_audit.py` self-auditing, empirical `--verify` invariants, `_tools/links.py`, `release_hygiene.py --strict`, strict `evals/run_eval_loop.py` checks, and `git check-ignore` guards prevents drift or leaks across code, provenance, paper, `site/`, `CHANGELOG.md`, and `map/` before commits land.
 
 ## Steps
 

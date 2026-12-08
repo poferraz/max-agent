@@ -1,6 +1,6 @@
 # benchmarks - measure v1 vs v3 performance
 
-One job: maintain the 7-suite empirical benchmark harness (`run_max_agent_benchmark.py`, factory), the headless paired ablation harness ([live_ablation/runner.py](live_ablation/runner.py)), and emit verified product snapshots (`results/latest.json`, `results/loop-history.json`).
+One job: maintain the 7-suite empirical benchmark harness (`run_max_agent_benchmark.py`, factory), the headless paired ablation harness ([live_ablation/runner.py](live_ablation/runner.py), [live_ablation/tasks_m9.json](live_ablation/tasks_m9.json)), and emit verified product snapshots (`results/latest.json`, `results/live_ablation_m9.json`, `results/loop-history.json`).
 
 ## Inputs
 - Working (this run): target suite slice in `run_max_agent_benchmark.py` (Suites 1–7) or `results/loop-history.json`
@@ -14,7 +14,7 @@ Do NOT load: `results/latest.json` (`58.5k`t product snapshot), full `run_max_ag
 3. When regenerating `results/latest.json` or recording round `<N>` into `results/loop-history.json` on a full clone with `ca6da4a`, run `python3 benchmarks/run_max_agent_benchmark.py --baseline-ref ca6da4a --round <N> --record-round --output-json benchmarks/results/latest.json --verify` and sync downstream metrics in `docs/benchmark-report.md` and `README.md`.
 
 ## Outputs
-- Factory harness updates (`run_max_agent_benchmark.py`) and/or regenerated product snapshots (`results/latest.json`, `results/loop-history.json`)
+- Factory harness updates (`run_max_agent_benchmark.py`, `live_ablation/`) and/or regenerated product snapshots (`results/latest.json`, `results/live_ablation_m9.json`, `results/loop-history.json`)
 
 ## Check
 Run from repo root: `python3 benchmarks/run_max_agent_benchmark.py --verify` (and `--baseline-ref ca6da4a --verify` when `ca6da4a` is present); must exit `0` with `7/7` suites passing (Suite 1 P/R/F1 `1.0`, Suite 3 `157/157` `1.0`, Suite 4/5 contract & ICM gates green, Suite 6 polyglot fuzz `recall=1.0` / `fp=0`, Suite 7 `0` dogfood warnings & `shallow_clone_safe=true`).

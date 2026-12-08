@@ -12,12 +12,12 @@
     .foot { font: 400 11px 'Figtree', system-ui, -apple-system, sans-serif; fill: #666A68; }
   </style></defs>
   <rect class="bg" width="880" height="420" rx="2" stroke="#C8BFB5"/>
-  <text class="title" x="32" y="34">Detection &amp; Hook Safety Convergence (v1 Baseline ca6da4a vs. v3.3 HEAD)</text>
+  <text class="title" x="32" y="34">Detection &amp; Hook Safety Convergence (v1 Baseline ca6da4a vs. v4.0 HEAD)</text>
   <text class="sub" x="32" y="54">E1 Executable Ground Truth: Suite 1 (50 workspaces, 33 rules) and Suite 3 (157 live hook subprocess assertions)</text>
   <rect class="v1" x="32" y="66" width="12" height="12" rx="0"/>
   <text class="sub" x="50" y="76">v1 Baseline (ca6da4a)</text>
   <rect class="v3" x="210" y="66" width="12" height="12" rx="0"/>
-  <text class="sub" x="228" y="76">v3.3 Converged (HEAD)</text>
+  <text class="sub" x="228" y="76">v4.0 Converged (HEAD)</text>
   <line class="grid" x1="72" y1="314.0" x2="844" y2="314.0"/>
   <text class="axis" x="62" y="318.0" text-anchor="end">0%</text>
   <line class="grid" x1="72" y1="259.0" x2="844" y2="259.0"/>
@@ -59,5 +59,5 @@
   <rect class="v3" x="782.7" y="94.0" width="34" height="220.0" rx="0"/>
   <text class="val" x="799.7" y="89.0" text-anchor="middle">100.0%</text>
   <text class="lbl" x="779.7" y="336.0" text-anchor="middle">Hook Accuracy</text>
-  <text class="foot" x="32" y="396">Additional E1 invariants: Suite 6 fuzz recall=1.00, FP=0, crashes=0; Suite 7 throughput=5233.7 turns/s.</text>
+  <text class="foot" x="32" y="396">Additional E1 invariants: Suite 6 fuzz recall=1.00, FP=0, crashes=0; Suite 7 throughput=11300.7 turns/s.</text>
 </svg>

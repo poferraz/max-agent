@@ -3,7 +3,7 @@
 One job: execute 5-layer continuous verification across hooks compilation/parity, provenance/anti-slop/metrics checks, SHA-256 dev/holdout regression cases, monotonic baseline floors, figure generation, and PaperOrchestra autoraters.
 
 ## Inputs
-- Working (this run): target file under `run_eval_loop.py`, `checks/hooks_sync.py`, `checks/provenance_audit.py`, `checks/prose_audit.py`, `checks/metrics_sync.py`, `checks/hygiene_audit.py`, `checks/corpus_integrity.py`, `checks/release_hygiene.py`, `adapters/paper_orchestra_bridge.py`, `render_figures.py`, `release_bump.py`, `hooks_src/pre_tool_cmd.py`, `hooks_src/pre_tool_file.py`, `hooks_src/post_tool_edit.py`, `hooks_src/stop_hook.py`, `rules/slop_patterns.json`, or `corpus/manifest.json`
+- Working (this run): target file under `run_eval_loop.py`, `checks/hooks_sync.py`, `checks/provenance_audit.py`, `checks/prose_audit.py`, `checks/metrics_sync.py`, `checks/hygiene_audit.py`, `checks/corpus_integrity.py`, `checks/release_hygiene.py`, `adapters/paper_orchestra_bridge.py`, `render_figures.py`, `release_bump.py`, `hooks_src/pre_tool_cmd.py`, `hooks_src/lean_pre_tool_cmd.py`, `hooks_src/pre_tool_file.py`, `hooks_src/post_tool_edit.py`, `hooks_src/stop_hook.py`, `rules/slop_patterns.json`, or `corpus/manifest.json`
 - Reference (every run): `../AGENTS.md`, `results/eval_latest.json`, `baseline_floors.json`, `model_constants.json`
 
 Do NOT load: `../benchmarks/results/latest.json` (`58.5k`t), `../benchmarks/results/loop-history.json`, `../sources/registry.json` (`11.3k`t), `../docs/paper/build/`, `corpus/holdout/`, or raw session JSONL logs during fast CI checks.

@@ -6,6 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) (`1.
 
 ## [Unreleased]
 
+_No unreleased changes yet._
+
+## [4.0.0] - 2026-12-08
+
+### Added
+- Headless paired ablation harness (`benchmarks/live_ablation/runner.py`, `stats.py`, `lean_pre_tool_cmd.py`, `tasks_m9.json`, `benchmarks/results/live_ablation_m9.json`) executing `agy -p --sandbox --output-format stream-json` with `--resume` multi-turn support and Freehand Appendix G statistics (task-level sign-flip permutation, Wilcoxon signed-rank, 2-level cluster bootstrap CIs, and capability-by-harness DiD).
+- `--profile {full,lean}` selector in `evals/checks/hooks_sync.py` backed by `<4 KB` uncompressed `evals/hooks_src/lean_pre_tool_cmd.py` (`3,892` B raw source; `PreToolUse[0]` only without `zlib`, `SessionStart`, `PostToolUse`, or `Stop` overhead for sandboxed deployments).
+- Calibrated `estimate_gemini_tokens()` helper in `skills/max-agent/scripts/_audit/common.py` alongside `tests/test_m6_regressions.py`, `tests/test_live_ablation.py`, and `tests/test_m9_v4_pruning.py` (`214` stdlib unit tests across `14` modules).
+- Provenance entries `SRC-048` (`Freehand`, `arXiv:2612.02442`) and `SRC-049` (M2–M9 `E1` empirical validation dataset), expanding `sources/registry.json` to `49` verified entries (zero `E0`).
+
+### Changed
+- Fixed read-only turn loop in `evals/hooks_src/stop_hook.py`: clean git worktrees (`git status --porcelain` empty) now return `{"decision": "stop"}` immediately instead of triggering 5 forced verification retries on read-only/diagnosis turns (cutting `gemini-4-neon-high` Track 2 `full` mean billed tokens `-25.0%` from `251,668.5` to `188,677.5`; `hooks.json` 3-way parity `61,318` B).
+- Remediated M2–M6 empirical findings: tightened root `AGENTS.md` + `GEMINI.md` to `357t` (`<= 480t`), fixed `route-audit` regex leakage/substring clips (`session_route.py`), refined OOD prompt/autofix handling (`prompt_output.py`, `autofix.py`) from 10 uncurated public GitHub repos, and replaced `shell=True` with parameterized `argv` execution in `safety_impact.py`.
+- Refreshed `benchmarks/results/latest.json` (`11,300.7` turns/s scale throughput, `86.53` ms p50 hook latency, `157/157` live hook compliance), deterministic SVGs, and `docs/paper/max_agent_report.tex`.
+
+### Previously in [Unreleased] before 4.0.0
+
 ### Security
 - Hardened `PreToolUse` shell and file gates (`evals/hooks_src/{pre_tool_cmd,pre_tool_file}.py`, `shell_lex.py`) across Rounds 1–4 (`EV-012`, `EV-016`, `EV-019`, `EV-021`): added ANSI-C escape and NUL-byte decoding, arithmetic `$((...))` vs `=`/FD-prefixed heredocs, `time`/`coproc`/`function case` fallthroughs, leading unquoted redirection stripping, `{ (( 1 << 2 )); }` grouping, `xargs -a`/`--arg-file` and `strace` long value flags, depth-24/prefix-DP and 3-part stepped braces `{start..end..step}`, `*[.]env*`/`rg --type-add`/Git `<rev>:<path>` and `:(magic)`/`:/` pathspec secret checks, and prefixed/triple-quoted Python, Ruby `mode:`, and Perl pipe `open`/indirect `system` inspection while preserving `157/157` live hook compliance and `1.0000` clean-room `ood_public` F1 (`62 TP, 15 TN`).
 - Added deterministic `zlib+base64` inline compression in `evals/checks/hooks_sync.py` when bodies exceed `24,000` B (`PreToolUse[0]` `138,260` B raw -> `31,903` B `< 32,767` B direct `execve`; 3-way `hooks.json` byte parity `60,947` B; `PreToolUse[1]` `12,105` B) paired with bounded `<= 2,000,000`-B static decompression in `skills/max-agent/scripts/_audit/safety_impact.py`.

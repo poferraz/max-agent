@@ -1,20 +1,21 @@
-# poferraz/max-agent (v3.3.0)
+# poferraz/max-agent (v4.0.0)
 
-Zero-dependency Python 3.12 Antigravity plugin uniting KV-cache prefix budget control (`max-agent`), flash effort routing (`burnrate`), 4-event execution firewall hooks (`antigravity-optimizer`), zero-`E0` provenance across 47 sources, and a 5-layer continuous CI eval loop.
+Zero-dependency Python 3.12 Antigravity plugin uniting KV-cache prefix budget control (`max-agent`), flash effort routing (`burnrate`), 4-event execution firewall hooks with `--profile lean` (`antigravity-optimizer`), zero-`E0` provenance across 49 sources, and a 5-layer continuous CI eval loop.
 
 - Homepage: https://poferraz.github.io/max-agent/
 - Repository: https://github.com/poferraz/max-agent
 - Technical Paper (15p PDF): https://poferraz.github.io/max-agent/assets/max_agent_report.pdf
-- Source Registry (47 sources, zero E0): https://github.com/poferraz/max-agent/blob/main/SOURCES.md
+- Source Registry (49 sources, zero E0): https://github.com/poferraz/max-agent/blob/main/SOURCES.md
 - 7-Suite Benchmark Report: https://github.com/poferraz/max-agent/blob/main/docs/benchmark-report.md
 - License: MIT (`python >= 3.12`, stdlib-only)
 
 ## Core Verified Metrics (E1)
 
-- Always-on prompt prefix budget: `423` est. tokens (strict ceiling `<= 480` tokens)
+- Always-on prompt prefix budget: `357` est. tokens (strict ceiling `<= 480` tokens)
 - Workspace audit Rule F1 (`33` static rules, `50` synthetic repos): `1.0000` (`0` FP, `0` FN vs `0.5918` baseline `ca6da4a`)
-- Compiled 4-event hook payloads (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`): `157/157` passing (`100.0%`, `129.96` ms p50, `166.24` ms p95, `200.75` ms max, `109.82` ms mean, `Stop` `80.73` ms p50; 3-way `60,947` B compressed parity with `PreToolUse[0]` `138,260` B -> `31,903` B `zlib+base64`)
+- Compiled 4-event hook payloads (`SessionStart`, `PreToolUse`, `PostToolUse`, `Stop`): `157/157` passing (`100.0%`, `86.53` ms p50, `130.13` ms p95, `142.51` ms max, `76.81` ms mean, `Stop` `61.34` ms p50; 3-way `61,318` B parity + `--profile lean` `<4 KB` `PreToolUse[0]`)
+- Headless paired ablation (`108` `agy -p` trials across Hydrogen-low & Neon-high): `lean` vs `vanilla` DiD `-16,333.5` billed tokens (`p = 0.03125`); `full v3.3.0` vs `lean` DiD `+46,829.6` tokens (`p = 0.03125`); `v4.0.0` dirty-tree `Stop` fix cuts Neon Track 2 `full` mean tokens `-25.0%` (`251,668.5 -> 188,677.5`)
 - Polyglot fuzzing (`32` repos across `7` families): `1.00` trap recall, `0` FP, `0` crashes
-- Scale benchmark (`100` skills, `2,000` transcript turns): `382.14` ms median (`5,233.7` turns/s, `25,224` KB max RSS); `5` isolated dogfood runs (`475.24` ms median, `0` warns)
+- Scale benchmark (`100` skills, `2,000` transcript turns): `176.98` ms median (`11,300.7` turns/s, `41,184` KB max RSS); `5` isolated dogfood runs (`239.48` ms median, `0` warns)
 - Clean-room external OOD (`ood_public`): `1.0000` F1 (`62` TP, `15` TN, `0` corruptions, `0` crashes)
-- Evaluation loop (`evals/run_eval_loop.py`): `198` stdlib unit tests (`11` modules), `48/48` SHA-256 immutable dev+holdout corpus, `603` verified ICM link/input checks (`0` broken, `228` citation bounds, `<= 4,776`t cold walk) across `75` files
+- Evaluation loop (`evals/run_eval_loop.py`): `214` stdlib unit tests (`14` modules), `48/48` SHA-256 immutable dev+holdout corpus, `602` verified ICM link/input checks (`0` broken, `228` citation bounds, `<= 4,710`t cold walk) across `75` files

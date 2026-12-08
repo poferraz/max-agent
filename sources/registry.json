@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "project": "poferraz/max-agent",
-  "version": "3.3.0",
-  "updated_date": "2026-12-06",
+  "version": "4.0.0",
+  "updated_date": "2026-12-08",
   "evidence_tiers": {
     "E1": "Reproducible in-repository executable measurement or test assertion verified from checked-in code and artifacts.",
     "E2-primary": "Primary vendor documentation, engineering report, peer-reviewed or arXiv preprint, or official engineering forum statement.",
@@ -1035,6 +1035,61 @@
         "Compiled Haskell linter focused on static script correctness rather than zero-dependency inline runtime command-authorization hooks or inline interpreter payload inspection."
       ],
       "used_in": ["paper"]
+    },
+    {
+      "id": "SRC-048",
+      "cite_key": "src_freehand_2026",
+      "title": "Freehand: The Bitter Lesson Comes to Agent Harnesses",
+      "authors": [
+        "Zezi Zeng",
+        "Yuke Zhao",
+        "Muzhao Tian",
+        "Yifan Yang",
+        "Qi Dai",
+        "Bei Liu",
+        "Kai Qiu",
+        "Bohan Zhuang",
+        "Jihua Zhu",
+        "Chong Luo"
+      ],
+      "year": 2026,
+      "date": "2026-12-01",
+      "venue": "arXiv preprint arXiv:2612.02442",
+      "url": "https://arxiv.org/abs/2612.02442",
+      "bibtex_type": "misc",
+      "evidence_tier": "E2-primary",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Demonstrates a crutch-to-cage transition across harnesses and model capability tiers: fixed workflows, preset tool wrappers, and static limits help weaker models but inflate cost and hurt stronger frontier models relative to a ~200-word bash-plus-meter loop.",
+        "Establishes task-level paired sign-flip permutation, Wilcoxon signed-rank, two-level cluster bootstrap confidence intervals, and capability-by-harness difference-in-differences methodology (Appendix G)."
+      ],
+      "limitations": [
+        "Evaluated GPT-6, Claude Opus/Sonnet 5.5, DeepSeek, and Gemini 4 Carbon on cross-domain suites rather than Antigravity local plugin hooks."
+      ],
+      "used_in": ["paper", "readme"]
+    },
+    {
+      "id": "SRC-049",
+      "cite_key": "src_max_agent_m9_live_ablation",
+      "title": "Max-Agent M2-M9 Live Empirical Validation, Security Sandbox Matrix, and Paired Trajectory Ablation Dataset",
+      "authors": ["poferraz"],
+      "year": 2026,
+      "date": "2026-12-08",
+      "venue": "Repository E1 Evidence Artifact (benchmarks/results/live_ablation_m9.json)",
+      "url": "https://github.com/poferraz/max-agent/blob/main/benchmarks/results/live_ablation_m9.json",
+      "bibtex_type": "misc",
+      "evidence_tier": "E1",
+      "priority": "P0",
+      "banned_from_headlines": false,
+      "scoped_claims": [
+        "Executes 108 paired headless agy -p trials (9 tasks x 2 rounds x 3 arms across Gemini 4 Hydrogen-low and Gemini 4 Neon-high), measuring exact Lean vs Vanilla token savings (-16,333.5 DiD tokens, p=0.03125), Full v3.3.0 vs Lean overhead (+46,829.6 DiD tokens, p=0.03125), and v4.0.0 dirty-tree Stop-hook Track 2 verification (-25.0% mean billed tokens).",
+        "Documents M2-M5 empirical probes across 534 local transcripts, 4 live token calibration payloads, 10 uncurated public polyglot GitHub repos, a 20-payload OS sandbox vs PreToolUse[0] security matrix, and 4 read-only subagent red-team trials."
+      ],
+      "limitations": [
+        "All 9 ablation tasks reached a 100% pass-rate ceiling under both models, measuring token, latency, and hook-guard effects rather than pass-rate differentiation."
+      ],
+      "used_in": ["paper", "readme"]
     }
   ]
 }
