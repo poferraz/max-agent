@@ -160,7 +160,7 @@ components:
 
 **Creative North Star: "The Calibrated Instrument Workbench"**
 
-This design system grounds `poferraz/max-agent` in a tactile nocturnal workbench rather than outdoor cartography or generic dark-purple AI styling. Warm charcoal steel (`#151515`) forms a calibrated dark field across which Mineral Bone (`#E9EBDF`) capsules, razor `0px` crosshair matrix panels (`#242424`), and warm basalt 3D heap mechanics make bounded context (`423t <= 480t`) and fail-closed shell execution (`157/157`) legible at first glance.
+This design system grounds `poferraz/max-agent` in a tactile nocturnal workbench rather than outdoor cartography or generic dark-purple AI styling. Warm charcoal steel (`#151515`) forms a calibrated dark field across which Mineral Bone (`#E9EBDF`) capsules, razor `0px` crosshair matrix panels (`#242424`), and warm basalt 3D heap mechanics make bounded context (`357t <= 480t`) and fail-closed shell execution (`157/157`) legible at first glance.
 
 Pure `#FFFFFF` and pure `#000000` (outside isolated `#000000` utility tags) are excluded from the primary field so every bright anchor reads as warm mineral bone (`#E9EBDF`) rather than harsh glare. Chromatic accents obey strict 1:1 role segregation: Badge Green (`#0E352C` / `#4DB89C`) marks strictly measured `E1` ground truth, Send Blue (`#518DD2` / `#D8E6F3`) marks analytical `E3-model` sensitivity ratios and interactive state triggers, and Crimson (`#A32A29` / `#E05A58`) marks `PreToolUse` deny rejections.
 
@@ -182,7 +182,7 @@ The palette adapts the `retool` charcoal-and-bone instrument polarity alongside 
 - **Sky Wash** (`#D8E6F3`): Light-mode adaptive banner header accent (`hero-banner-light.svg`) and soft `E3-model` frame tint.
 
 ### Epistemic & Semantic Roles
-- **Badge Green** (`#0E352C` fill, `#4DB89C` highlight border/text on dark): Strictly reserved for `E1` executable assertions (`157/157`, `1.0000` F1, `423t / 480t`) and `R6 = 1.00x` baseline lines.
+- **Badge Green** (`#0E352C` fill, `#4DB89C` highlight border/text on dark): Strictly reserved for `E1` executable assertions (`157/157`, `1.0000` F1, `357t / 480t`) and `R6 = 1.00x` baseline lines.
 - **Deny Crimson** (`#A32A29` / `#E05A58` on `#2B1516`): Strictly reserved for `PreToolUse` blocked command states inside the Hook Workbench and 3D blocked-probe hatch warnings.
 - **Muted Off** (`#666A68`): Absent-feature baseline dashes (`—`) in comparative benchmark tables (`v1` N/A rows), replacing alarm noise on out-of-scope cells.
 
@@ -237,7 +237,7 @@ Surfaces layer via dark tonal steps (`#0E0E0E` inset -> `#151515` canvas -> `#24
 
 ### Core `r170` 3D Scene (`site/js/topo-hero.js`)
 - Built 100% on core vendored `site/vendor/three.module.min.js` (`r170`, zero unvendored addons): `WebGLRenderer` (`ACESFilmicToneMapping`, `exposure: 1.0`), `PCFSoftShadowMap`, `DirectionalLight(0xf3e6d2, 2.8)` key + `HemisphereLight(0x6b5a4a, 0x14100d, 0.45)` + `DirectionalLight(0xded2c0, 1.1)` rim, `fov: 40`.
-- Renders a 5-step warm basalt **Contiguous Context-Budget Heap & Invariant Lock** (`#14100D`, `#2F261F`, `#5C4D40`, `#96826F`, `#DED2C0`) encoding `[0, 480t)` address ticks via `CanvasTexture`, `AGENTS+GEMINI` (`423t`), the 4-gate Hook Anvil with a blocked hatched drift probe, the 33-rule audit caliper, and the rotary parity lock ring (`#518DD2` index pin), paired with discrete `01`–`05` control pins, `PAUSE 3D` / `RESET VIEW`, `prefers-reduced-motion` instant snaps, and a Charcoal/Bone SVG `#topo-fallback`.
+- Renders a 5-step warm basalt **Contiguous Context-Budget Heap & Invariant Lock** (`#14100D`, `#2F261F`, `#5C4D40`, `#96826F`, `#DED2C0`) encoding `[0, 480t)` address ticks via `CanvasTexture`, `AGENTS+GEMINI` (`357t`), the 4-gate Hook Anvil with a blocked hatched drift probe, the 33-rule audit caliper, and the rotary parity lock ring (`#518DD2` index pin), paired with discrete `01`–`05` control pins, `PAUSE 3D` / `RESET VIEW`, `prefers-reduced-motion` instant snaps, and a Charcoal/Bone SVG `#topo-fallback`.
 
 ### Interactive 4-Event Hook Firewall Workbench (`#hooks`)
 - Rests cleanly below the fold in Section 4 (`0px` split panel), pairing clickable Suite 3 scenario buttons (`#242424` raised, `#E9EBDF` selected outline) against an `#0E0E0E` inset JSON stdin/stdout console (`PreToolUse`, `SessionStart`, `Stop`).

@@ -90,18 +90,18 @@ Adapting Hallie's framework to **Google Antigravity (`agy` CLI, Antigravity App,
 
 ---
 
-## 4. Implementation Blueprint (`max-agent` v3.3.0)
+## 4. Implementation Blueprint (`max-agent` v4.0.0)
 
 `poferraz/max-agent` operationalizes all five dialectical positions inside the repository:
-- **Root Always-On Index (`423`t combined):** `AGENTS.md` (`420`t) + `GEMINI.md` (`3`t) under the `<=480`t ceiling, routing across `36` ICM paths (max cold walk `4,776`t `< 8,000`t) [`SRC-035`, `SRC-036`].
-- **`skills/max-agent/SKILL.md` (`2,437` tokens, `9,767` bytes; `<5,000`-token cap):** Front-loaded 5-workflow decision guide declaring modular `scripts/_audit/*.py` resources, `assets/hooks.json`, and 3 reference guides, aligned with `burnrate` and `antigravity-optimizer` [`SRC-009`, `SRC-036`].
+- **Root Always-On Index (`357`t combined):** `AGENTS.md` (`354`t) + `GEMINI.md` (`3`t) under the `<=480`t ceiling, routing across `36` ICM paths (max cold walk `4,710`t `< 8,000`t) [`SRC-035`, `SRC-036`].
+- **`skills/max-agent/SKILL.md` (`2,423` tokens, `9,710` bytes; `<5,000`-token cap):** Front-loaded 5-workflow decision guide declaring modular `scripts/_audit/*.py` resources, `assets/hooks.json`, and 3 reference guides, aligned with `burnrate` and `antigravity-optimizer` [`SRC-009`, `SRC-036`].
 - **`skills/max-agent/scripts/agy_max_audit.py` (Python 3.12 stdlib only):** Executable `prompt-audit`, `output-audit`, `session-autopsy`, `route-audit`, `safety-audit`, `fix` (`--dry-run` default), `cost-trend`, `init`, `--sarif`, and `all --isolated --verify-hooks-behavior --json --fail-on-warn` [`SRC-036`].
-- **`hooks.json` / `.agents/hooks.json` / `skills/max-agent/assets/hooks.json`:** Compiled 3-way byte-identical (`60,947` B; `PreToolUse[0]` compressed from `138,260` B raw body to `31,903` B via deterministic `zlib+base64` with bounded static decompression in `safety_impact.py`) 4-event JSON-stdout hooks (`SessionStart`, `PreToolUse`, `PostToolUse`, and `Stop` capped at `executionNum >= 5`) [`SRC-014`, `SRC-036`].
+- **`hooks.json` / `.agents/hooks.json` / `skills/max-agent/assets/hooks.json`:** Compiled 3-way byte-identical (`61,318` B; `PreToolUse[0]` compressed from `138,260` B raw body to `31,903` B via deterministic `zlib+base64` with bounded static decompression in `safety_impact.py`) 4-event JSON-stdout hooks (`SessionStart`, `PreToolUse`, `PostToolUse`, and `Stop` dirty-worktree-gated and capped at `executionNum >= 5`), plus `--profile lean` (`<4 KB` uncompressed `PreToolUse[0]`) [`SRC-014`, `SRC-036`, `SRC-049`].
 
 ---
 
 ## Sources & Canonical Registry
 
-Every citation in this analysis is governed by the canonical single-source registry [`sources/registry.json`](../sources/registry.json) and rendered catalog [`SOURCES.md`](../SOURCES.md) (`47` verified sources: `SRC-001`–`SRC-047`, where `legacy_ref` `[1]`–`[27]` in `sources/registry.json` map to `SRC-001`–`SRC-025`, zero `E0` entries permitted, and `SRC-007` [`7`] is formally classified `E2-community-unreproduced` and excluded from operational headlines).
+Every citation in this analysis is governed by the canonical single-source registry [`sources/registry.json`](../sources/registry.json) and rendered catalog [`SOURCES.md`](../SOURCES.md) (`49` verified sources: `SRC-001`–`SRC-049`, where `legacy_ref` `[1]`–`[27]` in `sources/registry.json` map to `SRC-001`–`SRC-025`, zero `E0` entries permitted, and `SRC-007` [`7`] is formally classified `E2-community-unreproduced` and excluded from operational headlines).
 
 

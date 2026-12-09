@@ -19,7 +19,7 @@ _No unreleased changes yet._
 ### Changed
 - Fixed read-only turn loop in `evals/hooks_src/stop_hook.py`: clean git worktrees (`git status --porcelain` empty) now return `{"decision": "stop"}` immediately instead of triggering 5 forced verification retries on read-only/diagnosis turns (cutting `gemini-4-neon-high` Track 2 `full` mean billed tokens `-25.0%` from `251,668.5` to `188,677.5`; `hooks.json` 3-way parity `61,318` B).
 - Remediated M2–M6 empirical findings: tightened root `AGENTS.md` + `GEMINI.md` to `357t` (`<= 480t`), fixed `route-audit` regex leakage/substring clips (`session_route.py`), refined OOD prompt/autofix handling (`prompt_output.py`, `autofix.py`) from 10 uncurated public GitHub repos, and replaced `shell=True` with parameterized `argv` execution in `safety_impact.py`.
-- Refreshed `benchmarks/results/latest.json` (`11,300.7` turns/s scale throughput, `86.53` ms p50 hook latency, `157/157` live hook compliance), deterministic SVGs, and `docs/paper/max_agent_report.tex`.
+- Refreshed `benchmarks/results/latest.json` (`11,300.7` turns/s scale throughput, `86.53` ms p50 hook latency, `157/157` live hook compliance), deterministic SVGs (`fig-suite1-3-convergence.svg`, `fig-suite2-sensitivity.svg`, `hero-banner-{light,dark}.svg`), `1280x640` social card (`docs/assets/social-preview.png` / `site/og-card.png`), PaperOrchestra-revised `18`-page technical report (`docs/paper/max_agent_report.{tex,pdf}`, `288,539` B, `AgentReview 7/10 (Accept)`, `LitReviewQuality 85/100`, `Citation F1 = 1.0000`), and synced `README.md`, `site/`, and `map/` metadata.
 
 ### Previously in [Unreleased] before 4.0.0
 
